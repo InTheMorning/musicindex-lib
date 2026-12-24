@@ -42,7 +42,6 @@ pub use stored::{
 
 use musicindex_language::Language;
 use musicindex_publisher::row_text::release_type_word;
-use musicindex_search::saved_filter::SavedFilter;
 use serde_json::Number;
 use std::collections::{HashMap, HashSet};
 use stored::{same_key, stored_date, unix_date};
@@ -138,8 +137,6 @@ pub enum LibraryEvent {
     Sort { list: LibraryList, sort: ListSort },
     /// Selects a view of the segment Podcasts (musicindex ADR 0151 R-LIBPOD-3 item 3).
     PodcastView { view: PodcastView },
-    /// Sets the saved filter text.
-    SavedFilter { text: String },
     /// Sets the Library search text.
     Search { text: String },
     /// Keeps new search rows hidden while a message shows.
@@ -269,7 +266,6 @@ pub struct LibraryModel {
     day_start_secs: Option<i64>,
     sorts: [ListSort; 4],
     podcast_view: PodcastView,
-    saved_text: String,
     search_text: String,
     message_ids: Option<HashSet<String>>,
 }
@@ -295,7 +291,6 @@ impl Default for LibraryModel {
                 ListSort::Newest,
             ],
             podcast_view: PodcastView::Shows,
-            saved_text: String::new(),
             search_text: String::new(),
             message_ids: None,
         }
@@ -554,10 +549,6 @@ impl LibraryModel {
                 self.podcast_view = *view;
                 return vec![];
             }
-            LibraryEvent::SavedFilter { text } => {
-                self.saved_text.clone_from(text);
-                return vec![];
-            }
             LibraryEvent::Search { text } => {
                 self.search_text.clone_from(text);
                 return vec![];
@@ -662,7 +653,6 @@ impl LibraryModel {
             | LibraryEvent::UndoMarkHeard { .. }
             | LibraryEvent::Sort { .. }
             | LibraryEvent::PodcastView { .. }
-            | LibraryEvent::SavedFilter { .. }
             | LibraryEvent::Search { .. }
             | LibraryEvent::SearchMessage { .. }
             | LibraryEvent::Load { .. }
@@ -744,13 +734,12 @@ impl LibraryModel {
         self.follows.new_items.is_new_track(guid)
     }
 
-    /// Gives the saved episodes of one show for its Library page, with the newest publish date first (musicindex
-    /// ADR 0151 R-LIBPOD-4 item 3), without the episodes that the saved filter removes (musicindex ADR 0128
-    /// R-QUERY-27 item 1). It builds no view.
+    /// Gives the saved episodes of one show, with the newest publish date first
+    ///
+    /// This method builds no view (musicindex ADR 0151 R-LIBPOD-4 item 3).
     #[must_use]
     pub fn show_episodes(&self, feed_guid: &str) -> Vec<LibraryTrack> {
-        let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
-        lists::show_episodes(&self.contents, &filter, feed_guid)
+        lists::show_episodes(&self.contents, feed_guid)
     }
 
     /// `true` when the Library has a release with this feed GUID. It builds no view.
@@ -1068,7 +1057,53 @@ mod tests {
     }
 
     #[test]
-    fn membership_calls_equal_the_view_with_an_active_filter_and_search() {
+    fn catalog_filter_keeps_saved_library_rows() {
+        let mut model = LibraryModel::new();
+        model.update(LibraryEvent::Load {
+            library: Some(br#"{
+                "releases": [{
+                    "feedGuid": "album", "title": "Example Album", "artist": "Ada", "typeWord": "Album",
+                    "tracks": [{
+                        "feedGuid": "album", "trackGuid": "song", "title": "Song", "artist": "Ada",
+                        "releaseTitle": "Example Album", "typeWord": "Track", "audioURL": "https://example.org/song.mp3"
+                    }]
+                }],
+                "singleTracks": [{
+                    "feedGuid": "show", "trackGuid": "episode", "title": "Episode", "artist": "Ada",
+                    "releaseTitle": "Show", "typeWord": "Episode", "group": "podcast",
+                    "audioURL": "https://example.org/episode.mp3"
+                }]
+            }"#.to_vec()),
+            follows: None,
+        });
+        model.update(LibraryEvent::Search {
+            text: "title:example".into(),
+        });
+        let before = model.view(Language::En).lists;
+        assert_ne!(before.releases, []);
+        assert_ne!(before.tracks, []);
+        assert_ne!(before.podcasts.episodes, []);
+        assert_ne!(before.search, []);
+        let episodes = model.show_episodes("show");
+        assert_ne!(episodes, []);
+
+        model.update(LibraryEvent::Filter {
+            filter: Some(crate::ListFilter {
+                saved: musicindex_search::saved_filter::SavedFilter::parse("-artist:Ada").unwrap(),
+                fields: musicindex_search::saved_filter::FilterFields::default(),
+            }),
+        });
+
+        let after = model.view(Language::En).lists;
+        assert_eq!(before.releases, after.releases);
+        assert_eq!(before.tracks, after.tracks);
+        assert_eq!(before.podcasts, after.podcasts);
+        assert_eq!(before.search, after.search);
+        assert_eq!(episodes, model.show_episodes("show"));
+    }
+
+    #[test]
+    fn membership_calls_equal_the_view_with_an_active_search() {
         let mut model = LibraryModel::new();
         model.update(LibraryEvent::Load {
             library: Some(
@@ -1076,14 +1111,11 @@ mod tests {
             ),
             follows: Some(include_bytes!("../../cases/library/iphone-follows.json").to_vec()),
         });
-        model.update(LibraryEvent::SavedFilter {
-            text: "before:1990-01-01".into(),
-        });
         model.update(LibraryEvent::Search {
             text: "no such words".into(),
         });
         let view = model.view(Language::En);
-        assert!(view.lists.releases.is_empty() && view.lists.tracks.is_empty());
+        assert_eq!(view.lists.search, []);
         for guid in [
             "fixture-release",
             "fixture-1",

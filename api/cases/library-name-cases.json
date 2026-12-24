@@ -78,7 +78,6 @@
           }
         ]
       },
-      "saved_filter": "",
       "queries": [
         {
           "field": "release",
@@ -173,62 +172,8 @@
       ]
     },
     {
-      "name": "The saved filter removes names from the blocked host",
-      "owner": "musicindex ADR 0118 R-QUERY-7 item 2 and ADR 0112 R-QUERY-19 item 3",
-      "source": "api task 085",
-      "library": {
-        "releases": [
-          {
-            "feedGuid": "blocked",
-            "title": "Quiet Album",
-            "artist": "Quiet Artist",
-            "typeWord": "Album",
-            "tracks": [],
-            "source": {
-              "privateFeed": {
-                "_0": {
-                  "url": "https://blocked.example/feed.xml"
-                }
-              }
-            }
-          },
-          {
-            "feedGuid": "kept",
-            "title": "Quiet Hours",
-            "artist": "Quiet Band",
-            "typeWord": "Album",
-            "tracks": []
-          }
-        ],
-        "singleTracks": []
-      },
-      "saved_filter": "-host:blocked.example",
-      "queries": [
-        {
-          "field": "artist",
-          "prefix": "quiet",
-          "expected": [
-            {
-              "id": "Library:quiet band",
-              "name": "Quiet Band"
-            }
-          ]
-        },
-        {
-          "field": "release",
-          "prefix": "quiet",
-          "expected": [
-            {
-              "id": "Library:quiet hours",
-              "name": "Quiet Hours"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "A track gives its artist, and the saved filter removes a track",
-      "owner": "musicindex ADR 0118 R-QUERY-7 item 2 and ADR 0128 R-QUERY-27",
+      "name": "A track gives its artist",
+      "owner": "musicindex ADR 0118 R-QUERY-7 item 2",
       "source": "api task 085",
       "library": {
         "releases": [
@@ -276,12 +221,15 @@
         ],
         "singleTracks": []
       },
-      "saved_filter": "-host:blocked.example",
       "queries": [
         {
           "field": "artist",
           "prefix": "guest",
           "expected": [
+            {
+              "id": "Library:guest blocked",
+              "name": "Guest Blocked"
+            },
             {
               "id": "Library:guest kept",
               "name": "Guest Kept"
@@ -301,7 +249,12 @@
         {
           "field": "release",
           "prefix": "blocked",
-          "expected": []
+          "expected": [
+            {
+              "id": "Library:blocked album",
+              "name": "Blocked Album"
+            }
+          ]
         }
       ]
     },
@@ -377,7 +330,6 @@
         ],
         "singleTracks": []
       },
-      "saved_filter": "",
       "queries": [
         {
           "field": "release",
@@ -427,7 +379,6 @@
         "releases": [],
         "singleTracks": []
       },
-      "saved_filter": "",
       "queries": [
         {
           "field": "artist",

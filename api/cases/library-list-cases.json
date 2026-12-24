@@ -609,9 +609,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -1095,9 +1093,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -1581,9 +1577,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -2082,9 +2076,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -2583,9 +2575,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -3084,9 +3074,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -3585,9 +3573,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -4101,9 +4087,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -4617,9 +4601,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -5133,9 +5115,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -5649,9 +5629,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -6180,9 +6158,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -6711,9 +6687,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-z",
@@ -6946,9 +6920,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "old",
@@ -7129,9 +7101,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "old",
@@ -7262,9 +7232,7 @@
         [],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [],
        "public_rows": [
@@ -7382,9 +7350,7 @@
         [],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [],
        "public_rows": [
@@ -7502,9 +7468,7 @@
         [],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [],
        "public_rows": [
@@ -7742,9 +7706,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": [
@@ -7996,9 +7958,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [
         "unread"
@@ -8180,9 +8140,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [
         "unread"
@@ -8359,9 +8317,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [
         "unread"
@@ -8538,9 +8494,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [
         "unread"
@@ -8814,9 +8768,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -9022,9 +8974,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -9230,9 +9180,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -9530,9 +9478,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -9732,9 +9678,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -9932,9 +9876,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [],
        "public_rows": []
@@ -10082,9 +10024,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [],
        "public_rows": []
@@ -10209,9 +10149,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -10409,9 +10347,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -10570,9 +10506,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -10773,9 +10707,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": true,
        "missing_feed_guids": [],
        "public_rows": []
@@ -10911,9 +10843,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -11022,7 +10952,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -11048,7 +10977,6 @@
          "matched_track": null
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -11286,9 +11214,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -11479,7 +11405,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -11525,7 +11450,6 @@
          "matched_track": "Rain two"
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -11714,9 +11638,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "z",
@@ -11863,7 +11785,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -11918,7 +11839,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "z",
@@ -12158,9 +12078,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "0",
@@ -12339,7 +12257,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -12402,7 +12319,6 @@
          "matched_track": null
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "0",
@@ -12641,9 +12557,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "0",
@@ -12822,7 +12736,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -12887,7 +12800,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "0",
@@ -13072,9 +12984,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -13216,7 +13126,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -13242,7 +13151,6 @@
          "matched_track": "Rain song"
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -13423,9 +13331,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -13567,7 +13473,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -13593,7 +13498,6 @@
          "matched_track": "Sun"
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -13814,9 +13718,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -13990,7 +13892,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -14030,7 +13931,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -14204,7 +14104,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -14244,7 +14143,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -14476,9 +14374,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -14661,7 +14557,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -14697,7 +14592,6 @@
          "matched_track": "Rain studio"
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -14775,9 +14669,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -14835,7 +14727,6 @@
         ],
         []
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -14850,7 +14741,6 @@
          "matched_track": null
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -14908,9 +14798,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -14968,9 +14856,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -15047,9 +14933,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -15107,7 +14991,6 @@
         ],
         []
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -15122,7 +15005,6 @@
          "matched_track": null
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -15249,9 +15131,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -15350,9 +15230,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -15451,9 +15329,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -15552,9 +15428,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r",
@@ -15601,9 +15475,7 @@
         [],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -15636,9 +15508,7 @@
         [],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -15932,9 +15802,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-0",
@@ -16169,7 +16037,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "track",
@@ -16242,7 +16109,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-0",
@@ -16477,7 +16343,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "track",
@@ -16550,7 +16415,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-0",
@@ -16813,7 +16677,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "track",
@@ -16872,7 +16735,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-0",
@@ -17075,7 +16937,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "track",
@@ -17134,7 +16995,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-0",
@@ -17337,7 +17197,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "track",
@@ -17410,7 +17269,6 @@
          }
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "feed-0",
@@ -17426,2166 +17284,7 @@
    ]
   },
   {
-   "name": "saved filter applies to lists and search but keeps artists",
-   "steps": [
-    {
-     "event": {
-      "type": "load",
-      "library": {
-       "releases": [
-        {
-         "feedGuid": "r",
-         "title": "Album",
-         "artist": "Artist",
-         "typeWord": "Album",
-         "tracks": [
-          {
-           "feedGuid": "feed-a",
-           "trackGuid": "a",
-           "title": "Rain live",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3"
-          },
-          {
-           "feedGuid": "feed-b",
-           "trackGuid": "b",
-           "title": "Rain studio",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3"
-          }
-         ],
-         "artistInputs": {
-          "releaseArtistSource": "itunes_author",
-          "publishers": [],
-          "releaseArtist": "Band"
-         }
-        }
-       ],
-       "singleTracks": [
-        {
-         "feedGuid": "feed-single",
-         "trackGuid": "single",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3"
-        },
-        {
-         "feedGuid": "feed-show",
-         "trackGuid": "show",
-         "title": "Episode",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "medium": "podcast",
-         "source": {
-          "privateFeed": {
-           "_0": {
-            "url": "https://wavlake.com/show.xml"
-           }
-          }
-         }
-        },
-        {
-         "feedGuid": "feed-private",
-         "trackGuid": "private",
-         "title": "Rain private",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "medium": "music",
-         "source": {
-          "privateFeed": {
-           "_0": {
-            "url": "https://wavlake.com/music.xml"
-           }
-          }
-         }
-        }
-       ]
-      },
-      "follows": {
-       "follows": []
-      }
-     },
-     "effects": [],
-     "view": {
-      "releases": [
-       {
-        "feedGuid": "r",
-        "title": "Album",
-        "artist": "Artist",
-        "typeWord": "Album",
-        "tracks": [
-         {
-          "feedGuid": "feed-a",
-          "trackGuid": "a",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         },
-         {
-          "feedGuid": "feed-b",
-          "trackGuid": "b",
-          "title": "Rain studio",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        ],
-        "artistInputs": {
-         "releaseArtistSource": "itunes_author",
-         "publishers": [],
-         "releaseArtist": "Band"
-        }
-       }
-      ],
-      "singleTracks": [
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "follows": [],
-      "allTracks": [
-       {
-        "feedGuid": "feed-a",
-        "trackGuid": "a",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-b",
-        "trackGuid": "b",
-        "title": "Rain studio",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "lists": {
-       "sorts": [
-        "AToZ",
-        "Newest",
-        "Newest",
-        "Newest"
-       ],
-       "releases": [
-        {
-         "feedGuid": "r",
-         "title": "Album",
-         "artist": "Artist",
-         "typeWord": "Album",
-         "tracks": [
-          {
-           "feedGuid": "feed-a",
-           "trackGuid": "a",
-           "title": "Rain live",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          },
-          {
-           "feedGuid": "feed-b",
-           "trackGuid": "b",
-           "title": "Rain studio",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          }
-         ],
-         "artistInputs": {
-          "releaseArtistSource": "itunes_author",
-          "publishers": [],
-          "releaseArtist": "Band"
-         }
-        }
-       ],
-       "tracks": [
-        {
-         "feedGuid": "feed-a",
-         "trackGuid": "a",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-b",
-         "trackGuid": "b",
-         "title": "Rain studio",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-single",
-         "trackGuid": "single",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-private",
-         "trackGuid": "private",
-         "title": "Rain private",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "medium": "music",
-         "source": {
-          "privateFeed": {
-           "_0": {
-            "url": "https://wavlake.com/music.xml"
-           }
-          }
-         },
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        }
-       ],
-       "artists": [
-        {
-         "id": "name:band",
-         "title": "Band",
-         "kind": "Names",
-         "type_word": "Artist name",
-         "hollow": false,
-         "link_state": "name",
-         "route": {
-          "Name": {
-           "key": "band",
-           "name": "Band"
-          }
-         },
-         "sort_date": null,
-         "feed_guids": [
-          "r"
-         ],
-         "release_ids": [
-          "r"
-         ],
-         "single_track_ids": [],
-         "artwork_url": null
-        }
-       ],
-       "sections": [
-        [
-         {
-          "letter": "B",
-          "ids": [
-           "name:band"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "r"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "a",
-           "b",
-           "single",
-           "private"
-          ]
-         }
-        ]
-       ],
-       "missing": [],
-       "search": [],
-       "search_missing": [],
-       "needs_facts": false,
-       "missing_feed_guids": [
-        "feed-single"
-       ],
-       "public_rows": []
-      }
-     }
-    },
-    {
-     "event": {
-      "type": "search",
-      "text": "rain"
-     },
-     "effects": [],
-     "view": {
-      "releases": [
-       {
-        "feedGuid": "r",
-        "title": "Album",
-        "artist": "Artist",
-        "typeWord": "Album",
-        "tracks": [
-         {
-          "feedGuid": "feed-a",
-          "trackGuid": "a",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         },
-         {
-          "feedGuid": "feed-b",
-          "trackGuid": "b",
-          "title": "Rain studio",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        ],
-        "artistInputs": {
-         "releaseArtistSource": "itunes_author",
-         "publishers": [],
-         "releaseArtist": "Band"
-        }
-       }
-      ],
-      "singleTracks": [
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "follows": [],
-      "allTracks": [
-       {
-        "feedGuid": "feed-a",
-        "trackGuid": "a",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-b",
-        "trackGuid": "b",
-        "title": "Rain studio",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "lists": {
-       "sorts": [
-        "AToZ",
-        "Newest",
-        "Newest",
-        "Newest"
-       ],
-       "releases": [
-        {
-         "feedGuid": "r",
-         "title": "Album",
-         "artist": "Artist",
-         "typeWord": "Album",
-         "tracks": [
-          {
-           "feedGuid": "feed-a",
-           "trackGuid": "a",
-           "title": "Rain live",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          },
-          {
-           "feedGuid": "feed-b",
-           "trackGuid": "b",
-           "title": "Rain studio",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          }
-         ],
-         "artistInputs": {
-          "releaseArtistSource": "itunes_author",
-          "publishers": [],
-          "releaseArtist": "Band"
-         }
-        }
-       ],
-       "tracks": [
-        {
-         "feedGuid": "feed-a",
-         "trackGuid": "a",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-b",
-         "trackGuid": "b",
-         "title": "Rain studio",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-single",
-         "trackGuid": "single",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-private",
-         "trackGuid": "private",
-         "title": "Rain private",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "medium": "music",
-         "source": {
-          "privateFeed": {
-           "_0": {
-            "url": "https://wavlake.com/music.xml"
-           }
-          }
-         },
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        }
-       ],
-       "artists": [
-        {
-         "id": "name:band",
-         "title": "Band",
-         "kind": "Names",
-         "type_word": "Artist name",
-         "hollow": false,
-         "link_state": "name",
-         "route": {
-          "Name": {
-           "key": "band",
-           "name": "Band"
-          }
-         },
-         "sort_date": null,
-         "feed_guids": [
-          "r"
-         ],
-         "release_ids": [
-          "r"
-         ],
-         "single_track_ids": [],
-         "artwork_url": null
-        }
-       ],
-       "sections": [
-        [
-         {
-          "letter": "B",
-          "ids": [
-           "name:band"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "r"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "a",
-           "b",
-           "single",
-           "private"
-          ]
-         }
-        ]
-       ],
-       "missing": [],
-       "search": [
-        {
-         "kind": "release",
-         "id": "release:r",
-         "release": {
-          "feedGuid": "r",
-          "title": "Album",
-          "artist": "Artist",
-          "typeWord": "Album",
-          "tracks": [
-           {
-            "feedGuid": "feed-a",
-            "trackGuid": "a",
-            "title": "Rain live",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           },
-           {
-            "feedGuid": "feed-b",
-            "trackGuid": "b",
-            "title": "Rain studio",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           }
-          ],
-          "artistInputs": {
-           "releaseArtistSource": "itunes_author",
-           "publishers": [],
-           "releaseArtist": "Band"
-          }
-         },
-         "matched_track": "Rain live"
-        },
-        {
-         "kind": "track",
-         "id": "track:single",
-         "track": {
-          "feedGuid": "feed-single",
-          "trackGuid": "single",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        },
-        {
-         "kind": "track",
-         "id": "track:private",
-         "track": {
-          "feedGuid": "feed-private",
-          "trackGuid": "private",
-          "title": "Rain private",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "medium": "music",
-          "source": {
-           "privateFeed": {
-            "_0": {
-             "url": "https://wavlake.com/music.xml"
-            }
-           }
-          },
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        }
-       ],
-       "search_missing": [],
-       "needs_facts": false,
-       "missing_feed_guids": [
-        "feed-single"
-       ],
-       "public_rows": []
-      }
-     }
-    },
-    {
-     "event": {
-      "type": "saved_filter",
-      "text": "-live role:artist"
-     },
-     "effects": [],
-     "view": {
-      "releases": [
-       {
-        "feedGuid": "r",
-        "title": "Album",
-        "artist": "Artist",
-        "typeWord": "Album",
-        "tracks": [
-         {
-          "feedGuid": "feed-a",
-          "trackGuid": "a",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         },
-         {
-          "feedGuid": "feed-b",
-          "trackGuid": "b",
-          "title": "Rain studio",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        ],
-        "artistInputs": {
-         "releaseArtistSource": "itunes_author",
-         "publishers": [],
-         "releaseArtist": "Band"
-        }
-       }
-      ],
-      "singleTracks": [
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "follows": [],
-      "allTracks": [
-       {
-        "feedGuid": "feed-a",
-        "trackGuid": "a",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-b",
-        "trackGuid": "b",
-        "title": "Rain studio",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "lists": {
-       "sorts": [
-        "AToZ",
-        "Newest",
-        "Newest",
-        "Newest"
-       ],
-       "releases": [
-        {
-         "feedGuid": "r",
-         "title": "Album",
-         "artist": "Artist",
-         "typeWord": "Album",
-         "tracks": [
-          {
-           "feedGuid": "feed-a",
-           "trackGuid": "a",
-           "title": "Rain live",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          },
-          {
-           "feedGuid": "feed-b",
-           "trackGuid": "b",
-           "title": "Rain studio",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          }
-         ],
-         "artistInputs": {
-          "releaseArtistSource": "itunes_author",
-          "publishers": [],
-          "releaseArtist": "Band"
-         }
-        }
-       ],
-       "tracks": [
-        {
-         "feedGuid": "feed-b",
-         "trackGuid": "b",
-         "title": "Rain studio",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-private",
-         "trackGuid": "private",
-         "title": "Rain private",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "medium": "music",
-         "source": {
-          "privateFeed": {
-           "_0": {
-            "url": "https://wavlake.com/music.xml"
-           }
-          }
-         },
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        }
-       ],
-       "artists": [
-        {
-         "id": "name:band",
-         "title": "Band",
-         "kind": "Names",
-         "type_word": "Artist name",
-         "hollow": false,
-         "link_state": "name",
-         "route": {
-          "Name": {
-           "key": "band",
-           "name": "Band"
-          }
-         },
-         "sort_date": null,
-         "feed_guids": [
-          "r"
-         ],
-         "release_ids": [
-          "r"
-         ],
-         "single_track_ids": [],
-         "artwork_url": null
-        }
-       ],
-       "sections": [
-        [
-         {
-          "letter": "B",
-          "ids": [
-           "name:band"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "r"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "b",
-           "private"
-          ]
-         }
-        ]
-       ],
-       "missing": [
-        "role:"
-       ],
-       "search": [
-        {
-         "kind": "release",
-         "id": "release:r",
-         "release": {
-          "feedGuid": "r",
-          "title": "Album",
-          "artist": "Artist",
-          "typeWord": "Album",
-          "tracks": [
-           {
-            "feedGuid": "feed-a",
-            "trackGuid": "a",
-            "title": "Rain live",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           },
-           {
-            "feedGuid": "feed-b",
-            "trackGuid": "b",
-            "title": "Rain studio",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           }
-          ],
-          "artistInputs": {
-           "releaseArtistSource": "itunes_author",
-           "publishers": [],
-           "releaseArtist": "Band"
-          }
-         },
-         "matched_track": "Rain studio"
-        },
-        {
-         "kind": "track",
-         "id": "track:private",
-         "track": {
-          "feedGuid": "feed-private",
-          "trackGuid": "private",
-          "title": "Rain private",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "medium": "music",
-          "source": {
-           "privateFeed": {
-            "_0": {
-             "url": "https://wavlake.com/music.xml"
-            }
-           }
-          },
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        }
-       ],
-       "search_missing": [
-        "role:"
-       ],
-       "needs_facts": false,
-       "missing_feed_guids": [
-        "feed-single"
-       ],
-       "public_rows": []
-      }
-     }
-    },
-    {
-     "event": {
-      "type": "saved_filter",
-      "text": "host:wavlake.com"
-     },
-     "effects": [],
-     "view": {
-      "releases": [
-       {
-        "feedGuid": "r",
-        "title": "Album",
-        "artist": "Artist",
-        "typeWord": "Album",
-        "tracks": [
-         {
-          "feedGuid": "feed-a",
-          "trackGuid": "a",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         },
-         {
-          "feedGuid": "feed-b",
-          "trackGuid": "b",
-          "title": "Rain studio",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        ],
-        "artistInputs": {
-         "releaseArtistSource": "itunes_author",
-         "publishers": [],
-         "releaseArtist": "Band"
-        }
-       }
-      ],
-      "singleTracks": [
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "follows": [],
-      "allTracks": [
-       {
-        "feedGuid": "feed-a",
-        "trackGuid": "a",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-b",
-        "trackGuid": "b",
-        "title": "Rain studio",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "lists": {
-       "sorts": [
-        "AToZ",
-        "Newest",
-        "Newest",
-        "Newest"
-       ],
-       "releases": [],
-       "tracks": [
-        {
-         "feedGuid": "feed-private",
-         "trackGuid": "private",
-         "title": "Rain private",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "medium": "music",
-         "source": {
-          "privateFeed": {
-           "_0": {
-            "url": "https://wavlake.com/music.xml"
-           }
-          }
-         },
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        }
-       ],
-       "artists": [
-        {
-         "id": "name:band",
-         "title": "Band",
-         "kind": "Names",
-         "type_word": "Artist name",
-         "hollow": false,
-         "link_state": "name",
-         "route": {
-          "Name": {
-           "key": "band",
-           "name": "Band"
-          }
-         },
-         "sort_date": null,
-         "feed_guids": [
-          "r"
-         ],
-         "release_ids": [
-          "r"
-         ],
-         "single_track_ids": [],
-         "artwork_url": null
-        }
-       ],
-       "sections": [
-        [
-         {
-          "letter": "B",
-          "ids": [
-           "name:band"
-          ]
-         }
-        ],
-        [],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "private"
-          ]
-         }
-        ]
-       ],
-       "missing": [],
-       "search": [
-        {
-         "kind": "track",
-         "id": "track:private",
-         "track": {
-          "feedGuid": "feed-private",
-          "trackGuid": "private",
-          "title": "Rain private",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "medium": "music",
-          "source": {
-           "privateFeed": {
-            "_0": {
-             "url": "https://wavlake.com/music.xml"
-            }
-           }
-          },
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        }
-       ],
-       "search_missing": [],
-       "needs_facts": false,
-       "missing_feed_guids": [
-        "feed-single"
-       ],
-       "public_rows": []
-      }
-     }
-    },
-    {
-     "event": {
-      "type": "saved_filter",
-      "text": "-host:wavlake.com"
-     },
-     "effects": [],
-     "view": {
-      "releases": [
-       {
-        "feedGuid": "r",
-        "title": "Album",
-        "artist": "Artist",
-        "typeWord": "Album",
-        "tracks": [
-         {
-          "feedGuid": "feed-a",
-          "trackGuid": "a",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         },
-         {
-          "feedGuid": "feed-b",
-          "trackGuid": "b",
-          "title": "Rain studio",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        ],
-        "artistInputs": {
-         "releaseArtistSource": "itunes_author",
-         "publishers": [],
-         "releaseArtist": "Band"
-        }
-       }
-      ],
-      "singleTracks": [
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "follows": [],
-      "allTracks": [
-       {
-        "feedGuid": "feed-a",
-        "trackGuid": "a",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-b",
-        "trackGuid": "b",
-        "title": "Rain studio",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "lists": {
-       "sorts": [
-        "AToZ",
-        "Newest",
-        "Newest",
-        "Newest"
-       ],
-       "releases": [
-        {
-         "feedGuid": "r",
-         "title": "Album",
-         "artist": "Artist",
-         "typeWord": "Album",
-         "tracks": [
-          {
-           "feedGuid": "feed-a",
-           "trackGuid": "a",
-           "title": "Rain live",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          },
-          {
-           "feedGuid": "feed-b",
-           "trackGuid": "b",
-           "title": "Rain studio",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          }
-         ],
-         "artistInputs": {
-          "releaseArtistSource": "itunes_author",
-          "publishers": [],
-          "releaseArtist": "Band"
-         }
-        }
-       ],
-       "tracks": [
-        {
-         "feedGuid": "feed-a",
-         "trackGuid": "a",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-b",
-         "trackGuid": "b",
-         "title": "Rain studio",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-single",
-         "trackGuid": "single",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        }
-       ],
-       "artists": [
-        {
-         "id": "name:band",
-         "title": "Band",
-         "kind": "Names",
-         "type_word": "Artist name",
-         "hollow": false,
-         "link_state": "name",
-         "route": {
-          "Name": {
-           "key": "band",
-           "name": "Band"
-          }
-         },
-         "sort_date": null,
-         "feed_guids": [
-          "r"
-         ],
-         "release_ids": [
-          "r"
-         ],
-         "single_track_ids": [],
-         "artwork_url": null
-        }
-       ],
-       "sections": [
-        [
-         {
-          "letter": "B",
-          "ids": [
-           "name:band"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "r"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "a",
-           "b",
-           "single"
-          ]
-         }
-        ]
-       ],
-       "missing": [],
-       "search": [
-        {
-         "kind": "release",
-         "id": "release:r",
-         "release": {
-          "feedGuid": "r",
-          "title": "Album",
-          "artist": "Artist",
-          "typeWord": "Album",
-          "tracks": [
-           {
-            "feedGuid": "feed-a",
-            "trackGuid": "a",
-            "title": "Rain live",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           },
-           {
-            "feedGuid": "feed-b",
-            "trackGuid": "b",
-            "title": "Rain studio",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           }
-          ],
-          "artistInputs": {
-           "releaseArtistSource": "itunes_author",
-           "publishers": [],
-           "releaseArtist": "Band"
-          }
-         },
-         "matched_track": "Rain live"
-        },
-        {
-         "kind": "track",
-         "id": "track:single",
-         "track": {
-          "feedGuid": "feed-single",
-          "trackGuid": "single",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        }
-       ],
-       "search_missing": [],
-       "needs_facts": false,
-       "missing_feed_guids": [
-        "feed-single"
-       ],
-       "public_rows": []
-      }
-     }
-    },
-    {
-     "event": {
-      "type": "saved_filter",
-      "text": "invalid positive word"
-     },
-     "effects": [],
-     "view": {
-      "releases": [
-       {
-        "feedGuid": "r",
-        "title": "Album",
-        "artist": "Artist",
-        "typeWord": "Album",
-        "tracks": [
-         {
-          "feedGuid": "feed-a",
-          "trackGuid": "a",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         },
-         {
-          "feedGuid": "feed-b",
-          "trackGuid": "b",
-          "title": "Rain studio",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        ],
-        "artistInputs": {
-         "releaseArtistSource": "itunes_author",
-         "publishers": [],
-         "releaseArtist": "Band"
-        }
-       }
-      ],
-      "singleTracks": [
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "follows": [],
-      "allTracks": [
-       {
-        "feedGuid": "feed-a",
-        "trackGuid": "a",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-b",
-        "trackGuid": "b",
-        "title": "Rain studio",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-single",
-        "trackGuid": "single",
-        "title": "Rain live",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-show",
-        "trackGuid": "show",
-        "title": "Episode",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "podcast",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/show.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       },
-       {
-        "feedGuid": "feed-private",
-        "trackGuid": "private",
-        "title": "Rain private",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "medium": "music",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/music.xml"
-          }
-         }
-        },
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "lists": {
-       "sorts": [
-        "AToZ",
-        "Newest",
-        "Newest",
-        "Newest"
-       ],
-       "releases": [
-        {
-         "feedGuid": "r",
-         "title": "Album",
-         "artist": "Artist",
-         "typeWord": "Album",
-         "tracks": [
-          {
-           "feedGuid": "feed-a",
-           "trackGuid": "a",
-           "title": "Rain live",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          },
-          {
-           "feedGuid": "feed-b",
-           "trackGuid": "b",
-           "title": "Rain studio",
-           "artist": "Artist",
-           "releaseTitle": "Other",
-           "typeWord": "Track",
-           "audioURL": "https://example.com/audio.mp3",
-           "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-          }
-         ],
-         "artistInputs": {
-          "releaseArtistSource": "itunes_author",
-          "publishers": [],
-          "releaseArtist": "Band"
-         }
-        }
-       ],
-       "tracks": [
-        {
-         "feedGuid": "feed-a",
-         "trackGuid": "a",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-b",
-         "trackGuid": "b",
-         "title": "Rain studio",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-single",
-         "trackGuid": "single",
-         "title": "Rain live",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        },
-        {
-         "feedGuid": "feed-private",
-         "trackGuid": "private",
-         "title": "Rain private",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "medium": "music",
-         "source": {
-          "privateFeed": {
-           "_0": {
-            "url": "https://wavlake.com/music.xml"
-           }
-          }
-         },
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        }
-       ],
-       "artists": [
-        {
-         "id": "name:band",
-         "title": "Band",
-         "kind": "Names",
-         "type_word": "Artist name",
-         "hollow": false,
-         "link_state": "name",
-         "route": {
-          "Name": {
-           "key": "band",
-           "name": "Band"
-          }
-         },
-         "sort_date": null,
-         "feed_guids": [
-          "r"
-         ],
-         "release_ids": [
-          "r"
-         ],
-         "single_track_ids": [],
-         "artwork_url": null
-        }
-       ],
-       "sections": [
-        [
-         {
-          "letter": "B",
-          "ids": [
-           "name:band"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "r"
-          ]
-         }
-        ],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "a",
-           "b",
-           "single",
-           "private"
-          ]
-         }
-        ]
-       ],
-       "missing": [],
-       "search": [
-        {
-         "kind": "release",
-         "id": "release:r",
-         "release": {
-          "feedGuid": "r",
-          "title": "Album",
-          "artist": "Artist",
-          "typeWord": "Album",
-          "tracks": [
-           {
-            "feedGuid": "feed-a",
-            "trackGuid": "a",
-            "title": "Rain live",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           },
-           {
-            "feedGuid": "feed-b",
-            "trackGuid": "b",
-            "title": "Rain studio",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           }
-          ],
-          "artistInputs": {
-           "releaseArtistSource": "itunes_author",
-           "publishers": [],
-           "releaseArtist": "Band"
-          }
-         },
-         "matched_track": "Rain live"
-        },
-        {
-         "kind": "track",
-         "id": "track:single",
-         "track": {
-          "feedGuid": "feed-single",
-          "trackGuid": "single",
-          "title": "Rain live",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        },
-        {
-         "kind": "track",
-         "id": "track:private",
-         "track": {
-          "feedGuid": "feed-private",
-          "trackGuid": "private",
-          "title": "Rain private",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "medium": "music",
-          "source": {
-           "privateFeed": {
-            "_0": {
-             "url": "https://wavlake.com/music.xml"
-            }
-           }
-          },
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        }
-       ],
-       "search_missing": [],
-       "needs_facts": false,
-       "missing_feed_guids": [
-        "feed-single"
-       ],
-       "public_rows": []
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "search items use parent host kind date and release title",
+   "name": "search items use the parent release title",
    "steps": [
     {
      "event": {
@@ -19746,9 +17445,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -19879,7 +17576,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -19916,138 +17612,6 @@
          "matched_track": "Rain song"
         }
        ],
-       "search_missing": [],
-       "needs_facts": false,
-       "missing_feed_guids": [],
-       "public_rows": []
-      }
-     }
-    },
-    {
-     "event": {
-      "type": "saved_filter",
-      "text": "host:wavlake.com kind:album after:2023-01-01 duration:2m..3m"
-     },
-     "effects": [],
-     "view": {
-      "releases": [
-       {
-        "feedGuid": "r",
-        "title": "Rain album",
-        "artist": "Artist",
-        "typeWord": "Album",
-        "tracks": [
-         {
-          "feedGuid": "feed-t",
-          "trackGuid": "t",
-          "title": "Rain song",
-          "artist": "Artist",
-          "releaseTitle": "Other",
-          "typeWord": "Track",
-          "audioURL": "https://example.com/audio.mp3",
-          "durationSeconds": 150,
-          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-         }
-        ],
-        "releaseDate": 1704067200,
-        "releaseKind": "album",
-        "source": {
-         "privateFeed": {
-          "_0": {
-           "url": "https://wavlake.com/feed.xml"
-          }
-         }
-        },
-        "medium": "music"
-       }
-      ],
-      "singleTracks": [],
-      "follows": [],
-      "allTracks": [
-       {
-        "feedGuid": "feed-t",
-        "trackGuid": "t",
-        "title": "Rain song",
-        "artist": "Artist",
-        "releaseTitle": "Other",
-        "typeWord": "Track",
-        "audioURL": "https://example.com/audio.mp3",
-        "durationSeconds": 150,
-        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-       }
-      ],
-      "lists": {
-       "sorts": [
-        "AToZ",
-        "Newest",
-        "Newest",
-        "Newest"
-       ],
-       "releases": [],
-       "tracks": [
-        {
-         "feedGuid": "feed-t",
-         "trackGuid": "t",
-         "title": "Rain song",
-         "artist": "Artist",
-         "releaseTitle": "Other",
-         "typeWord": "Track",
-         "audioURL": "https://example.com/audio.mp3",
-         "durationSeconds": 150,
-         "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-        }
-       ],
-       "artists": [],
-       "sections": [
-        [],
-        [],
-        [
-         {
-          "letter": "",
-          "ids": [
-           "t"
-          ]
-         }
-        ]
-       ],
-       "missing": [],
-       "search": [
-        {
-         "kind": "release",
-         "id": "release:r",
-         "release": {
-          "feedGuid": "r",
-          "title": "Rain album",
-          "artist": "Artist",
-          "typeWord": "Album",
-          "tracks": [
-           {
-            "feedGuid": "feed-t",
-            "trackGuid": "t",
-            "title": "Rain song",
-            "artist": "Artist",
-            "releaseTitle": "Other",
-            "typeWord": "Track",
-            "audioURL": "https://example.com/audio.mp3",
-            "durationSeconds": 150,
-            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
-           }
-          ],
-          "releaseDate": 1704067200,
-          "releaseKind": "album",
-          "source": {
-           "privateFeed": {
-            "_0": {
-             "url": "https://wavlake.com/feed.xml"
-            }
-           }
-          },
-          "medium": "music"
-         },
-         "matched_track": "Rain song"
-        }
-       ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": []
@@ -20225,9 +17789,7 @@
         ],
         []
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [],
        "public_rows": [
@@ -20384,9 +17946,7 @@
          }
         ]
        ],
-       "missing": [],
        "search": [],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"
@@ -20495,7 +18055,6 @@
          }
         ]
        ],
-       "missing": [],
        "search": [
         {
          "kind": "release",
@@ -20521,7 +18080,6 @@
          "matched_track": "Sun"
         }
        ],
-       "search_missing": [],
        "needs_facts": false,
        "missing_feed_guids": [
         "r"

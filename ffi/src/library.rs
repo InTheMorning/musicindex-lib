@@ -493,8 +493,6 @@ pub enum LibraryEvent {
     Sort { list: LibraryList, sort: ListSort },
     /// Selects a view of the segment Podcasts (musicindex ADR 0151 R-LIBPOD-3 item 3).
     PodcastView { view: PodcastView },
-    /// Sets the saved filter text.
-    SavedFilter { text: String },
     /// Sets the Library search text.
     Search { text: String },
     /// Keeps new search rows hidden while a message shows.
@@ -625,7 +623,6 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
                 sort: sort.into(),
             },
             LibraryEvent::PodcastView { view } => Self::PodcastView { view: view.into() },
-            LibraryEvent::SavedFilter { text } => Self::SavedFilter { text },
             LibraryEvent::Search { text } => Self::Search { text },
             LibraryEvent::SearchMessage { shown } => Self::SearchMessage { shown },
             LibraryEvent::Closed => Self::Closed,
@@ -804,7 +801,7 @@ impl LibraryModel {
             .into()
     }
 
-    /// Gives Library names that start with the prefix and pass the saved filter
+    /// Gives Library names that start with the prefix
     #[must_use]
     pub fn field_names(&self, field: LibraryNameField, prefix: &str) -> Vec<LibraryNameRow> {
         crate::lock(&self.model)
@@ -1233,9 +1230,9 @@ pub struct LibraryListsView {
     pub podcasts: LibraryPodcastsView,
     /// The sort of Artists, Releases, Tracks and Playlists, in that sequence.
     pub sorts: Vec<ListSort>,
-    /// The filtered music releases in the current sort (musicindex ADR 0151 R-LIBPOD-2 item 1).
+    /// The saved music releases in the current sort (musicindex ADR 0151 R-LIBPOD-2 item 1).
     pub releases: Vec<LibraryRelease>,
-    /// The filtered music tracks, without private show tracks.
+    /// The saved music tracks, without private show tracks.
     pub tracks: Vec<LibraryTrack>,
     /// The artists from the music records of the Library (musicindex ADR 0151 R-LIBPOD-2 item 2).
     pub artists: Vec<LibraryArtistRow>,
@@ -1243,12 +1240,8 @@ pub struct LibraryListsView {
     pub public_rows: Vec<LibraryFollowRow>,
     /// The sections of Artists, Releases and Tracks, in that sequence.
     pub sections: Vec<Vec<LibrarySection>>,
-    /// The saved filter fields that the Library cannot apply.
-    pub missing: Vec<String>,
     /// The search rows that show, with a limit of five.
     pub search: Vec<LibrarySearchRow>,
-    /// The saved filter fields that search cannot apply.
-    pub search_missing: Vec<String>,
     /// If publisher facts are needed.
     pub needs_facts: bool,
     /// The public feeds without artist inputs, in Library sequence.
@@ -1270,9 +1263,7 @@ impl From<core::LibraryListsView> for LibraryListsView {
                 .into_iter()
                 .map(|sections| sections.into_iter().map(Into::into).collect())
                 .collect(),
-            missing: value.missing,
             search: value.search.into_iter().map(Into::into).collect(),
-            search_missing: value.search_missing,
             needs_facts: value.needs_facts,
             missing_feed_guids: value.missing_feed_guids,
         }

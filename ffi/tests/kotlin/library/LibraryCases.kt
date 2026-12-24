@@ -223,7 +223,6 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     "unfollow" -> LibraryEvent.Unfollow(kind(v.getString("kind")), v.getString("key"))
     "sort" -> LibraryEvent.Sort(libraryList(v.getString("list")), sort(v.getString("sort")))
     "podcast_view" -> LibraryEvent.PodcastView(if (v.getString("view") == "episodes") PodcastView.EPISODES else PodcastView.SHOWS)
-    "saved_filter" -> LibraryEvent.SavedFilter(v.getString("text"))
     "search" -> LibraryEvent.Search(v.getString("text"))
     "search_message" -> LibraryEvent.SearchMessage(v.getBoolean("shown"))
     "closed" -> LibraryEvent.Closed
@@ -276,7 +275,7 @@ private fun obj(v: LibraryListsView): JSONObject = JSONObject().apply {
     put("public_rows", JSONArray(v.publicRows.map(::obj)))
     put("tracks", JSONArray(v.tracks.map(::obj))); put("artists", JSONArray(v.artists.map(::obj)))
     put("sections", JSONArray(v.sections.map { rows -> JSONArray(rows.map { JSONObject().put("letter", it.letter).put("ids", JSONArray(it.ids)) }) }))
-    put("missing", JSONArray(v.missing)); put("search", JSONArray(v.search.map(::obj))); put("search_missing", JSONArray(v.searchMissing))
+    put("search", JSONArray(v.search.map(::obj)))
     put("needs_facts", v.needsFacts); put("missing_feed_guids", JSONArray(v.missingFeedGuids))
 }
 /** Gives the compact form of the ADR 0151 lists that `library-podcast-cases.json` compares. */
@@ -301,7 +300,6 @@ private fun runNameCases(file: File) {
         LibraryModel().use { model ->
             val library = c.getJSONObject("library").toString().toByteArray()
             model.update(LibraryEvent.Load(library, null))
-            model.update(LibraryEvent.SavedFilter(c.getString("saved_filter")))
             for (query in c.getJSONArray("queries").objects()) {
                 val field = when (query.getString("field")) {
                     "artist" -> LibraryNameField.ARTIST

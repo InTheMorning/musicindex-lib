@@ -1,10 +1,9 @@
-//! The saved catalog filter (musicindex ADR 0128 R-QUERY-24 to R-QUERY-27).
+//! The saved catalog filter (musicindex ADR 0128 R-QUERY-24 to R-QUERY-26).
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::host::{host_keeps_row, host_matches};
-use crate::kind::{ReleaseKind, index_kind_pairs};
-use crate::library_match::{FoldedItem, LibraryItem, TextTerm};
+use crate::host::host_matches;
+use crate::kind::index_kind_pairs;
 use crate::plan::{INDEX_EXCLUSION_MAX, IndexEntity, IndexFilters, token_list};
 use crate::query::{
     FieldValue, FieldValueError, FieldValueState, KindValue, QueryFieldName, SearchQuery, TermKind,
@@ -15,7 +14,6 @@ use crate::request::index_filter_pairs;
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct SavedFilter {
     filters: Box<IndexFilters>,
-    text_terms: Vec<TextTerm>,
 }
 
 /// A cause that prevents a saved filter
@@ -177,7 +175,6 @@ impl SavedFilter {
         if errors.is_empty() {
             Ok(Self {
                 filters: Box::new(IndexFilters::from_query(&query).unwrap_or_default()),
-                text_terms: query.terms().iter().filter_map(TextTerm::of).collect(),
             })
         } else {
             errors.sort_by_key(|(position, _)| *position);
@@ -211,70 +208,6 @@ impl SavedFilter {
                 value: value.clone(),
             })
             .collect()
-    }
-
-    /// Gives the fields that a Library row cannot apply
-    #[must_use]
-    pub fn library_missing(&self) -> Vec<String> {
-        let mut missing = Vec::new();
-        if self.filters.role.is_some() {
-            missing.push("role:".into());
-        }
-        if !self.filters.not_role.is_empty() {
-            missing.push("-role:".into());
-        }
-        missing
-    }
-
-    /// Gives if the saved filter keeps a Library row
-    #[must_use]
-    pub fn keeps_library_row(&self, row: &LibraryItem) -> bool {
-        let filters = &self.filters;
-        let folded = FoldedItem::new(row);
-        if !self.text_terms.iter().all(|term| term.keeps(&folded)) {
-            return false;
-        }
-        // musicindex ADR 0062 R-QUERY-16 item 3, ADR 0128 R-QUERY-27 item 4.
-        let host = row.feed_host.as_deref();
-        let host_terms = filters
-            .host
-            .iter()
-            .map(|value| (value, false))
-            .chain(filters.not_host.iter().map(|value| (value, true)));
-        for (value, excluded) in host_terms {
-            if !host_keeps_row(value, excluded, host) {
-                return false;
-            }
-        }
-        if !filters.kinds.is_empty()
-            && !row.kind.is_some_and(|kind| {
-                filters
-                    .kinds
-                    .iter()
-                    .any(|value| ReleaseKind::from_query_kind(*value) == Some(kind))
-            })
-        {
-            return false;
-        }
-        let day = row
-            .release_date
-            .and_then(|secs| chrono::DateTime::from_timestamp(secs, 0))
-            .map(|date| date.date_naive());
-        if filters
-            .after
-            .is_some_and(|after| day.is_none_or(|day| day < after))
-            || filters
-                .before
-                .is_some_and(|before| day.is_none_or(|day| day > before))
-        {
-            return false;
-        }
-        !(filters
-            .min_duration
-            .is_some_and(|min| row.duration_secs.is_none_or(|secs| secs < min))
-            || filters
-                .max_duration
-                .is_some_and(|max| row.duration_secs.is_none_or(|secs| secs > max)))
     }
 }
 

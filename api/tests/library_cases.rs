@@ -97,7 +97,6 @@ fn event(value: &Value) -> LibraryEvent {
         "podcast_view" => LibraryEvent::PodcastView {
             view: serde_json::from_value(value["view"].clone()).unwrap(),
         },
-        "saved_filter" => LibraryEvent::SavedFilter { text: text("text") },
         "search" => LibraryEvent::Search { text: text("text") },
         "search_message" => LibraryEvent::SearchMessage {
             shown: value["shown"].as_bool().unwrap(),
@@ -121,9 +120,6 @@ fn library_name_cases() {
         model.update(LibraryEvent::Load {
             library: Some(serde_json::to_vec(&case["library"]).unwrap()),
             follows: None,
-        });
-        model.update(LibraryEvent::SavedFilter {
-            text: case["saved_filter"].as_str().unwrap().into(),
         });
         for query in case["queries"].as_array().unwrap() {
             let field: LibraryNameField = serde_json::from_value(query["field"].clone()).unwrap();

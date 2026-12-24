@@ -24,25 +24,17 @@ pub struct LibraryItem {
     pub artist: String,
     /// The release title of a track. It is empty for a release.
     pub release_title: String,
-    /// The host of the feed URL, when known.
-    pub feed_host: Option<String>,
-    /// The release kind, when known.
-    pub kind: Option<crate::kind::ReleaseKind>,
-    /// The release date in Unix seconds, when known.
-    pub release_date: Option<i64>,
-    /// The track duration in seconds, when known.
-    pub duration_secs: Option<u32>,
 }
 
 /// The fields of one row in the fold of [`fold_match_text`].
-pub(crate) struct FoldedItem {
+struct FoldedItem {
     title: String,
     artist: String,
     release_title: String,
 }
 
 impl FoldedItem {
-    pub(crate) fn new(item: &LibraryItem) -> Self {
+    fn new(item: &LibraryItem) -> Self {
         Self {
             title: fold_match_text(&item.title),
             artist: fold_match_text(&item.artist),
@@ -86,7 +78,7 @@ enum TermPart {
 
 /// One term that the match applies: the fields, the folded text and the `-`.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) struct TextTerm {
+struct TextTerm {
     part: TermPart,
     needle: String,
     excluded: bool,
@@ -96,7 +88,7 @@ impl TextTerm {
     /// The text term of a query term. A word or a phrase with no alphanumeric
     /// character, a field that is not correct and each field other than
     /// `title:`, `artist:` and `release:` give `None`.
-    pub(crate) fn of(term: &QueryTerm) -> Option<Self> {
+    fn of(term: &QueryTerm) -> Option<Self> {
         let (part, text) = match &term.kind {
             TermKind::Word(text) | TermKind::Phrase(text) => (TermPart::Any, text),
             TermKind::Field(field) => {
@@ -123,7 +115,7 @@ impl TextTerm {
         })
     }
 
-    pub(crate) fn keeps(&self, item: &FoldedItem) -> bool {
+    fn keeps(&self, item: &FoldedItem) -> bool {
         item.contains(self.part, &self.needle) != self.excluded
     }
 }
@@ -259,7 +251,6 @@ mod tests {
             title: title.to_owned(),
             artist: artist.to_owned(),
             release_title: release_title.to_owned(),
-            ..LibraryItem::default()
         }
     }
 

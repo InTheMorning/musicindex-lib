@@ -7,14 +7,11 @@ use super::{
 use crate::{MediumGroup, NAME_ROW_LIMIT, SearchSort};
 use musicindex_language::Language;
 use musicindex_search::{
-    kind::ReleaseKind,
     library_match::{LibraryItem, library_match},
     name_order::{order_key, sort_key},
     query::SearchQuery,
-    saved_filter::SavedFilter,
 };
 use serde::{Deserialize, Serialize};
-use serde_json::Number;
 use std::collections::HashSet;
 use unicode_normalization::UnicodeNormalization;
 
@@ -229,9 +226,9 @@ pub struct LibraryListsView {
     pub podcasts: LibraryPodcastsView,
     /// The sort of Artists, Releases, Tracks and Playlists, in that sequence.
     pub sorts: [ListSort; 4],
-    /// The filtered music releases in the current sort (musicindex ADR 0151 R-LIBPOD-2 item 1).
+    /// The saved music releases in the current sort (musicindex ADR 0151 R-LIBPOD-2 item 1).
     pub releases: Vec<LibraryRelease>,
-    /// The filtered music tracks, without private show tracks.
+    /// The saved music tracks, without private show tracks.
     pub tracks: Vec<LibraryTrack>,
     /// The artists from the music records of the Library (musicindex ADR 0151 R-LIBPOD-2 item 2).
     pub artists: Vec<LibraryArtistRow>,
@@ -239,46 +236,15 @@ pub struct LibraryListsView {
     pub public_rows: Vec<super::LibraryFollowRow>,
     /// The sections of Artists, Releases and Tracks, in that sequence.
     pub sections: [Vec<LibrarySection>; 3],
-    /// The saved filter fields that the Library cannot apply.
-    pub missing: Vec<String>,
     /// The search rows that show, with a limit of five.
     pub search: Vec<LibrarySearchRow>,
-    /// The saved filter fields that search cannot apply.
-    pub search_missing: Vec<String>,
     /// If publisher facts are needed.
     pub needs_facts: bool,
     /// The public feeds without artist inputs, in Library sequence.
     pub missing_feed_guids: Vec<String>,
 }
 
-fn host(source: Option<&serde_json::Value>) -> Option<String> {
-    let feed = source?.get("privateFeed")?;
-    let url = feed.get("_0").unwrap_or(feed).get("url")?.as_str()?;
-    url::Url::parse(url).ok()?.host_str().map(str::to_owned)
-}
-fn kind(value: Option<&str>) -> Option<ReleaseKind> {
-    match value {
-        Some("album") => Some(ReleaseKind::Album),
-        Some("ep") => Some(ReleaseKind::Ep),
-        Some("single") => Some(ReleaseKind::Single),
-        _ => None,
-    }
-}
-/// A stored date or a view date, as a Unix time
-trait UnixDate {
-    fn unix_date(&self) -> i64;
-}
-impl UnixDate for i64 {
-    fn unix_date(&self) -> i64 {
-        *self
-    }
-}
-impl UnixDate for Number {
-    fn unix_date(&self) -> i64 {
-        super::unix_date(self)
-    }
-}
-fn track_item<D: UnixDate>(
+fn track_item<D>(
     track: &LibraryTrack<D>,
     id: String,
     release: Option<&LibraryRelease<D>>,
@@ -288,38 +254,16 @@ fn track_item<D: UnixDate>(
         title: track.title.clone(),
         artist: track.artist.clone(),
         release_title: release.map_or_else(|| track.release_title.clone(), |r| r.title.clone()),
-        feed_host: host(track.source.as_ref())
-            .or_else(|| host(release.and_then(|r| r.source.as_ref()))),
-        kind: kind(
-            track
-                .release_kind
-                .as_deref()
-                .or_else(|| release.and_then(|r| r.release_kind.as_deref())),
-        ),
-        release_date: track
-            .release_date
-            .as_ref()
-            .or_else(|| release.and_then(|r| r.release_date.as_ref()))
-            .map(UnixDate::unix_date),
-        duration_secs: track
-            .duration_seconds
-            .map(|d| u32::try_from(d).unwrap_or(if d < 0 { 0 } else { u32::MAX })),
     }
 }
-fn items<D: UnixDate>(
-    releases: &[LibraryRelease<D>],
-    single_tracks: &[LibraryTrack<D>],
-) -> Vec<LibraryItem> {
+fn items<D>(releases: &[LibraryRelease<D>], single_tracks: &[LibraryTrack<D>]) -> Vec<LibraryItem> {
     let mut items = Vec::new();
     for release in releases {
         items.push(LibraryItem {
             id: format!("release:{}", release.feed_guid),
             title: release.title.clone(),
             artist: release.artist.clone(),
-            feed_host: host(release.source.as_ref()),
-            kind: kind(release.release_kind.as_deref()),
-            release_date: release.release_date.as_ref().map(UnixDate::unix_date),
-            ..LibraryItem::default()
+            release_title: String::new(),
         });
         items.extend(release.tracks.iter().map(|track| {
             track_item(
@@ -407,20 +351,12 @@ fn saved_episodes(all_tracks: &[LibraryTrack]) -> Vec<&LibraryTrack> {
 pub(super) fn newest_first(episodes: Vec<LibraryTrack>) -> Vec<LibraryTrack> {
     ListSort::Newest.sorted(episodes, |t| &t.title, |t| t.pub_date)
 }
-/// Gives a row for each show that the saved filter keeps and for each show with a kept episode.
-fn show_rows(
-    view: &LibraryView,
-    episodes: &[&LibraryTrack],
-    kept: &HashSet<&str>,
-) -> Vec<LibraryShowRow> {
+/// Gives a row for each saved show and each show with a saved episode
+fn show_rows(view: &LibraryView, episodes: &[&LibraryTrack]) -> Vec<LibraryShowRow> {
     let mut feeds = HashSet::new();
     let mut rows: Vec<LibraryShowRow> = view
         .releases
         .iter()
-        .filter(|r| {
-            kept.contains(format!("release:{}", r.feed_guid).as_str())
-                || episodes.iter().any(|t| t.feed_guid == r.feed_guid)
-        })
         .filter(|r| r.group == MediumGroup::Podcast && feeds.insert(&r.feed_guid))
         .map(|r| LibraryShowRow {
             feed_guid: r.feed_guid.clone(),
@@ -450,46 +386,20 @@ fn show_rows(
     }
     ListSort::AToZ.sorted(rows, |r| &r.title, |_| None)
 }
-/// The track GUIDs of the episodes that the saved filter keeps (musicindex ADR 0128 R-QUERY-27 item 1).
-fn kept_episodes<'a, D: UnixDate>(
-    filter: &SavedFilter,
-    releases: &'a [LibraryRelease<D>],
-    single_tracks: &'a [LibraryTrack<D>],
-) -> HashSet<&'a str> {
-    releases
-        .iter()
-        .flat_map(|release| {
-            release
-                .tracks
-                .iter()
-                .map(move |track| (track, Some(release)))
-        })
-        .chain(single_tracks.iter().map(|track| (track, None)))
-        .filter(|(track, _)| track.group == MediumGroup::Podcast)
-        .filter(|(track, release)| {
-            filter.keeps_library_row(&track_item(track, String::new(), *release))
-        })
-        .map(|(track, _)| track.track_guid.as_str())
-        .collect()
-}
-/// Gives the saved episodes of one show for its Library page, with the newest publish date first (musicindex
-/// ADR 0151 R-LIBPOD-4 item 3)
-pub(super) fn show_episodes(
-    contents: &LibraryContents,
-    filter: &SavedFilter,
-    feed_guid: &str,
-) -> Vec<LibraryTrack> {
-    let kept = kept_episodes(filter, &contents.releases, &contents.single_tracks);
+/// Gives the saved episodes of one show, with the newest publish date first
+///
+/// musicindex ADR 0151 R-LIBPOD-4 item 3.
+pub(super) fn show_episodes(contents: &LibraryContents, feed_guid: &str) -> Vec<LibraryTrack> {
     newest_first(
         saved_episodes(&contents.all_tracks())
             .into_iter()
-            .filter(|t| t.feed_guid == feed_guid && kept.contains(t.track_guid.as_str()))
+            .filter(|t| t.feed_guid == feed_guid)
             .cloned()
             .collect(),
     )
 }
 impl LibraryModel {
-    /// Gives Library names that start with the prefix and pass the saved filter
+    /// Gives Library names that start with the prefix
     ///
     /// An empty prefix key gives no rows. Names with the same key give one row.
     ///
@@ -509,10 +419,8 @@ impl LibraryModel {
             return Vec::new();
         }
 
-        let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
         let mut names: Vec<_> = items(&self.contents.releases, &self.contents.single_tracks)
             .into_iter()
-            .filter(|item| filter.keeps_library_row(item))
             .filter_map(|item| {
                 let name = match field {
                     LibraryNameField::Artist => item.artist,
@@ -539,16 +447,9 @@ impl LibraryModel {
             .collect()
     }
 
-    fn podcasts(
-        &self,
-        view: &LibraryView,
-        filter: &SavedFilter,
-        kept: &HashSet<&str>,
-    ) -> LibraryPodcastsView {
-        let kept_episodes = kept_episodes(filter, &view.releases, &view.single_tracks);
-        let mut episodes = saved_episodes(&view.all_tracks);
-        episodes.retain(|t| kept_episodes.contains(t.track_guid.as_str()));
-        let shows = show_rows(view, &episodes, kept);
+    fn podcasts(&self, view: &LibraryView) -> LibraryPodcastsView {
+        let episodes = saved_episodes(&view.all_tracks);
+        let shows = show_rows(view, &episodes);
         let episodes = newest_first(episodes.into_iter().cloned().collect());
         LibraryPodcastsView {
             views: PodcastView::ALL.to_vec(),
@@ -560,18 +461,11 @@ impl LibraryModel {
         }
     }
     pub(super) fn lists(&self, view: &LibraryView, language: Language) -> LibraryListsView {
-        let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
         let items = items(&view.releases, &view.single_tracks);
-        let kept: HashSet<_> = items
-            .iter()
-            .filter(|item| filter.keeps_library_row(item))
-            .map(|item| item.id.as_str())
-            .collect();
         let releases = self.sorts[1].sorted(
             view.releases
                 .iter()
                 .filter(|r| r.group == MediumGroup::Music)
-                .filter(|r| kept.contains(format!("release:{}", r.feed_guid).as_str()))
                 .cloned()
                 .collect(),
             |r| &r.title,
@@ -581,19 +475,10 @@ impl LibraryModel {
         let tracks = view
             .releases
             .iter()
-            .flat_map(|r| {
-                r.tracks
-                    .iter()
-                    .map(|t| (format!("releaseTrack:{}:{}", r.feed_guid, t.track_guid), t))
-            })
-            .chain(
-                view.single_tracks
-                    .iter()
-                    .map(|t| (format!("track:{}", t.track_guid), t)),
-            )
-            .filter(|(_, t)| t.group == MediumGroup::Music)
-            .filter(|(id, t)| kept.contains(id.as_str()) && seen.insert(&t.track_guid))
-            .map(|(_, t)| t)
+            .flat_map(|r| &r.tracks)
+            .chain(&view.single_tracks)
+            .filter(|t| t.group == MediumGroup::Music)
+            .filter(|t| seen.insert(&t.track_guid))
             .filter(|t| !t.is_private() || matches!(t.medium.as_deref(), Some("music" | "musicL")))
             .cloned()
             .collect();
@@ -602,7 +487,6 @@ impl LibraryModel {
             super::artists::rows(view, self.sorts[0], self.remote.facts.as_ref());
         let matched: HashSet<_> = library_match(&SearchQuery::parse(&self.search_text), &items)
             .into_iter()
-            .filter(|id| kept.contains(id))
             .collect();
         let mut search = search_rows(view, &matched);
         if let Some(ids) = &self.message_ids {
@@ -640,16 +524,14 @@ impl LibraryModel {
                 day_start,
                 language,
             ),
-            podcasts: self.podcasts(view, &filter, &kept),
+            podcasts: self.podcasts(view),
             sorts: self.sorts,
             releases,
             tracks,
             artists,
             public_rows,
             sections,
-            missing: filter.library_missing(),
             search,
-            search_missing: filter.library_missing(),
             needs_facts,
             missing_feed_guids,
         }

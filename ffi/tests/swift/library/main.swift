@@ -231,7 +231,6 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
     case "unfollow": return .unfollow(kind: kind(text(v, "kind")), key: text(v, "key"))
     case "sort": return .sort(list: list(text(v, "list")), sort: sort(text(v, "sort")))
     case "podcast_view": return .podcastView(view: text(v, "view") == "episodes" ? .episodes : .shows)
-    case "saved_filter": return .savedFilter(text: text(v, "text"))
     case "search": return .search(text: text(v, "text"))
     case "search_message": return .searchMessage(shown: v["shown"] as! Bool)
     case "closed": return .closed
@@ -281,7 +280,7 @@ func object(_ r: LibrarySearchRow) -> Object {
 func object(_ v: LibraryListsView) -> Object {
     ["sorts": v.sorts.map(sortText), "releases": v.releases.map(object), "tracks": v.tracks.map(object),
      "artists": v.artists.map(object), "public_rows": v.publicRows.map(object), "sections": v.sections.map { $0.map { ["letter": $0.letter, "ids": $0.ids] as Object } },
-     "missing": v.missing, "search": v.search.map(object), "search_missing": v.searchMissing,
+     "search": v.search.map(object),
      "needs_facts": v.needsFacts, "missing_feed_guids": v.missingFeedGuids]
 }
 func segmentText(_ s: LibrarySegment) -> String {
@@ -306,7 +305,6 @@ func runNameCases(_ path: URL) throws {
         let model = LibraryModel()
         let library = try JSONSerialization.data(withJSONObject: c["library"]!)
         _ = try model.update(event: .load(library: library, follows: nil))
-        _ = try model.update(event: .savedFilter(text: text(c, "saved_filter")))
         for query in c["queries"] as! [Object] {
             let field: LibraryNameField
             switch text(query, "field") {
