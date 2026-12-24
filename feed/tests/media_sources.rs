@@ -1,9 +1,10 @@
 //! Runs the media source cases of musicindex ADR 0150.
 
 use musicindex_feed::{
-    AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, NO_AUDIO_SECONDS,
-    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, alternate_sources,
-    filter_candidates, media_candidates, read_values,
+    AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, MediaKind,
+    NO_AUDIO_SECONDS, PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial,
+    alternate_sources, filter_candidates, media_candidates, media_versions, read_values,
+    selected_candidates,
 };
 use serde_json::{Value, json};
 
@@ -39,6 +40,11 @@ fn item(value: &Value) -> ItemMedia {
                 mime_type: optional_text(alternate, "mime_type"),
                 sources: strings(&alternate["sources"]),
                 rel: optional_text(alternate, "rel"),
+                title: optional_text(alternate, "title"),
+                bitrate: alternate["bitrate"].as_i64(),
+                height: alternate["height"].as_i64(),
+                lang: optional_text(alternate, "lang"),
+                codecs: optional_text(alternate, "codecs"),
                 default: alternate["default"].as_bool().unwrap(),
             })
             .collect(),
@@ -55,6 +61,12 @@ fn candidate(value: &Value) -> MediaCandidate {
         },
         mime_type: optional_text(value, "mime_type"),
         sources: strings(&value["sources"]),
+        title: optional_text(value, "title"),
+        bitrate: value["bitrate"].as_i64(),
+        height: value["height"].as_i64(),
+        lang: optional_text(value, "lang"),
+        codecs: optional_text(value, "codecs"),
+        rel: optional_text(value, "rel"),
     }
 }
 
@@ -103,10 +115,12 @@ fn action_json(action: SourceAction) -> Value {
             url,
             mime_type,
             no_audio_seconds,
+            media_kind,
         } => {
             assert_eq!(no_audio_seconds, NO_AUDIO_SECONDS);
             json!({"kind": "try", "candidate": candidate, "source": source, "url": url,
-                   "mime_type": mime_type, "no_audio_seconds": no_audio_seconds})
+                   "mime_type": mime_type, "no_audio_seconds": no_audio_seconds,
+                   "media_kind": if media_kind == MediaKind::Video { "video" } else { "audio" }})
         }
         SourceAction::LoadError { last } => {
             json!({"kind": "load_error", "last": last.as_ref().map(failure_json)})
@@ -144,6 +158,22 @@ fn media_source_cases() {
             "{label}"
         );
     }
+    for case in list(&file["versions"]) {
+        let item = item(&case["item"]);
+        let playable = PlayableTypes::Only(strings(&case["playable_types"]));
+        assert_eq!(
+            media_candidates(&item, &playable),
+            candidates(&case["candidates"]),
+            "{}",
+            label(case)
+        );
+        assert_eq!(
+            media_versions(&item, &playable),
+            candidates(&case["expected"]),
+            "{}",
+            label(case)
+        );
+    }
     let filter_cases = list(&file["filters"]);
     assert_ne!(filter_cases.len(), 0);
     for case in filter_cases {
@@ -162,7 +192,12 @@ fn media_source_cases() {
     }
     for case in trial_cases {
         let label = label(case);
-        let mut trial = SourceTrial::new(candidates(&case["candidates"]));
+        let candidates = candidates(&case["candidates"]);
+        let candidates = case.get("selected").map_or_else(
+            || candidates.clone(),
+            |selected| selected_candidates(&candidates, &candidate(selected)),
+        );
+        let mut trial = SourceTrial::new(candidates);
         for (index, step) in list(&case["steps"]).iter().enumerate() {
             assert_eq!(
                 action_json(trial.step(input(&step["input"]))),

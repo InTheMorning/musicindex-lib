@@ -420,6 +420,29 @@ fn reverse_cases() {
 fn optional_text(value: &Value, key: &str) -> Option<String> {
     value[key].as_str().map(str::to_owned)
 }
+fn feed_page_item(i: &Value) -> FeedPageItem {
+    FeedPageItem {
+        is_explicit: false,
+        group: MediumGroup::Music,
+        feed_guid: i["feed_guid"].as_str().expect("feed_guid").into(),
+        track_guid: i["track_guid"].as_str().expect("track_guid").into(),
+        title: i["title"].as_str().expect("title").into(),
+        artist: optional_text(i, "artist"),
+        image_url: optional_text(i, "image_url"),
+        audio_url: i["audio_url"].as_str().expect("audio_url").into(),
+        candidates: serde_json::from_value(i["candidates"].clone()).unwrap_or_else(|_| {
+            i["audio_url"]
+                .as_str()
+                .and_then(musicindex_feed::MediaCandidate::from_url)
+                .into_iter()
+                .collect()
+        }),
+        versions: Vec::new(),
+        duration_secs: i["duration_secs"].as_i64(),
+        pub_date: i["pub_date"].as_i64(),
+    }
+}
+
 #[test]
 fn library_track_cases() {
     for case in document("library-track")["cases"]
@@ -431,25 +454,7 @@ fn library_track_cases() {
         }
         let i = &case["item"];
         let r = &case["release"];
-        let item = FeedPageItem {
-            is_explicit: false,
-            group: MediumGroup::Music,
-            feed_guid: i["feed_guid"].as_str().expect("feed_guid").into(),
-            track_guid: i["track_guid"].as_str().expect("track_guid").into(),
-            title: i["title"].as_str().expect("title").into(),
-            artist: optional_text(i, "artist"),
-            image_url: optional_text(i, "image_url"),
-            audio_url: i["audio_url"].as_str().expect("audio_url").into(),
-            candidates: serde_json::from_value(i["candidates"].clone()).unwrap_or_else(|_| {
-                i["audio_url"]
-                    .as_str()
-                    .and_then(musicindex_feed::MediaCandidate::from_url)
-                    .into_iter()
-                    .collect()
-            }),
-            duration_secs: i["duration_secs"].as_i64(),
-            pub_date: i["pub_date"].as_i64(),
-        };
+        let item = feed_page_item(i);
         let release = FeedPageRelease {
             is_explicit: false,
             feed_guid: r["feed_guid"].as_str().expect("feed_guid").into(),
@@ -762,26 +767,7 @@ fn page_header_cases() {
                                 .as_array()
                                 .unwrap()
                                 .iter()
-                                .map(|i| FeedPageItem {
-                                    is_explicit: false,
-                                    group: MediumGroup::Music,
-                                    feed_guid: i["feed_guid"].as_str().unwrap().into(),
-                                    track_guid: i["track_guid"].as_str().unwrap().into(),
-                                    title: i["title"].as_str().unwrap().into(),
-                                    artist: optional_text(i, "artist"),
-                                    image_url: optional_text(i, "image_url"),
-                                    audio_url: i["audio_url"].as_str().unwrap().into(),
-                                    candidates: serde_json::from_value(i["candidates"].clone())
-                                        .unwrap_or_else(|_| {
-                                            i["audio_url"]
-                                                .as_str()
-                                                .and_then(musicindex_feed::MediaCandidate::from_url)
-                                                .into_iter()
-                                                .collect()
-                                        }),
-                                    duration_secs: i["duration_secs"].as_i64(),
-                                    pub_date: i["pub_date"].as_i64(),
-                                })
+                                .map(feed_page_item)
                                 .collect(),
                         })
                         .collect();
@@ -825,6 +811,7 @@ fn page_queue_json(c: &Value) -> Value {
                 image_url: None,
                 audio_url: "https://example.org/audio.mp3".into(),
                 candidates: Vec::new(),
+                versions: Vec::new(),
                 duration_secs: None,
                 pub_date: None,
             }),

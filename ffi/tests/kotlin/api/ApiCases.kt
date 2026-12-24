@@ -38,7 +38,13 @@ private fun readCandidates(value: JSONObject, url: String): List<MediaCandidate>
         }
         val sources = candidate.getJSONArray("sources")
         MediaCandidate(kind, if (candidate.isNull("mimeType")) null else candidate.getString("mimeType"),
-            (0 until sources.length()).map { sources.getString(it) })
+            (0 until sources.length()).map { sources.getString(it) },
+            candidate.optString("title").takeUnless { candidate.isNull("title") },
+            if (candidate.isNull("bitrate")) null else candidate.getLong("bitrate"),
+            if (candidate.isNull("height")) null else candidate.getLong("height"),
+            candidate.optString("lang").takeUnless { candidate.isNull("lang") },
+            candidate.optString("codecs").takeUnless { candidate.isNull("codecs") },
+            candidate.optString("rel").takeUnless { candidate.isNull("rel") })
     }
 }
 
@@ -891,7 +897,7 @@ private fun runLibraryTracks(path: String) {
             artist = if (i.isNull("artist")) null else i.text("artist"),
             imageUrl = if (i.isNull("image_url")) null else i.text("image_url"),
             audioUrl = i.text("audio_url"),
-            candidates = readCandidates(i, i.text("audio_url")),
+            candidates = readCandidates(i, i.text("audio_url")), versions = emptyList(),
             durationSecs = if (i.isNull("duration_secs")) null else i.getLong("duration_secs")
         )
         val release = FeedPageRelease(
@@ -1271,7 +1277,7 @@ private fun headerItem(i: JSONObject) = FeedPageItem(
     MediumGroup.MUSIC,
     i.text("feed_guid"), i.text("track_guid"), i.text("title"),
     if (i.isNull("artist")) null else i.text("artist"),
-    if (i.isNull("image_url")) null else i.text("image_url"), i.text("audio_url"), readCandidates(i, i.text("audio_url")),
+    if (i.isNull("image_url")) null else i.text("image_url"), i.text("audio_url"), readCandidates(i, i.text("audio_url")), emptyList(),
     if (i.isNull("duration_secs")) null else i.getLong("duration_secs"),
 )
 private fun lineJSON(line: PageMetadataLine): JSONObject = obj(
@@ -1321,7 +1327,7 @@ private fun runPageHeader(path: String) {
                         val item = if (row.isNull("track_guid")) null else {
                             val guid = row.getString("track_guid")
                             FeedPageItem(false, MediumGroup.MUSIC, "feed", guid, guid, null, null,
-                                "https://example.org/audio.mp3", emptyList(), null)
+                                "https://example.org/audio.mp3", emptyList(), emptyList(), null)
                         }
                         FeedPageRow(false, row.getLong("id").toULong(), "", false, null, false, null,
                             null, false, item, if (row.isNull("queue_index")) null else row.getLong("queue_index").toULong())
@@ -1488,7 +1494,7 @@ private fun runInfoMenu(file: File) {
                 "song" -> {
                     val queue = event.optJSONObject("queue")?.let {
                         QueueItem(false, group(it.text("group")), "id", it.text("feed_guid"), it.text("track_guid"),
-                            it.text("title"), null, null, "", emptyList(), null)
+                            it.text("title"), null, null, "", emptyList(), emptyList(), null)
                     }
                     val payload = event.optJSONObject("payload")?.let(::relayPayload)
                     trackSongSelect(queue, event.text("title"), payload)?.let {

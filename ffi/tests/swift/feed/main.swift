@@ -86,7 +86,9 @@ func readMedia(_ value: Object) -> ItemMedia {
     }
     let alternates = (value["alternates"] as! [Object]).map {
         MediaAlternateInput(mimeType: $0["mime_type"] as? String, sources: $0["sources"] as! [String],
-                            rel: $0["rel"] as? String, default: $0["default"] as! Bool)
+                            title: $0["title"] as? String, bitrate: ($0["bitrate"] as? NSNumber)?.int64Value,
+                            height: ($0["height"] as? NSNumber)?.int64Value, lang: $0["lang"] as? String,
+                            codecs: $0["codecs"] as? String, rel: $0["rel"] as? String, default: $0["default"] as! Bool)
     }
     return ItemMedia(enclosure: enclosure, alternates: alternates)
 }
@@ -100,7 +102,10 @@ func readCandidate(_ value: Object) -> MediaCandidate {
     default: preconditionFailure("Unknown media candidate type.")
     }
     return MediaCandidate(kind: kind, mimeType: value["mime_type"] as? String,
-                          sources: value["sources"] as! [String])
+                          sources: value["sources"] as! [String], title: value["title"] as? String,
+                          bitrate: (value["bitrate"] as? NSNumber)?.int64Value,
+                          height: (value["height"] as? NSNumber)?.int64Value, lang: value["lang"] as? String,
+                          codecs: value["codecs"] as? String, rel: value["rel"] as? String)
 }
 
 func writeCandidate(_ candidate: MediaCandidate) -> Object {
@@ -110,7 +115,14 @@ func writeCandidate(_ candidate: MediaCandidate) -> Object {
     case .enclosure: kind = "enclosure"
     case .alternate: kind = "alternate"
     }
-    return ["kind": kind, "mime_type": nullable(candidate.mimeType), "sources": candidate.sources]
+    var value: Object = ["kind": kind, "mime_type": nullable(candidate.mimeType), "sources": candidate.sources]
+    value["title"] = candidate.title
+    value["bitrate"] = candidate.bitrate
+    value["height"] = candidate.height
+    value["lang"] = candidate.lang
+    value["codecs"] = candidate.codecs
+    value["rel"] = candidate.rel
+    return value
 }
 
 func readFailure(_ value: Object) -> SourceFailure {
@@ -146,10 +158,10 @@ func writeFailure(_ failure: SourceFailure) -> Object {
 
 func writeAction(_ action: SourceAction) -> Object {
     switch action {
-    case .try(let candidate, let source, let url, let mimeType, let seconds):
+    case .try(let candidate, let source, let url, let mimeType, let seconds, let mediaKind):
         precondition(seconds == noAudioSeconds())
         return ["kind": "try", "candidate": candidate, "source": source, "url": url,
-                "mime_type": nullable(mimeType), "no_audio_seconds": seconds]
+                "mime_type": nullable(mimeType), "no_audio_seconds": seconds, "media_kind": mediaKind == .video ? "video" : "audio"]
     case .loadError(let last): return ["kind": "load_error", "last": nullable(last.map(writeFailure))]
     case .keep: return ["kind": "keep"]
     }
@@ -190,6 +202,14 @@ for c in candidateCases {
                                      playableTypes: c["playable_types"] as? [String])
     check(candidates.map(writeCandidate), c["expected"]!, label(c), differences: &differences)
 }
+for c in mediaFile["versions"] as! [Object] {
+    let item = readMedia(c["item"] as! Object)
+    let playableTypes = c["playable_types"] as! [String]
+    let candidates = mediaCandidates(item: item, playableTypes: playableTypes)
+    let versions = mediaVersions(item: item, playableTypes: playableTypes)
+    check(candidates.map(writeCandidate), c["candidates"]!, label(c), differences: &differences)
+    check(versions.map(writeCandidate), c["expected"]!, label(c), differences: &differences)
+}
 let filterCases = mediaFile["filters"] as! [Object]
 precondition(!filterCases.isEmpty)
 for c in filterCases {
@@ -199,7 +219,10 @@ for c in filterCases {
 }
 for c in trialCases {
     let name = label(c)
-    let trial = SourceTrial(candidates: (c["candidates"] as! [Object]).map(readCandidate))
+    let candidates = (c["candidates"] as! [Object]).map(readCandidate)
+    let trial = SourceTrial(candidates: (c["selected"] as? Object).map {
+        selectedCandidates(candidates: candidates, selected: readCandidate($0))
+    } ?? candidates)
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
         let action = trial.step(input: readInput(step["input"] as! Object))
         check(writeAction(action), step["expected"]!, "\(name) Step \(index + 1).", differences: &differences)

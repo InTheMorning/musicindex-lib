@@ -168,6 +168,7 @@ pub struct LibraryTrack {
     pub audio_url: String,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
     /// The `match` value.
     pub r#match: Option<String>,
     /// The `item_guid` value.
@@ -202,6 +203,7 @@ impl From<core::LibraryTrack<i64>> for LibraryTrack {
             duration_seconds: value.duration_seconds,
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             r#match: value.r#match,
             item_guid: value.item_guid,
             channel_value_blocks: value.channel_value_blocks.map(|value| value.to_string()),
@@ -234,6 +236,7 @@ impl TryFrom<LibraryTrack> for core::LibraryTrack<i64> {
             duration_seconds: value.duration_seconds,
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             r#match: value.r#match,
             item_guid: value.item_guid,
             channel_value_blocks: read_json(value.channel_value_blocks)?,

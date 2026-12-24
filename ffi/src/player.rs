@@ -26,6 +26,7 @@ pub struct QueueItem {
     pub audio_url: String,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
     /// The app uses this duration when present.
     pub duration_seconds: Option<f64>,
 }
@@ -43,6 +44,7 @@ impl From<QueueItem> for api::QueueItem {
             image_url: value.image_url,
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             duration_seconds: value.duration_seconds,
         }
     }
@@ -60,6 +62,7 @@ impl From<api::QueueItem> for QueueItem {
             image_url: value.image_url,
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             duration_seconds: value.duration_seconds,
         }
     }
@@ -1323,6 +1326,7 @@ pub fn source_name(
         scheduled_end: v.scheduled_end,
         stream_url: v.stream_url,
         candidates: v.candidates.into_iter().map(Into::into).collect(),
+        versions: v.versions.into_iter().map(Into::into).collect(),
         live_values: v
             .live_values
             .into_iter()
@@ -1619,4 +1623,122 @@ impl PlaybackLimits {
     pub fn view(&self) -> LimitsView {
         crate::lock(&self.model).view().into()
     }
+}
+
+/// The item that plays.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SelectionItem {
+    Track,
+    LiveItem,
+    TypedStation,
+}
+
+impl From<SelectionItem> for api::SelectionItem {
+    fn from(item: SelectionItem) -> Self {
+        match item {
+            SelectionItem::Track => Self::Track,
+            SelectionItem::LiveItem => Self::LiveItem,
+            SelectionItem::TypedStation => Self::TypedStation,
+        }
+    }
+}
+
+/// The group of a source entry.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SourceGroup {
+    Format,
+    Version,
+}
+
+impl From<SourceGroup> for api::SourceGroup {
+    fn from(group: SourceGroup) -> Self {
+        match group {
+            SourceGroup::Format => Self::Format,
+            SourceGroup::Version => Self::Version,
+        }
+    }
+}
+
+impl From<api::SourceGroup> for SourceGroup {
+    fn from(group: api::SourceGroup) -> Self {
+        match group {
+            api::SourceGroup::Format => Self::Format,
+            api::SourceGroup::Version => Self::Version,
+        }
+    }
+}
+
+/// A source entry in the player menu.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct SourceEntry {
+    pub group: SourceGroup,
+    pub kind: crate::feed::MediaKind,
+    pub label: String,
+    pub is_current: bool,
+    pub candidate: crate::feed::MediaCandidate,
+}
+
+/// The source menu and source line of the player.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct SourceSelection {
+    pub entries: Vec<SourceEntry>,
+    pub shows_control: bool,
+    pub current_label: Option<String>,
+    pub formats_title: String,
+    pub versions_title: String,
+}
+
+/// Gives the source menu for a track or a live item.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn source_selection(
+    item: SelectionItem,
+    candidates: Vec<crate::feed::MediaCandidate>,
+    versions: Vec<crate::feed::MediaCandidate>,
+    playable_types: Option<Vec<String>>,
+    current_url: Option<String>,
+    language: String,
+) -> SourceSelection {
+    let candidates: Vec<_> = candidates.into_iter().map(Into::into).collect();
+    let versions: Vec<_> = versions.into_iter().map(Into::into).collect();
+    let playable = playable_types.map_or(
+        musicindex_feed::PlayableTypes::Any,
+        musicindex_feed::PlayableTypes::Only,
+    );
+    let selection = api::source_selection(
+        item.into(),
+        &candidates,
+        &versions,
+        &playable,
+        current_url.as_deref(),
+        Language::from_tag(&language),
+    );
+    SourceSelection {
+        entries: selection
+            .entries
+            .into_iter()
+            .map(|entry| SourceEntry {
+                group: entry.group.into(),
+                kind: entry.kind.into(),
+                label: entry.label,
+                is_current: entry.is_current,
+                candidate: entry.candidate.into(),
+            })
+            .collect(),
+        shows_control: selection.shows_control,
+        current_label: selection.current_label,
+        formats_title: selection.formats_title,
+        versions_title: selection.versions_title,
+    }
+}
+
+/// Gives the start position for the selected source.
+#[uniffi::export]
+#[must_use]
+pub fn selection_start(item: SelectionItem, group: SourceGroup, position: f64) -> Option<f64> {
+    api::selection_start(item.into(), group.into(), position)
 }

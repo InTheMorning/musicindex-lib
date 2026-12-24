@@ -56,8 +56,8 @@
       "playable_types": null,
       "expected": [
         {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
-        {"kind": "alternate", "mime_type": "audio/ogg", "sources": ["https://media.example/mirror"]},
-        {"kind": "alternate", "mime_type": "audio/flac", "sources": ["https://media.example/alternate"]}
+        {"kind": "alternate", "mime_type": "audio/ogg", "sources": ["https://media.example/mirror"], "rel": " DeFaUlt "},
+        {"kind": "alternate", "mime_type": "audio/flac", "sources": ["https://media.example/alternate"], "rel": "  "}
       ]
     },
     {
@@ -170,7 +170,221 @@
       "expected": []
     }
   ],
+  "versions": [
+    {
+      "name": "Versions keep their order and unique web sources.",
+      "owner": "musicindex ADR 0165 R-SELECT-1",
+      "source": "media source task 001",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": "audio/mpeg"},
+        "alternates": [
+          {
+            "mime_type": "audio/mpeg",
+            "sources": ["https://media.example/main", "https://media.example/instrumental", "ipfs://music"],
+            "rel": "instrumental",
+            "default": true,
+            "title": "No vocals",
+            "bitrate": 320000,
+            "lang": "en",
+            "codecs": "mp4a.40.2"
+          },
+          {"mime_type": "video/mp4", "sources": ["https://media.example/video"], "rel": "default", "default": true},
+          {
+            "mime_type": "audio/mpeg",
+            "sources": ["https://media.example/instrumental", "https://media.example/commentary"],
+            "rel": "commentary",
+            "default": false
+          },
+          {"mime_type": "audio/flac", "sources": ["https://media.example/lossless"], "rel": "alternate", "default": false},
+          {"mime_type": "audio/mpeg", "sources": ["https://media.example/main"], "rel": "duplicate", "default": false}
+        ]
+      },
+      "playable_types": ["audio/mpeg", "video/mp4"],
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"], "rel": "default"},
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]}
+      ],
+      "expected": [
+        {
+          "kind": "alternate",
+          "mime_type": "audio/mpeg",
+          "sources": ["https://media.example/instrumental"],
+          "rel": "instrumental",
+          "title": "No vocals",
+          "bitrate": 320000,
+          "lang": "en",
+          "codecs": "mp4a.40.2"
+        },
+        {"kind": "alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/commentary"], "rel": "commentary"}
+      ]
+    }
+  ],
   "trials": [
+    {
+      "name": "The selected format plays first and each other format follows.",
+      "owner": "musicindex ADR 0165 R-SELECT-3",
+      "source": "media source task 001",
+      "candidates": [
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "default_alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"], "rel": "default"},
+        {"kind": "alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]}
+      ],
+      "selected": {"kind": "default_alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"], "rel": "default"},
+      "steps": [
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/video",
+            "mime_type": "video/mp4",
+            "no_audio_seconds": 15,
+            "media_kind": "video"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 2,
+            "source": 0,
+            "url": "https://media.example/mirror",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "load_error", "last": {"kind": "no_audio"}}}
+      ]
+    },
+    {
+      "name": "A selected entry with other facts does not occur two times.",
+      "owner": "musicindex ADR 0165 R-SELECT-3",
+      "source": "media source task 001",
+      "candidates": [
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "default_alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"], "rel": "default"},
+        {"kind": "alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]}
+      ],
+      "selected": {
+        "kind": "default_alternate",
+        "mime_type": "video/mp4",
+        "sources": ["https://media.example/video"],
+        "rel": "default",
+        "title": "Video",
+        "height": 720
+      },
+      "steps": [
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/video",
+            "mime_type": "video/mp4",
+            "no_audio_seconds": 15,
+            "media_kind": "video"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 2,
+            "source": 0,
+            "url": "https://media.example/mirror",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "load_error", "last": {"kind": "no_audio"}}}
+      ]
+    },
+    {
+      "name": "The selected version plays first and the formats follow.",
+      "owner": "musicindex ADR 0165 R-SELECT-3",
+      "source": "media source task 001",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"], "rel": "default"},
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]}
+      ],
+      "selected": {
+        "kind": "alternate",
+        "mime_type": "audio/mpeg",
+        "sources": ["https://media.example/instrumental"],
+        "rel": "instrumental",
+        "title": "No vocals",
+        "bitrate": 320000,
+        "lang": "en",
+        "codecs": "mp4a.40.2"
+      },
+      "steps": [
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/instrumental",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/video",
+            "mime_type": "video/mp4",
+            "no_audio_seconds": 15,
+            "media_kind": "video"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 2,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "load_error", "last": {"kind": "no_audio"}}}
+      ]
+    },
     {
       "name": "An HTTP 404 response gives the next source.",
       "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
@@ -180,9 +394,42 @@
         {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
       ],
       "steps": [
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 404}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 404}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "http", "status": 404}},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 1,
+            "url": "https://media.example/mirror",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "http", "status": 404}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/alternate",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        }
       ]
     },
     {
@@ -194,9 +441,42 @@
         {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
       ],
       "steps": [
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "transport"}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "transport"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "transport"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 1,
+            "url": "https://media.example/mirror",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "transport"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/alternate",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        }
       ]
     },
     {
@@ -208,9 +488,42 @@
         {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
       ],
       "steps": [
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "refused"}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "refused"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "refused"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 1,
+            "url": "https://media.example/mirror",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "refused"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/alternate",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        }
       ]
     },
     {
@@ -222,9 +535,42 @@
         {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
       ],
       "steps": [
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "undecodable"}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "undecodable"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "undecodable"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 1,
+            "url": "https://media.example/mirror",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "undecodable"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/alternate",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        }
       ]
     },
     {
@@ -236,21 +582,66 @@
         {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
       ],
       "steps": [
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 1,
+            "url": "https://media.example/mirror",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/alternate",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        }
       ]
     },
     {
       "name": "The last source fails. The trial gives a load error.",
       "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
       "source": "feed task 002",
-      "candidates": [
-        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]}
-      ],
+      "candidates": [{"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]}],
       "steps": [
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "load_error", "last": {"kind": "http", "status": 503}}},
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "http", "status": 503}},
+          "expected": {"kind": "load_error", "last": {"kind": "http", "status": 503}}
+        },
         {"input": {"kind": "start"}, "expected": {"kind": "keep"}},
         {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "keep"}},
         {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}}
@@ -277,7 +668,18 @@
       "steps": [
         {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "keep"}},
         {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}},
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
         {"input": {"kind": "start"}, "expected": {"kind": "keep"}},
         {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}},
         {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "keep"}},
@@ -294,8 +696,22 @@
         {"kind": "alternate", "mime_type": null, "sources": []}
       ],
       "steps": [
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
-        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "load_error", "last": {"kind": "http", "status": 503}}}
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {"kind": "failed", "failure": {"kind": "http", "status": 503}},
+          "expected": {"kind": "load_error", "last": {"kind": "http", "status": 503}}
+        }
       ]
     },
     {
@@ -307,9 +723,31 @@
         {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
       ],
       "steps": [
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
         {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}},
-        {"input": {"kind": "recovery_ended"}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}},
+        {
+          "input": {"kind": "recovery_ended"},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/alternate",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
         {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}},
         {"input": {"kind": "recovery_ended"}, "expected": {"kind": "load_error", "last": null}},
         {"input": {"kind": "recovery_ended"}, "expected": {"kind": "keep"}}
@@ -325,9 +763,31 @@
       ],
       "steps": [
         {"input": {"kind": "recovery_ended"}, "expected": {"kind": "keep"}},
-        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {
+          "input": {"kind": "start"},
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/main",
+            "mime_type": "audio/mpeg",
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
         {"input": {"kind": "recovery_ended"}, "expected": {"kind": "keep"}},
-        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+        {
+          "input": {"kind": "failed", "failure": {"kind": "no_audio"}},
+          "expected": {
+            "kind": "try",
+            "candidate": 1,
+            "source": 0,
+            "url": "https://media.example/alternate",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        }
       ]
     }
   ],

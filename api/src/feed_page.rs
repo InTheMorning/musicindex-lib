@@ -20,6 +20,7 @@
 //! assert_eq!(effects.len(), 1);
 //! ```
 
+use crate::boost::track_value::TrackMedia;
 use crate::generated::{
     FeedDetailPage, FeedResponse, PublisherResponse, TrackBatchPage, TrackBatchPair,
     TrackBatchRequest, TrackDetailPage, TrackResponse,
@@ -36,6 +37,7 @@ use crate::url::{feed_path, in_group, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
 use musicindex_feed::{
     AlternateInput, MediaCandidate, PlayableTypes, alternate_sources, media_candidates,
+    media_versions,
 };
 use musicindex_language::{Language, Message};
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
@@ -151,6 +153,8 @@ pub struct FeedPageItem {
     pub audio_url: String,
     /// The media candidates in trial sequence.
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    pub versions: Vec<MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
     /// The publish date of the item, in Unix seconds (musicindex ADR 0151 R-LIBPOD-5 item 2).
@@ -205,6 +209,8 @@ pub struct FeedPageLibraryTrack {
     pub audio_url: String,
     /// The media candidates in trial sequence.
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    pub versions: Vec<MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
     /// The publish date of the item, in Unix seconds.
@@ -226,6 +232,7 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
         image_url: item.image_url.clone().or_else(|| release.image_url.clone()),
         audio_url: item.audio_url.clone(),
         candidates: item.candidates.clone(),
+        versions: item.versions.clone(),
         duration_secs: item.duration_secs,
         pub_date: item.pub_date,
     }
@@ -1052,7 +1059,14 @@ impl OpenPage {
                     },
                 );
                 let item = track.and_then(|track| {
-                    let candidates = track_media_candidates(track);
+                    let TrackMedia {
+                        candidates,
+                        versions,
+                    } = track_media(
+                        track.enclosure_url.as_deref(),
+                        track.enclosure_type.as_deref(),
+                        track.source_enclosures.as_deref().unwrap_or_default(),
+                    );
                     let audio_url = candidates.first()?.sources.first()?.clone();
                     Some(FeedPageItem {
                         is_explicit: explicit,
@@ -1064,6 +1078,7 @@ impl OpenPage {
                         image_url: image_url.clone(),
                         audio_url,
                         candidates,
+                        versions,
                         duration_secs,
                         pub_date: track.pub_date,
                     })
@@ -1476,17 +1491,18 @@ impl FeedPage {
     }
 }
 
-/// Gives the media candidates of an index track (musicindex ADR 0150 R-SOURCEORDER-3)
+/// Gives the candidates and versions of an index track (musicindex ADR 0165 R-SELECT-2)
 ///
 /// Each source is a parsed URL text (musicindex ADR 0125 R-VIEW-4).
-fn track_media_candidates(track: &TrackResponse) -> Vec<MediaCandidate> {
+pub(crate) fn track_media(
+    url: Option<&str>,
+    mime_type: Option<&str>,
+    alternates: &[crate::generated::SourceItemEnclosureResponse],
+) -> TrackMedia {
     let media = index_item_media(
-        track.enclosure_url.as_deref(),
-        track.enclosure_type.as_deref(),
-        track
-            .source_enclosures
-            .as_deref()
-            .unwrap_or_default()
+        url,
+        mime_type,
+        alternates
             .iter()
             .filter(|alternate| !alternate.is_primary)
             .map(|alternate| {
@@ -1498,13 +1514,35 @@ fn track_media_candidates(track: &TrackResponse) -> Vec<MediaCandidate> {
                             alternate.url.as_deref(),
                             alternate.sources.iter().map(|source| source.uri.as_str()),
                         ),
+                        title: alternate.title.clone(),
+                        bitrate: alternate.bitrate,
+                        height: alternate.height,
+                        lang: alternate.lang.clone(),
+                        codecs: alternate.codecs.clone(),
                         rel: alternate.rel.clone(),
                         default: alternate.is_default == Some(true),
                     },
                 )
             }),
     );
-    media_candidates(&media, &PlayableTypes::Any)
+    let candidates = parse_track_sources(media_candidates(&media, &PlayableTypes::Any));
+    let mut seen: std::collections::HashSet<_> = candidates
+        .iter()
+        .flat_map(|candidate| candidate.sources.iter().cloned())
+        .collect();
+    let mut versions = parse_track_sources(media_versions(&media, &PlayableTypes::Any));
+    for version in &mut versions {
+        version.sources.retain(|source| seen.insert(source.clone()));
+    }
+    versions.retain(|version| !version.sources.is_empty());
+    TrackMedia {
+        candidates,
+        versions,
+    }
+}
+
+fn parse_track_sources(candidates: Vec<MediaCandidate>) -> Vec<MediaCandidate> {
+    candidates
         .into_iter()
         .filter_map(|mut candidate| {
             candidate.sources = candidate

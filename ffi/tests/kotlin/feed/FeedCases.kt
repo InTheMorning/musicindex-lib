@@ -63,13 +63,16 @@ private fun word(error: PrivateFeedException): String = when (error) {
 private fun JSONArray.strings() = (0 until length()).map { getString(it) }
 private fun JSONObject.optionalText(key: String) = if (isNull(key)) null else text(key)
 
+private fun JSONObject.optionalLong(key: String) = if (isNull(key)) null else getLong(key)
+
 private fun readMedia(value: JSONObject): ItemMedia {
     val enclosure = value.optJSONObject("enclosure")?.let {
         MediaEnclosureInput(it.text("url"), it.optionalText("mime_type"))
     }
     val alternates = value.getJSONArray("alternates").objects().map {
         MediaAlternateInput(it.optionalText("mime_type"), it.getJSONArray("sources").strings(),
-            it.optionalText("rel"), it.getBoolean("default"))
+            it.optionalText("title"), it.optionalLong("bitrate"), it.optionalLong("height"),
+            it.optionalText("lang"), it.optionalText("codecs"), it.optionalText("rel"), it.getBoolean("default"))
     }
     return ItemMedia(enclosure, alternates)
 }
@@ -83,6 +86,8 @@ private fun readCandidate(value: JSONObject) = MediaCandidate(
     },
     value.optionalText("mime_type"),
     value.getJSONArray("sources").strings(),
+    value.optionalText("title"), value.optionalLong("bitrate"), value.optionalLong("height"),
+    value.optionalText("lang"), value.optionalText("codecs"), value.optionalText("rel"),
 )
 
 private fun writeCandidate(candidate: MediaCandidate) = obj(
@@ -93,7 +98,14 @@ private fun writeCandidate(candidate: MediaCandidate) = obj(
     },
     "mime_type" to candidate.mimeType,
     "sources" to JSONArray(candidate.sources),
-)
+).apply {
+    candidate.title?.let { put("title", it) }
+    candidate.bitrate?.let { put("bitrate", it) }
+    candidate.height?.let { put("height", it) }
+    candidate.lang?.let { put("lang", it) }
+    candidate.codecs?.let { put("codecs", it) }
+    candidate.rel?.let { put("rel", it) }
+}
 
 private fun readFailure(value: JSONObject): SourceFailure = when (val type = value.text("kind")) {
     "http" -> SourceFailure.Http(value.getInt("status").toUShort())
@@ -124,7 +136,7 @@ private fun writeAction(value: SourceAction): JSONObject = when (value) {
     is SourceAction.Try -> {
         check(value.noAudioSeconds == noAudioSeconds())
         obj("kind" to "try", "candidate" to value.candidate.toLong(), "source" to value.source.toLong(),
-            "url" to value.url, "mime_type" to value.mimeType, "no_audio_seconds" to value.noAudioSeconds.toLong())
+            "url" to value.url, "mime_type" to value.mimeType, "no_audio_seconds" to value.noAudioSeconds.toLong(), "media_kind" to value.mediaKind.name.lowercase())
     }
     is SourceAction.LoadError -> obj("kind" to "load_error", "last" to value.last?.let(::writeFailure))
     SourceAction.Keep -> obj("kind" to "keep")
@@ -175,6 +187,15 @@ fun main(args: Array<String>) {
             differences += "$name Actual $actual. Expected $expected."
         }
     }
+    for (c in mediaFile.getJSONArray("versions").objects()) {
+        val item = readMedia(c.getJSONObject("item"))
+        val playableTypes = c.getJSONArray("playable_types").strings()
+        val candidates = JSONArray(mediaCandidates(item, playableTypes).map(::writeCandidate))
+        val versions = JSONArray(mediaVersions(item, playableTypes).map(::writeCandidate))
+        if (json(candidates) != json(c.getJSONArray("candidates")) || json(versions) != json(c.getJSONArray("expected"))) {
+            differences += "${label(c)} Candidates: $candidates. Versions: $versions."
+        }
+    }
     val filterCases = mediaFile.getJSONArray("filters").objects()
     check(filterCases.isNotEmpty())
     for (c in filterCases) {
@@ -191,7 +212,10 @@ fun main(args: Array<String>) {
     }
     for (c in trialCases) {
         val name = label(c)
-        val trial = SourceTrial(c.getJSONArray("candidates").objects().map(::readCandidate))
+        val candidates = c.getJSONArray("candidates").objects().map(::readCandidate)
+        val trial = SourceTrial(c.optJSONObject("selected")?.let {
+            selectedCandidates(candidates, readCandidate(it))
+        } ?: candidates)
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
             val action = trial.step(readInput(step.getJSONObject("input")))
             val actual = writeAction(action)

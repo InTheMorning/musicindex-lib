@@ -33,7 +33,13 @@ private fun readCandidates(value: JSONObject, url: String): List<MediaCandidate>
         }
         val sources = candidate.getJSONArray("sources")
         MediaCandidate(kind, if (candidate.isNull("mimeType")) null else candidate.getString("mimeType"),
-            (0 until sources.length()).map { sources.getString(it) })
+            (0 until sources.length()).map { sources.getString(it) },
+            candidate.optString("title").takeUnless { candidate.isNull("title") },
+            if (candidate.isNull("bitrate")) null else candidate.getLong("bitrate"),
+            if (candidate.isNull("height")) null else candidate.getLong("height"),
+            candidate.optString("lang").takeUnless { candidate.isNull("lang") },
+            candidate.optString("codecs").takeUnless { candidate.isNull("codecs") },
+            candidate.optString("rel").takeUnless { candidate.isNull("rel") })
     }
 }
 
@@ -117,7 +123,7 @@ private fun libraryTrack(v: JSONObject) = LibraryTrack(
     artworkUrl = v.optional("artworkURL") as? String,
     durationSeconds = (v.optional("durationSeconds") as? Number)?.toLong(),
     audioUrl = v.getString("audioURL"),
-    candidates = readCandidates(v, v.getString("audioURL")),
+    candidates = readCandidates(v, v.getString("audioURL")), versions = emptyList(),
     match = v.optional("match") as? String,
     itemGuid = v.optional("itemGuid") as? String,
     channelValueBlocks = opaque(v.optional("channelValueBlocks")),
@@ -424,7 +430,7 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
     if (script.optBoolean("replace_state_with_idle")) view.copy(state = ListState.Idle) else view
 }
 private fun queueItem(v: JSONObject) = FeedPageItem(v.optBoolean("is_explicit"), group(v), v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
-    v.optional("image_url") as? String, v.getString("audio_url"), readCandidates(v, v.getString("audio_url")), (v.optional("duration_secs") as? Number)?.toLong(),
+    v.optional("image_url") as? String, v.getString("audio_url"), readCandidates(v, v.getString("audio_url")), emptyList(), (v.optional("duration_secs") as? Number)?.toLong(),
     (v.optional("pub_date") as? Number)?.toLong())
 private fun runAdds(cases: List<JSONObject>) {
     for (c in cases) {

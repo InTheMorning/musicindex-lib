@@ -30,7 +30,7 @@ use std::fmt;
 
 use musicindex_feed::{
     AlternateInput, EnclosureInput, ItemMedia, MediaCandidate, PlayableTypes, alternate_sources,
-    media_candidates,
+    media_candidates, media_versions,
 };
 use musicindex_relay_client::{event::parse_relay_event, live_item::LiveValueTag};
 use serde::{Deserialize, Serialize};
@@ -330,6 +330,8 @@ pub enum StationState {
 pub struct FeedStationState {
     pub state: StationState,
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    pub versions: Vec<MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
 }
 impl FeedStationState {
@@ -337,6 +339,7 @@ impl FeedStationState {
         Self {
             state,
             candidates: vec![],
+            versions: vec![],
             live_values: vec![],
         }
     }
@@ -365,11 +368,11 @@ pub(crate) fn index_item_media(
     }
 }
 
-pub(crate) fn live_item_candidates(
+pub(crate) fn live_item_media(
     url: Option<&str>,
     mime_type: Option<&str>,
     alternates: &[LiveItemAlternateEnclosureResponse],
-) -> Vec<MediaCandidate> {
+) -> (Vec<MediaCandidate>, Vec<MediaCandidate>) {
     let media = index_item_media(
         url,
         mime_type,
@@ -382,13 +385,21 @@ pub(crate) fn live_item_candidates(
                         Some(&alternate.url),
                         alternate.sources.iter().map(|source| source.uri.as_str()),
                     ),
+                    title: alternate.title.clone(),
+                    bitrate: alternate.bitrate,
+                    height: alternate.height,
+                    lang: alternate.lang.clone(),
+                    codecs: alternate.codecs.clone(),
                     rel: alternate.rel.clone(),
                     default: alternate.is_default == Some(true),
                 },
             )
         }),
     );
-    media_candidates(&media, &PlayableTypes::Any)
+    (
+        media_candidates(&media, &PlayableTypes::Any),
+        media_versions(&media, &PlayableTypes::Any),
+    )
 }
 
 /// Selects a live item and its playback data (musicindex ADR 0140 R-STATION-2)
@@ -403,7 +414,7 @@ pub fn feed_station_state(live_item_guid: &str, feed: &FeedResponse) -> FeedStat
     let Some(item) = item else {
         return FeedStationState::empty(StationState::OffAir);
     };
-    let candidates = live_item_candidates(
+    let (candidates, versions) = live_item_media(
         item.enclosure_url.as_deref(),
         item.enclosure_type.as_deref(),
         &item.alternate_enclosures,
@@ -417,6 +428,7 @@ pub fn feed_station_state(live_item_guid: &str, feed: &FeedResponse) -> FeedStat
             status: item.status.clone(),
         },
         candidates,
+        versions,
         live_values: item
             .live_values
             .iter()
@@ -439,6 +451,8 @@ pub struct StationDeletion {
 pub struct StationPlay {
     pub id: String,
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    pub versions: Vec<MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
 }
@@ -528,6 +542,8 @@ pub struct StationRow {
     pub image_url: Option<String>,
     pub state: StationState,
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    pub versions: Vec<MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
     pub can_play: bool,
@@ -996,6 +1012,7 @@ impl StationList {
                 let data = FeedStationState {
                     state,
                     candidates,
+                    versions: vec![],
                     live_values: vec![],
                 };
                 (
@@ -1048,6 +1065,7 @@ impl StationList {
             can_play: !data.candidates.is_empty(),
             state: data.state,
             candidates: data.candidates,
+            versions: data.versions,
             live_values: data.live_values,
             track_info,
         }
@@ -1057,6 +1075,7 @@ fn play(row: StationRow) -> StationPlay {
     StationPlay {
         id: row.id,
         candidates: row.candidates,
+        versions: row.versions,
         live_values: row.live_values,
         track_info: row.track_info,
     }

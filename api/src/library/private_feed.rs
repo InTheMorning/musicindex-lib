@@ -334,6 +334,7 @@ pub fn private_feed_release(
             duration_seconds: item.duration_secs,
             audio_url,
             candidates: item.enclosure.candidates.clone(),
+            versions: item.enclosure.versions.clone(),
             r#match: Some(identity.clone()),
             item_guid: item.guid.clone(),
             channel_value_blocks: Some(channel.clone()),

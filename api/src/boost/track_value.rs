@@ -2,9 +2,11 @@
 use super::stored::{optional, text};
 use crate::MediumGroup;
 use crate::url::{in_group, is_private_key, track_path, url};
+use musicindex_feed::MediaCandidate;
 use musicindex_relay_client::live_value::{
     LiveValueDestination, LiveValuePayload, on_demand_payload, payable_destination,
 };
+use serde::Deserialize;
 use serde_json::Value;
 
 /// The track play and its value payload.
@@ -33,6 +35,7 @@ impl TrackValue {
 /// Gives the request URL in the medium group of the record, or none for a
 /// local key (musicindex ADR 0149 R-PODSEARCH-5 item 4).
 ///
+/// Each group asks for `source_enclosures`.
 /// The podcast group also asks for `value_time_splits`, which tell whether an
 /// episode has songs. That field of the node has only the splits with a remote
 /// item (Stophammer ADR 0073 §4).
@@ -47,13 +50,43 @@ pub fn track_value_url(
         return None;
     }
     let include = match group {
-        MediumGroup::Music => "payment_routes",
-        MediumGroup::Podcast => "payment_routes,value_time_splits",
+        MediumGroup::Music => "payment_routes,source_enclosures",
+        MediumGroup::Podcast => "payment_routes,value_time_splits,source_enclosures",
     };
     Some(url(
         base,
         &in_group(group, &track_path(feed_guid, track_guid)),
         &[("include", include.into())],
+    ))
+}
+
+/// The formats and versions of a track
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TrackMedia {
+    pub candidates: Vec<MediaCandidate>,
+    pub versions: Vec<MediaCandidate>,
+}
+
+/// Reads the source fields of a track play answer
+#[must_use]
+pub fn read_track_media(bytes: &[u8]) -> Option<TrackMedia> {
+    #[derive(Deserialize)]
+    struct MediaFields {
+        enclosure_url: Option<String>,
+        enclosure_type: Option<String>,
+        source_enclosures: Option<Vec<crate::generated::SourceItemEnclosureResponse>>,
+    }
+    #[derive(Deserialize)]
+    struct Answer {
+        data: MediaFields,
+    }
+    let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
+    let answer: Answer = serde_json::from_slice(bytes).ok()?;
+    let data = answer.data;
+    Some(crate::feed_page::track_media(
+        data.enclosure_url.as_deref(),
+        data.enclosure_type.as_deref(),
+        data.source_enclosures.as_deref().unwrap_or_default(),
     ))
 }
 

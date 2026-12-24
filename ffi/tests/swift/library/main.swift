@@ -23,7 +23,10 @@ func readCandidates(_ value: Object, url: String) -> [MediaCandidate] {
             case "alternate": kind = .alternate
             default: preconditionFailure("Unknown media candidate kind.")
             }
-            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String])
+            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String],
+                                  title: $0["title"] as? String, bitrate: ($0["bitrate"] as? NSNumber)?.int64Value,
+                                  height: ($0["height"] as? NSNumber)?.int64Value, lang: $0["lang"] as? String,
+                                  codecs: $0["codecs"] as? String, rel: $0["rel"] as? String)
         }
     }
     return mediaCandidates(item: ItemMedia(enclosure: MediaEnclosureInput(url: url, mimeType: nil), alternates: []), playableTypes: nil)
@@ -125,7 +128,7 @@ func libraryTrack(_ v: Object) -> LibraryTrack {
         artworkUrl: v["artworkURL"] as? String,
         durationSeconds: (v["durationSeconds"] as? NSNumber)?.int64Value,
         audioUrl: text(v, "audioURL"),
-        candidates: readCandidates(v, url: text(v, "audioURL")),
+        candidates: readCandidates(v, url: text(v, "audioURL")), versions: [],
         match: v["match"] as? String,
         itemGuid: v["itemGuid"] as? String,
         channelValueBlocks: opaque(v["channelValueBlocks"])
@@ -452,7 +455,7 @@ func page(_ script: Object) -> FeedPageView {
     return view
 }
 func queueItem(_ v: Object) -> FeedPageItem {
-    FeedPageItem(isExplicit: v["is_explicit"] as? Bool ?? false, group: group(v), feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value, pubDate: (v["pub_date"] as? NSNumber)?.int64Value)
+    FeedPageItem(isExplicit: v["is_explicit"] as? Bool ?? false, group: group(v), feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), versions: [], durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value, pubDate: (v["pub_date"] as? NSNumber)?.int64Value)
 }
 for c in extra["add_cases"] as! [Object] {
     let pages = (c["pages"] as! [Object]).map(page)

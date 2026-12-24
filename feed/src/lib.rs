@@ -27,9 +27,9 @@ pub use private::{
     parse_private_feed,
 };
 pub use sources::{
-    AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, NO_AUDIO_SECONDS,
-    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, alternate_sources,
-    filter_candidates, media_candidates,
+    AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, MediaKind,
+    NO_AUDIO_SECONDS, PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial,
+    alternate_sources, filter_candidates, media_candidates, media_versions, selected_candidates,
 };
 pub use stophammer_parser;
 

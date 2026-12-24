@@ -437,6 +437,7 @@ fn item(value: &Value) -> musicindex_api::FeedPageItem {
                 .into_iter()
                 .collect()
         }),
+        versions: Vec::new(),
         duration_secs: value["duration_secs"].as_i64(),
         pub_date: value["pub_date"].as_i64(),
     }

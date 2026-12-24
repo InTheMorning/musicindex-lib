@@ -186,6 +186,7 @@ fn queue_item_uses_page_fields_and_app_identity() {
             {"kind":"alternate","mimeType":"audio/ogg","sources":["https://example.com/audio.ogg"]}
         ]))
         .unwrap(),
+        versions: Vec::new(),
         duration_secs: Some(123),
         pub_date: None,
     };
@@ -275,6 +276,7 @@ fn screen_cases() {
                     scheduled_end: None,
                     stream_url: None,
                     candidates: vec![],
+                    versions: Vec::new(),
                     live_values: vec![],
                     shows_live_dot: true,
                     can_play: true,

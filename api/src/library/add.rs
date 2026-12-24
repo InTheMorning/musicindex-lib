@@ -193,6 +193,7 @@ impl LibraryTrack {
             duration_seconds: track.duration_secs,
             audio_url: track.audio_url,
             candidates: track.candidates,
+            versions: track.versions,
             source: None,
             medium: None,
             podcast_guid: None,

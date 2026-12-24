@@ -28,10 +28,14 @@ pub use queue::{
 /// Duration text (musicindex ADR 0085 R-DATE-1).
 pub mod play_time;
 mod screen;
+pub mod source_selection;
 mod transport;
 pub use screen::{
     PlayerScreenInput, PlayerScreenView, SeekRow, SourceName, WindowRow, no_station_status,
     player_screen, source_name, waiting_for_network_status,
+};
+pub use source_selection::{
+    SelectionItem, SourceEntry, SourceGroup, SourceSelection, selection_start, source_selection,
 };
 pub use transport::{
     LockCommand, MainControl, PlaybackState, PreviousNext, RESTART_THRESHOLD_SECONDS,

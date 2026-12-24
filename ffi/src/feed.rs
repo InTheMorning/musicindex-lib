@@ -146,6 +146,7 @@ pub struct PrivateFeedEnclosure {
     pub bytes: Option<i64>,
     /// The media candidates in trial sequence.
     pub candidates: Vec<MediaCandidate>,
+    pub versions: Vec<MediaCandidate>,
 }
 
 /// One `podcast:value` block.
@@ -245,6 +246,7 @@ fn item(item: PrivateItem) -> PrivateFeedItem {
         mime_type,
         bytes,
         candidates,
+        versions,
     } = item.enclosure;
     PrivateFeedItem {
         guid: item.guid,
@@ -260,6 +262,7 @@ fn item(item: PrivateItem) -> PrivateFeedItem {
             mime_type,
             bytes,
             candidates: candidates.into_iter().map(Into::into).collect(),
+            versions: versions.into_iter().map(Into::into).collect(),
         },
         image_url: item.image_url,
         value_blocks: blocks(item.value_blocks),
@@ -332,6 +335,7 @@ impl From<PrivateFeedEnclosure> for AudioEnclosure {
             mime_type: v.mime_type,
             bytes: v.bytes,
             candidates: v.candidates.into_iter().map(Into::into).collect(),
+            versions: v.versions.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -372,6 +376,11 @@ pub struct MediaEnclosureInput {
 pub struct MediaAlternateInput {
     pub mime_type: Option<String>,
     pub sources: Vec<String>,
+    pub title: Option<String>,
+    pub bitrate: Option<i64>,
+    pub height: Option<i64>,
+    pub lang: Option<String>,
+    pub codecs: Option<String>,
     pub rel: Option<String>,
     pub default: bool,
 }
@@ -396,7 +405,13 @@ impl From<ItemMedia> for feed::ItemMedia {
                 .map(|alternate| feed::AlternateInput {
                     mime_type: alternate.mime_type,
                     sources: alternate.sources,
+                    title: alternate.title,
+                    bitrate: alternate.bitrate,
+                    height: alternate.height,
+                    lang: alternate.lang,
+                    codecs: alternate.codecs,
                     rel: alternate.rel,
+
                     default: alternate.default,
                 })
                 .collect(),
@@ -438,6 +453,12 @@ pub struct MediaCandidate {
     pub kind: MediaCandidateKind,
     pub mime_type: Option<String>,
     pub sources: Vec<String>,
+    pub title: Option<String>,
+    pub bitrate: Option<i64>,
+    pub height: Option<i64>,
+    pub lang: Option<String>,
+    pub codecs: Option<String>,
+    pub rel: Option<String>,
 }
 
 impl From<feed::MediaCandidate> for MediaCandidate {
@@ -446,6 +467,12 @@ impl From<feed::MediaCandidate> for MediaCandidate {
             kind: candidate.kind.into(),
             mime_type: candidate.mime_type,
             sources: candidate.sources,
+            title: candidate.title,
+            bitrate: candidate.bitrate,
+            height: candidate.height,
+            lang: candidate.lang,
+            codecs: candidate.codecs,
+            rel: candidate.rel,
         }
     }
 }
@@ -456,6 +483,12 @@ impl From<MediaCandidate> for feed::MediaCandidate {
             kind: candidate.kind.into(),
             mime_type: candidate.mime_type,
             sources: candidate.sources,
+            title: candidate.title,
+            bitrate: candidate.bitrate,
+            height: candidate.height,
+            lang: candidate.lang,
+            codecs: candidate.codecs,
+            rel: candidate.rel,
         }
     }
 }
@@ -493,6 +526,54 @@ pub fn media_candidates(
         .into_iter()
         .map(Into::into)
         .collect()
+}
+
+/// Gives playable versions in feed sequence.
+#[uniffi::export]
+#[must_use]
+pub fn media_versions(item: ItemMedia, playable_types: Option<Vec<String>>) -> Vec<MediaCandidate> {
+    let playable = playable_types.map_or(feed::PlayableTypes::Any, feed::PlayableTypes::Only);
+    feed::media_versions(&item.into(), &playable)
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+
+/// Gives the selected candidate first.
+#[uniffi::export]
+#[must_use]
+pub fn selected_candidates(
+    candidates: Vec<MediaCandidate>,
+    selected: MediaCandidate,
+) -> Vec<MediaCandidate> {
+    let candidates: Vec<_> = candidates.into_iter().map(Into::into).collect();
+    feed::selected_candidates(&candidates, &selected.into())
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+
+/// The Audio or Video type of a candidate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum MediaKind {
+    Audio,
+    Video,
+}
+
+impl From<feed::MediaKind> for MediaKind {
+    fn from(kind: feed::MediaKind) -> Self {
+        match kind {
+            feed::MediaKind::Audio => Self::Audio,
+            feed::MediaKind::Video => Self::Video,
+        }
+    }
+}
+
+/// Gives the Audio or Video type of a candidate.
+#[uniffi::export]
+#[must_use]
+pub fn candidate_media_kind(candidate: MediaCandidate) -> MediaKind {
+    feed::MediaCandidate::from(candidate).media_kind().into()
 }
 
 /// The cause of a `SourceInput::Failed` input.
@@ -561,6 +642,7 @@ pub enum SourceAction {
         url: String,
         mime_type: Option<String>,
         no_audio_seconds: u32,
+        media_kind: MediaKind,
     },
     LoadError {
         last: Option<SourceFailure>,
@@ -577,12 +659,14 @@ impl From<feed::SourceAction> for SourceAction {
                 url,
                 mime_type,
                 no_audio_seconds,
+                media_kind,
             } => Self::Try {
                 candidate,
                 source,
                 url,
                 mime_type,
                 no_audio_seconds,
+                media_kind: media_kind.into(),
             },
             feed::SourceAction::LoadError { last } => Self::LoadError {
                 last: last.map(Into::into),

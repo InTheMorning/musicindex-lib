@@ -36,6 +36,9 @@ pub struct QueueItem {
     /// The media candidates in trial sequence.
     #[serde(default)]
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub versions: Vec<MediaCandidate>,
     /// The app uses this duration when present.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<f64>,
@@ -76,6 +79,7 @@ pub fn queue_item(item: &FeedPageItem, id: String) -> QueueItem {
         image_url: item.image_url.clone(),
         audio_url: item.audio_url.clone(),
         candidates: item.candidates.clone(),
+        versions: item.versions.clone(),
         duration_seconds: item.duration_secs.map(|v| v as f64),
     }
 }

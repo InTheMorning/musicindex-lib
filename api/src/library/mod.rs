@@ -49,6 +49,10 @@ use stored::{same_key, stored_date, unix_date};
 
 /// An input to the Library step function
 #[derive(Clone, Debug, PartialEq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The app gives an owned Library track to the event."
+)]
 pub enum LibraryEvent {
     /// Adds the release of a private feed after an add fetch (Rainbrook ADR 0045).
     /// `track_ids` has one identifier for each feed item, in item sequence.

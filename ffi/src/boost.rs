@@ -2899,3 +2899,25 @@ pub fn boost_read_track_value(bytes: Vec<u8>, play_id: String) -> Option<BoostTr
         payload: value.payload.map(Into::into),
     })
 }
+
+/// The formats and versions of a track.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct TrackMedia {
+    pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
+}
+
+/// Reads the source fields of a track play answer.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn read_track_media(bytes: Vec<u8>) -> Option<TrackMedia> {
+    let media = musicindex_api::boost::track_value::read_track_media(&bytes)?;
+    Some(TrackMedia {
+        candidates: media.candidates.into_iter().map(Into::into).collect(),
+        versions: media.versions.into_iter().map(Into::into).collect(),
+    })
+}

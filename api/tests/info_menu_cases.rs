@@ -38,6 +38,7 @@ fn song(event: &Value) -> Value {
         image_url: None,
         audio_url: String::new(),
         candidates: Vec::new(),
+        versions: Vec::new(),
         duration_seconds: None,
     });
     let payload = event["payload"]

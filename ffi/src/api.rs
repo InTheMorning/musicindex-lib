@@ -2033,6 +2033,7 @@ pub struct LiveTabRow {
     pub stream_url: Option<String>,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
     /// The live values in feed sequence.
     pub live_values: Vec<crate::relay::LiveValueTag>,
     /// `true` for a row of Live Now.
@@ -2202,6 +2203,7 @@ impl From<api::LiveTabRow> for LiveTabRow {
             scheduled_end: value.scheduled_end,
             stream_url: value.stream_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             shows_live_dot: value.shows_live_dot,
             can_play: value.can_play,
             live_values: value
@@ -2680,6 +2682,7 @@ pub struct FeedPageItem {
     pub audio_url: String,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
     /// The publish date of the item, in Unix seconds (musicindex ADR 0151 R-LIBPOD-5 item 2).
@@ -2698,6 +2701,7 @@ impl From<api::FeedPageItem> for FeedPageItem {
             image_url: value.image_url,
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
             pub_date: value.pub_date,
         }
@@ -2816,6 +2820,7 @@ pub struct FeedPageLibraryTrack {
     pub audio_url: String,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
     /// The publish date of the item, in Unix seconds.
@@ -2834,6 +2839,7 @@ impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
             image_url: value.image_url,
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
             pub_date: value.pub_date,
         }
@@ -2851,6 +2857,7 @@ impl From<FeedPageItem> for api::FeedPageItem {
             image_url: value.image_url,
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
             pub_date: value.pub_date,
         }

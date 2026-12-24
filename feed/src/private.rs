@@ -14,7 +14,9 @@ use stophammer_parser::{
 };
 
 use crate::image::{good_image_url, image_url};
-use crate::sources::{CandidateKind, ItemMedia, MediaCandidate, PlayableTypes, media_candidates};
+use crate::sources::{
+    CandidateKind, ItemMedia, MediaCandidate, PlayableTypes, media_candidates, media_versions,
+};
 
 /// The values of a private feed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -87,6 +89,8 @@ pub struct AudioEnclosure {
     pub bytes: Option<i64>,
     /// The media candidates in trial sequence.
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    pub versions: Vec<MediaCandidate>,
 }
 
 /// One `podcast:value` block.
@@ -214,10 +218,10 @@ fn private_item(feed: &FeedValues, track: &IngestTrackData<Option<String>>) -> O
 }
 
 fn audio_enclosure<R>(track: &IngestTrackData<R>) -> Option<AudioEnclosure> {
-    let candidates = media_candidates(
-        &ItemMedia::from_track(track),
-        &PlayableTypes::Only(vec!["audio/*".into()]),
-    );
+    let media = ItemMedia::from_track(track);
+    let playable = PlayableTypes::Only(vec!["audio/*".into()]);
+    let candidates = media_candidates(&media, &playable);
+    let versions = media_versions(&media, &playable);
     let first = candidates.first()?;
     Some(AudioEnclosure {
         url: first.sources.first()?.clone(),
@@ -228,6 +232,7 @@ fn audio_enclosure<R>(track: &IngestTrackData<R>) -> Option<AudioEnclosure> {
             None
         },
         candidates,
+        versions,
     })
 }
 

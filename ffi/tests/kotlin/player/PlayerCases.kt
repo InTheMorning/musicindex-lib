@@ -33,7 +33,13 @@ private fun readCandidates(value: JSONObject, url: String): List<MediaCandidate>
         }
         val sources = candidate.getJSONArray("sources")
         MediaCandidate(kind, if (candidate.isNull("mimeType")) null else candidate.getString("mimeType"),
-            (0 until sources.length()).map { sources.getString(it) })
+            (0 until sources.length()).map { sources.getString(it) },
+            candidate.optString("title").takeUnless { candidate.isNull("title") },
+            if (candidate.isNull("bitrate")) null else candidate.getLong("bitrate"),
+            if (candidate.isNull("height")) null else candidate.getLong("height"),
+            candidate.optString("lang").takeUnless { candidate.isNull("lang") },
+            candidate.optString("codecs").takeUnless { candidate.isNull("codecs") },
+            candidate.optString("rel").takeUnless { candidate.isNull("rel") })
     }
 }
 
@@ -57,7 +63,7 @@ private fun check(actual: Any?, expected: Any?, label: String) {
 private fun item(v: JSONObject) = QueueItem(
     false,
     if (v.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC, v.getString("id"), v.getString("feedGuid"), v.getString("trackGuid"), v.getString("title"),
-    v.optionalString("artist"), v.optionalString("imageURL"), v.getString("audioURL"), readCandidates(v, v.getString("audioURL")), v.optionalDouble("durationSeconds"),
+    v.optionalString("artist"), v.optionalString("imageURL"), v.getString("audioURL"), readCandidates(v, v.getString("audioURL")), emptyList(), v.optionalDouble("durationSeconds"),
 )
 private fun itemJson(v: QueueItem) = obj(
     "id" to v.id, "feedGuid" to v.feedGuid, "trackGuid" to v.trackGuid, "title" to v.title, "audioURL" to v.audioUrl, "candidates" to candidatesJson(v.candidates),
@@ -150,6 +156,7 @@ private fun launchShownValue(v: LaunchShown) = when (v) {
 }
 fun main(args: Array<String>) {
     val root = args[0]
+    sourceSelectionCases(root)
     screenCases(root)
     limitsCases(root)
     var count = 0
@@ -225,7 +232,7 @@ fun main(args: Array<String>) {
         obj("kind" to "enclosure", "mimeType" to null, "sources" to JSONArray(listOf("https://example.com/audio.mp3"))),
         obj("kind" to "alternate", "mimeType" to "audio/ogg", "sources" to JSONArray(listOf("https://example.com/audio.ogg"))),
     ))
-    val converted = queueItem(FeedPageItem(false, MediumGroup.MUSIC, "f", "t", "Title", "Artist", "https://example.com/art.jpg", "https://example.com/audio.mp3", readCandidates(obj("candidates" to expectedCandidates), ""), 123), "copy")
+    val converted = queueItem(FeedPageItem(false, MediumGroup.MUSIC, "f", "t", "Title", "Artist", "https://example.com/art.jpg", "https://example.com/audio.mp3", readCandidates(obj("candidates" to expectedCandidates), ""), emptyList(), 123), "copy")
     check(itemJson(converted), obj("id" to "copy", "feedGuid" to "f", "trackGuid" to "t", "title" to "Title", "artist" to "Artist", "imageURL" to "https://example.com/art.jpg", "audioURL" to "https://example.com/audio.mp3", "candidates" to expectedCandidates, "durationSeconds" to 123), "queue_item")
     println("Kotlin player: $count cases passed")
 }
@@ -258,7 +265,7 @@ private fun screenCases(root: String) {
                 }
                 c.getString("type")=="seek_row" -> seekRowJson(playerSeekRow(screenNumber(c.get("position")),screenNumber(c.get("duration_seconds")), language = "en"))
                 c.getString("type")=="source_name" -> {
-                    val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow(false,MediumGroup.MUSIC,"live",false,"live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),emptyList(),true,true) }
+                    val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow(false,MediumGroup.MUSIC,"live",false,"live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),emptyList(),emptyList(),true,true) }
                     val n=sourceName(live,c.optionalString("queue_context_title"),c.optionalString("station_name"),c.getString("app_name"))
                     obj("title" to n.title,"subtitle" to n.subtitle)
                 }
@@ -314,4 +321,79 @@ private fun limitsCases(root: String) {
         }
     }
     println("Kotlin player: ${cases.size} cases of limits passed")
+}
+
+private fun selectionItem(value: String) = when (value) {
+    "track" -> SelectionItem.TRACK
+    "liveItem" -> SelectionItem.LIVE_ITEM
+    "typedStation" -> SelectionItem.TYPED_STATION
+    else -> error(value)
+}
+
+private fun sourceSelectionCases(root: String) {
+    val document = JSONObject(File(root, "source-selection-cases.json").readText())
+    for (c in document.getJSONArray("cases").objects()) {
+        val label = c.getString("name")
+        val types = c.optJSONArray("playable_types")?.let { values ->
+            (0 until values.length()).map { values.getString(it) }
+        }
+        val selection = sourceSelection(
+            selectionItem(c.getString("item")), readCandidates(c, ""),
+            readCandidates(obj("candidates" to c.getJSONArray("versions")), ""),
+            types, c.optionalString("current_url"), "en",
+        )
+        val expected = c.getJSONArray("entries").objects()
+        val entries = selection.entries.map {
+            check(candidateMediaKind(it.candidate) == it.kind)
+            obj("group" to it.group.name.lowercase(), "kind" to it.kind.name.lowercase(),
+                "label" to it.label, "is_current" to it.isCurrent)
+        }
+        check(entries, expected, label)
+        check(selection.showsControl, expected.size >= 2, label)
+        val currentLabel = expected.firstOrNull { expected.size >= 2 && it.getBoolean("is_current") }?.getString("label")
+        check(selection.currentLabel, currentLabel, label)
+        check(selection.formatsTitle, document.getString("formats_title"), label)
+        check(selection.versionsTitle, document.getString("versions_title"), label)
+    }
+    for (c in document.getJSONArray("starts").objects()) {
+        val group = SourceGroup.valueOf(c.getString("group").uppercase())
+        val position = selectionStart(selectionItem(c.getString("item")), group, c.getDouble("position"))
+        check(position, c.optionalDouble("expected"), "Selection start")
+    }
+
+    val media = document.getJSONObject("media")
+    val response = media.getJSONObject("response")
+    val bytes = response.toString().toByteArray()
+    val read = checkNotNull(readTrackMedia(bytes))
+    check(read.candidates == readCandidates(media, ""))
+    check(read.versions == readCandidates(obj("candidates" to media.getJSONArray("versions")), ""))
+    val selection = sourceSelection(SelectionItem.TRACK, read.candidates, read.versions, null,
+        media.getString("current_url"), "en")
+    check(selection.currentLabel, media.getString("current_label"), "Track play selection")
+    val data = response.getJSONObject("data")
+    val enclosures = data.getJSONArray("source_enclosures")
+    data.put("source_enclosures", "invalid")
+    val valueOnly = response.toString().toByteArray()
+    check(readTrackMedia(valueOnly) == null)
+    check(checkNotNull(boostReadTrackValue(bytes, "play")) == boostReadTrackValue(valueOnly, "play"))
+    data.put("source_enclosures", enclosures)
+    data.put("payment_routes", "invalid")
+    val mediaOnly = response.toString().toByteArray()
+    check(boostReadTrackValue(mediaOnly, "play") == null)
+    check(readTrackMedia(mediaOnly) == read)
+
+    val stored = document.getJSONObject("stored")
+    val queueJSON = stored.getJSONObject("queue")
+    val queue = PlaybackQueue.read(queueJSON.toString().toByteArray())
+    check(queue.view().context.single().versions.isEmpty())
+    check(JSONObject(String(queue.toJson())).getJSONArray("context"), queueJSON.getJSONArray("context"), "Stored queue item")
+    val library = LibraryModel()
+    val libraryJSON = stored.getJSONObject("library")
+    library.update(LibraryEvent.Load(libraryJSON.toString().toByteArray(), null))
+    val tracks = library.view("en").lists.tracks
+    check(tracks.size == 2 && tracks.all { it.versions.isEmpty() })
+    val saved = library.update(LibraryEvent.RemoveTrack(stored.getString("remove_track")))
+        .filterIsInstance<LibraryEffect.SaveLibrary>().single()
+    check(JSONObject(String(saved.json)).getJSONArray("singleTracks"),
+        listOf(libraryJSON.getJSONArray("singleTracks").getJSONObject(0)), "Stored Library track")
 }

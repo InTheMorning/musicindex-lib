@@ -228,6 +228,7 @@ pub struct FeedStationState {
     pub state: StationState,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
 }
 impl From<api::FeedStationState> for FeedStationState {
@@ -235,6 +236,7 @@ impl From<api::FeedStationState> for FeedStationState {
         Self {
             state: value.state.into(),
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             live_values: value
                 .live_values
                 .into_iter()
@@ -277,6 +279,7 @@ pub struct StationPlay {
     pub id: String,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
 }
@@ -285,6 +288,7 @@ impl From<api::StationPlay> for StationPlay {
         Self {
             id: value.id,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             live_values: value
                 .live_values
                 .into_iter()
@@ -544,6 +548,7 @@ pub struct StationRow {
     pub state: StationState,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
+    pub versions: Vec<crate::feed::MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
     pub can_play: bool,
@@ -558,6 +563,7 @@ impl From<api::StationRow> for StationRow {
             image_url: value.image_url,
             state: value.state.into(),
             candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
             live_values: value
                 .live_values
                 .into_iter()

@@ -1,0 +1,270 @@
+{
+  "owner": "musicindex ADR 0165 R-SELECT-1 to R-SELECT-3",
+  "source": "media source task 001",
+  "formats_title": "Formats",
+  "versions_title": "Versions",
+  "cases": [
+    {
+      "name": "One entry keeps the mark and hides the source line.",
+      "item": "track",
+      "candidates": [
+        {"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/a.mp3"]}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": "https://media.example/a.mp3",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Audio · MP3", "is_current": true}
+      ]
+    },
+    {
+      "name": "A typed station has no entry.",
+      "item": "typedStation",
+      "candidates": [
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/a.mp3"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/b.mp3"]}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": null,
+      "entries": []
+    },
+    {
+      "name": "Each media kind fact applies in order.",
+      "item": "track",
+      "candidates": [
+        {"kind": "alternate", "mimeType": " Audio/MPEG; x=1 ", "sources": ["https://media.example/audio.mp4"], "height": 720, "codecs": "avc1.123"},
+        {"kind": "alternate", "mimeType": " VIDEO/MP4 ", "sources": ["https://media.example/video.mp3"]},
+        {"kind": "alternate", "mimeType": "application/x-mpegURL", "sources": ["https://media.example/height"], "height": 720},
+        {"kind": "alternate", "mimeType": "application/vnd.apple.mpegurl", "sources": ["https://media.example/codecs"], "codecs": "mp4a.40.2, hvc1.1.6"},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/file.MOV?token=a#part"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/empty?name=file.webm"]},
+        {"kind": "alternate", "mimeType": "application/x-mpegURL", "sources": ["https://media.example/feed.m3u8"]},
+        {"kind": "alternate", "mimeType": "mp4", "sources": ["https://media.example/unknown"]},
+        {"kind": "alternate", "mimeType": "mp4", "sources": ["https://media.example/fallback.m4v"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/sample"], "height": -4, "bitrate": 0}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": null,
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Audio · MP3", "is_current": false},
+        {"group": "format", "kind": "video", "label": "Video · MP4", "is_current": false},
+        {"group": "format", "kind": "video", "label": "Video · 720p", "is_current": false},
+        {"group": "format", "kind": "video", "label": "Video · HLS", "is_current": false},
+        {"group": "format", "kind": "video", "label": "Video · MOV", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · HLS", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio (2)", "is_current": false},
+        {"group": "format", "kind": "video", "label": "Video · M4V", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio (3)", "is_current": false}
+      ]
+    },
+    {
+      "name": "Formats and versions keep their order and use the current source.",
+      "item": "track",
+      "candidates": [
+        {"kind": "defaultAlternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/default.mp3"]},
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/main.ogg"]},
+        {"kind": "alternate", "mimeType": "video/mp4", "sources": ["https://media.example/a.mp4", "https://media.example/mirror"], "height": 1080},
+        {"kind": "alternate", "mimeType": "audio/flac", "sources": ["https://media.example/unsupported.flac"]}
+      ],
+      "versions": [
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/title"], "title": "Title only"},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/commentary"], "rel": "commentary"},
+        {"kind": "alternate", "mimeType": "audio/flac", "sources": ["https://media.example/version.flac"], "rel": "alternate"}
+      ],
+      "playable_types": ["audio/mpeg", "video/mp4"],
+      "current_url": "https://media.example/mirror",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Audio · MP3", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · Ogg", "is_current": false},
+        {"group": "format", "kind": "video", "label": "Video · 1080p", "is_current": true},
+        {"group": "version", "kind": "audio", "label": "Title only", "is_current": false},
+        {"group": "version", "kind": "audio", "label": "Commentary", "is_current": false}
+      ]
+    },
+    {
+      "name": "Equal format labels get the bitrate, the title and the number.",
+      "item": "track",
+      "candidates": [
+        {"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/a"], "bitrate": 320000, "title": "Main"},
+        {"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/b"], "bitrate": 128000, "title": "Unused"},
+        {"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/c"], "bitrate": 320000, "title": "Mirror"},
+        {"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/d"], "bitrate": 320000, "title": "Main"},
+        {"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/e"], "bitrate": 320000, "title": "Main"},
+        {"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/f"], "bitrate": -1, "title": "Unused"},
+        {"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://media.example/g"], "bitrate": 1512}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": null,
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Audio · MP3 · 320 kbps · Main", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · MP3 · 128 kbps", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · MP3 · 320 kbps · Mirror", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · MP3 · 320 kbps · Main (2)", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · MP3 · 320 kbps · Main (3)", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · MP3", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · MP3 · 1.512 kbps", "is_current": false}
+      ]
+    },
+    {
+      "name": "Equal version labels get the format, the bitrate and the number.",
+      "item": "track",
+      "candidates": [],
+      "versions": [
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/a.mp3"], "title": "Take", "bitrate": 320000},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/b.mov"], "title": "Take", "bitrate": 1000},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/c.mp3"], "title": "Take", "bitrate": 128000},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/d.mp3"], "title": "Take", "bitrate": 320000},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/e.mp3"], "title": "Take"},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/f.mp3"], "title": "Take", "bitrate": 320000}
+      ],
+      "playable_types": null,
+      "current_url": null,
+      "entries": [
+        {"group": "version", "kind": "audio", "label": "Take · Audio · MP3 · 320 kbps", "is_current": false},
+        {"group": "version", "kind": "video", "label": "Take · Video · MOV", "is_current": false},
+        {"group": "version", "kind": "audio", "label": "Take · Audio · MP3 · 128 kbps", "is_current": false},
+        {"group": "version", "kind": "audio", "label": "Take · Audio · MP3 · 320 kbps (2)", "is_current": false},
+        {"group": "version", "kind": "audio", "label": "Take · Audio · MP3", "is_current": false},
+        {"group": "version", "kind": "audio", "label": "Take · Audio · MP3 · 320 kbps (3)", "is_current": false}
+      ]
+    },
+    {
+      "name": "The number skips a label that the feed already gives.",
+      "item": "track",
+      "candidates": [],
+      "versions": [
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/one"], "title": "Take"},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/two"], "title": "Take"},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/three"], "title": "Take · Audio (2)"}
+      ],
+      "playable_types": null,
+      "current_url": null,
+      "entries": [
+        {"group": "version", "kind": "audio", "label": "Take · Audio", "is_current": false},
+        {"group": "version", "kind": "audio", "label": "Take · Audio (3)", "is_current": false},
+        {"group": "version", "kind": "audio", "label": "Take · Audio (2)", "is_current": false}
+      ]
+    },
+    {
+      "name": "The file format uses the type and then the first source path.",
+      "item": "track",
+      "candidates": [
+        {"kind": "alternate", "mimeType": "audio/mp4", "sources": ["https://media.example/a.opus"]},
+        {"kind": "alternate", "mimeType": "audio/aac", "sources": ["https://media.example/b"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/c.opus"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/d.flac"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/e.wav"]},
+        {"kind": "alternate", "mimeType": "audio/webm", "sources": ["https://media.example/f"]},
+        {"kind": "alternate", "mimeType": "video/x-m4v", "sources": ["https://media.example/g"]},
+        {"kind": "alternate", "mimeType": "video/quicktime", "sources": ["https://media.example/h"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/i.m3u8"]},
+        {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://media.example/j"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://example.mp4", "https://media.example/fallback.mp4"]}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": null,
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Audio · M4A", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · AAC", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · Opus", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · FLAC", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · WAV", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · WebM", "is_current": false},
+        {"group": "format", "kind": "video", "label": "Video · M4V", "is_current": false},
+        {"group": "format", "kind": "video", "label": "Video · MOV", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · HLS", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio · Ogg", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Audio", "is_current": false}
+      ]
+    }
+  ],
+  "starts": [
+    {"item": "track", "group": "format", "position": 48.5, "expected": 48.5},
+    {"item": "track", "group": "version", "position": 48.5, "expected": 0},
+    {"item": "liveItem", "group": "version", "position": 48.5, "expected": null},
+    {"item": "liveItem", "group": "format", "position": 48.5, "expected": null}
+  ],
+  "media": {
+    "response": {
+      "data": {
+        "title": "Track",
+        "track_guid": "track",
+        "feed_guid": "feed",
+        "enclosure_url": "https://media.example/main.mp3",
+        "enclosure_type": "audio/mpeg",
+        "source_enclosures": [
+          {"entity_id": "t", "entity_type": "track", "extraction_path": "item", "observed_at": 0, "source": "rss", "position": 2, "is_primary": false, "url": "https://media.example/instrumental.ogg", "mime_type": "audio/ogg", "rel": "instrumental", "title": "Instrumental mix", "bitrate": 128000, "lang": "en", "codecs": "opus"},
+          {"entity_id": "t", "entity_type": "track", "extraction_path": "item", "observed_at": 0, "source": "rss", "position": 1, "is_primary": false, "url": "https://media.example/video.mp4", "mime_type": "video/mp4", "is_default": true, "rel": "default", "height": 1080, "sources": [{"uri": "https://media.example/video.mp4"}, {"uri": "https://media.example/mirror.mp4"}]},
+          {"entity_id": "t", "entity_type": "track", "extraction_path": "item", "observed_at": 0, "source": "rss", "position": 0, "is_primary": true, "url": "https://media.example/main.mp3", "mime_type": "audio/mpeg"}
+        ],
+        "payment_routes": [
+          {"route_type": "node", "address": "test-node", "recipient_name": "Test", "split": 100}
+        ]
+      }
+    },
+    "candidates": [
+      {"kind": "defaultAlternate", "mimeType": "video/mp4", "sources": ["https://media.example/video.mp4", "https://media.example/mirror.mp4"], "height": 1080, "rel": "default"},
+      {"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/main.mp3"]}
+    ],
+    "versions": [
+      {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://media.example/instrumental.ogg"], "rel": "instrumental", "title": "Instrumental mix", "bitrate": 128000, "lang": "en", "codecs": "opus"}
+    ],
+    "current_url": "https://media.example/main.mp3",
+    "current_label": "Audio · MP3"
+  },
+  "stored": {
+    "queue": {
+      "context": [
+        {
+          "id": "q",
+          "feedGuid": "f",
+          "trackGuid": "t",
+          "title": "Saved",
+          "audioURL": "https://media.example/old.mp3",
+          "candidates": [
+            {"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/old.mp3"]}
+          ]
+        }
+      ],
+      "contextID": 0,
+      "upNext": [],
+      "historyEntries": [],
+      "resumeSeconds": 0.0
+    },
+    "library": {
+      "releases": [],
+      "singleTracks": [
+        {
+          "feedGuid": "f",
+          "trackGuid": "t",
+          "title": "Saved",
+          "audioURL": "https://media.example/old.mp3",
+          "candidates": [
+            {"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/old.mp3"]}
+          ],
+          "artist": "Artist",
+          "releaseTitle": "Release",
+          "typeWord": "Single"
+        },
+        {
+          "feedGuid": "f",
+          "trackGuid": "remove",
+          "title": "Saved",
+          "audioURL": "https://media.example/old.mp3",
+          "candidates": [
+            {"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/old.mp3"]}
+          ],
+          "artist": "Artist",
+          "releaseTitle": "Release",
+          "typeWord": "Single"
+        }
+      ]
+    },
+    "remove_track": "remove"
+  }
+}

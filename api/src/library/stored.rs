@@ -127,6 +127,9 @@ pub struct LibraryTrack<D = i64> {
     /// The media candidates in trial sequence.
     #[serde(default)]
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub versions: Vec<MediaCandidate>,
     /// The `match` value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#match: Option<String>,
@@ -197,6 +200,7 @@ impl<D> LibraryTrack<D> {
             duration_seconds: self.duration_seconds,
             audio_url: self.audio_url,
             candidates: self.candidates,
+            versions: self.versions,
             r#match: self.r#match,
             item_guid: self.item_guid,
             channel_value_blocks: self.channel_value_blocks,

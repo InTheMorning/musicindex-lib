@@ -14,10 +14,22 @@ pub struct EnclosureInput {
 }
 
 /// One `podcast:alternateEnclosure` with its source URLs in feed sequence.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AlternateInput {
     pub mime_type: Option<String>,
     pub sources: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bitrate: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lang: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub codecs: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub rel: Option<String>,
     pub default: bool,
 }
@@ -62,6 +74,11 @@ impl ItemMedia {
                         Some(&alternate.url),
                         alternate.sources.iter().map(|source| source.uri.as_str()),
                     ),
+                    title: alternate.title.clone(),
+                    bitrate: alternate.bitrate,
+                    height: alternate.height,
+                    lang: alternate.lang.clone(),
+                    codecs: alternate.codecs.clone(),
                     rel: alternate.rel.clone(),
                     default: alternate.is_default,
                 })
@@ -110,6 +127,25 @@ pub struct MediaCandidate {
     pub kind: CandidateKind,
     pub mime_type: Option<String>,
     pub sources: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bitrate: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lang: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub codecs: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rel: Option<String>,
+}
+
+/// The Audio or Video type of a candidate
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MediaKind {
+    Audio,
+    Video,
 }
 
 impl MediaCandidate {
@@ -117,69 +153,192 @@ impl MediaCandidate {
     #[must_use]
     pub fn from_url(url: &str) -> Option<Self> {
         let url = url.trim();
-        is_web_source(url).then(|| Self {
+        is_web_source(url).then(|| Self::enclosure(None, vec![url.to_owned()]))
+    }
+
+    fn enclosure(mime_type: Option<String>, sources: Vec<String>) -> Self {
+        Self {
             kind: CandidateKind::Enclosure,
-            mime_type: None,
-            sources: vec![url.to_owned()],
-        })
+            mime_type,
+            sources,
+            title: None,
+            bitrate: None,
+            height: None,
+            lang: None,
+            codecs: None,
+            rel: None,
+        }
+    }
+
+    /// Gives Audio or Video from the first applicable fact in ADR 0165 R-SELECT-2
+    #[must_use]
+    pub fn media_kind(&self) -> MediaKind {
+        if let Some((group, subtype)) = self
+            .mime_type
+            .as_deref()
+            .map(mime_essence)
+            .and_then(|mime| mime.split_once('/'))
+            && !subtype.is_empty()
+        {
+            if group.eq_ignore_ascii_case("audio") {
+                return MediaKind::Audio;
+            }
+            if group.eq_ignore_ascii_case("video") {
+                return MediaKind::Video;
+            }
+        }
+        if self.height.is_some_and(|height| height > 0)
+            || self.codecs.as_deref().is_some_and(|codecs| {
+                codecs.split(',').any(|codec| {
+                    let codec = codec.trim().split('.').next().unwrap_or_default();
+                    matches!(
+                        codec.to_ascii_lowercase().as_str(),
+                        "avc1"
+                            | "avc3"
+                            | "hvc1"
+                            | "hev1"
+                            | "dvh1"
+                            | "dvhe"
+                            | "vp8"
+                            | "vp08"
+                            | "vp9"
+                            | "vp09"
+                            | "av01"
+                            | "mp4v"
+                    )
+                })
+            })
+            || self.source_extension().is_some_and(|extension| {
+                matches!(
+                    extension.to_ascii_lowercase().as_str(),
+                    "mp4" | "m4v" | "mov" | "webm" | "mkv"
+                )
+            })
+        {
+            MediaKind::Video
+        } else {
+            MediaKind::Audio
+        }
+    }
+
+    /// Gives the extension of the first source path
+    #[must_use]
+    pub fn source_extension(&self) -> Option<&str> {
+        let url = self.sources.first()?.split(['?', '#']).next()?;
+        let (_, authority_and_path) = url.split_once("://")?;
+        let (_, path) = authority_and_path.split_once('/')?;
+        let (_, extension) = path.rsplit('/').next()?.rsplit_once('.')?;
+        Some(extension)
     }
 }
 
-/// Gives playable candidates in the sequence of musicindex ADR 0150 R-SOURCEORDER-1.
+/// Gives playable candidates in the sequence of musicindex ADR 0150 R-SOURCEORDER-1
 ///
 /// Each HTTP or HTTPS URL occurs a maximum of one time. A candidate keeps the MIME type text from the feed.
 #[must_use]
 pub fn media_candidates(item: &ItemMedia, playable: &PlayableTypes) -> Vec<MediaCandidate> {
     let mut seen = HashSet::new();
     let mut candidates = Vec::new();
-    let mut add = |kind, mime_type: &Option<String>, urls: &'_ [String]| {
-        if !can_play(mime_type.as_deref(), playable) {
-            return;
-        }
-        let sources: Vec<_> = urls
-            .iter()
-            .map(|url| url.trim())
-            .filter(|url| is_web_source(url))
-            .filter_map(|url| {
-                let url = url.to_owned();
-                seen.insert(url.clone()).then_some(url)
-            })
-            .collect();
-        if !sources.is_empty() {
-            candidates.push(MediaCandidate {
-                kind,
-                mime_type: mime_type.clone(),
-                sources,
-            });
-        }
-    };
-
     for alternate in item.alternates.iter().filter(|a| a.default && media_rel(a)) {
-        add(
+        candidates.extend(alternate_candidate(
+            alternate,
             CandidateKind::DefaultAlternate,
-            &alternate.mime_type,
-            &alternate.sources,
-        );
+            playable,
+            &mut seen,
+        ));
     }
-    if let Some(enclosure) = &item.enclosure {
-        add(
-            CandidateKind::Enclosure,
-            &enclosure.mime_type,
-            std::slice::from_ref(&enclosure.url),
-        );
+    if let Some(enclosure) = &item.enclosure
+        && can_play(enclosure.mime_type.as_deref(), playable)
+    {
+        let sources = web_sources(std::slice::from_ref(&enclosure.url), &mut seen);
+        if !sources.is_empty() {
+            candidates.push(MediaCandidate::enclosure(
+                enclosure.mime_type.clone(),
+                sources,
+            ));
+        }
     }
     for alternate in item
         .alternates
         .iter()
         .filter(|a| !a.default && media_rel(a))
     {
-        add(
+        candidates.extend(alternate_candidate(
+            alternate,
             CandidateKind::Alternate,
-            &alternate.mime_type,
-            &alternate.sources,
-        );
+            playable,
+            &mut seen,
+        ));
     }
     candidates
+}
+
+/// Gives playable versions in feed sequence (musicindex ADR 0165 R-SELECT-1)
+///
+/// Each URL occurs at most one time across the candidates and versions.
+#[must_use]
+pub fn media_versions(item: &ItemMedia, playable: &PlayableTypes) -> Vec<MediaCandidate> {
+    let mut seen = media_candidates(item, playable)
+        .into_iter()
+        .flat_map(|candidate| candidate.sources)
+        .collect();
+    item.alternates
+        .iter()
+        .filter(|alternate| !media_rel(alternate))
+        .filter_map(|alternate| {
+            alternate_candidate(alternate, CandidateKind::Alternate, playable, &mut seen)
+        })
+        .collect()
+}
+
+fn alternate_candidate(
+    alternate: &AlternateInput,
+    kind: CandidateKind,
+    playable: &PlayableTypes,
+    seen: &mut HashSet<String>,
+) -> Option<MediaCandidate> {
+    if !can_play(alternate.mime_type.as_deref(), playable) {
+        return None;
+    }
+    let sources = web_sources(&alternate.sources, seen);
+    (!sources.is_empty()).then(|| MediaCandidate {
+        kind,
+        mime_type: alternate.mime_type.clone(),
+        sources,
+        title: alternate.title.clone(),
+        bitrate: alternate.bitrate,
+        height: alternate.height,
+        lang: alternate.lang.clone(),
+        codecs: alternate.codecs.clone(),
+        rel: alternate.rel.clone(),
+    })
+}
+
+fn web_sources(urls: &[String], seen: &mut HashSet<String>) -> Vec<String> {
+    urls.iter()
+        .map(|url| url.trim())
+        .filter(|url| is_web_source(url))
+        .filter(|url| seen.insert((*url).to_owned()))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Gives the selected candidate first, then the other candidates in sequence
+///
+/// A source of the selected candidate does not occur again, also when the other list has different
+/// facts for it. An example is a stored record with no title.
+#[must_use]
+pub fn selected_candidates(
+    candidates: &[MediaCandidate],
+    selected: &MediaCandidate,
+) -> Vec<MediaCandidate> {
+    let others = candidates.iter().cloned().filter_map(|mut candidate| {
+        candidate
+            .sources
+            .retain(|source| !selected.sources.contains(source));
+        (!candidate.sources.is_empty()).then_some(candidate)
+    });
+    std::iter::once(selected.clone()).chain(others).collect()
 }
 
 fn media_rel(alternate: &AlternateInput) -> bool {
@@ -268,6 +427,7 @@ pub enum SourceAction {
         url: String,
         mime_type: Option<String>,
         no_audio_seconds: u32,
+        media_kind: MediaKind,
     },
     /// No source is left. `last` is `None` after `RecoveryEnded` or with no source.
     LoadError {
@@ -339,6 +499,7 @@ impl SourceTrial {
                     url: url.clone(),
                     mime_type: media.mime_type.clone(),
                     no_audio_seconds: NO_AUDIO_SECONDS,
+                    media_kind: media.media_kind(),
                 };
             }
             source = 0;

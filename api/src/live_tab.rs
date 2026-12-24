@@ -36,7 +36,7 @@ use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{LiveItemListResponse, LiveItemsPage};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
-use crate::station::live_item_candidates;
+use crate::station::live_item_media;
 use crate::url::url;
 use crate::{ListEffect, ListState, no_podcasts_text};
 
@@ -161,6 +161,8 @@ pub struct LiveTabRow {
     pub stream_url: Option<String>,
     /// The media candidates in trial sequence.
     pub candidates: Vec<MediaCandidate>,
+    /// The versions in feed sequence.
+    pub versions: Vec<MediaCandidate>,
     /// The live values in feed sequence.
     pub live_values: Vec<LiveValueTag>,
     /// The followed section rule, or status `live` for a catalog row.
@@ -875,7 +877,7 @@ fn row(
     group: MediumGroup,
     followed: bool,
 ) -> LiveTabRow {
-    let candidates = live_item_candidates(
+    let (candidates, versions) = live_item_media(
         item.enclosure_url.as_deref(),
         item.enclosure_type.as_deref(),
         &item.alternate_enclosures,
@@ -905,6 +907,7 @@ fn row(
         can_play: !candidates.is_empty(),
         stream_url,
         candidates,
+        versions,
         live_values: item
             .live_values
             .into_iter()

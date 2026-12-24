@@ -26,6 +26,7 @@ fn item_json(item: &PrivateItem) -> Value {
         mime_type,
         bytes,
         candidates,
+        ..
     } = &item.enclosure;
     json!({
         "guid": item.guid,

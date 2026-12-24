@@ -27,7 +27,10 @@ func readCandidates(_ value: Object, url: String) -> [MediaCandidate] {
             case "alternate": kind = .alternate
             default: preconditionFailure("Unknown media candidate kind.")
             }
-            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String])
+            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String],
+                                  title: $0["title"] as? String, bitrate: ($0["bitrate"] as? NSNumber)?.int64Value,
+                                  height: ($0["height"] as? NSNumber)?.int64Value, lang: $0["lang"] as? String,
+                                  codecs: $0["codecs"] as? String, rel: $0["rel"] as? String)
         }
     }
     return mediaCandidates(item: ItemMedia(enclosure: MediaEnclosureInput(url: url, mimeType: nil), alternates: []), playableTypes: nil)
@@ -952,7 +955,7 @@ func runLibraryTracks(_ path: String) throws {
             artist: i["artist"] as? String,
             imageUrl: i["image_url"] as? String,
             audioUrl: text(i, "audio_url"),
-            candidates: readCandidates(i, url: text(i, "audio_url")),
+            candidates: readCandidates(i, url: text(i, "audio_url")), versions: [],
             durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value
         )
         let release = FeedPageRelease(
@@ -1384,7 +1387,7 @@ func check028(_ condition: @autoclosure () throws -> Bool, _ message: String = "
 func headerItem(_ i: Object) -> FeedPageItem {
     FeedPageItem(isExplicit: false, group: .music, feedGuid: text(i, "feed_guid"), trackGuid: text(i, "track_guid"), title: text(i, "title"),
         artist: i["artist"] as? String, imageUrl: i["image_url"] as? String, audioUrl: text(i, "audio_url"),
-        candidates: readCandidates(i, url: text(i, "audio_url")), durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value)
+        candidates: readCandidates(i, url: text(i, "audio_url")), versions: [], durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value)
 }
 func lineJSON(_ line: PageMetadataLine) -> Object {
     ["words":line.words, "date":line.date.map { d in
@@ -1428,7 +1431,7 @@ func runPageHeader(_ path: String) throws {
                     let item = (row["track_guid"] as? String).map { guid in
                         FeedPageItem(isExplicit: false, group: .music, feedGuid: "feed", trackGuid: guid, title: guid,
                             artist: nil, imageUrl: nil, audioUrl: "https://example.org/audio.mp3",
-                            candidates: [], durationSecs: nil)
+                            candidates: [], versions: [], durationSecs: nil)
                     }
                     return FeedPageRow(isExplicit: false, id: number(row, "id"), title: "", titleIsFallback: false,
                         artist: nil, artistIsFallback: false, durationSecs: nil, imageUrl: nil,
@@ -1611,7 +1614,7 @@ func runInfoMenu(_ url: URL) throws {
                 let queue = (event["queue"] as? Object).map {
                     QueueItem(isExplicit: false, group: group($0["group"]), id: "id", feedGuid: text($0, "feed_guid"),
                               trackGuid: text($0, "track_guid"), title: text($0, "title"), artist: nil, imageUrl: nil,
-                              audioUrl: "", candidates: [], durationSeconds: nil)
+                              audioUrl: "", candidates: [], versions: [], durationSeconds: nil)
                 }
                 let payload = (event["payload"] as? Object).map(relayPayload)
                 if let song = trackSongSelect(queue: queue, title: text(event, "title"), payload: payload) {

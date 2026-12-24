@@ -24,7 +24,10 @@ func readCandidates(_ value: Object, url: String) -> [MediaCandidate] {
             case "alternate": kind = .alternate
             default: preconditionFailure("Unknown media candidate kind.")
             }
-            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String])
+            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String],
+                                  title: $0["title"] as? String, bitrate: ($0["bitrate"] as? NSNumber)?.int64Value,
+                                  height: ($0["height"] as? NSNumber)?.int64Value, lang: $0["lang"] as? String,
+                                  codecs: $0["codecs"] as? String, rel: $0["rel"] as? String)
         }
     }
     return mediaCandidates(item: ItemMedia(enclosure: MediaEnclosureInput(url: url, mimeType: nil), alternates: []), playableTypes: nil)
@@ -57,7 +60,7 @@ func check(_ actual: Any, _ expected: Any, _ label: String, tolerance: Double = 
 func item(_ value: Object) -> QueueItem {
     QueueItem(isExplicit: false, group: (value["group"] as? String) == "podcast" ? .podcast : .music, id: text(value,"id"), feedGuid: text(value,"feedGuid"), trackGuid: text(value,"trackGuid"),
               title: text(value,"title"), artist: value["artist"] as? String, imageUrl: value["imageURL"] as? String,
-              audioUrl: text(value,"audioURL"), candidates: readCandidates(value, url: text(value,"audioURL")), durationSeconds: value["durationSeconds"] as? Double)
+              audioUrl: text(value,"audioURL"), candidates: readCandidates(value, url: text(value,"audioURL")), versions: [], durationSeconds: value["durationSeconds"] as? Double)
 }
 func itemJSON(_ item: QueueItem) -> Object {
     var value: Object = ["id":item.id,"feedGuid":item.feedGuid,"trackGuid":item.trackGuid,"title":item.title,"audioURL":item.audioUrl,"candidates":item.candidates.map(candidateJSON)]
@@ -223,7 +226,7 @@ let expectedCandidates: [Object] = [
     ["kind":"enclosure","mimeType":NSNull(),"sources":["https://example.com/audio.mp3"]],
     ["kind":"alternate","mimeType":"audio/ogg","sources":["https://example.com/audio.ogg"]]
 ]
-let page=FeedPageItem(isExplicit: false, group:.music,feedGuid:"f",trackGuid:"t",title:"Title",artist:"Artist",imageUrl:"https://example.com/art.jpg",audioUrl:"https://example.com/audio.mp3",candidates:readCandidates(["candidates":expectedCandidates],url:""),durationSecs:123)
+let page=FeedPageItem(isExplicit: false, group:.music,feedGuid:"f",trackGuid:"t",title:"Title",artist:"Artist",imageUrl:"https://example.com/art.jpg",audioUrl:"https://example.com/audio.mp3",candidates:readCandidates(["candidates":expectedCandidates],url:""), versions: [],durationSecs:123)
 let converted=queueItem(item:page,id:"copy")
 check(itemJSON(converted),["id":"copy","feedGuid":"f","trackGuid":"t","title":"Title","artist":"Artist","imageURL":"https://example.com/art.jpg","audioURL":"https://example.com/audio.mp3","candidates":expectedCandidates,"durationSeconds":123],"queue_item")
 print("Swift player: \(count) cases passed")
@@ -272,7 +275,7 @@ for subject in ["transport","play-time","screen"] {
         } else if text(c,"type") == "seek_row" {
             actual=seekRowJSON(playerSeekRow(position:screenNumber(c["position"]!),durationSeconds:screenNumber(c["duration_seconds"]!), language: "en"))
         } else if text(c,"type") == "source_name" {
-            let live=(c["live_item"] as? Object).map { l in LiveTabRow(isExplicit:false,group:.music,status:"live",added:false,id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,candidates:[],liveValues:[],showsLiveDot:true,canPlay:true) }
+            let live=(c["live_item"] as? Object).map { l in LiveTabRow(isExplicit:false,group:.music,status:"live",added:false,id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,candidates:[], versions: [],liveValues:[],showsLiveDot:true,canPlay:true) }
             let name=sourceName(liveItem:live,queueContextTitle:c["queue_context_title"] as? String,stationName:c["station_name"] as? String,appName:text(c,"app_name"))
             actual=["title":name.title,"subtitle":nullable(name.subtitle)] as Object
         } else {
@@ -330,3 +333,91 @@ for c in limitsCases {
     }
 }
 print("Swift player: \(limitsCases.count) cases of limits passed")
+
+func selectionItem(_ value: String) -> SelectionItem {
+    switch value {
+    case "track": return .track
+    case "liveItem": return .liveItem
+    case "typedStation": return .typedStation
+    default: fatalError(value)
+    }
+}
+
+func sourceSelectionCases(_ root: String) throws {
+    let file = URL(fileURLWithPath: root).appendingPathComponent("source-selection-cases.json")
+    let document = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! Object
+    for c in document["cases"] as! [Object] {
+        let label = text(c, "name")
+        let selection = sourceSelection(
+            item: selectionItem(text(c, "item")),
+            candidates: readCandidates(c, url: ""),
+            versions: readCandidates(["candidates": c["versions"]!], url: ""),
+            playableTypes: c["playable_types"] as? [String],
+            currentUrl: c["current_url"] as? String,
+            language: "en"
+        )
+        let expected = c["entries"] as! [Object]
+        let entries: [Object] = selection.entries.map { entry in
+            precondition(candidateMediaKind(candidate: entry.candidate) == entry.kind)
+            return ["group": entry.group == .format ? "format" : "version",
+                    "kind": entry.kind == .audio ? "audio" : "video",
+                    "label": entry.label, "is_current": entry.isCurrent]
+        }
+        check(entries, expected, label)
+        check(selection.showsControl, expected.count >= 2, label)
+        let currentLabel = expected.first { expected.count >= 2 && $0["is_current"] as? Bool == true }?["label"]
+        check(nullable(selection.currentLabel), currentLabel ?? null, label)
+        check(selection.formatsTitle, document["formats_title"]!, label)
+        check(selection.versionsTitle, document["versions_title"]!, label)
+    }
+    for c in document["starts"] as! [Object] {
+        let group: SourceGroup = text(c, "group") == "format" ? .format : .version
+        let position = selectionStart(item: selectionItem(text(c, "item")), group: group, position: double(c, "position"))
+        check(nullable(position), c["expected"]!, "Selection start")
+    }
+
+    let media = document["media"] as! Object
+    var response = media["response"] as! Object
+    let bytes = try JSONSerialization.data(withJSONObject: response)
+    let read = readTrackMedia(bytes: bytes)!
+    precondition(read.candidates == readCandidates(media, url: ""))
+    precondition(read.versions == readCandidates(["candidates": media["versions"]!], url: ""))
+    let selection = sourceSelection(item: .track, candidates: read.candidates, versions: read.versions,
+                                    playableTypes: nil, currentUrl: text(media, "current_url"), language: "en")
+    check(nullable(selection.currentLabel), media["current_label"]!, "Track play selection")
+    let data = response["data"] as! Object
+    var badMedia = data
+    badMedia["source_enclosures"] = "invalid"
+    response["data"] = badMedia
+    let valueOnly = try JSONSerialization.data(withJSONObject: response)
+    precondition(readTrackMedia(bytes: valueOnly) == nil)
+    let value = boostReadTrackValue(bytes: bytes, playId: "play")!
+    precondition(value == boostReadTrackValue(bytes: valueOnly, playId: "play"))
+    var badValue = data
+    badValue["payment_routes"] = "invalid"
+    response["data"] = badValue
+    let mediaOnly = try JSONSerialization.data(withJSONObject: response)
+    precondition(boostReadTrackValue(bytes: mediaOnly, playId: "play") == nil)
+    precondition(readTrackMedia(bytes: mediaOnly) == read)
+
+    let stored = document["stored"] as! Object
+    let queue = PlaybackQueue.read(bytes: try JSONSerialization.data(withJSONObject: stored["queue"]!))
+    precondition(queue.view().context.first?.versions.isEmpty == true)
+    let queueJSON = try JSONSerialization.jsonObject(with: queue.toJson()) as! Object
+    check(queueJSON["context"]!, (stored["queue"] as! Object)["context"]!, "Stored queue item")
+    let library = LibraryModel()
+    let libraryJSON = stored["library"] as! Object
+    _ = try library.update(event: .load(library: JSONSerialization.data(withJSONObject: libraryJSON), follows: nil))
+    precondition(library.view(language: "en").lists.tracks.count == 2)
+    precondition(library.view(language: "en").lists.tracks.allSatisfy { $0.versions.isEmpty })
+    for effect in try library.update(event: .removeTrack(trackGuid: text(stored, "remove_track"))) {
+        if case .saveLibrary(let data) = effect {
+            let saved = try JSONSerialization.jsonObject(with: data) as! Object
+            check(saved["singleTracks"]!, Array((libraryJSON["singleTracks"] as! [Object]).prefix(1)), "Stored Library track")
+            return
+        }
+    }
+    fatalError("The Library did not give a save effect.")
+}
+
+try sourceSelectionCases(root)

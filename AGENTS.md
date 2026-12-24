@@ -49,9 +49,9 @@ ADR 0104, ADR 0136 and ADR 0161.
 `fetch/` reads feeds and remote items and downloads an enclosure. HitIt and musicindex-live-publisher use it. Owners:
 musicindex ADR 0092 and ADR 0136.
 
-`feed/` gives the feed parse with no network call, the media candidates and the private feed. It also gives the
-address of a cover copy, with the module `web/cover-address.mjs`. Owners: musicindex ADR 0101, ADR 0124, ADR 0150 and
-ADR 0161.
+`feed/` gives the feed parse with no network call, the media candidates, the versions of an item and the private feed.
+It also gives the address of a cover copy, with the module `web/cover-address.mjs`. Owners: musicindex ADR 0101, ADR
+0124, ADR 0150, ADR 0161 and ADR 0165.
 
 `node/` checks a node address and gives the service bases of a client. Owner: musicindex ADR 0157.
 
