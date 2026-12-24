@@ -55,7 +55,7 @@ func check(_ actual: Any, _ expected: Any, _ label: String, tolerance: Double = 
     if !equal(actual, expected, tolerance:tolerance) { fatalError("\(label): actual \(actual), expected \(expected)") }
 }
 func item(_ value: Object) -> QueueItem {
-    QueueItem(group: (value["group"] as? String) == "podcast" ? .podcast : .music, id: text(value,"id"), feedGuid: text(value,"feedGuid"), trackGuid: text(value,"trackGuid"),
+    QueueItem(isExplicit: false, group: (value["group"] as? String) == "podcast" ? .podcast : .music, id: text(value,"id"), feedGuid: text(value,"feedGuid"), trackGuid: text(value,"trackGuid"),
               title: text(value,"title"), artist: value["artist"] as? String, imageUrl: value["imageURL"] as? String,
               audioUrl: text(value,"audioURL"), candidates: readCandidates(value, url: text(value,"audioURL")), durationSeconds: value["durationSeconds"] as? Double)
 }
@@ -223,7 +223,7 @@ let expectedCandidates: [Object] = [
     ["kind":"enclosure","mimeType":NSNull(),"sources":["https://example.com/audio.mp3"]],
     ["kind":"alternate","mimeType":"audio/ogg","sources":["https://example.com/audio.ogg"]]
 ]
-let page=FeedPageItem(group:.music,feedGuid:"f",trackGuid:"t",title:"Title",artist:"Artist",imageUrl:"https://example.com/art.jpg",audioUrl:"https://example.com/audio.mp3",candidates:readCandidates(["candidates":expectedCandidates],url:""),durationSecs:123)
+let page=FeedPageItem(isExplicit: false, group:.music,feedGuid:"f",trackGuid:"t",title:"Title",artist:"Artist",imageUrl:"https://example.com/art.jpg",audioUrl:"https://example.com/audio.mp3",candidates:readCandidates(["candidates":expectedCandidates],url:""),durationSecs:123)
 let converted=queueItem(item:page,id:"copy")
 check(itemJSON(converted),["id":"copy","feedGuid":"f","trackGuid":"t","title":"Title","artist":"Artist","imageURL":"https://example.com/art.jpg","audioURL":"https://example.com/audio.mp3","candidates":expectedCandidates,"durationSeconds":123],"queue_item")
 print("Swift player: \(count) cases passed")

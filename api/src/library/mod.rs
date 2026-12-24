@@ -258,6 +258,15 @@ impl LibraryView {
     }
 }
 
+/// The feed GUIDs and track keys of saved items
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct SavedItems {
+    /// The GUIDs of saved releases and followed feeds.
+    pub feed_guids: std::collections::BTreeSet<String>,
+    /// The saved track GUIDs for each feed GUID.
+    pub tracks: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+}
+
 /// The Library contents and follows, with no file access
 #[derive(Debug)]
 pub struct LibraryModel {
@@ -750,6 +759,41 @@ impl LibraryModel {
     #[must_use]
     pub fn is_new_track(&self, guid: &str) -> bool {
         self.follows.new_items.is_new_track(guid)
+    }
+
+    /// Gives the saved items for a feed page
+    #[must_use]
+    pub fn saved_items(&self) -> SavedItems {
+        let mut saved = SavedItems {
+            feed_guids: self
+                .contents
+                .releases
+                .iter()
+                .map(|release| release.feed_guid.clone())
+                .chain(
+                    self.follows
+                        .follows
+                        .iter()
+                        .filter(|follow| follow.kind != FollowKind::ArtistName)
+                        .map(|follow| follow.key.clone()),
+                )
+                .collect(),
+            ..SavedItems::default()
+        };
+        for track in self
+            .contents
+            .releases
+            .iter()
+            .flat_map(|release| &release.tracks)
+            .chain(&self.contents.single_tracks)
+        {
+            saved
+                .tracks
+                .entry(track.feed_guid.clone())
+                .or_default()
+                .insert(track.track_guid.clone());
+        }
+        saved
     }
 
     /// Gives the saved episodes of one show, with the newest publish date first

@@ -6,6 +6,8 @@ use std::sync::Mutex;
 /// The app uses this `QueueItem` value
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct QueueItem {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The group of the feed.
     pub group: crate::station::MediumGroup,
     /// The app supplies a new identity for each Up Next copy.
@@ -31,6 +33,7 @@ pub struct QueueItem {
 impl From<QueueItem> for api::QueueItem {
     fn from(value: QueueItem) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             id: value.id,
             feed_guid: value.feed_guid,
@@ -47,6 +50,7 @@ impl From<QueueItem> for api::QueueItem {
 impl From<api::QueueItem> for QueueItem {
     fn from(value: api::QueueItem) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             id: value.id,
             feed_guid: value.feed_guid,

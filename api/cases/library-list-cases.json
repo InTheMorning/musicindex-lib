@@ -460,6 +460,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -483,6 +484,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -506,6 +508,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -529,6 +532,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -552,6 +556,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -959,6 +964,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -982,6 +988,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1005,6 +1012,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1028,6 +1036,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1051,6 +1060,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -1443,6 +1453,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1466,6 +1477,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1489,6 +1501,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1512,6 +1525,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1535,6 +1549,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -1927,6 +1942,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1950,6 +1966,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1973,6 +1990,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -1996,6 +2014,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -2019,6 +2038,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -2426,6 +2446,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -2449,6 +2470,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -2472,6 +2494,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -2495,6 +2518,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -2518,6 +2542,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -2925,6 +2950,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -2948,6 +2974,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -2971,6 +2998,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -2994,6 +3022,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -3017,6 +3046,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -3424,6 +3454,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -3447,6 +3478,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -3470,6 +3502,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -3493,6 +3526,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -3516,6 +3550,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -3923,6 +3958,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -3946,6 +3982,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -3969,6 +4006,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -3992,6 +4030,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -4015,6 +4054,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -4437,6 +4477,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -4460,6 +4501,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -4483,6 +4525,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -4506,6 +4549,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -4529,6 +4573,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -4951,6 +4996,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -4974,6 +5020,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -4997,6 +5044,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -5020,6 +5068,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -5043,6 +5092,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -5465,6 +5515,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -5488,6 +5539,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -5511,6 +5563,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -5534,6 +5587,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -5557,6 +5611,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -5979,6 +6034,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -6002,6 +6058,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -6025,6 +6082,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -6048,6 +6106,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -6071,6 +6130,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -6508,6 +6568,7 @@
          "release_ids": [
           "z"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -6531,6 +6592,7 @@
          "release_ids": [
           "u"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -6554,6 +6616,7 @@
          "release_ids": [
           "e"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -6577,6 +6640,7 @@
          "release_ids": [
           "a"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -6600,6 +6664,7 @@
          "release_ids": [
           "n"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -7191,6 +7256,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -7210,6 +7276,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -7314,6 +7381,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -7333,6 +7401,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -7432,6 +7501,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -7451,6 +7521,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -7651,6 +7722,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -7676,6 +7748,7 @@
           "r",
           "s"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -7909,6 +7982,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -7927,6 +8001,7 @@
          "release_ids": [
           "none"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -8091,6 +8166,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -8109,6 +8185,7 @@
          "release_ids": [
           "none"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -8273,6 +8350,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -8291,6 +8369,7 @@
          "release_ids": [
           "none"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -8450,6 +8529,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -8468,6 +8548,7 @@
          "release_ids": [
           "none"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -8683,6 +8764,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -8706,6 +8788,7 @@
          "release_ids": [
           "r2"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -8731,6 +8814,7 @@
           "r1",
           "r3"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -8903,6 +8987,7 @@
          "release_ids": [
           "r2"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -8928,6 +9013,7 @@
           "r1",
           "r3"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -8947,6 +9033,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -9111,6 +9198,7 @@
           "r1",
           "r3"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -9134,6 +9222,7 @@
          "release_ids": [
           "r2"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -9153,6 +9242,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -9415,6 +9505,7 @@
           "r",
           "s"
          ],
+         "is_explicit": false,
          "single_track_ids": [
           "t"
          ],
@@ -9440,6 +9531,7 @@
          "release_ids": [
           "other"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -9646,6 +9738,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [
           "t"
          ],
@@ -9824,6 +9917,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -9847,6 +9941,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -10001,6 +10096,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -10315,6 +10411,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [
           "t"
          ],
@@ -10474,6 +10571,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [
           "t"
          ],
@@ -10655,6 +10753,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -10678,6 +10777,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }
@@ -17737,6 +17837,7 @@
          "sort_date": null,
          "feed_guids": [],
          "release_ids": [],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         },
@@ -17760,6 +17861,7 @@
          "release_ids": [
           "r"
          ],
+         "is_explicit": false,
          "single_track_ids": [],
          "artwork_url": null
         }

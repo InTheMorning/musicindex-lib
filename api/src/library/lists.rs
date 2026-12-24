@@ -28,6 +28,8 @@ pub enum LibraryNameField {
 /// One Library name in the search field panel
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LibraryNameRow {
+    /// The saved release has the explicit mark.
+    pub is_explicit: bool,
     /// The key with the prefix `Library:`. A key has no capital letter, so no ID of a node row is equal to it.
     pub id: String,
     /// The name to show.
@@ -152,6 +154,8 @@ impl PodcastView {
 /// One row of the view Shows (musicindex ADR 0151 R-LIBPOD-4)
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LibraryShowRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The feed GUID of the show. It is the stable ID of the row.
     pub feed_guid: String,
     /// The title of the saved show, else the release title of its first saved episode.
@@ -364,6 +368,7 @@ fn show_rows(view: &LibraryView, episodes: &[&LibraryTrack]) -> Vec<LibraryShowR
             artist: r.artist.clone(),
             artwork_url: r.artwork_url.clone(),
             is_saved_show: true,
+            is_explicit: r.is_explicit,
             episode_count: 0,
         })
         .collect();
@@ -380,6 +385,7 @@ fn show_rows(view: &LibraryView, episodes: &[&LibraryTrack]) -> Vec<LibraryShowR
                 artist: episode.artist.clone(),
                 artwork_url: episode.artwork_url.clone(),
                 is_saved_show: false,
+                is_explicit: false,
                 episode_count: 1,
             });
         }
@@ -419,17 +425,44 @@ impl LibraryModel {
             return Vec::new();
         }
 
-        let mut names: Vec<_> = items(&self.contents.releases, &self.contents.single_tracks)
+        let releases = &self.contents.releases;
+        let single_tracks = &self.contents.single_tracks;
+        let sources: Vec<_> = match field {
+            LibraryNameField::Artist => releases
+                .iter()
+                .map(|release| (&release.artist, false))
+                .chain(
+                    releases
+                        .iter()
+                        .flat_map(|release| &release.tracks)
+                        .chain(single_tracks)
+                        .map(|track| (&track.artist, false)),
+                )
+                .collect(),
+            LibraryNameField::Release => {
+                let explicit_feeds: HashSet<_> = releases
+                    .iter()
+                    .filter(|release| release.is_explicit)
+                    .map(|release| &release.feed_guid)
+                    .collect();
+                releases
+                    .iter()
+                    .map(|release| (&release.title, release.is_explicit))
+                    .chain(single_tracks.iter().map(|track| {
+                        (
+                            &track.release_title,
+                            explicit_feeds.contains(&track.feed_guid),
+                        )
+                    }))
+                    .collect()
+            }
+        };
+        let mut names: Vec<_> = sources
             .into_iter()
-            .filter_map(|item| {
-                let name = match field {
-                    LibraryNameField::Artist => item.artist,
-                    LibraryNameField::Release if item.id.starts_with("release:") => item.title,
-                    LibraryNameField::Release => item.release_title,
-                };
+            .filter_map(|(name, is_explicit)| {
                 let key = sort_key(&name.nfc().collect::<String>());
                 key.starts_with(&prefix)
-                    .then(|| (order_key(&name), name, key))
+                    .then(|| (order_key(name), name, key, is_explicit))
             })
             .collect();
         names.sort_unstable();
@@ -437,10 +470,11 @@ impl LibraryModel {
         let mut seen = HashSet::new();
         names
             .into_iter()
-            .filter_map(|(_, name, key)| {
+            .filter_map(|(_, name, key, is_explicit)| {
                 seen.insert(key.clone()).then(|| LibraryNameRow {
+                    is_explicit,
                     id: format!("Library:{key}"),
-                    name,
+                    name: name.clone(),
                 })
             })
             .take(NAME_ROW_LIMIT)

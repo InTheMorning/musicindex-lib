@@ -28,6 +28,7 @@ fn song_json(song: &TrackSong) -> Value {
 
 fn song(event: &Value) -> Value {
     let queue = event["queue"].as_object().map(|queue| QueueItem {
+        is_explicit: false,
         group: group(&queue["group"]),
         id: "id".into(),
         feed_guid: queue["feed_guid"].as_str().expect("feed_guid").into(),

@@ -2,6 +2,7 @@
   "queue": [
     {
       "name": "Queue item with no group key",
+      "legacy_bytes": "{\"context\":[{\"id\":\"queue-episode\",\"feedGuid\":\"feed\",\"trackGuid\":\"episode\",\"title\":\"Episode\",\"audioURL\":\"https://example.com/episode.mp3\",\"candidates\":[{\"kind\":\"enclosure\",\"mimeType\":\"audio/mpeg\",\"sources\":[\"https://example.com/episode.mp3\"]}]}],\"contextID\":0,\"upNext\":[],\"historyEntries\":[],\"resumeSeconds\":0.0}",
       "owner": "musicindex ADR 0149 open point 4 (api task 050)",
       "stored": {
         "id": "queue-episode",
@@ -67,11 +68,35 @@
       },
       "group": "music",
       "writes_group": false
+    },
+    {
+      "name": "Explicit queue record in context",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-5",
+      "stored": {
+        "id": "queue-episode",
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ],
+        "isExplicit": true
+      },
+      "group": "music",
+      "writes_group": false
     }
   ],
   "library": [
     {
       "name": "Library release with no group key",
+      "legacy_bytes": "{\"releases\":[{\"feedGuid\":\"feed\",\"title\":\"Show\",\"artist\":\"Host\",\"typeWord\":\"Show\",\"tracks\":[]}],\"singleTracks\":[]}",
       "owner": "musicindex ADR 0149 open point 4 (api task 050)",
       "collection": "releases",
       "stored": {
@@ -272,6 +297,125 @@
       "group": "music",
       "writes_group": false,
       "type_word": "Album"
+    },
+    {
+      "name": "Explicit library record in releases",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-5",
+      "collection": "releases",
+      "stored": {
+        "feedGuid": "feed",
+        "title": "Show",
+        "artist": "Host",
+        "typeWord": "Show",
+        "tracks": [],
+        "isExplicit": true
+      },
+      "group": "music",
+      "writes_group": false
+    },
+    {
+      "name": "Explicit library record in singleTracks",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-5",
+      "collection": "singleTracks",
+      "stored": {
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "artist": "Host",
+        "releaseTitle": "Show",
+        "typeWord": "Episode",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ],
+        "isExplicit": true
+      },
+      "group": "music",
+      "writes_group": false
     }
-  ]
+  ],
+    "saved_items": {
+      "library": {
+        "releases": [
+          {
+            "feedGuid": "feed",
+            "title": "Show",
+            "artist": "Host",
+            "typeWord": "Show",
+            "tracks": [
+              {
+                "feedGuid": "feed",
+                "trackGuid": "nested",
+                "title": "Episode",
+                "artist": "Host",
+                "releaseTitle": "Show",
+                "typeWord": "Episode",
+                "audioURL": "https://example.com/episode.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/episode.mp3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "singleTracks": [
+          {
+            "feedGuid": "other",
+            "trackGuid": "episode",
+            "title": "Episode",
+            "artist": "Host",
+            "releaseTitle": "Show",
+            "typeWord": "Episode",
+            "audioURL": "https://example.com/episode.mp3",
+            "candidates": [
+              {
+                "kind": "enclosure",
+                "mimeType": "audio/mpeg",
+                "sources": [
+                  "https://example.com/episode.mp3"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "follows": {
+        "follows": [
+          {
+            "kind": "artistName",
+            "key": "name",
+            "name": "Artist Name"
+          },
+          {
+            "kind": "playlist",
+            "key": "playlist",
+            "name": "Playlist"
+          }
+        ]
+      },
+      "feed_guids": [
+        "feed",
+        "playlist"
+      ],
+      "tracks": {
+        "feed": [
+          "nested"
+        ],
+        "other": [
+          "episode"
+        ]
+      }
+    }
 }

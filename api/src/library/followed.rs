@@ -106,6 +106,7 @@ impl Current {
                         .releases
                         .entry(guid.clone())
                         .or_insert_with(|| NewRelease {
+                            is_explicit: row.explicit,
                             feed_guid: guid.clone(),
                             title: row.title,
                             artist: row
@@ -119,6 +120,10 @@ impl Current {
                         .tracks
                         .extend(row.tracks.unwrap_or_default().into_iter().map(|track| {
                             ReadTrack {
+                                is_explicit: crate::list_filter::is_explicit(
+                                    track.explicit,
+                                    Some(row.explicit),
+                                ),
                                 track_guid: track.track_guid,
                                 feed_guid: guid.clone(),
                                 duration_secs: track.duration_secs,
@@ -183,6 +188,7 @@ impl Current {
                     return None;
                 }
                 Some(ReadTrack {
+                    is_explicit: crate::list_filter::is_explicit(item.remote_explicit, None),
                     track_guid: item.remote_track_guid?,
                     feed_guid: item.remote_feed_guid,
                     duration_secs: item.remote_track_duration_secs,
@@ -200,6 +206,7 @@ impl Current {
                 .is_none_or(|item| item.playlist_guid != row.feed_guid)
             {
                 self.result.curators.push(CuratorItem {
+                    is_explicit: row.explicit,
                     playlist_guid: row.feed_guid,
                     title: row.title,
                     curator_key: self.follow.key.clone(),

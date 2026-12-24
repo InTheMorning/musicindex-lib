@@ -147,7 +147,7 @@ func effectJSON(_ e: DownloadEffect) -> Object {
     }
 }
 func libraryTrack(_ v: Object) -> LibraryTrack {
-    LibraryTrack(group:.music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),match:nil,itemGuid:nil,channelValueBlocks:nil)
+    LibraryTrack(isExplicit: false, group:.music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),match:nil,itemGuid:nil,channelValueBlocks:nil)
 }
 let root=URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
 for subject in ["queue","stored","file-name","item-state","model","playback","track-actions"] {
@@ -216,7 +216,7 @@ for subject in ["queue","stored","file-name","item-state","model","playback","tr
             case "setting":check(downloadWhatYouAddKey(),c["key"]!);check(downloadWhatYouAddDefault(),c["default"]!)
             case "source":
                 let v=c["item"] as! Object
-                let item=QueueItem(group:.music,id:txt(v,"id"),feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:nil,imageUrl:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),durationSeconds:nil)
+                let item=QueueItem(isExplicit: false, group:.music,id:txt(v,"id"),feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:nil,imageUrl:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),durationSeconds:nil)
                 let result:Object=switch playbackSource(item:item,downloaded:list(c,"downloaded")) {case .file(let g):["type":"file","track_guid":g];case .stream(let candidates):["type":"stream","candidates":candidates.map(candidateJSON)]}
                 check(result,c["expected"]!)
             default:fatalError("Unknown operation")

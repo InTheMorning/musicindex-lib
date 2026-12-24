@@ -75,6 +75,8 @@ pub enum NewRowKind {
 /// One row in the Library segment New
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct NewRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     pub id: String,
     pub kind: NewRowKind,
     pub title: String,
@@ -182,6 +184,8 @@ impl Source {
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct ReadTrack {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(super) is_explicit: bool,
     pub(super) track_guid: String,
     pub(super) feed_guid: String,
     pub(super) duration_secs: Option<i64>,
@@ -191,6 +195,8 @@ pub(super) struct ReadTrack {
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct NewRelease {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(super) is_explicit: bool,
     pub(super) feed_guid: String,
     pub(super) title: String,
     pub(super) artist: String,
@@ -202,6 +208,8 @@ pub(super) struct NewRelease {
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct CuratorItem {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(super) is_explicit: bool,
     pub(super) playlist_guid: String,
     pub(super) title: String,
     pub(super) curator_key: String,
@@ -350,7 +358,7 @@ impl NewRow {
         page: (&str, Option<&str>),
         title: String,
         subtitle: String,
-        image_url: Option<String>,
+        artwork: (Option<String>, bool),
         count: usize,
         found_at: i64,
     ) -> Self {
@@ -367,7 +375,8 @@ impl NewRow {
             accessibility_label: String::new(),
             title,
             subtitle,
-            image_url,
+            image_url: artwork.0,
+            is_explicit: artwork.1,
             new_count: u32::try_from(count).unwrap_or(u32::MAX),
             found_at,
             page_open: FeedPageEvent::Open {
@@ -480,7 +489,13 @@ impl NewRelease {
                     "{artist} · {word} · {}",
                     track_count(count, all_new, language)
                 ),
-                self.image_url.clone(),
+                (
+                    self.image_url.clone(),
+                    self.is_explicit
+                        || library.releases.iter().any(|release| {
+                            release.feed_guid == self.feed_guid && release.is_explicit
+                        }),
+                ),
                 count,
                 found_at,
             ))
@@ -503,7 +518,10 @@ impl NewRelease {
                         &[("release", Value::Text(&self.title))]
                     )
                 ),
-                saved.artwork_url.clone().or_else(|| self.image_url.clone()),
+                (
+                    saved.artwork_url.clone().or_else(|| self.image_url.clone()),
+                    saved.is_explicit || track.is_explicit,
+                ),
                 1,
                 found_at,
             ))
@@ -544,13 +562,10 @@ impl NewItems {
                 .filter(|track| track.has_playlist_source(&follow.key))
                 .collect();
             if let Some(found_at) = tracks.iter().map(|t| t.found_at).max() {
-                let image_url = public_rows
-                    .iter()
-                    .find(|row| {
-                        row.follow.kind == FollowKind::Playlist
-                            && same_key(&row.follow.key, &follow.key)
-                    })
-                    .and_then(|row| row.artwork_url.clone());
+                let source = public_rows.iter().find(|row| {
+                    row.follow.kind == FollowKind::Playlist
+                        && same_key(&row.follow.key, &follow.key)
+                });
                 rows.push((
                     NewRow::new(
                         NewRowKind::Playlist,
@@ -561,7 +576,10 @@ impl NewItems {
                             playlist_word(language),
                             track_count(tracks.len(), false, language)
                         ),
-                        image_url,
+                        (
+                            source.and_then(|row| row.artwork_url.clone()),
+                            source.is_some_and(|row| row.is_explicit),
+                        ),
                         tracks.len(),
                         found_at,
                     ),
@@ -587,7 +605,16 @@ impl NewItems {
                                 Message::LibraryNewPlaylistFrom,
                                 &[("curator", Value::Text(&item.curator_name))],
                             ),
-                            item.image_url.clone(),
+                            (
+                                item.image_url.clone(),
+                                public_rows
+                                    .iter()
+                                    .find(|row| {
+                                        row.follow.kind == FollowKind::Playlist
+                                            && same_key(&row.follow.key, &item.playlist_guid)
+                                    })
+                                    .map_or(item.is_explicit, |row| row.is_explicit),
+                            ),
                             1,
                             item.found_at,
                         ),
@@ -829,8 +856,13 @@ pub(super) struct NewAdd {
 
 impl NewAdd {
     pub(super) fn new(base_url: &str) -> Self {
+        let mut page = FeedPage::new(base_url);
+        page.update(FeedPageEvent::ExplicitItems {
+            show: true,
+            saved: crate::SavedItems::default(),
+        });
         Self {
-            page: FeedPage::new(base_url),
+            page,
             current: None,
             attempted: None,
         }

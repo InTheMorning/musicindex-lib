@@ -10,6 +10,9 @@ use std::collections::BTreeSet;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(remote = "Self", rename_all = "camelCase")]
 pub struct QueueItem {
+    /// The item has the explicit mark.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_explicit: bool,
     /// The group of the feed.
     #[serde(default, skip_serializing_if = "MediumGroup::is_music")]
     pub group: MediumGroup,
@@ -63,6 +66,7 @@ impl<'de> Deserialize<'de> for QueueItem {
 )]
 pub fn queue_item(item: &FeedPageItem, id: String) -> QueueItem {
     QueueItem {
+        is_explicit: item.is_explicit,
         group: item.group,
         id,
         feed_guid: item.feed_guid.clone(),

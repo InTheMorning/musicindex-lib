@@ -37,6 +37,18 @@ fn stored_queue_groups() {
         );
         let written: Value = serde_json::from_slice(&queue.to_json()).unwrap();
         check_written(&written["context"][0], case);
+        let marked = case["stored"]["isExplicit"] == true;
+        assert_eq!(queue.view().context[0].is_explicit, marked);
+        let bytes = queue.to_json();
+        let restored = PlaybackQueue::read(&bytes).unwrap();
+        assert_eq!(restored.view().context[0].is_explicit, marked);
+        assert_eq!(restored.to_json(), bytes);
+        if let Some(legacy) = case["legacy_bytes"].as_str() {
+            assert_eq!(
+                PlaybackQueue::read(legacy.as_bytes()).unwrap().to_json(),
+                legacy.as_bytes()
+            );
+        }
     }
 }
 
@@ -55,19 +67,63 @@ fn stored_library_groups() {
         assert_eq!(json!(group), case["group"], "{}", case["name"]);
         let written: Value = serde_json::from_slice(&library.write()).unwrap();
         check_written(&written[collection][0], case);
+        if let Some(legacy) = case["legacy_bytes"].as_str() {
+            assert_eq!(
+                LibraryContents::read(Some(legacy.as_bytes())).write(),
+                legacy.as_bytes()
+            );
+        }
+        let mut model = LibraryModel::new();
+        model.update(LibraryEvent::Load {
+            library: Some(library.write()),
+            follows: None,
+        });
+        let view = model.view(Language::En);
+        let (mark, event, word) = if collection == "releases" {
+            let release = &view.releases[0];
+            (
+                release.is_explicit,
+                LibraryEvent::AddRelease {
+                    release: release.clone(),
+                },
+                &release.type_word,
+            )
+        } else {
+            let track = &view.single_tracks[0];
+            (
+                track.is_explicit,
+                LibraryEvent::AddTrack {
+                    track: track.clone(),
+                },
+                &track.type_word,
+            )
+        };
+        assert_eq!(mark, case["stored"]["isExplicit"] == true);
+        let effects = LibraryModel::new().update(event);
+        let [musicindex_api::LibraryEffect::SaveLibrary { json }] = effects.as_slice() else {
+            panic!("Expected one Library save");
+        };
+        assert_eq!(LibraryContents::read(Some(json)).write(), *json);
+        let persisted: Value = serde_json::from_slice(json).unwrap();
+        assert_eq!(
+            persisted[collection][0]["isExplicit"],
+            case["stored"]["isExplicit"]
+        );
         if let Some(expected) = case["type_word"].as_str() {
-            let mut model = LibraryModel::new();
-            model.update(LibraryEvent::Load {
-                library: Some(serde_json::to_vec(&stored).unwrap()),
-                follows: None,
-            });
-            let view = model.view(Language::En);
-            let word = if collection == "releases" {
-                &view.releases[0].type_word
-            } else {
-                &view.single_tracks[0].type_word
-            };
             assert_eq!(word, expected, "{}", case["name"]);
         }
     }
+}
+
+#[test]
+fn saved_items_include_feed_follows_and_track_keys() {
+    let case = &cases()["saved_items"];
+    let mut model = LibraryModel::new();
+    model.update(LibraryEvent::Load {
+        library: Some(serde_json::to_vec(&case["library"]).unwrap()),
+        follows: Some(serde_json::to_vec(&case["follows"]).unwrap()),
+    });
+    let saved = model.saved_items();
+    assert_eq!(json!(saved.feed_guids), case["feed_guids"]);
+    assert_eq!(json!(saved.tracks), case["tracks"]);
 }

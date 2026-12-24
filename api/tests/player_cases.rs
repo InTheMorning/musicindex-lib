@@ -173,6 +173,7 @@ fn nonfinite_positions_do_not_count() {
 #[test]
 fn queue_item_uses_page_fields_and_app_identity() {
     let item = musicindex_api::FeedPageItem {
+        is_explicit: false,
         group: musicindex_api::MediumGroup::Music,
         feed_guid: "f".into(),
         track_guid: "t".into(),

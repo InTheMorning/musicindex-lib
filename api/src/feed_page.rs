@@ -24,10 +24,11 @@ use crate::generated::{
     FeedDetailPage, FeedResponse, PublisherResponse, TrackBatchPage, TrackBatchPair,
     TrackBatchRequest, TrackDetailPage, TrackResponse,
 };
-use crate::library::can_add_release;
+use crate::library::{SavedItems, can_add_release};
+use crate::list_filter::is_explicit;
 use crate::page_header::{
     PageActions, PageFooter, PageMetadataLine, artist_metadata_line, page_actions, page_total_text,
-    plain_description, playlist_metadata_line, release_metadata_line,
+    plain_description, playlist_metadata_line, release_metadata_line, withheld_actions,
 };
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::station::index_item_media;
@@ -36,7 +37,7 @@ use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
 use musicindex_feed::{
     AlternateInput, MediaCandidate, PlayableTypes, alternate_sources, media_candidates,
 };
-use musicindex_language::Language;
+use musicindex_language::{Language, Message};
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
@@ -89,6 +90,8 @@ impl From<FeedPageKind> for PageKind {
 /// One release or playlist of an artist publisher page or a curator page
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PageWork {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The GUID of the release or the playlist.
     pub feed_guid: String,
     /// The title that the node holds, else the GUID.
@@ -130,6 +133,8 @@ pub struct PageWorks {
 /// A playable track of the page
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedPageItem {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The group of the feed.
     pub group: MediumGroup,
     /// The feed GUID.
@@ -155,6 +160,8 @@ pub struct FeedPageItem {
 /// The release values for the Library
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedPageRelease {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The feed GUID.
     pub feed_guid: String,
     /// The release title.
@@ -180,6 +187,8 @@ pub struct FeedPageRelease {
 /// The track values for the Library
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedPageLibraryTrack {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The group of the feed.
     pub group: MediumGroup,
     /// The feed GUID.
@@ -208,6 +217,7 @@ pub struct FeedPageLibraryTrack {
 #[must_use]
 pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPageLibraryTrack {
     FeedPageLibraryTrack {
+        is_explicit: is_explicit(Some(item.is_explicit), Some(release.is_explicit)),
         group: item.group,
         feed_guid: item.feed_guid.clone(),
         track_guid: item.track_guid.clone(),
@@ -223,7 +233,13 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
 
 /// One feed entry in feed sequence
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The app reads each flag separately"
+)]
 pub struct FeedPageRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The entry index, from zero.
     pub id: u64,
     /// The track or entry title.
@@ -299,6 +315,8 @@ pub struct PageSubtitle {
 /// The values of a browser page header
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedPageHeader {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The page kind.
     pub kind: PageKind,
     /// The feed title.
@@ -321,7 +339,19 @@ pub struct FeedPageHeader {
 
 /// The rows, header and request state of a feed page
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The app reads each flag separately"
+)]
 pub struct FeedPageView {
+    /// The page is withheld.
+    pub is_withheld: bool,
+    /// The note for content that the page hides.
+    pub explicit_note: Option<String>,
+    /// The number of rows and works that the page hides.
+    pub hidden_count: u32,
+    /// The page shows an unsaved item with an unknown flag when `show` is `false`.
+    pub explicit_unknown: bool,
     /// The group of the feed.
     pub group: MediumGroup,
     /// The open page kind.
@@ -401,6 +431,8 @@ fn credit_target(feed: &FeedResponse, fallback: bool, name: String) -> Option<Ro
 /// An input to the feed page model
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum FeedPageEvent {
+    /// Sets `show` and the saved items for the next page.
+    ExplicitItems { show: bool, saved: SavedItems },
     /// Sets the options for subsequent requests.
     NodeOptions { options: NodeOptions },
     /// Opens a page or retries its failed request.
@@ -503,6 +535,7 @@ struct Entry {
     title: String,
     duration: Option<i64>,
     image: Option<String>,
+    explicit: Option<bool>,
 }
 #[derive(Debug)]
 struct OpenPage {
@@ -522,6 +555,37 @@ struct OpenPage {
     group: Option<Vec<TrackKey>>,
     /// The node refused a group, so the page uses the single route.
     group_refused: bool,
+    visibility: Visibility,
+}
+
+#[derive(Clone, Debug, Default)]
+struct Visibility {
+    show: bool,
+    saved: SavedItems,
+}
+
+impl Visibility {
+    fn hides(&self, flag: Option<bool>, saved: bool) -> bool {
+        !self.show && !saved && is_explicit(flag, None)
+    }
+}
+
+#[derive(Default)]
+struct HiddenItems {
+    count: u32,
+    unknown: bool,
+}
+
+impl HiddenItems {
+    fn record(&mut self, visibility: &Visibility, flag: Option<bool>, saved: bool) -> bool {
+        if visibility.hides(flag, saved) {
+            self.count = self.count.saturating_add(1);
+            true
+        } else {
+            self.unknown |= !visibility.show && !saved && flag.is_none();
+            false
+        }
+    }
 }
 impl OpenPage {
     fn new(
@@ -529,6 +593,7 @@ impl OpenPage {
         guid: String,
         track_guid: Option<String>,
         group: MediumGroup,
+        visibility: Visibility,
     ) -> Self {
         Self {
             kind,
@@ -544,6 +609,7 @@ impl OpenPage {
             track_page: PagedRequest::new(false),
             group: None,
             group_refused: false,
+            visibility,
         }
     }
     /// The medium of the row text: a page of the group podcast is a show.
@@ -645,15 +711,55 @@ impl OpenPage {
             );
         }
     }
+    fn is_withheld(&self) -> bool {
+        self.feed.as_ref().is_some_and(|feed| self.withholds(feed))
+    }
+
+    /// A page of one saved track shows in full, also when its feed is not saved
+    /// (musicindex ADR 0164 R-EXPLICIT-3 item 5).
+    fn withholds(&self, feed: &FeedResponse) -> bool {
+        let saved = &self.visibility.saved;
+        let track_is_saved = self.track_guid.as_ref().is_some_and(|track| {
+            saved
+                .tracks
+                .get(&feed.feed_guid)
+                .is_some_and(|tracks| tracks.contains(track))
+        });
+        self.visibility.hides(
+            Some(feed.explicit),
+            track_is_saved || saved.feed_guids.contains(&feed.feed_guid),
+        )
+    }
+
+    fn entry_saved(&self, entry: &Entry) -> bool {
+        self.feed
+            .as_ref()
+            .is_some_and(|feed| self.visibility.saved.feed_guids.contains(&feed.feed_guid))
+            || entry.key.as_ref().is_some_and(|(feed, track)| {
+                self.visibility
+                    .saved
+                    .tracks
+                    .get(feed)
+                    .is_some_and(|tracks| tracks.contains(track))
+            })
+    }
+
     fn append(&mut self, feed: &mut FeedResponse) {
         match self.kind {
             FeedPageKind::Release => {
+                let feed_explicit =
+                    feed.explicit || self.feed.as_ref().is_some_and(|first| first.explicit);
                 for track in feed.tracks.take().unwrap_or_default() {
                     self.entries.push(Entry {
                         key: Some((feed.feed_guid.clone(), track.track_guid)),
                         title: track.title,
                         duration: track.duration_secs,
                         image: track.track_image_url.or(track.image_url),
+                        explicit: if is_explicit(track.explicit, Some(feed_explicit)) {
+                            Some(true)
+                        } else {
+                            track.explicit
+                        },
                     });
                 }
             }
@@ -674,6 +780,7 @@ impl OpenPage {
                         title: track.remote_track_title.unwrap_or_default(),
                         duration: track.remote_track_duration_secs,
                         image: track.remote_track_image_url,
+                        explicit: track.remote_explicit,
                     });
                 }
             }
@@ -685,7 +792,7 @@ impl OpenPage {
     /// Gives the works of a publisher kind. The rule of each list is
     /// `entity_page_works` (musicindex ADR 0143 R-LINKSTATE-1 item 2). A link
     /// with no state is in no list (musicindex ADR 0132 item 84).
-    fn works(&self, language: Language) -> Option<PageWorks> {
+    fn works(&self, language: Language, hidden: &mut HiddenItems) -> Option<PageWorks> {
         let direction = match self.kind {
             FeedPageKind::ArtistPublisher => "publisher_to_music",
             FeedPageKind::Curator => "publisher_to_playlist",
@@ -715,7 +822,16 @@ impl OpenPage {
         } else {
             KnownRole::Artist
         };
-        let work = |guid: &String, listed: bool| {
+        let flags = links.iter().fold(HashMap::new(), |mut flags, link| {
+            let flag = flags.entry(&link.music_feed_guid).or_insert(None);
+            *flag = if is_explicit(*flag, link.remote_explicit) {
+                Some(true)
+            } else {
+                flag.or(link.remote_explicit)
+            };
+            flags
+        });
+        let mut work = |guid: &String, listed: bool| {
             let (link, state, type_word) = links.iter().zip(&rows).find_map(|(link, row)| {
                 let state = row.link_state()?;
                 if row.feed_guid != *guid || state.on_entity_page() != listed {
@@ -723,6 +839,14 @@ impl OpenPage {
                 }
                 Some((link, state, work_type_word(row, page_role, language)?))
             })?;
+            let flag = flags.get(guid).copied().flatten();
+            if hidden.record(
+                &self.visibility,
+                flag,
+                self.visibility.saved.feed_guids.contains(guid),
+            ) {
+                return None;
+            }
             let title = link
                 .remote_feed_title
                 .clone()
@@ -730,6 +854,7 @@ impl OpenPage {
             let title_is_fallback = title.is_none();
             let title = title.unwrap_or_else(|| guid.clone());
             Some(PageWork {
+                is_explicit: is_explicit(flag, None),
                 feed_guid: guid.clone(),
                 title: title.clone(),
                 title_is_fallback,
@@ -796,6 +921,11 @@ impl OpenPage {
             effects,
         ) {
             for mut feed in feeds {
+                if self.feed.is_none() && self.withholds(&feed) {
+                    self.feed = Some(feed);
+                    self.feed_page = PagedRequest::new(false);
+                    return;
+                }
                 self.append(&mut feed);
                 if self.feed.is_none() {
                     self.feed = Some(feed);
@@ -806,15 +936,13 @@ impl OpenPage {
             } else {
                 let mut seen = std::collections::HashSet::new();
                 self.keys = self
-                    .entries
-                    .iter()
-                    .filter_map(|entry| entry.key.as_ref())
-                    .filter(|key| self.track_guid.as_ref().is_none_or(|guid| key.1 == *guid))
-                    .take(if self.track_guid.is_some() {
-                        1
-                    } else {
-                        usize::MAX
+                    .selected_entries()
+                    .filter(|(_, entry)| {
+                        !self
+                            .visibility
+                            .hides(entry.explicit, self.entry_saved(entry))
                     })
+                    .filter_map(|(_, entry)| entry.key.as_ref())
                     .filter(|key| seen.insert((*key).clone()))
                     .cloned()
                     .collect();
@@ -865,8 +993,7 @@ impl OpenPage {
         }
         self.track_page = PagedRequest::new(self.tracks.len() < self.keys.len());
     }
-    fn rows(&self, language: Language) -> Vec<FeedPageRow> {
-        let mut queue_index = 0;
+    fn selected_entries(&self) -> impl Iterator<Item = (usize, &Entry)> {
         self.entries
             .iter()
             .enumerate()
@@ -880,9 +1007,24 @@ impl OpenPage {
             } else {
                 usize::MAX
             })
-            .map(|(id, entry)| {
+    }
+
+    fn rows(&self, language: Language, hidden: &mut HiddenItems) -> Vec<FeedPageRow> {
+        let mut queue_index = 0;
+        self.selected_entries()
+            .filter_map(|(id, entry)| {
                 let answer = entry.key.as_ref().and_then(|key| self.tracks.get(key));
                 let track = answer.and_then(Option::as_ref);
+                let track_flag = track.map(|track| track.explicit);
+                let explicit = is_explicit(entry.explicit, track_flag);
+                let flag = if explicit {
+                    Some(true)
+                } else {
+                    track_flag.or(entry.explicit)
+                };
+                if hidden.record(&self.visibility, flag, self.entry_saved(entry)) {
+                    return None;
+                }
                 let credit = track.and_then(|track| {
                     track_credit_line(Some(self.medium()), track.track_artist.as_deref(), language)
                 });
@@ -913,6 +1055,7 @@ impl OpenPage {
                     let candidates = track_media_candidates(track);
                     let audio_url = candidates.first()?.sources.first()?.clone();
                     Some(FeedPageItem {
+                        is_explicit: explicit,
                         group: self.route_group,
                         feed_guid: track.feed_guid.clone(),
                         track_guid: track.track_guid.clone(),
@@ -930,7 +1073,8 @@ impl OpenPage {
                     queue_index += 1;
                     index
                 });
-                FeedPageRow {
+                Some(FeedPageRow {
+                    is_explicit: explicit,
                     id: id as u64,
                     title,
                     title_is_fallback,
@@ -941,7 +1085,7 @@ impl OpenPage {
                     pending,
                     item,
                     queue_index: index,
-                }
+                })
             })
             .collect()
     }
@@ -965,6 +1109,7 @@ impl OpenPage {
         }
         let feed = self.feed.as_ref()?;
         Some(FeedPageRelease {
+            is_explicit: is_explicit(Some(feed.explicit), None),
             feed_guid: feed.feed_guid.clone(),
             title: feed.title.clone(),
             release_date: feed.release_date,
@@ -981,10 +1126,26 @@ impl OpenPage {
         &self,
         can_play: bool,
         track_count: u32,
+        works: Option<&PageWorks>,
         language: Language,
     ) -> Option<FeedPageHeader> {
         let feed = self.feed.as_ref()?;
         let kind = PageKind::from(self.kind);
+        let is_explicit = is_explicit(Some(feed.explicit), None);
+        if self.is_withheld() {
+            return Some(FeedPageHeader {
+                is_explicit,
+                kind,
+                title: feed.title.clone(),
+                type_word: None,
+                metadata_line: None,
+                description: None,
+                subtitle: None,
+                image_url: None,
+                funding_links: Vec::new(),
+                actions: withheld_actions(),
+            });
+        }
         let subtitle = match self.kind {
             FeedPageKind::Release => release_credit_line(
                 Some(self.medium()),
@@ -1032,6 +1193,7 @@ impl OpenPage {
             .take(3)
             .collect();
         Some(FeedPageHeader {
+            is_explicit,
             kind,
             title: feed.title.clone(),
             type_word: self.type_word(feed, language),
@@ -1045,8 +1207,7 @@ impl OpenPage {
                     language,
                 )),
                 FeedPageKind::ArtistPublisher => Some(artist_metadata_line(
-                    self.works(language)
-                        .map(|works| i64::try_from(works.listed.len()).unwrap_or(i64::MAX)),
+                    works.map(|works| i64::try_from(works.listed.len()).unwrap_or(i64::MAX)),
                     language,
                 )),
                 FeedPageKind::Curator => None,
@@ -1080,6 +1241,7 @@ pub struct FeedPage {
     open: Option<OpenPage>,
     requests: Requests,
     options: NodeOptions,
+    visibility: Visibility,
 }
 impl FeedPage {
     pub(crate) fn requests_mut(&mut self) -> &mut Requests {
@@ -1100,6 +1262,7 @@ impl FeedPage {
             open: None,
             requests: Requests::default(),
             options: NodeOptions::default(),
+            visibility: Visibility::default(),
         }
     }
     /// Applies one event and gives the effects for the app
@@ -1107,6 +1270,14 @@ impl FeedPage {
         let mut effects = Vec::new();
         match event {
             FeedPageEvent::NodeOptions { options } => self.options = options,
+            FeedPageEvent::ExplicitItems { show, saved } => {
+                self.visibility.saved = saved;
+                if self.visibility.show == show {
+                    return effects;
+                }
+                self.visibility.show = show;
+                self.reopen(&mut effects);
+            }
             FeedPageEvent::Open {
                 kind,
                 feed_guid,
@@ -1122,7 +1293,13 @@ impl FeedPage {
                     open.feed_page.retry();
                     open.track_page.retry();
                 } else {
-                    self.open = Some(OpenPage::new(kind, feed_guid, track_guid, group));
+                    self.open = Some(OpenPage::new(
+                        kind,
+                        feed_guid,
+                        track_guid,
+                        group,
+                        self.visibility.clone(),
+                    ));
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
@@ -1190,6 +1367,19 @@ impl FeedPage {
         }
         effects
     }
+    fn reopen(&mut self, effects: &mut Vec<ListEffect>) {
+        if let Some(open) = self.open.take() {
+            self.open = Some(OpenPage::new(
+                open.kind,
+                open.guid,
+                open.track_guid,
+                open.route_group,
+                self.visibility.clone(),
+            ));
+            self.requests.wake(self.waiting(), effects);
+        }
+    }
+
     fn waiting(&self) -> bool {
         self.open.as_ref().is_some_and(OpenPage::waiting)
     }
@@ -1205,6 +1395,10 @@ impl FeedPage {
     pub fn view(&self, language: Language) -> FeedPageView {
         let Some(open) = &self.open else {
             return FeedPageView {
+                is_withheld: false,
+                explicit_note: None,
+                hidden_count: 0,
+                explicit_unknown: false,
                 group: MediumGroup::Music,
                 kind: None,
                 state: ListState::Idle,
@@ -1217,15 +1411,29 @@ impl FeedPage {
                 works: None,
             };
         };
-        let rows = open.rows(language);
+        let is_withheld = open.is_withheld();
+        let mut hidden = HiddenItems::default();
+        let (rows, release, works) = if is_withheld {
+            (Vec::new(), None, None)
+        } else {
+            (
+                open.rows(language, &mut hidden),
+                open.release(language),
+                open.works(language, &mut hidden),
+            )
+        };
         let can_play = rows.iter().any(|row| row.item.is_some());
         let state = self.state().view(language);
-        let release = open.release(language);
-        let works = open.works(language);
         FeedPageView {
+            is_withheld,
+            explicit_note: (is_withheld || hidden.count > 0)
+                .then(|| language.text(Message::PageExplicitHidden, &[])),
+            hidden_count: hidden.count,
+            explicit_unknown: hidden.unknown,
             group: open.route_group,
             kind: Some(open.kind),
-            can_add_release: can_add_release(&state, release.as_ref(), &rows),
+            can_add_release: open.track_guid.is_none()
+                && can_add_release(&state, release.as_ref(), &rows, hidden.count),
             state,
             header: open.header(
                 if open.kind == FeedPageKind::ArtistPublisher {
@@ -1243,6 +1451,7 @@ impl FeedPage {
                 } else {
                     u32::try_from(rows.len()).unwrap_or(u32::MAX)
                 },
+                works.as_ref(),
                 language,
             ),
             footer: open.feed.as_ref().and_then(|feed| {

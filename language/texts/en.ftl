@@ -322,6 +322,7 @@ station-alternate-fragment = Remove the fragment after the # character from the 
 station-same-streams = The alternate stream must be different from the stream.
 station-track-info = Enter a correct live value address, or leave the live value address empty.
 station-list-full = Delete a station first. The list already has { NUMBER($count) } stations.
+page-explicit-hidden = Explicit content is hidden.
 page-download-all = Download All
 page-remove-all-downloads = Remove All Downloads
 page-following = Following

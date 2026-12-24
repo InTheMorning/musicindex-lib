@@ -2660,6 +2660,8 @@ pub struct ArtistRelease {
 /// The binding type for `musicindex_api::FeedPageItem`
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct FeedPageItem {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The group of the feed.
     pub group: crate::station::MediumGroup,
     /// The feed GUID.
@@ -2685,6 +2687,7 @@ pub struct FeedPageItem {
 impl From<api::FeedPageItem> for FeedPageItem {
     fn from(value: api::FeedPageItem) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
@@ -2701,6 +2704,8 @@ impl From<api::FeedPageItem> for FeedPageItem {
 /// The binding release values for the Library
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct FeedPageRelease {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The feed GUID.
     pub feed_guid: String,
     /// The release title.
@@ -2757,6 +2762,7 @@ impl From<crate::publisher::ReleasePublisherLink>
 impl From<api::FeedPageRelease> for FeedPageRelease {
     fn from(value: api::FeedPageRelease) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             feed_guid: value.feed_guid,
             title: value.title,
             release_date: value.release_date,
@@ -2773,6 +2779,7 @@ impl From<api::FeedPageRelease> for FeedPageRelease {
 impl From<FeedPageRelease> for api::FeedPageRelease {
     fn from(value: FeedPageRelease) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             feed_guid: value.feed_guid,
             title: value.title,
             release_date: value.release_date,
@@ -2789,6 +2796,8 @@ impl From<FeedPageRelease> for api::FeedPageRelease {
 /// The binding track values for the Library
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct FeedPageLibraryTrack {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The group of the feed.
     pub group: crate::station::MediumGroup,
     /// The feed GUID.
@@ -2814,6 +2823,7 @@ pub struct FeedPageLibraryTrack {
 impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
     fn from(value: api::FeedPageLibraryTrack) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
@@ -2830,6 +2840,7 @@ impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
 impl From<FeedPageItem> for api::FeedPageItem {
     fn from(value: FeedPageItem) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
@@ -2855,7 +2866,13 @@ pub fn feed_page_library_track(
 
 /// The binding type for `musicindex_api::FeedPageRow`
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The app reads each flag separately"
+)]
 pub struct FeedPageRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The entry index, from zero.
     pub id: u64,
     /// The track or entry title.
@@ -2880,6 +2897,7 @@ pub struct FeedPageRow {
 impl From<api::FeedPageRow> for FeedPageRow {
     fn from(value: api::FeedPageRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             title: value.title,
             title_is_fallback: value.title_is_fallback,
@@ -2896,6 +2914,7 @@ impl From<api::FeedPageRow> for FeedPageRow {
 impl From<FeedPageRow> for api::FeedPageRow {
     fn from(value: FeedPageRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             title: value.title,
             title_is_fallback: value.title_is_fallback,
@@ -2964,6 +2983,8 @@ impl From<api::PageSubtitle> for PageSubtitle {
 /// The binding type for `musicindex_api::FeedPageHeader`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct FeedPageHeader {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The page kind.
     pub kind: PageKind,
     /// The feed title.
@@ -2986,6 +3007,7 @@ pub struct FeedPageHeader {
 impl From<api::FeedPageHeader> for FeedPageHeader {
     fn from(value: api::FeedPageHeader) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             kind: value.kind.into(),
             title: value.title,
             type_word: value.type_word,
@@ -3001,6 +3023,8 @@ impl From<api::FeedPageHeader> for FeedPageHeader {
 /// The binding type for `musicindex_api::PageWork`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PageWork {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The GUID of the release or the playlist feed.
     pub feed_guid: String,
     /// The title, or the GUID when the link has no title.
@@ -3027,6 +3051,7 @@ pub struct PageWork {
 impl From<api::PageWork> for PageWork {
     fn from(value: api::PageWork) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             feed_guid: value.feed_guid,
             title: value.title,
             title_is_fallback: value.title_is_fallback,
@@ -3058,7 +3083,19 @@ impl From<api::PageWorks> for PageWorks {
 }
 /// The binding type for `musicindex_api::FeedPageView`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The app reads each flag separately"
+)]
 pub struct FeedPageView {
+    /// The page is withheld.
+    pub is_withheld: bool,
+    /// The note for content that the page hides.
+    pub explicit_note: Option<String>,
+    /// The number of rows and works that the page hides.
+    pub hidden_count: u32,
+    /// The page shows an unsaved item with an unknown flag when `show` is `false`.
+    pub explicit_unknown: bool,
     /// The group of the feed.
     pub group: crate::station::MediumGroup,
     /// The open page kind.
@@ -3085,6 +3122,10 @@ pub struct FeedPageView {
 impl From<api::FeedPageView> for FeedPageView {
     fn from(value: api::FeedPageView) -> Self {
         Self {
+            is_withheld: value.is_withheld,
+            explicit_note: value.explicit_note,
+            hidden_count: value.hidden_count,
+            explicit_unknown: value.explicit_unknown,
             group: value.group.into(),
             kind: value.kind.map(Into::into),
             state: value.state.into(),
@@ -3098,9 +3139,43 @@ impl From<api::FeedPageView> for FeedPageView {
         }
     }
 }
+/// The feed GUIDs and track keys of saved items
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct SavedItems {
+    /// The GUIDs of saved releases and followed feeds.
+    pub feed_guids: Vec<String>,
+    /// The saved track GUIDs for each feed GUID.
+    pub tracks: std::collections::HashMap<String, Vec<String>>,
+}
+impl From<api::SavedItems> for SavedItems {
+    fn from(value: api::SavedItems) -> Self {
+        Self {
+            feed_guids: value.feed_guids.into_iter().collect(),
+            tracks: value
+                .tracks
+                .into_iter()
+                .map(|(feed, tracks)| (feed, tracks.into_iter().collect()))
+                .collect(),
+        }
+    }
+}
+impl From<SavedItems> for api::SavedItems {
+    fn from(value: SavedItems) -> Self {
+        Self {
+            feed_guids: value.feed_guids.into_iter().collect(),
+            tracks: value
+                .tracks
+                .into_iter()
+                .map(|(feed, tracks)| (feed, tracks.into_iter().collect()))
+                .collect(),
+        }
+    }
+}
 /// An event for the feed page binding
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum FeedPageEvent {
+    /// Sets `show` and the saved items for the next page.
+    ExplicitItems { show: bool, saved: SavedItems },
     /// Sets the options for subsequent requests.
     NodeOptions { options: NodeOptions },
     /// Opens a page or retries its failed request.
@@ -3136,6 +3211,10 @@ pub enum FeedPageEvent {
 impl From<FeedPageEvent> for api::FeedPageEvent {
     fn from(event: FeedPageEvent) -> Self {
         match event {
+            FeedPageEvent::ExplicitItems { show, saved } => Self::ExplicitItems {
+                show,
+                saved: saved.into(),
+            },
             FeedPageEvent::NodeOptions { options } => Self::NodeOptions {
                 options: options.into(),
             },

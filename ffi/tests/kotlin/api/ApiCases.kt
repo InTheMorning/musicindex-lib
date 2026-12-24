@@ -448,7 +448,9 @@ private fun runListCases(path: String) {
             val actual: JSONObject
             if (path.contains("feed-page")) {
                 effects = JSONArray(feed.update(feedEvent(event)).map { effect(it) })
-                actual = feedView(feed.view(language = "en"))
+                val page = feed.view(language = "en")
+                actual = feedView(page)
+                if (step.has("expect")) actual.put("explicit", explicitFeedView(page))
             } else if (path.contains("node-options")) {
                 step.checkKeys("event", "effects", "view")
                 event.checkKeys("type", "status", "body", "body_text")
@@ -768,6 +770,13 @@ private fun runPageActions(path: String) {
     println("Kotlin binding: ${cases.size} page action cases and ${reverseCases.size} reverse cases pass.")
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
+    "explicit_items" -> {
+        val tracks = value.getJSONObject("tracks")
+        FeedPageEvent.ExplicitItems(value.flag("show"), SavedItems(
+            value.getJSONArray("feed_guids").strings(),
+            tracks.keySet().associateWith { tracks.getJSONArray(it).strings() },
+        ))
+    }
     "node_options" -> FeedPageEvent.NodeOptions(nodeOptions(200u, body(value)))
     // An open case with no group key is in the group music.
     "open" -> FeedPageEvent.Open(feedKind(value.text("kind")), value.text("feed_guid"),
@@ -823,6 +832,18 @@ private fun feedView(view: FeedPageView): JSONObject = obj(
     ) }),
 )
 
+private fun explicitFeedView(view: FeedPageView): JSONObject = obj(
+    "withheld" to view.isWithheld,
+    "note" to view.explicitNote,
+    "unknown" to view.explicitUnknown,
+    "hidden_count" to view.hiddenCount.toLong(),
+    "header_mark" to view.header?.isExplicit,
+    "release_mark" to view.release?.isExplicit,
+    "row_marks" to JSONArray(view.rows.map { it.isExplicit }),
+    "item_marks" to JSONArray(view.rows.mapNotNull { it.item?.isExplicit }),
+    "queue" to pageQueue(view.rows, null)?.let { JSONArray(it.items.map { item -> item.trackGuid }) },
+)
+
 private fun releaseJSON(r: FeedPageRelease): JSONObject = obj(
     "feed_guid" to r.feedGuid,
     "title" to r.title,
@@ -861,6 +882,7 @@ private fun runLibraryTracks(path: String) {
         val i = c.getJSONObject("item")
         val r = c.getJSONObject("release")
         val item = FeedPageItem(
+            isExplicit = false,
             group = MediumGroup.MUSIC,
             feedGuid = i.text("feed_guid"),
             trackGuid = i.text("track_guid"),
@@ -872,6 +894,7 @@ private fun runLibraryTracks(path: String) {
             durationSecs = if (i.isNull("duration_secs")) null else i.getLong("duration_secs")
         )
         val release = FeedPageRelease(
+            isExplicit = false,
             feedGuid = r.text("feed_guid"),
             title = r.text("title"),
             releaseDate = if (r.isNull("release_date")) null else r.getLong("release_date"),
@@ -1112,6 +1135,14 @@ private fun runPlaylists028(path: String) {
                     .getJSONObject(0).getJSONObject("track").put("candidates", c.getJSONArray("stored_candidates"))
                 check(json(expected)==json(JSONObject(String(saved.json))))
             }
+            "explicit_entry" -> {
+                val marked = track.copy(isExplicit = c.getBoolean("is_explicit"))
+                val saved = model.update(PlaylistsEvent.Create("explicit", "Explicit tracks",
+                    listOf(PersonalPlaylistEntry("entry", marked)), 0uL)).single() as PlaylistsEffect.SavePlaylists
+                val restored = PlaylistsModel()
+                restored.update(PlaylistsEvent.Load(saved.json))
+                check(restored.view().playlists.single().entries.single().track.isExplicit == marked.isExplicit)
+            }
             "sections" -> {
                 val state=when(c.getString("state")) { "off"->FilterState.Off;"full"->FilterState.Full;"partial"->FilterState.Partial(emptyList(),"note");"no_row"->FilterState.NoRow;else->FilterState.TooManyExclusions("note") }
                 val view=LibraryModel().view(language = "en").copy(publicFilter=state)
@@ -1235,6 +1266,7 @@ private fun actionsJSON(actions: PageActions): JSONObject = obj(
     "download_word" to actions.downloadWord, "remove_downloads_word" to actions.removeDownloadsWord,
 )
 private fun headerItem(i: JSONObject) = FeedPageItem(
+    false,
     MediumGroup.MUSIC,
     i.text("feed_guid"), i.text("track_guid"), i.text("title"),
     if (i.isNull("artist")) null else i.text("artist"),
@@ -1287,10 +1319,10 @@ private fun runPageHeader(path: String) {
                     val rows = c.getJSONArray("rows").objects().map { row ->
                         val item = if (row.isNull("track_guid")) null else {
                             val guid = row.getString("track_guid")
-                            FeedPageItem(MediumGroup.MUSIC, "feed", guid, guid, null, null,
+                            FeedPageItem(false, MediumGroup.MUSIC, "feed", guid, guid, null, null,
                                 "https://example.org/audio.mp3", emptyList(), null)
                         }
-                        FeedPageRow(row.getLong("id").toULong(), "", false, null, false, null,
+                        FeedPageRow(false, row.getLong("id").toULong(), "", false, null, false, null,
                             null, false, item, if (row.isNull("queue_index")) null else row.getLong("queue_index").toULong())
                     }
                     pageQueue(rows, integer("row_id")?.toULong())?.let { queue ->
@@ -1322,6 +1354,7 @@ private fun runStoredGroups(file: File) {
     fun checkWritten(data: ByteArray, collection: String, case: JSONObject) {
         val record = JSONObject(String(data)).getJSONArray(collection).getJSONObject(0)
         val writesGroup = case.getBoolean("writes_group")
+        check(record.has("isExplicit") == case.getJSONObject("stored").optBoolean("isExplicit"))
         check(record.has("group") == writesGroup) { case.text("name") }
         if (writesGroup) check(record.getString("group") == case.text("group")) { case.text("name") }
     }
@@ -1336,7 +1369,15 @@ private fun runStoredGroups(file: File) {
         )
         val queue = PlaybackQueue.read(stored.toString().toByteArray())
         check(queue.view().context.single().group == expectedGroup(case)) { case.text("name") }
-        checkWritten(queue.toJson(), "context", case)
+        val written = queue.toJson()
+        val restored = PlaybackQueue.read(written)
+        check(restored.view().context.single().isExplicit == case.getJSONObject("stored").optBoolean("isExplicit"))
+        check(restored.toJson().contentEquals(written))
+        if (case.has("legacy_bytes")) {
+            val bytes = case.getString("legacy_bytes").toByteArray()
+            check(PlaybackQueue.read(bytes).toJson().contentEquals(bytes))
+        }
+        checkWritten(written, "context", case)
     }
 
     for (case in libraryCases) {
@@ -1349,17 +1390,27 @@ private fun runStoredGroups(file: File) {
         val event = if (collection == "releases") {
             val release = view.releases.single()
             check(release.group == expectedGroup(case)) { case.text("name") }
+            check(release.isExplicit == case.getJSONObject("stored").optBoolean("isExplicit"))
             if (case.has("type_word")) check(release.typeWord == case.getString("type_word")) { case.text("name") }
             LibraryEvent.AddRelease(release)
         } else {
             val track = view.singleTracks.single()
             check(track.group == expectedGroup(case)) { case.text("name") }
+            check(track.isExplicit == case.getJSONObject("stored").optBoolean("isExplicit"))
             if (case.has("type_word")) check(track.typeWord == case.getString("type_word")) { case.text("name") }
             LibraryEvent.AddTrack(track)
         }
         val saved = LibraryModel().update(event).single() as LibraryEffect.SaveLibrary
         checkWritten(saved.json, collection, case)
     }
+    val savedCase = cases.getJSONObject("saved_items")
+    val model = LibraryModel()
+    model.update(LibraryEvent.Load(savedCase.getJSONObject("library").toString().toByteArray(),
+        savedCase.getJSONObject("follows").toString().toByteArray()))
+    val saved = model.savedItems()
+    val tracks = savedCase.getJSONObject("tracks")
+    check(saved.feedGuids == savedCase.getJSONArray("feed_guids").strings())
+    check(saved.tracks == tracks.keySet().associateWith { tracks.getJSONArray(it).strings() })
     println("Kotlin binding: ${queueCases.size + libraryCases.size} cases of stored-group-cases.json pass.")
 }
 
@@ -1435,7 +1486,7 @@ private fun runInfoMenu(file: File) {
             val actual: Any? = when (event.text("op")) {
                 "song" -> {
                     val queue = event.optJSONObject("queue")?.let {
-                        QueueItem(group(it.text("group")), "id", it.text("feed_guid"), it.text("track_guid"),
+                        QueueItem(false, group(it.text("group")), "id", it.text("feed_guid"), it.text("track_guid"),
                             it.text("title"), null, null, "", emptyList(), null)
                     }
                     val payload = event.optJSONObject("payload")?.let(::relayPayload)

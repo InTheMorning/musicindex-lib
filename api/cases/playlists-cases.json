@@ -380,6 +380,13 @@
         "a",
         "c"
       ]
+    },
+    {
+      "name": "Personal playlist keeps the explicit mark",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-5",
+      "source": "Explicit task 002",
+      "kind": "explicit_entry",
+      "is_explicit": true
     }
   ]
 }

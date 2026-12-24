@@ -79,6 +79,16 @@ pub struct PageActions {
     pub remove_downloads_word: Option<String>,
 }
 
+pub(crate) fn withheld_actions() -> PageActions {
+    PageActions {
+        play: PagePlay::None,
+        right: None,
+        menu: vec![PageMenuItem::Share],
+        download_word: None,
+        remove_downloads_word: None,
+    }
+}
+
 /// The download states of the tracks on a page (musicindex ADR 0153 R-GROUPDL-4)
 #[derive(Clone, Debug, PartialEq)]
 pub struct PageDownloads {

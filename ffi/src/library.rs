@@ -125,6 +125,8 @@ impl TryFrom<LibraryArtistInputs> for core::LibraryArtistInputs {
 /// The `LibraryTrack` values of the core
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryTrack {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The group of the feed.
     pub group: crate::station::MediumGroup,
     /// The `feed_guid` value.
@@ -179,6 +181,7 @@ pub struct LibraryTrack {
 impl From<core::LibraryTrack<i64>> for LibraryTrack {
     fn from(value: core::LibraryTrack<i64>) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
@@ -210,6 +213,7 @@ impl TryFrom<LibraryTrack> for core::LibraryTrack<i64> {
     type Error = LibraryBindingError;
     fn try_from(value: LibraryTrack) -> Result<Self, Self::Error> {
         Ok(Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
@@ -241,6 +245,8 @@ impl TryFrom<LibraryTrack> for core::LibraryTrack<i64> {
 /// The `LibraryRelease` values of the core
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryRelease {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The group of the feed.
     pub group: crate::station::MediumGroup,
     /// The `feed_guid` value.
@@ -275,6 +281,7 @@ pub struct LibraryRelease {
 impl From<core::LibraryRelease<i64>> for LibraryRelease {
     fn from(value: core::LibraryRelease<i64>) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             feed_guid: value.feed_guid,
             title: value.title,
@@ -297,6 +304,7 @@ impl TryFrom<LibraryRelease> for core::LibraryRelease<i64> {
     type Error = LibraryBindingError;
     fn try_from(value: LibraryRelease) -> Result<Self, Self::Error> {
         Ok(Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             feed_guid: value.feed_guid,
             title: value.title,
@@ -754,6 +762,8 @@ impl From<LibraryNameField> for core::LibraryNameField {
 /// The binding type for `musicindex_api::library::LibraryNameRow`
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryNameRow {
+    /// The saved release has the explicit mark.
+    pub is_explicit: bool,
     /// The key with the prefix `Library:`. A key has no capital letter, so no ID of a node row is equal to it.
     pub id: String,
     /// The name to show.
@@ -762,6 +772,7 @@ pub struct LibraryNameRow {
 impl From<core::LibraryNameRow> for LibraryNameRow {
     fn from(value: core::LibraryNameRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             name: value.name,
         }
@@ -815,6 +826,12 @@ impl LibraryModel {
             .into_iter()
             .map(Into::into)
             .collect()
+    }
+
+    /// Gives the saved items for a feed page
+    #[must_use]
+    pub fn saved_items(&self) -> crate::api::SavedItems {
+        crate::lock(&self.model).saved_items().into()
     }
 
     /// `true` when the Library has a release with this feed GUID
@@ -1047,6 +1064,8 @@ impl From<core::LibrarySearchRow> for LibrarySearchRow {
 /// One Library artist and its Library item IDs
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryArtistRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The stable row ID.
     pub id: String,
     /// The display name.
@@ -1084,6 +1103,7 @@ pub struct LibraryArtistRow {
 impl From<core::LibraryArtistRow> for LibraryArtistRow {
     fn from(value: core::LibraryArtistRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             title: value.title,
             artwork_url: value.artwork_url,
@@ -1195,6 +1215,8 @@ impl From<core::NewRowKind> for NewRowKind {
 /// One row in the Library segment New
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct NewRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     pub id: String,
     pub kind: NewRowKind,
     pub title: String,
@@ -1210,6 +1232,7 @@ pub struct NewRow {
 impl From<core::NewRow> for NewRow {
     fn from(value: core::NewRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             kind: value.kind.into(),
             title: value.title,
@@ -1333,6 +1356,8 @@ impl From<core::PodcastView> for PodcastView {
 /// The binding form of `musicindex_api::library::LibraryShowRow` (musicindex ADR 0151 R-LIBPOD-4)
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryShowRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The feed GUID of the show. It is the stable ID of the row.
     pub feed_guid: String,
     /// The title of the saved show, else the release title of its first saved episode.
@@ -1349,6 +1374,7 @@ pub struct LibraryShowRow {
 impl From<core::LibraryShowRow> for LibraryShowRow {
     fn from(value: core::LibraryShowRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             feed_guid: value.feed_guid,
             title: value.title,
             artist: value.artist,
@@ -1532,6 +1558,10 @@ impl From<core::LibraryAddError> for LibraryAddError {
 // Add functions keep the request state and the playable items of a page.
 fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
     musicindex_api::FeedPageView {
+        is_withheld: page.is_withheld,
+        explicit_note: page.explicit_note,
+        hidden_count: page.hidden_count,
+        explicit_unknown: page.explicit_unknown,
         group: page.group.into(),
         kind: page.kind.map(Into::into),
         state: match page.state {
@@ -1891,6 +1921,8 @@ impl From<LibraryPrivateFeed> for core::LibraryPrivateFeed {
 
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PrivateFeedRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     pub title: String,
     pub second_line: String,
     pub is_private: bool,
@@ -1899,6 +1931,7 @@ pub struct PrivateFeedRow {
 impl From<core::PrivateFeedRow> for PrivateFeedRow {
     fn from(v: core::PrivateFeedRow) -> Self {
         Self {
+            is_explicit: v.is_explicit,
             title: v.title,
             second_line: v.second_line,
             is_private: v.is_private,
@@ -1909,6 +1942,7 @@ impl From<core::PrivateFeedRow> for PrivateFeedRow {
 impl From<PrivateFeedRow> for core::PrivateFeedRow {
     fn from(v: PrivateFeedRow) -> Self {
         Self {
+            is_explicit: v.is_explicit,
             title: v.title,
             second_line: v.second_line,
             is_private: v.is_private,

@@ -84,6 +84,7 @@
           "prefix": "nIgHt",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:night songs",
               "name": "Night Songs"
             }
@@ -94,6 +95,7 @@
           "prefix": "café",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:café",
               "name": "Café"
             }
@@ -104,6 +106,7 @@
           "prefix": "ÉL",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:élan",
               "name": "Élan"
             }
@@ -114,6 +117,7 @@
           "prefix": "soLO",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:solo artist",
               "name": "Solo Artist"
             }
@@ -124,6 +128,7 @@
           "prefix": "single",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:single album",
               "name": "Single Album"
             }
@@ -139,6 +144,7 @@
           "prefix": "evening",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:evening show",
               "name": "Evening Show"
             }
@@ -149,6 +155,7 @@
           "prefix": "evening",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:evening host",
               "name": "Evening Host"
             }
@@ -227,10 +234,12 @@
           "prefix": "guest",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:guest blocked",
               "name": "Guest Blocked"
             },
             {
+              "is_explicit": false,
               "id": "Library:guest kept",
               "name": "Guest Kept"
             }
@@ -241,6 +250,7 @@
           "prefix": "shared",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:shared album",
               "name": "Shared Album"
             }
@@ -251,6 +261,7 @@
           "prefix": "blocked",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:blocked album",
               "name": "Blocked Album"
             }
@@ -336,34 +347,42 @@
           "prefix": "track",
           "expected": [
             {
+              "is_explicit": false,
               "id": "Library:track 2",
               "name": "Track 2"
             },
             {
+              "is_explicit": false,
               "id": "Library:track 3",
               "name": "Track 3"
             },
             {
+              "is_explicit": false,
               "id": "Library:track 4",
               "name": "Track 4"
             },
             {
+              "is_explicit": false,
               "id": "Library:track 5",
               "name": "Track 5"
             },
             {
+              "is_explicit": false,
               "id": "Library:track 6",
               "name": "Track 6"
             },
             {
+              "is_explicit": false,
               "id": "Library:track 7",
               "name": "Track 7"
             },
             {
+              "is_explicit": false,
               "id": "Library:track 8",
               "name": "Track 8"
             },
             {
+              "is_explicit": false,
               "id": "Library:track 10",
               "name": "Track 10"
             }
@@ -389,6 +408,48 @@
           "field": "release",
           "prefix": "night",
           "expected": []
+        }
+      ]
+    },
+    {
+      "name": "Release name rows use the saved release mark",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-5",
+      "source": "Explicit task 002",
+      "library": {
+        "releases": [
+          {
+            "feedGuid": "marked",
+            "title": "Album",
+            "artist": "Artist",
+            "typeWord": "Album",
+            "tracks": [],
+            "isExplicit": true
+          }
+        ],
+        "singleTracks": []
+      },
+      "queries": [
+        {
+          "field": "release",
+          "prefix": "al",
+          "expected": [
+            {
+              "id": "Library:album",
+              "name": "Album",
+              "is_explicit": true
+            }
+          ]
+        },
+        {
+          "field": "artist",
+          "prefix": "ar",
+          "expected": [
+            {
+              "id": "Library:artist",
+              "name": "Artist",
+              "is_explicit": false
+            }
+          ]
         }
       ]
     }

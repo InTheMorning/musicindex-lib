@@ -335,6 +335,7 @@ messages! {
     StationSameStreams => "station-same-streams",
     StationTrackInfo => "station-track-info",
     StationListFull => "station-list-full",
+    PageExplicitHidden => "page-explicit-hidden",
     PageDownloadAll => "page-download-all",
     PageRemoveAllDownloads => "page-remove-all-downloads",
     PageFollowing => "page-following",

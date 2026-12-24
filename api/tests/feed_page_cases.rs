@@ -64,6 +64,13 @@ fn actions(value: &PageActions) -> Value {
 }
 fn event(value: &Value) -> FeedPageEvent {
     match value["type"].as_str().expect("type") {
+        "explicit_items" => FeedPageEvent::ExplicitItems {
+            show: value["show"].as_bool().unwrap(),
+            saved: musicindex_api::SavedItems {
+                feed_guids: serde_json::from_value(value["feed_guids"].clone()).unwrap(),
+                tracks: serde_json::from_value(value["tracks"].clone()).unwrap(),
+            },
+        },
         "node_options" => FeedPageEvent::NodeOptions {
             options: musicindex_api::node_options(200, &body(value)),
         },
@@ -195,6 +202,43 @@ fn podcast_page_gives_its_group_to_the_queue_and_library() {
     assert_eq!(stored_release.tracks[0].group, item.group);
 }
 
+fn explicit_view(page: &FeedPageView) -> Value {
+    let queue = musicindex_api::page_queue(&page.rows, None);
+    json!({
+        "withheld": page.is_withheld,
+        "note": page.explicit_note,
+        "unknown": page.explicit_unknown,
+        "hidden_count": page.hidden_count,
+        "header_mark": page.header.as_ref().map(|header| header.is_explicit),
+        "release_mark": page.release.as_ref().map(|release| release.is_explicit),
+        "row_marks": page.rows.iter().map(|row| row.is_explicit).collect::<Vec<_>>(),
+        "item_marks": page.rows.iter().filter_map(|row| row.item.as_ref().map(|item| item.is_explicit)).collect::<Vec<_>>(),
+        "queue": queue.map(|queue| queue.items.into_iter().map(|item| item.track_guid).collect::<Vec<_>>()),
+    })
+}
+
+fn check_subset(actual: &Value, expected: &Value, context: &str) {
+    if let Some(fields) = expected.as_object() {
+        for (key, value) in fields {
+            let actual = actual
+                .get(key)
+                .unwrap_or_else(|| panic!("{context}: missing {key}"));
+            check_subset(actual, value, &format!("{context}.{key}"));
+        }
+    } else if let Some(rows) = expected.as_array() {
+        assert_eq!(
+            actual.as_array().map(Vec::len),
+            Some(rows.len()),
+            "{context}"
+        );
+        for (index, row) in rows.iter().enumerate() {
+            check_subset(&actual[index], row, &format!("{context}[{index}]"));
+        }
+    } else {
+        assert_eq!(actual, expected, "{context}");
+    }
+}
+
 #[test]
 fn feed_page_cases() {
     let file = document("feed-page");
@@ -215,12 +259,14 @@ fn feed_page_cases() {
                 "{} step {index} effects",
                 case["name"]
             );
-            assert_eq!(
-                view(&page.view(Language::En)),
-                step["view"],
-                "{} step {index} view",
-                case["name"]
-            );
+            let page_view = page.view(Language::En);
+            let mut actual = view(&page_view);
+            if let Some(expected) = step.get("expect") {
+                actual["explicit"] = explicit_view(&page_view);
+                check_subset(&actual, expected, &format!("{} step {index}", case["name"]));
+            } else {
+                assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
+            }
         }
     }
 }
@@ -384,6 +430,7 @@ fn library_track_cases() {
         let i = &case["item"];
         let r = &case["release"];
         let item = FeedPageItem {
+            is_explicit: false,
             group: MediumGroup::Music,
             feed_guid: i["feed_guid"].as_str().expect("feed_guid").into(),
             track_guid: i["track_guid"].as_str().expect("track_guid").into(),
@@ -402,6 +449,7 @@ fn library_track_cases() {
             pub_date: i["pub_date"].as_i64(),
         };
         let release = FeedPageRelease {
+            is_explicit: false,
             feed_guid: r["feed_guid"].as_str().expect("feed_guid").into(),
             title: r["title"].as_str().expect("title").into(),
             release_date: r["release_date"].as_i64(),
@@ -713,6 +761,7 @@ fn page_header_cases() {
                                 .unwrap()
                                 .iter()
                                 .map(|i| FeedPageItem {
+                                    is_explicit: false,
                                     group: MediumGroup::Music,
                                     feed_guid: i["feed_guid"].as_str().unwrap().into(),
                                     track_guid: i["track_guid"].as_str().unwrap().into(),
@@ -755,6 +804,7 @@ fn page_queue_json(c: &Value) -> Value {
         .unwrap()
         .iter()
         .map(|row| FeedPageRow {
+            is_explicit: false,
             id: row["id"].as_u64().unwrap(),
             title: String::new(),
             title_is_fallback: false,
@@ -764,6 +814,7 @@ fn page_queue_json(c: &Value) -> Value {
             image_url: None,
             pending: false,
             item: row["track_guid"].as_str().map(|guid| FeedPageItem {
+                is_explicit: false,
                 group: MediumGroup::Music,
                 feed_guid: "feed".into(),
                 track_guid: guid.into(),

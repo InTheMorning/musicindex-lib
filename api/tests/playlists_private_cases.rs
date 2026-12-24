@@ -71,6 +71,31 @@ fn playlists_cases() {
                     expected
                 );
             }
+            "explicit_entry" => {
+                let mut track = track();
+                track.is_explicit = c["is_explicit"].as_bool().unwrap();
+                let effects = model.update(PlaylistsEvent::Create {
+                    id: "explicit".into(),
+                    name: "Explicit tracks".into(),
+                    entries: vec![PersonalPlaylistEntry {
+                        id: "entry".into(),
+                        track,
+                    }],
+                    now_ms: 0,
+                });
+                let [PlaylistsEffect::SavePlaylists { json }] = effects.as_slice() else {
+                    panic!("Expected one playlist save");
+                };
+                let mut restored = PlaylistsModel::new();
+                restored.update(PlaylistsEvent::Load {
+                    json: Some(json.clone()),
+                });
+                assert_eq!(
+                    restored.view().playlists[0].entries[0].track.is_explicit,
+                    c["is_explicit"].as_bool().unwrap()
+                );
+                assert_eq!(restored.contents().write(), *json);
+            }
             "sections" => {
                 let state = filter(c["state"].as_str().unwrap());
                 let library = LibraryView {

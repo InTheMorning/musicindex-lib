@@ -40,6 +40,7 @@
                   }
                 },
                 {
+                  "isExplicit": true,
                   "feedGuid": "show-b",
                   "title": "beta Talk",
                   "artist": "Host B",
@@ -109,6 +110,7 @@
               "singleTracks": [
                 {
                   "feedGuid": "show-a",
+                  "isExplicit": true,
                   "trackGuid": "ep-a1",
                   "title": "A one",
                   "artist": "Host A",
@@ -276,6 +278,7 @@
                 },
                 "feedGuid": "show-b",
                 "group": "podcast",
+                "isExplicit": true,
                 "releaseDate": 600,
                 "title": "beta Talk",
                 "tracks": [
@@ -376,6 +379,7 @@
                 "releaseDate": 600,
                 "releaseTitle": "10 Minutes",
                 "title": "A one",
+                "isExplicit": true,
                 "trackGuid": "ep-a1",
                 "typeWord": "Episode"
               },
@@ -635,6 +639,7 @@
                 "releaseDate": 600,
                 "releaseTitle": "10 Minutes",
                 "title": "A one",
+                "isExplicit": true,
                 "trackGuid": "ep-a1",
                 "typeWord": "Episode"
               },
@@ -821,6 +826,7 @@
               "view": "shows",
               "shows": [
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-2",
                   "title": "2 Minutes",
                   "artist": "Host C",
@@ -829,6 +835,7 @@
                   "episode_count": 1
                 },
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-a",
                   "title": "10 Minutes",
                   "artist": "Host A",
@@ -837,6 +844,7 @@
                   "episode_count": 3
                 },
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-p",
                   "title": "Ada's Show",
                   "artist": "Ada",
@@ -845,6 +853,7 @@
                   "episode_count": 1
                 },
                 {
+                  "is_explicit": true,
                   "feed_guid": "show-b",
                   "title": "beta Talk",
                   "artist": "Host B",
@@ -941,6 +950,7 @@
                 },
                 "feedGuid": "show-b",
                 "group": "podcast",
+                "isExplicit": true,
                 "releaseDate": 600,
                 "title": "beta Talk",
                 "tracks": [
@@ -1041,6 +1051,7 @@
                 "releaseDate": 600,
                 "releaseTitle": "10 Minutes",
                 "title": "A one",
+                "isExplicit": true,
                 "trackGuid": "ep-a1",
                 "typeWord": "Episode"
               },
@@ -1300,6 +1311,7 @@
                 "releaseDate": 600,
                 "releaseTitle": "10 Minutes",
                 "title": "A one",
+                "isExplicit": true,
                 "trackGuid": "ep-a1",
                 "typeWord": "Episode"
               },
@@ -1486,6 +1498,7 @@
               "view": "episodes",
               "shows": [
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-2",
                   "title": "2 Minutes",
                   "artist": "Host C",
@@ -1494,6 +1507,7 @@
                   "episode_count": 1
                 },
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-a",
                   "title": "10 Minutes",
                   "artist": "Host A",
@@ -1502,6 +1516,7 @@
                   "episode_count": 3
                 },
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-p",
                   "title": "Ada's Show",
                   "artist": "Ada",
@@ -1510,6 +1525,7 @@
                   "episode_count": 1
                 },
                 {
+                  "is_explicit": true,
                   "feed_guid": "show-b",
                   "title": "beta Talk",
                   "artist": "Host B",
@@ -1665,6 +1681,7 @@
                     "releaseDate": -978306600,
                     "releaseTitle": "10 Minutes",
                     "title": "A one",
+                    "isExplicit": true,
                     "trackGuid": "ep-a1",
                     "typeWord": "Episode"
                   },
@@ -1933,6 +1950,7 @@
                 "releaseDate": 600,
                 "releaseTitle": "10 Minutes",
                 "title": "A one",
+                "isExplicit": true,
                 "trackGuid": "ep-a1",
                 "typeWord": "Episode"
               },
@@ -2165,6 +2183,7 @@
                 "releaseDate": 600,
                 "releaseTitle": "10 Minutes",
                 "title": "A one",
+                "isExplicit": true,
                 "trackGuid": "ep-a1",
                 "typeWord": "Episode"
               },
@@ -2351,6 +2370,7 @@
               "view": "episodes",
               "shows": [
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-2",
                   "title": "2 Minutes",
                   "artist": "Host C",
@@ -2359,6 +2379,7 @@
                   "episode_count": 1
                 },
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-a",
                   "title": "10 Minutes",
                   "artist": "Host A",
@@ -2367,6 +2388,7 @@
                   "episode_count": 3
                 },
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-p",
                   "title": "Ada's Show",
                   "artist": "Ada",
@@ -2375,6 +2397,7 @@
                   "episode_count": 1
                 },
                 {
+                  "is_explicit": false,
                   "feed_guid": "show-b",
                   "title": "beta Talk",
                   "artist": "Host B",

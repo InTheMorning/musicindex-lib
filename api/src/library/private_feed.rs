@@ -309,6 +309,7 @@ pub fn private_feed_release(
             })
             .map(|i| remaining.remove(i));
         tracks.push(LibraryTrack {
+            is_explicit: false,
             group: MediumGroup::Music,
             feed_guid: key.clone(),
             track_guid: old.map_or_else(|| format!("private:{id}"), |t| t.track_guid),
@@ -350,6 +351,7 @@ pub fn private_feed_release(
             }),
     );
     Some(LibraryRelease {
+        is_explicit: false,
         group: MediumGroup::Music,
         feed_guid: key,
         title,
@@ -369,6 +371,8 @@ pub fn private_feed_release(
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PrivateFeedRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The row or play title.
     pub title: String,
     /// The second line of the row.
@@ -390,8 +394,15 @@ fn shown_title(title: &str, language: Language) -> String {
 fn nonempty(text: &str) -> Option<&str> {
     (!text.is_empty()).then_some(text)
 }
-fn row(title: &str, parts: &[&str], private: bool, language: Language) -> PrivateFeedRow {
+fn row(
+    title: &str,
+    parts: &[&str],
+    private: bool,
+    is_explicit: bool,
+    language: Language,
+) -> PrivateFeedRow {
     PrivateFeedRow {
+        is_explicit,
         title: title.into(),
         second_line: parts
             .iter()
@@ -415,7 +426,13 @@ pub fn private_release_row(release: &LibraryRelease, language: Language) -> Priv
     // The app shows the type word from its own field with the dot, so the
     // second line does not give it again.
     let title = shown_title(&release.title, language);
-    row(&title, &[&credit], release.is_private(), language)
+    row(
+        &title,
+        &[&credit],
+        release.is_private(),
+        release.is_explicit,
+        language,
+    )
 }
 #[must_use]
 pub fn private_track_row(track: &LibraryTrack, language: Language) -> PrivateFeedRow {
@@ -432,6 +449,7 @@ pub fn private_track_row(track: &LibraryTrack, language: Language) -> PrivateFee
         &track.title,
         &[&credit, &shown_title(&track.release_title, language)],
         track.is_private(),
+        track.is_explicit,
         language,
     )
 }

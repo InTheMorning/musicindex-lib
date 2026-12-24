@@ -105,6 +105,7 @@ func object(_ v: LibraryArtistInputs) -> Object {
 }
 func libraryTrack(_ v: Object) -> LibraryTrack {
     LibraryTrack(
+        isExplicit: v["isExplicit"] as? Bool ?? false,
         group: (v["group"] as? String) == "podcast" ? .podcast : .music,
         feedGuid: text(v, "feedGuid"),
         trackGuid: text(v, "trackGuid"),
@@ -133,6 +134,7 @@ func libraryTrack(_ v: Object) -> LibraryTrack {
 func object(_ v: LibraryTrack) -> Object {
     var result: Object = [:]
     if v.group == .podcast { result["group"] = "podcast" }
+    if v.isExplicit { result["isExplicit"] = true }
     result["feedGuid"] = v.feedGuid
     result["trackGuid"] = v.trackGuid
     result["title"] = v.title
@@ -159,6 +161,7 @@ func object(_ v: LibraryTrack) -> Object {
 }
 func libraryRelease(_ v: Object) -> LibraryRelease {
     LibraryRelease(
+        isExplicit: v["isExplicit"] as? Bool ?? false,
         group: (v["group"] as? String) == "podcast" ? .podcast : .music,
         feedGuid: text(v, "feedGuid"),
         title: text(v, "title"),
@@ -179,6 +182,7 @@ func libraryRelease(_ v: Object) -> LibraryRelease {
 func object(_ v: LibraryRelease) -> Object {
     var result: Object = [:]
     if v.group == .podcast { result["group"] = "podcast" }
+    if v.isExplicit { result["isExplicit"] = true }
     result["feedGuid"] = v.feedGuid
     result["title"] = v.title
     result["artist"] = v.artist
@@ -267,7 +271,7 @@ func object(_ r: LibraryArtistRow) -> Object {
         case .publisher(let guid, let name): route = ["Publisher": ["feed_guid": guid, "name": name]]
         }
     }
-    return ["id": r.id, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "cover_image_urls": r.coverImageUrls, "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds, "type_word": r.typeWord.map { $0 as Any } ?? NSNull(), "hollow": r.hollow, "link_state": r.linkState.map { linkStateText($0) as Any } ?? NSNull()]
+    return ["id": r.id, "is_explicit": r.isExplicit, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "cover_image_urls": r.coverImageUrls, "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds, "type_word": r.typeWord.map { $0 as Any } ?? NSNull(), "hollow": r.hollow, "link_state": r.linkState.map { linkStateText($0) as Any } ?? NSNull()]
 }
 func linkStateText(_ state: LinkState) -> String {
     switch state { case .confirmed: return "confirmed"; case .roleFromRelease: return "role_from_release"; case .claim: return "claim"; case .name: return "name" }
@@ -296,7 +300,7 @@ func podcasts(_ model: LibraryModel, _ v: LibraryView) -> Object {
     return ["segments": v.lists.segments.map(segmentText),
             "music": ["releases": v.lists.releases.map(\.feedGuid), "tracks": v.lists.tracks.map(\.trackGuid), "artists": v.lists.artists.map(\.title)] as Object,
             "views": p.views.map(viewText), "view": viewText(p.view),
-            "shows": p.shows.map { ["feed_guid": $0.feedGuid, "title": $0.title, "artist": $0.artist, "artwork_url": $0.artworkUrl.map { $0 as Any } ?? NSNull(), "is_saved_show": $0.isSavedShow, "episode_count": $0.episodeCount] as Object },
+            "shows": p.shows.map { ["feed_guid": $0.feedGuid, "title": $0.title, "artist": $0.artist, "artwork_url": $0.artworkUrl.map { $0 as Any } ?? NSNull(), "is_saved_show": $0.isSavedShow, "is_explicit": $0.isExplicit, "episode_count": $0.episodeCount] as Object },
             "episodes": p.episodes.map(\.trackGuid), "shows_empty": p.showsEmpty, "episodes_empty": p.episodesEmpty, "show_pages": pages]
 }
 func runNameCases(_ path: URL) throws {
@@ -314,7 +318,7 @@ func runNameCases(_ path: URL) throws {
             default: fatalError("Unknown Library name field")
             }
             let prefix = text(query, "prefix")
-            let actual = model.fieldNames(field: field, prefix: prefix).map { ["id": $0.id, "name": $0.name] }
+            let actual = model.fieldNames(field: field, prefix: prefix).map { ["id": $0.id, "name": $0.name, "is_explicit": $0.isExplicit] }
             precondition(equalJson(actual, query["expected"]!), "\(text(c, "name")): \(field) \(prefix)")
         }
     }
@@ -448,7 +452,7 @@ func page(_ script: Object) -> FeedPageView {
     return view
 }
 func queueItem(_ v: Object) -> FeedPageItem {
-    FeedPageItem(group: group(v), feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value, pubDate: (v["pub_date"] as? NSNumber)?.int64Value)
+    FeedPageItem(isExplicit: v["is_explicit"] as? Bool ?? false, group: group(v), feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value, pubDate: (v["pub_date"] as? NSNumber)?.int64Value)
 }
 for c in extra["add_cases"] as! [Object] {
     let pages = (c["pages"] as! [Object]).map(page)
@@ -523,6 +527,7 @@ func newRow(_ row: NewRow) -> Object {
     }
     return [
         "id": row.id, "kind": snakeCase(row.kind), "title": row.title, "subtitle": row.subtitle,
+        "is_explicit": row.isExplicit,
         "image_url": row.imageUrl as Any? ?? NSNull(), "new_count": row.newCount, "found_at": row.foundAt,
         "accessibility_label": row.accessibilityLabel, "menu": row.menu.map { snakeCase($0.action) },
         "page_open": ["kind": snakeCase(kind), "feed_guid": feed, "track_guid": track as Any? ?? NSNull(),

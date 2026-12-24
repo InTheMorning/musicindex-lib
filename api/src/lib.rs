@@ -76,7 +76,7 @@ pub use feed_page::{
 pub mod library;
 pub use library::{
     LibraryEffect, LibraryEvent, LibraryModel, LibraryView, PlaylistsEffect, PlaylistsEvent,
-    PlaylistsModel, PlaylistsView,
+    PlaylistsModel, PlaylistsView, SavedItems,
 };
 
 pub mod pill;

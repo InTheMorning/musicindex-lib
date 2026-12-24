@@ -422,6 +422,7 @@ fn group(value: &Value) -> musicindex_api::MediumGroup {
 }
 fn item(value: &Value) -> musicindex_api::FeedPageItem {
     musicindex_api::FeedPageItem {
+        is_explicit: false,
         group: group(value),
         feed_guid: value["feed_guid"].as_str().unwrap().into(),
         track_guid: value["track_guid"].as_str().unwrap().into(),

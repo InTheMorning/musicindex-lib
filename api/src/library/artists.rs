@@ -37,6 +37,8 @@ pub enum LibraryArtistRoute {
 /// One Library artist and its Library item IDs
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LibraryArtistRow {
+    /// The item has the explicit mark.
+    pub is_explicit: bool,
     /// The stable row ID.
     pub id: String,
     /// The display name.
@@ -135,6 +137,7 @@ fn row(
     language: Language,
 ) -> LibraryArtistRow {
     let mut row = LibraryArtistRow {
+        is_explicit: false,
         id,
         title,
         kind,
@@ -215,6 +218,7 @@ fn publisher_row(
     );
     if let Some(fact) = fact {
         use musicindex_publisher::kind::{ArtistGroup, ArtistRowKind, PublisherRow, artist_group};
+        row.is_explicit = crate::list_filter::is_explicit(Some(fact.explicit), None);
         let facts = PublisherRow {
             title: fact.title.clone(),
             release_artist: fact.release_artist.clone(),

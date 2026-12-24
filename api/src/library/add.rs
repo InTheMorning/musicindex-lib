@@ -144,14 +144,17 @@ fn has_audio(item: &FeedPageItem) -> bool {
 }
 /// Tells if a page has a complete release with a playable track.
 ///
-/// A page with one selected track has fewer rows than the release has entries.
+/// The model also checks that the page reads the full release.
 pub(crate) fn can_add_release(
     state: &ListState,
     release: Option<&FeedPageRelease>,
     rows: &[FeedPageRow],
+    hidden_count: u32,
 ) -> bool {
     *state == ListState::Idle
-        && release.is_some_and(|release| release.track_count == rows.len() as u64)
+        && release.is_some_and(|release| {
+            release.track_count == rows.len() as u64 + u64::from(hidden_count)
+        })
         && rows.iter().all(|row| !row.pending)
         && rows
             .iter()
@@ -167,6 +170,7 @@ impl LibraryTrack {
         }
         let track = library_track(item, release);
         Some(Self {
+            is_explicit: track.is_explicit,
             group: track.group,
             feed_guid: track.feed_guid,
             track_guid: track.track_guid,
@@ -215,6 +219,7 @@ impl LibraryRelease {
             return None;
         }
         Some(Self {
+            is_explicit: release.is_explicit,
             group: view.group,
             feed_guid: feed_guid.into(),
             title: release.title.clone(),
@@ -256,7 +261,10 @@ pub fn library_add_items(
         LibraryAddTarget::Tracks { tracks } => Ok(LibraryAddItems::Tracks { tracks }),
         LibraryAddTarget::ReleaseFeed { feed_guid, group } => page
             .filter(|p| p.group == group)
-            .filter(|p| can_add_release(&p.state, p.release.as_ref(), &p.rows))
+            .filter(|p| {
+                p.can_add_release
+                    && can_add_release(&p.state, p.release.as_ref(), &p.rows, p.hidden_count)
+            })
             .filter(|p| p.release.as_ref().is_some_and(|r| r.feed_guid == feed_guid))
             .and_then(|p| LibraryRelease::from_page(&feed_guid, p))
             .map(|release| LibraryAddItems::Release { release })

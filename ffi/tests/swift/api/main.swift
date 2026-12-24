@@ -457,7 +457,10 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             let effects: [Object]
             if path.contains("feed-page") {
                 effects = feed.update(event: feedEvent(event)).map(effect)
-                actual = feedView(feed.view(language: "en"))
+                let page = feed.view(language: "en")
+                var result = feedView(page)
+                if step["expect"] != nil { result["explicit"] = explicitFeedView(page) }
+                actual = result
             } else if path.contains("node-options") {
                 checkKeys(step, ["event", "effects", "view"])
                 checkKeys(event, ["type", "status", "body", "body_text"])
@@ -804,6 +807,9 @@ func runPageActions(_ path: String) throws {
 }
 func feedEvent(_ value: Object) -> FeedPageEvent {
     switch text(value, "type") {
+    case "explicit_items":
+        return .explicitItems(show: flag(value, "show"), saved: SavedItems(
+            feedGuids: value["feed_guids"] as! [String], tracks: value["tracks"] as! [String: [String]]))
     case "node_options": return .nodeOptions(options: nodeOptions(status: 200, body: body(value)))
     case "open":
         // An open case with no group key is in the group music.
@@ -879,6 +885,20 @@ func feedView(_ view: FeedPageView) -> Object {
         "can_add_release":view.canAddRelease, "footer":view.footer.map { ["date":nullable($0.date), "total":$0.total] as Object } ?? null]
 }
 
+func explicitFeedView(_ view: FeedPageView) -> Object {
+    [
+        "withheld": view.isWithheld,
+        "note": nullable(view.explicitNote),
+        "unknown": view.explicitUnknown,
+        "hidden_count": Int64(view.hiddenCount),
+        "header_mark": nullable(view.header?.isExplicit),
+        "release_mark": nullable(view.release?.isExplicit),
+        "row_marks": view.rows.map(\.isExplicit),
+        "item_marks": view.rows.compactMap { $0.item?.isExplicit },
+        "queue": nullable(pageQueue(rows: view.rows, rowId: nil)?.items.map(\.trackGuid)),
+    ]
+}
+
 func releaseJSON(_ r: FeedPageRelease) -> Object {
     [
         "feed_guid":r.feedGuid,
@@ -922,6 +942,7 @@ func runLibraryTracks(_ path: String) throws {
         let i = c["item"] as! Object
         let r = c["release"] as! Object
         let item = FeedPageItem(
+            isExplicit: false,
             group: .music,
             feedGuid: text(i, "feed_guid"),
             trackGuid: text(i, "track_guid"),
@@ -933,6 +954,7 @@ func runLibraryTracks(_ path: String) throws {
             durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value
         )
         let release = FeedPageRelease(
+            isExplicit: false,
             feedGuid: text(r, "feed_guid"),
             title: text(r, "title"),
             releaseDate: (r["release_date"] as? NSNumber)?.int64Value,
@@ -1217,6 +1239,15 @@ func runPlaylists028(_ path: String) throws {
             playlists[0]["entries"] = entries
             expected["playlists"] = playlists
             try check028((expected as NSDictionary).isEqual(try JSONSerialization.jsonObject(with: written)))
+        case "explicit_entry":
+            var marked = track
+            marked.isExplicit = flag(c, "is_explicit")
+            let effects = try model.update(event: .create(id: "explicit", name: "Explicit tracks",
+                entries: [PersonalPlaylistEntry(id: "entry", track: marked)], nowMs: 0))
+            guard case .savePlaylists(let written) = effects.first else { fatalError("missing save") }
+            let restored = PlaylistsModel()
+            _ = try restored.update(event: .load(json: written))
+            try check028(restored.view().playlists[0].entries[0].track.isExplicit == marked.isExplicit)
         case "sections":
             var view = LibraryModel().view(language: "en")
             let state: FilterState
@@ -1349,7 +1380,7 @@ func libraryCase028(_ c: Object) throws {
 func check028(_ condition: @autoclosure () throws -> Bool, _ message: String = "") throws { let result = try condition(); precondition(result,message) }
 
 func headerItem(_ i: Object) -> FeedPageItem {
-    FeedPageItem(group: .music, feedGuid: text(i, "feed_guid"), trackGuid: text(i, "track_guid"), title: text(i, "title"),
+    FeedPageItem(isExplicit: false, group: .music, feedGuid: text(i, "feed_guid"), trackGuid: text(i, "track_guid"), title: text(i, "title"),
         artist: i["artist"] as? String, imageUrl: i["image_url"] as? String, audioUrl: text(i, "audio_url"),
         candidates: readCandidates(i, url: text(i, "audio_url")), durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value)
 }
@@ -1393,11 +1424,11 @@ func runPageHeader(_ path: String) throws {
             case "page_queue":
                 let rows = (c["rows"] as! [Object]).map { row in
                     let item = (row["track_guid"] as? String).map { guid in
-                        FeedPageItem(group: .music, feedGuid: "feed", trackGuid: guid, title: guid,
+                        FeedPageItem(isExplicit: false, group: .music, feedGuid: "feed", trackGuid: guid, title: guid,
                             artist: nil, imageUrl: nil, audioUrl: "https://example.org/audio.mp3",
                             candidates: [], durationSecs: nil)
                     }
-                    return FeedPageRow(id: number(row, "id"), title: "", titleIsFallback: false,
+                    return FeedPageRow(isExplicit: false, id: number(row, "id"), title: "", titleIsFallback: false,
                         artist: nil, artistIsFallback: false, durationSecs: nil, imageUrl: nil,
                         pending: false, item: item, queueIndex: (row["queue_index"] as? NSNumber)?.uint64Value)
                 }
@@ -1434,6 +1465,7 @@ func runStoredGroups(_ url: URL) throws {
         let stored = try JSONSerialization.jsonObject(with: data) as! Object
         let records = stored[collection] as! [Object]
         let group = records[0]["group"]
+        precondition(records[0]["isExplicit"] as? Bool == (c["stored"] as! Object)["isExplicit"] as? Bool)
         if flag(c, "writes_group") {
             precondition(group as? String == text(c, "group"), text(c, "name"))
         } else {
@@ -1448,7 +1480,15 @@ func runStoredGroups(_ url: URL) throws {
         ]
         let queue = PlaybackQueue.read(bytes: try JSONSerialization.data(withJSONObject: stored))
         precondition(queue.view().context[0].group == expectedGroup(c), text(c, "name"))
-        try checkWritten(queue.toJson(), "context", c)
+        let written = queue.toJson()
+        let restored = PlaybackQueue.read(bytes: written)
+        precondition(restored.view().context[0].isExplicit == flag(c["stored"] as! Object, "isExplicit"))
+        precondition(restored.toJson() == written)
+        if let legacy = c["legacy_bytes"] as? String {
+            let bytes = Data(legacy.utf8)
+            precondition(PlaybackQueue.read(bytes: bytes).toJson() == bytes)
+        }
+        try checkWritten(written, "context", c)
     }
 
     for c in libraryCases {
@@ -1462,11 +1502,13 @@ func runStoredGroups(_ url: URL) throws {
         if collection == "releases" {
             let release = view.releases[0]
             precondition(release.group == expectedGroup(c), text(c, "name"))
+            precondition(release.isExplicit == flag(c["stored"] as! Object, "isExplicit"))
             if let word = c["type_word"] as? String { precondition(release.typeWord == word, text(c, "name")) }
             event = .addRelease(release: release)
         } else {
             let track = view.singleTracks[0]
             precondition(track.group == expectedGroup(c), text(c, "name"))
+            precondition(track.isExplicit == flag(c["stored"] as! Object, "isExplicit"))
             if let word = c["type_word"] as? String { precondition(track.typeWord == word, text(c, "name")) }
             event = .addTrack(track: track)
         }
@@ -1476,6 +1518,14 @@ func runStoredGroups(_ url: URL) throws {
         }
         try checkWritten(written, collection, c)
     }
+    let savedCase = cases["saved_items"] as! Object
+    let model = LibraryModel()
+    _ = try model.update(event: .load(
+        library: JSONSerialization.data(withJSONObject: savedCase["library"]!),
+        follows: JSONSerialization.data(withJSONObject: savedCase["follows"]!)))
+    let saved = model.savedItems()
+    precondition(saved.feedGuids == savedCase["feed_guids"] as! [String])
+    precondition(saved.tracks == savedCase["tracks"] as! [String: [String]])
     print("Swift binding: \(queueCases.count + libraryCases.count) cases of stored-group-cases.json pass.")
 }
 
@@ -1557,7 +1607,7 @@ func runInfoMenu(_ url: URL) throws {
             switch text(event, "op") {
             case "song":
                 let queue = (event["queue"] as? Object).map {
-                    QueueItem(group: group($0["group"]), id: "id", feedGuid: text($0, "feed_guid"),
+                    QueueItem(isExplicit: false, group: group($0["group"]), id: "id", feedGuid: text($0, "feed_guid"),
                               trackGuid: text($0, "track_guid"), title: text($0, "title"), artist: nil, imageUrl: nil,
                               audioUrl: "", candidates: [], durationSeconds: nil)
                 }

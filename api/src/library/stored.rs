@@ -68,6 +68,9 @@ pub struct LibraryPublisher {
     bound(deserialize = "D: Deserialize<'de>")
 )]
 pub struct LibraryTrack<D = i64> {
+    /// The item has the explicit mark.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_explicit: bool,
     /// The group of the feed.
     #[serde(default, skip_serializing_if = "MediumGroup::is_music")]
     pub group: MediumGroup,
@@ -173,6 +176,7 @@ impl<D> LibraryTrack<D> {
 
     pub(crate) fn map_date<T>(self, convert: impl Fn(D) -> T + Copy) -> LibraryTrack<T> {
         LibraryTrack {
+            is_explicit: self.is_explicit,
             group: self.group,
             feed_guid: self.feed_guid,
             track_guid: self.track_guid,
@@ -205,6 +209,9 @@ impl<D> LibraryTrack<D> {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", bound(deserialize = "D: Deserialize<'de>"))]
 pub struct LibraryRelease<D = i64> {
+    /// The item has the explicit mark.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_explicit: bool,
     /// The group of the feed.
     #[serde(default, skip_serializing_if = "MediumGroup::is_music")]
     pub group: MediumGroup,
@@ -265,6 +272,7 @@ impl<D> LibraryRelease<D> {
 
     pub(crate) fn map_date<T>(self, convert: impl Fn(D) -> T + Copy) -> LibraryRelease<T> {
         LibraryRelease {
+            is_explicit: self.is_explicit,
             group: self.group,
             feed_guid: self.feed_guid,
             title: self.title,

@@ -97,6 +97,7 @@ private fun obj(v: LibraryArtistInputs): JSONObject = JSONObject().apply {
     put("publishers", JSONArray(v.publishers.map(::obj)))
 }
 private fun libraryTrack(v: JSONObject) = LibraryTrack(
+    isExplicit = v.optBoolean("isExplicit"),
     group = if (v.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,
     feedGuid = v.getString("feedGuid"),
     trackGuid = v.getString("trackGuid"),
@@ -123,6 +124,7 @@ private fun libraryTrack(v: JSONObject) = LibraryTrack(
 )
 private fun obj(v: LibraryTrack): JSONObject = JSONObject().apply {
     if (v.group == MediumGroup.PODCAST) put("group", "podcast")
+    if (v.isExplicit) put("isExplicit", true)
     put("feedGuid", v.feedGuid)
     put("trackGuid", v.trackGuid)
     put("title", v.title)
@@ -147,6 +149,7 @@ private fun obj(v: LibraryTrack): JSONObject = JSONObject().apply {
     put("channelValueBlocks", parsed(v.channelValueBlocks))
 }
 private fun libraryRelease(v: JSONObject) = LibraryRelease(
+    isExplicit = v.optBoolean("isExplicit"),
     group = if (v.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,
     feedGuid = v.getString("feedGuid"),
     title = v.getString("title"),
@@ -165,6 +168,7 @@ private fun libraryRelease(v: JSONObject) = LibraryRelease(
 )
 private fun obj(v: LibraryRelease): JSONObject = JSONObject().apply {
     if (v.group == MediumGroup.PODCAST) put("group", "podcast")
+    if (v.isExplicit) put("isExplicit", true)
     put("feedGuid", v.feedGuid)
     put("title", v.title)
     put("artist", v.artist)
@@ -254,6 +258,7 @@ private fun sortText(s: ListSort): String = when(s) {
     ListSort.NEWEST -> "Newest"; ListSort.OLDEST -> "Oldest"; ListSort.A_TO_Z -> "AToZ"; ListSort.Z_TO_A -> "ZToA"
 }
 private fun obj(r: LibraryArtistRow): JSONObject = JSONObject().apply {
+    put("is_explicit", r.isExplicit)
     put("id", r.id); put("title", r.title); put("artwork_url", r.artworkUrl ?: JSONObject.NULL)
     put("cover_image_urls", JSONArray(r.coverImageUrls))
     put("kind", when(r.kind) { LibraryArtistKind.STATED -> "Stated"; LibraryArtistKind.INFERRED -> "Inferred"; LibraryArtistKind.NAMES -> "Names"; LibraryArtistKind.OTHER -> "Other"; LibraryArtistKind.NO_ARTIST -> "NoArtist" })
@@ -290,7 +295,7 @@ private fun podcasts(model: LibraryModel, v: LibraryView): JSONObject {
         .put("views", JSONArray(p.views.map { it.name.lowercase() })).put("view", p.view.name.lowercase())
         .put("shows", JSONArray(p.shows.map {
             JSONObject().put("feed_guid", it.feedGuid).put("title", it.title).put("artist", it.artist)
-                .put("artwork_url", it.artworkUrl ?: JSONObject.NULL).put("is_saved_show", it.isSavedShow).put("episode_count", it.episodeCount.toLong())
+                .put("artwork_url", it.artworkUrl ?: JSONObject.NULL).put("is_saved_show", it.isSavedShow).put("is_explicit", it.isExplicit).put("episode_count", it.episodeCount.toLong())
         }))
         .put("episodes", JSONArray(p.episodes.map { it.trackGuid })).put("shows_empty", p.showsEmpty)
         .put("episodes_empty", p.episodesEmpty).put("show_pages", pages)
@@ -309,7 +314,7 @@ private fun runNameCases(file: File) {
                 }
                 val prefix = query.getString("prefix")
                 val actual = JSONArray(model.fieldNames(field, prefix).map {
-                    JSONObject().put("id", it.id).put("name", it.name)
+                    JSONObject().put("id", it.id).put("name", it.name).put("is_explicit", it.isExplicit)
                 })
                 check(normalized(actual) == normalized(query.getJSONArray("expected"))) {
                     "${c.getString("name")}: $field $prefix, got $actual"
@@ -418,7 +423,7 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
     } else check(effects.isEmpty())
     if (script.optBoolean("replace_state_with_idle")) view.copy(state = ListState.Idle) else view
 }
-private fun queueItem(v: JSONObject) = FeedPageItem(group(v), v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
+private fun queueItem(v: JSONObject) = FeedPageItem(v.optBoolean("is_explicit"), group(v), v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
     v.optional("image_url") as? String, v.getString("audio_url"), readCandidates(v, v.getString("audio_url")), (v.optional("duration_secs") as? Number)?.toLong(),
     (v.optional("pub_date") as? Number)?.toLong())
 private fun runAdds(cases: List<JSONObject>) {
@@ -481,6 +486,7 @@ private fun newRow(row: NewRow): JSONObject {
     return JSONObject().put("id", row.id).put("kind", row.kind.name.lowercase())
         .put("title", row.title).put("subtitle", row.subtitle).put("image_url", row.imageUrl ?: JSONObject.NULL)
         .put("new_count", row.newCount.toLong()).put("found_at", row.foundAt)
+        .put("is_explicit", row.isExplicit)
         .put("accessibility_label", row.accessibilityLabel)
         .put("menu", JSONArray(row.menu.map { it.action.name.lowercase() }))
         .put("page_open", JSONObject().put("kind", open.kind.name.lowercase()).put("feed_guid", open.feedGuid)
