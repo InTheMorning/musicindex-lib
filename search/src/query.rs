@@ -16,6 +16,8 @@ use std::ops::Range;
 
 use chrono::{Months, NaiveDate, NaiveTime};
 
+use musicindex_language::{Language, Message, Value};
+
 use crate::plan::PlanOptions;
 
 /// The double quote character that opens and closes a phrase.
@@ -76,18 +78,63 @@ pub struct QueryFieldInfo {
     /// The kind of value that the field reads.
     pub value_kind: FieldValueKind,
     /// A short text that names the correct values.
-    pub values_text: &'static str,
-    /// One example of the field, with its token. For a text field it is a
-    /// placeholder that runs no search (musicindex ADR 0118 R-QUERY-11).
-    pub example: &'static str,
-    /// The placeholder text of a text field, which an app selects after a click
-    /// on the example. `None` when the example runs. The example of a field with
-    /// a placeholder is the token and [`quote_field_value`] of the placeholder.
-    pub placeholder: Option<&'static str>,
+    values_text: FieldValues,
+    /// The example query or its placeholder (musicindex ADR 0118 R-QUERY-11).
+    example: FieldExample,
     /// What the field matches.
-    pub description: &'static str,
+    description: Message,
     /// `true` when only the Library can apply the field.
     pub library_only: bool,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum FieldValues {
+    Fixed(&'static str),
+    Message(Message),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum FieldExample {
+    Fixed(&'static str),
+    Placeholder(Message),
+}
+
+impl QueryFieldInfo {
+    /// Gives the correct values of the field.
+    #[must_use]
+    pub fn values_text(&self, language: Language) -> String {
+        match self.values_text {
+            FieldValues::Fixed(values) => values.to_owned(),
+            FieldValues::Message(message) => language.text(message, &[]),
+        }
+    }
+
+    /// Gives the example query for the field.
+    #[must_use]
+    pub fn example(&self, language: Language) -> String {
+        match self.example {
+            FieldExample::Fixed(example) => example.to_owned(),
+            FieldExample::Placeholder(message) => {
+                let value = quote_field_value(&language.text(message, &[]));
+                format!("{}{value}", self.token)
+            }
+        }
+    }
+
+    /// Gives the placeholder text of the field.
+    #[must_use]
+    pub fn placeholder(&self, language: Language) -> Option<String> {
+        match self.example {
+            FieldExample::Fixed(_) => None,
+            FieldExample::Placeholder(message) => Some(language.text(message, &[])),
+        }
+    }
+
+    /// Describes what the field matches.
+    #[must_use]
+    pub fn description(&self, language: Language) -> String {
+        language.text(self.description, &[])
+    }
 }
 
 /// One fixed value of a field, with a short description.
@@ -96,7 +143,15 @@ pub struct FixedValueInfo {
     /// The value word, in lowercase.
     pub word: &'static str,
     /// What the value means.
-    pub description: &'static str,
+    description: Message,
+}
+
+impl FixedValueInfo {
+    /// Describes what the value means.
+    #[must_use]
+    pub fn description(&self, language: Language) -> String {
+        language.text(self.description, &[])
+    }
 }
 
 /// The field table, in the order of HitIt ADR 0087 Decision 2.
@@ -105,130 +160,117 @@ pub const QUERY_FIELDS: [QueryFieldInfo; 13] = [
         name: QueryFieldName::Artist,
         token: "artist:",
         value_kind: FieldValueKind::Text,
-        values_text: "an artist name",
-        example: "artist:\"artist name\"",
-        placeholder: Some("artist name"),
-        description: "The track artist or the album artist",
+        values_text: FieldValues::Message(Message::SearchFieldArtistValues),
+        example: FieldExample::Placeholder(Message::SearchFieldArtistPlaceholder),
+        description: Message::SearchFieldArtistDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::Title,
         token: "title:",
         value_kind: FieldValueKind::Text,
-        values_text: "a title",
-        example: "title:\"track title\"",
-        placeholder: Some("track title"),
-        description: "The track title or the release title",
+        values_text: FieldValues::Message(Message::SearchFieldTitleValues),
+        example: FieldExample::Placeholder(Message::SearchFieldTitlePlaceholder),
+        description: Message::SearchFieldTitleDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::Release,
         token: "release:",
         value_kind: FieldValueKind::Text,
-        values_text: "a release title",
-        example: "release:\"release title\"",
-        placeholder: Some("release title"),
-        description: "The release title",
+        values_text: FieldValues::Message(Message::SearchFieldReleaseValues),
+        example: FieldExample::Placeholder(Message::SearchFieldReleasePlaceholder),
+        description: Message::SearchFieldReleaseDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::Kind,
         token: "kind:",
         value_kind: FieldValueKind::KindList,
-        values_text: "album, ep, single, playlist",
-        example: "kind:single",
-        placeholder: None,
-        description: "The release kind. Use commas for more than one kind",
+        values_text: FieldValues::Fixed("album, ep, single, playlist"),
+        example: FieldExample::Fixed("kind:single"),
+        description: Message::SearchFieldKindDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::In,
         token: "in:",
         value_kind: FieldValueKind::Scope,
-        values_text: "library, index",
-        example: "in:library",
-        placeholder: None,
-        description: "Search only the Library or only the Index",
+        values_text: FieldValues::Fixed("library, index"),
+        example: FieldExample::Fixed("in:library"),
+        description: Message::SearchFieldInDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::After,
         token: "after:",
         value_kind: FieldValueKind::Date,
-        values_text: "a date or a month",
-        example: "after:2026-10-01",
-        placeholder: None,
-        description: "Released on this date or after it",
+        values_text: FieldValues::Message(Message::SearchFieldDateValues),
+        example: FieldExample::Fixed("after:2026-10-01"),
+        description: Message::SearchFieldAfterDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::Before,
         token: "before:",
         value_kind: FieldValueKind::Date,
-        values_text: "a date or a month",
-        example: "before:2026-10",
-        placeholder: None,
-        description: "Released on this date or before it",
+        values_text: FieldValues::Message(Message::SearchFieldDateValues),
+        example: FieldExample::Fixed("before:2026-10"),
+        description: Message::SearchFieldBeforeDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::Duration,
         token: "duration:",
         value_kind: FieldValueKind::Duration,
-        values_text: ">5m, <3:30, 3m..5m",
-        example: "duration:3m..5m",
-        placeholder: None,
-        description: "The track duration",
+        values_text: FieldValues::Fixed(">5m, <3:30, 3m..5m"),
+        example: FieldExample::Fixed("duration:3m..5m"),
+        description: Message::SearchFieldDurationDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::Host,
         token: "host:",
         value_kind: FieldValueKind::Text,
-        values_text: "a host name",
-        example: "host:\"host name\"",
-        placeholder: Some("host name"),
-        description: "The host of the feed URL",
+        values_text: FieldValues::Message(Message::SearchFieldHostValues),
+        example: FieldExample::Placeholder(Message::SearchFieldHostPlaceholder),
+        description: Message::SearchFieldHostDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::Role,
         token: "role:",
         value_kind: FieldValueKind::Role,
-        values_text: "artist, label, curator",
-        example: "role:label",
-        placeholder: None,
-        description: "The role of a publisher feed",
+        values_text: FieldValues::Fixed("artist, label, curator"),
+        example: FieldExample::Fixed("role:label"),
+        description: Message::SearchFieldRoleDescription,
         library_only: false,
     },
     QueryFieldInfo {
         name: QueryFieldName::Is,
         token: "is:",
         value_kind: FieldValueKind::LibraryState,
-        values_text: "downloaded, partial, ready, removed",
-        example: "is:downloaded",
-        placeholder: None,
-        description: "The Library state of the track",
+        values_text: FieldValues::Fixed("downloaded, partial, ready, removed"),
+        example: FieldExample::Fixed("is:downloaded"),
+        description: Message::SearchFieldIsDescription,
         library_only: true,
     },
     QueryFieldInfo {
         name: QueryFieldName::Playlist,
         token: "playlist:",
         value_kind: FieldValueKind::Text,
-        values_text: "a playlist name",
-        example: "playlist:\"playlist name\"",
-        placeholder: Some("playlist name"),
-        description: "The tracks of a playlist",
+        values_text: FieldValues::Message(Message::SearchFieldPlaylistValues),
+        example: FieldExample::Placeholder(Message::SearchFieldPlaylistPlaceholder),
+        description: Message::SearchFieldPlaylistDescription,
         library_only: true,
     },
     QueryFieldInfo {
         name: QueryFieldName::Has,
         token: "has:",
         value_kind: FieldValueKind::Content,
-        values_text: "split, image",
-        example: "has:split",
-        placeholder: None,
-        description: "A value split or an image of its own",
+        values_text: FieldValues::Fixed("split, image"),
+        example: FieldExample::Fixed("has:split"),
+        description: Message::SearchFieldHasDescription,
         library_only: true,
     },
 ];
@@ -240,75 +282,75 @@ static FIELD_ROWS: [QueryFieldInfo; 13] = QUERY_FIELDS;
 const KIND_VALUES: &[FixedValueInfo] = &[
     FixedValueInfo {
         word: "album",
-        description: "A release with many tracks",
+        description: Message::SearchValueAlbum,
     },
     FixedValueInfo {
         word: "ep",
-        description: "A short release",
+        description: Message::SearchValueEp,
     },
     FixedValueInfo {
         word: "single",
-        description: "A release with one track",
+        description: Message::SearchValueSingle,
     },
     FixedValueInfo {
         word: "playlist",
-        description: "A playlist feed",
+        description: Message::SearchValuePlaylist,
     },
 ];
 
 const ROLE_VALUES: &[FixedValueInfo] = &[
     FixedValueInfo {
         word: "artist",
-        description: "An artist feed",
+        description: Message::SearchValueArtist,
     },
     FixedValueInfo {
         word: "label",
-        description: "A label feed",
+        description: Message::SearchValueLabel,
     },
     FixedValueInfo {
         word: "curator",
-        description: "A curator feed",
+        description: Message::SearchValueCurator,
     },
 ];
 
 const SCOPE_VALUES: &[FixedValueInfo] = &[
     FixedValueInfo {
         word: "library",
-        description: "Only the Library",
+        description: Message::SearchValueLibrary,
     },
     FixedValueInfo {
         word: "index",
-        description: "Only Music Index",
+        description: Message::SearchValueIndex,
     },
 ];
 
 const LIBRARY_STATE_VALUES: &[FixedValueInfo] = &[
     FixedValueInfo {
         word: "downloaded",
-        description: "Each track is downloaded",
+        description: Message::SearchValueDownloaded,
     },
     FixedValueInfo {
         word: "partial",
-        description: "Some tracks are downloaded",
+        description: Message::SearchValuePartial,
     },
     FixedValueInfo {
         word: "ready",
-        description: "Ready for a show",
+        description: Message::SearchValueReady,
     },
     FixedValueInfo {
         word: "removed",
-        description: "Removed from its feed",
+        description: Message::SearchValueRemoved,
     },
 ];
 
 const CONTENT_VALUES: &[FixedValueInfo] = &[
     FixedValueInfo {
         word: "split",
-        description: "A value block with payment routes",
+        description: Message::SearchValueSplit,
     },
     FixedValueInfo {
         word: "image",
-        description: "An image of its own",
+        description: Message::SearchValueImage,
     },
 ];
 
@@ -378,11 +420,15 @@ impl QueryFieldName {
     }
 
     /// The example value of this field, without its token.
-    fn example_value(self) -> &'static str {
+    fn example_value(self, language: Language) -> String {
         let info = self.info();
-        info.example
-            .strip_prefix(info.token)
-            .unwrap_or(info.example)
+        match info.example {
+            FieldExample::Fixed(example) => example
+                .strip_prefix(info.token)
+                .unwrap_or(example)
+                .to_owned(),
+            FieldExample::Placeholder(message) => quote_field_value(&language.text(message, &[])),
+        }
     }
 }
 
@@ -561,60 +607,41 @@ impl FieldValueError {
     /// The text that the field list shows. It starts with the field token
     /// and gives one correct example.
     #[must_use]
-    pub fn message(&self) -> String {
+    pub fn message(&self, language: Language) -> String {
         match self {
-            Self::UnknownValue { field, value } => format!(
-                "{} cannot read {value}. Use one of these values: {}",
-                field.token(),
-                field.info().values_text
+            Self::UnknownValue { field, value } => language.text(
+                Message::SearchErrorUnknownValue,
+                &[
+                    ("field", Value::Text(field.token())),
+                    ("value", Value::Text(value)),
+                    ("values", Value::Text(&field.info().values_text(language))),
+                ],
             ),
-            Self::OneValueOnly { field } => format!(
-                "{} takes one value, for example {}",
-                field.token(),
-                field.info().example
+            Self::OneValueOnly { field } => language.text(
+                Message::SearchErrorOneValueOnly,
+                &[
+                    ("field", Value::Text(field.token())),
+                    ("example", Value::Text(&field.info().example(language))),
+                ],
             ),
-            Self::NotADate { field } => format!(
-                "{} needs a date, for example {}",
-                field.token(),
-                field.example_value()
+            Self::NotADate { field } => language.text(
+                Message::SearchErrorNotADate,
+                &[
+                    ("field", Value::Text(field.token())),
+                    ("example", Value::Text(&field.example_value(language))),
+                ],
             ),
-            Self::NotADuration => {
-                let field = QueryFieldName::Duration;
-                format!(
-                    "{} needs a comparison or a range, for example {}",
-                    field.token(),
-                    field.example_value()
-                )
-            }
-            Self::ExcludedScope => {
-                let field = QueryFieldName::In;
-                format!(
-                    "{} cannot have a -. Use {}library or {}index",
-                    field.token(),
-                    field.token(),
-                    field.token()
-                )
-            }
-            Self::NotAHost => format!(
-                "{} needs a host name with no scheme, path, port or user",
-                QueryFieldName::Host.token()
+            Self::NotADuration => language.text(
+                Message::SearchErrorNotADuration,
+                &[(
+                    "example",
+                    Value::Text(&QueryFieldName::Duration.example_value(language)),
+                )],
             ),
-            Self::OneHostOnly => {
-                let field = QueryFieldName::Host;
-                format!(
-                    "{} takes one host only. Use -{} to exclude a host",
-                    field.token(),
-                    field.token()
-                )
-            }
-            Self::OneRoleOnly => {
-                let field = QueryFieldName::Role;
-                format!(
-                    "{} takes one role only. Use -{} to exclude a role",
-                    field.token(),
-                    field.token()
-                )
-            }
+            Self::ExcludedScope => language.text(Message::SearchErrorExcludedScope, &[]),
+            Self::NotAHost => language.text(Message::SearchErrorNotAHost, &[]),
+            Self::OneHostOnly => language.text(Message::SearchErrorOneHostOnly, &[]),
+            Self::OneRoleOnly => language.text(Message::SearchErrorOneRoleOnly, &[]),
         }
     }
 }
@@ -1002,6 +1029,14 @@ pub enum CursorPartial {
     Other,
 }
 
+pub(crate) fn cursor_at_boundary(text: &str, cursor: usize) -> usize {
+    let mut cursor = cursor.min(text.len());
+    while !text.is_char_boundary(cursor) {
+        cursor -= 1;
+    }
+    cursor
+}
+
 /// Reads the term under the cursor. `cursor` is a byte offset into `text`.
 ///
 /// An offset that is not on a character boundary moves back to the
@@ -1010,10 +1045,7 @@ pub enum CursorPartial {
 /// term is empty at the cursor.
 #[must_use]
 pub fn cursor_term(text: &str, cursor: usize) -> CursorTerm {
-    let mut cursor = cursor.min(text.len());
-    while !text.is_char_boundary(cursor) {
-        cursor -= 1;
-    }
+    let cursor = cursor_at_boundary(text, cursor);
     let Some(raw) = lex(text)
         .into_iter()
         .find(|raw| raw.span.start <= cursor && cursor <= raw.span.end)
@@ -1690,7 +1722,7 @@ mod tests {
     fn adr_0087_query_parser_r87_1_04_date_that_is_not_correct_is_invalid() {
         match only_field("after:yesterday").value {
             FieldValueState::Invalid(error) => assert_eq!(
-                error.message(),
+                error.message(Language::En),
                 "after: needs a date, for example 2026-10-01"
             ),
             other => panic!("after:yesterday gives {other:?}"),
@@ -1730,7 +1762,7 @@ mod tests {
             FieldValue::Kinds(vec![KindValue::Single])
         );
         match only_field("kind:lp").value {
-            FieldValueState::Invalid(error) => assert!(error.message().contains("lp")),
+            FieldValueState::Invalid(error) => assert!(error.message(Language::En).contains("lp")),
             other => panic!("kind:lp gives {other:?}"),
         }
     }
@@ -2136,7 +2168,7 @@ mod tests {
         assert_eq!(errors.len(), 2);
         let tokens = ["after:", "kind:"];
         for ((term, error), token) in errors.iter().zip(tokens) {
-            let message = error.message();
+            let message = error.message(Language::En);
             assert_ne!(message, "");
             assert!(message.starts_with(token), "{message}");
             assert!(

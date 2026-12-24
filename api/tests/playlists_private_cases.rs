@@ -30,14 +30,9 @@ fn filter(name: &str) -> musicindex_api::FilterState {
     match name {
         "off" => F::Off,
         "full" => F::Full,
-        "partial" => F::Partial {
-            missing: vec![],
-            note: "note".into(),
-        },
+        "partial" => F::Partial { missing: vec![] },
         "no_row" => F::NoRow,
-        _ => F::TooManyExclusions {
-            note: "note".into(),
-        },
+        _ => F::TooManyExclusions,
     }
 }
 #[test]

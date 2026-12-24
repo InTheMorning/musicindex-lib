@@ -220,7 +220,7 @@ for item in file.cases {
 for item in file.cursor_cases {
     let result = fieldListRows(
         text: item.text, cursor: UInt32(item.before.utf16.count), library: library(item.library),
-        options: options(item.options))
+        options: options(item.options), language: "en")
     let edit = result.edit.map {
         EditJSON(before: units(item.text, 0, $0.start), text: units(item.text, $0.start, $0.end))
     }
@@ -245,7 +245,7 @@ for item in file.apply_cases {
         choice = .name(name: name)
     } else {
         let rows = fieldListRows(
-            text: item.text, cursor: cursor, library: .present, options: options(nil)
+            text: item.text, cursor: cursor, library: .present, options: options(nil), language: "en"
         ).rows
         guard let row = rows.first(where: { row in
             switch row {
@@ -266,14 +266,14 @@ for item in file.apply_cases {
 }
 
 for item in file.note_cases {
-    let note = noteJSON(searchNote(text: item.text, options: options(item.options), library: library(item.library)))
+    let note = noteJSON(searchNote(text: item.text, options: options(item.options), library: library(item.library), language: "en"))
     if note != item.note {
         differences.append("note of \(item.text)\n  binding: \(String(describing: note))")
     }
 }
 
 for item in file.scope_note_cases {
-    let note = noteJSON(scopeNote(text: item.text, options: options(item.options), entity: entity(item.entity)))
+    let note = noteJSON(scopeNote(text: item.text, options: options(item.options), entity: entity(item.entity), language: "en"))
     if note != item.note {
         differences.append("scope note of \(item.text) for \(item.entity)\n  binding: \(String(describing: note))")
     }
@@ -315,7 +315,7 @@ struct SavedFile: Decodable {
 let savedFile = try JSONDecoder().decode(SavedFile.self,
     from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[4])))
 for item in savedFile.check_cases {
-    let result = savedFilterCheck(text: item.text)
+    let result = savedFilterCheck(text: item.text, language: "en")
     if result.errors != item.errors || result.warnings != item.warnings {
         differences.append("saved filter check of \(item.text): \(result)")
     }

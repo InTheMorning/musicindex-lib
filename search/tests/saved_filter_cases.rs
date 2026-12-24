@@ -1,5 +1,6 @@
 //! Runs the saved filter cases of musicindex ADR 0128.
 
+use musicindex_language::Language;
 use musicindex_search::plan::IndexFilters;
 use musicindex_search::query::SearchQuery;
 use musicindex_search::request::index_filter_pairs;
@@ -28,13 +29,13 @@ fn saved_filter_cases() {
                 filter
                     .warnings()
                     .iter()
-                    .map(musicindex_search::saved_filter::SavedFilterWarning::message)
+                    .map(|item| item.message(Language::En))
                     .collect(),
             ),
             Err(errors) => (
                 errors
                     .iter()
-                    .map(musicindex_search::saved_filter::SavedFilterError::message)
+                    .map(|item| item.message(Language::En))
                     .collect(),
                 Vec::new(),
             ),

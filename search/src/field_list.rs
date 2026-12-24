@@ -11,10 +11,13 @@
 
 use std::ops::Range;
 
+use musicindex_language::Language;
+
 use crate::plan::PlanOptions;
 use crate::query::{
-    CursorPartial, FieldValueState, FixedValueInfo, QueryFieldInfo, QueryFieldName, SearchQuery,
-    TermKind, cursor_term, fields_with_prefix, quote_field_value, unquote_field_value_prefix,
+    CursorPartial, CursorTerm, FieldValueState, FixedValueInfo, QueryFieldInfo, QueryFieldName,
+    SearchQuery, TermKind, cursor_at_boundary, cursor_term, fields_with_prefix, quote_field_value,
+    unquote_field_value_prefix,
 };
 
 /// Whether the app has a Library (musicindex ADR 0118 R-QUERY-7 item 3).
@@ -93,8 +96,13 @@ const NAME_FIELDS: [QueryFieldName; 4] = [
 /// The rows of the field list for `text` and the byte offset `cursor`, with the
 /// default [`PlanOptions`] (musicindex ADR 0118 R-QUERY-7 item 2).
 #[must_use]
-pub fn field_list_rows(text: &str, cursor: usize, library: Library) -> FieldListRows {
-    field_list_rows_with(text, cursor, library, PlanOptions::default())
+pub fn field_list_rows(
+    text: &str,
+    cursor: usize,
+    library: Library,
+    language: Language,
+) -> FieldListRows {
+    field_list_rows_with(text, cursor, library, PlanOptions::default(), language)
 }
 
 /// The rows of the field list for `text` and the byte offset `cursor`
@@ -113,36 +121,28 @@ pub fn field_list_rows_with(
     cursor: usize,
     library: Library,
     options: PlanOptions,
+    language: Language,
 ) -> FieldListRows {
+    let cursor = cursor_at_boundary(text, cursor);
     let term = cursor_term(text, cursor);
-    let mut cursor = cursor.min(text.len());
-    while !text.is_char_boundary(cursor) {
-        cursor -= 1;
-    }
-    let error = error_under_cursor(text, cursor, library, options);
+    let edit = edit_range(&term, cursor);
+    let error = error_under_cursor(text, cursor, library, options, language);
     match term.partial {
-        CursorPartial::FieldName { prefix } => {
-            let start = term.range.start;
-            FieldListRows {
-                edit: Some(start..cursor.max(start)),
-                rows: if prefix.is_empty() {
-                    Vec::new()
-                } else {
-                    fields_with_prefix(&prefix)
-                        .into_iter()
-                        .filter(|info| library.shows(info.name, options))
-                        .map(FieldListRow::Field)
-                        .collect()
-                },
-                names: None,
-                error,
-            }
-        }
-        CursorPartial::FieldValue {
-            field,
-            prefix,
-            value_range,
-        } => {
+        CursorPartial::FieldName { prefix } => FieldListRows {
+            edit,
+            rows: if prefix.is_empty() {
+                Vec::new()
+            } else {
+                fields_with_prefix(&prefix)
+                    .into_iter()
+                    .filter(|info| library.shows(info.name, options))
+                    .map(FieldListRow::Field)
+                    .collect()
+            },
+            names: None,
+            error,
+        },
+        CursorPartial::FieldValue { field, prefix, .. } => {
             let shown = library.shows(field, options);
             let typed = unquote_field_value_prefix(&prefix);
             let rows = if shown {
@@ -159,7 +159,7 @@ pub fn field_list_rows_with(
                 prefix: typed,
             });
             FieldListRows {
-                edit: Some(value_range),
+                edit,
                 rows,
                 names,
                 error,
@@ -169,6 +169,14 @@ pub fn field_list_rows_with(
             error,
             ..FieldListRows::default()
         },
+    }
+}
+
+fn edit_range(term: &CursorTerm, cursor: usize) -> Option<Range<usize>> {
+    match &term.partial {
+        CursorPartial::FieldName { .. } => Some(term.range.start..cursor.max(term.range.start)),
+        CursorPartial::FieldValue { value_range, .. } => Some(value_range.clone()),
+        CursorPartial::Other => None,
     }
 }
 
@@ -216,7 +224,8 @@ pub fn apply_field_row(
     cursor: usize,
     choice: FieldListChoice<'_>,
 ) -> Option<FieldTextEdit> {
-    let range = field_list_rows_with(text, cursor, Library::Present, PlanOptions::default()).edit?;
+    let cursor = cursor_at_boundary(text, cursor);
+    let range = edit_range(&cursor_term(text, cursor), cursor)?;
     let replacement = match choice {
         FieldListChoice::Row(FieldListRow::Field(info)) => info.token.to_owned(),
         FieldListChoice::Row(FieldListRow::Value { value, .. }) => format!("{} ", value.word),
@@ -235,13 +244,14 @@ fn error_under_cursor(
     cursor: usize,
     library: Library,
     options: PlanOptions,
+    language: Language,
 ) -> Option<String> {
     SearchQuery::parse(text).terms().iter().find_map(|term| {
         let under_cursor = term.span.start <= cursor && cursor <= term.span.end;
         match &term.kind {
             TermKind::Field(field) if under_cursor && library.shows(field.name, options) => {
                 match &field.value {
-                    FieldValueState::Invalid(error) => Some(error.message()),
+                    FieldValueState::Invalid(error) => Some(error.message(language)),
                     FieldValueState::Valid(_) | FieldValueState::Incomplete => None,
                 }
             }

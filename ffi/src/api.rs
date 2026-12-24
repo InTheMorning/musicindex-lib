@@ -492,10 +492,10 @@ pub struct SearchListAllView {
     pub note: Option<SearchNote>,
 }
 
-impl From<api::SearchAllView> for SearchListAllView {
-    fn from(view: api::SearchAllView) -> Self {
+impl SearchListAllView {
+    fn from_core(view: api::SearchAllView, language: Language) -> Self {
         Self {
-            filter: view.filter.into(),
+            filter: FilterState::from_core(view.filter, language),
             releases: view.releases.into_iter().map(Into::into).collect(),
             tracks: view.tracks.into_iter().map(Into::into).collect(),
             publishers: view.publishers.into_iter().map(Into::into).collect(),
@@ -523,15 +523,15 @@ pub struct SearchListView {
     pub sort: SearchListSort,
 }
 
-impl From<api::SearchListView> for SearchListView {
-    fn from(view: api::SearchListView) -> Self {
+impl SearchListView {
+    fn from_core(view: api::SearchListView, language: Language) -> Self {
         Self {
-            filter: view.filter.into(),
+            filter: FilterState::from_core(view.filter, language),
             scopes: view
                 .scopes
                 .into_iter()
                 .map(|scope| SearchListScopeView {
-                    filter: scope.filter.into(),
+                    filter: FilterState::from_core(scope.filter, language),
                     scope: scope.scope.into(),
                     rows: scope.rows.into_iter().map(Into::into).collect(),
                     state: scope.state.into(),
@@ -541,7 +541,7 @@ impl From<api::SearchListView> for SearchListView {
                 })
                 .collect(),
             publishers: view.publishers.into_iter().map(Into::into).collect(),
-            all: view.all.into(),
+            all: SearchListAllView::from_core(view.all, language),
             sort: view.sort.into(),
         }
     }
@@ -577,9 +577,8 @@ impl SearchList {
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
     pub fn view(&self, language: String) -> SearchListView {
-        crate::lock(&self.list)
-            .view(Language::from_tag(&language))
-            .into()
+        let language = Language::from_tag(&language);
+        SearchListView::from_core(crate::lock(&self.list).view(language), language)
     }
     /// Tells if the app sends `LoadMore` at the visible end of `scope`
     ///
@@ -803,10 +802,10 @@ pub struct RecentFeedsView {
     #[uniffi(default = None)]
     pub note: Option<String>,
 }
-impl From<api::RecentFeedsView> for RecentFeedsView {
-    fn from(value: api::RecentFeedsView) -> Self {
+impl RecentFeedsView {
+    fn from_core(value: api::RecentFeedsView, language: Language) -> Self {
         Self {
-            filter: value.filter.into(),
+            filter: FilterState::from_core(value.filter, language),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
             has_more: value.has_more,
@@ -903,9 +902,8 @@ impl RecentFeedsList {
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
     pub fn view(&self, language: String) -> RecentFeedsView {
-        crate::lock(&self.list)
-            .view(Language::from_tag(&language))
-            .into()
+        let language = Language::from_tag(&language);
+        RecentFeedsView::from_core(crate::lock(&self.list).view(language), language)
     }
     /// Tells if the app sends `LoadMore` at the visible end of the list
     ///
@@ -956,10 +954,10 @@ pub struct ArtistNamesView {
     /// The request state.
     pub state: ListState,
 }
-impl From<api::ArtistNamesView> for ArtistNamesView {
-    fn from(value: api::ArtistNamesView) -> Self {
+impl ArtistNamesView {
+    fn from_core(value: api::ArtistNamesView, language: Language) -> Self {
         Self {
-            filter: value.filter.into(),
+            filter: FilterState::from_core(value.filter, language),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
         }
@@ -1066,9 +1064,8 @@ impl ArtistNamesList {
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
     pub fn view(&self, language: String) -> ArtistNamesView {
-        crate::lock(&self.list)
-            .view(Language::from_tag(&language))
-            .into()
+        let language = Language::from_tag(&language);
+        ArtistNamesView::from_core(crate::lock(&self.list).view(language), language)
     }
 }
 
@@ -1258,10 +1255,10 @@ pub struct ArtistBrowseView {
     #[uniffi(default = false)]
     pub shows_letter_rail: bool,
 }
-impl From<api::ArtistBrowseView> for ArtistBrowseView {
-    fn from(value: api::ArtistBrowseView) -> Self {
+impl ArtistBrowseView {
+    fn from_core(value: api::ArtistBrowseView, language: Language) -> Self {
         Self {
-            filter: value.filter.into(),
+            filter: FilterState::from_core(value.filter, language),
             sort: value.sort.into(),
             sorts: value.sorts.into_iter().map(Into::into).collect(),
             rows: value.rows.into_iter().map(Into::into).collect(),
@@ -1404,9 +1401,8 @@ impl ArtistBrowseList {
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
     pub fn view(&self, language: String) -> ArtistBrowseView {
-        crate::lock(&self.list)
-            .view(Language::from_tag(&language))
-            .into()
+        let language = Language::from_tag(&language);
+        ArtistBrowseView::from_core(crate::lock(&self.list).view(language), language)
     }
     /// Tells if the app sends `LoadMore` at the visible end of the list
     ///
@@ -1488,10 +1484,10 @@ pub struct RecentTracksView {
     /// `LoadMore` sends a request.
     pub can_load_more: bool,
 }
-impl From<api::RecentTracksView> for RecentTracksView {
-    fn from(value: api::RecentTracksView) -> Self {
+impl RecentTracksView {
+    fn from_core(value: api::RecentTracksView, language: Language) -> Self {
         Self {
-            filter: value.filter.into(),
+            filter: FilterState::from_core(value.filter, language),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
             has_more: value.has_more,
@@ -1586,9 +1582,8 @@ impl RecentTracksList {
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
     pub fn view(&self, language: String) -> RecentTracksView {
-        crate::lock(&self.list)
-            .view(Language::from_tag(&language))
-            .into()
+        let language = Language::from_tag(&language);
+        RecentTracksView::from_core(crate::lock(&self.list).view(language), language)
     }
     /// Tells if the app sends `LoadMore` at the visible end of the list
     ///
@@ -1944,10 +1939,10 @@ pub struct LiveSegmentView {
     #[uniffi(default = None)]
     pub note: Option<String>,
 }
-impl From<api::LiveSegmentView> for LiveSegmentView {
-    fn from(value: api::LiveSegmentView) -> Self {
+impl LiveSegmentView {
+    fn from_core(value: api::LiveSegmentView, language: Language) -> Self {
         Self {
-            filter: value.filter.into(),
+            filter: FilterState::from_core(value.filter, language),
             live_now: value.live_now.into_iter().map(Into::into).collect(),
             starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),
             state: value.state.into(),
@@ -2172,14 +2167,14 @@ impl From<api::LiveTabRow> for LiveTabRow {
         }
     }
 }
-impl From<api::LiveTabView> for LiveTabView {
-    fn from(value: api::LiveTabView) -> Self {
+impl LiveTabView {
+    fn from_core(value: api::LiveTabView, language: Language) -> Self {
         Self {
             segments: value.segments.into_iter().map(Into::into).collect(),
             segment: value.segment.into(),
-            music: value.music.into(),
-            podcasts: value.podcasts.into(),
-            filter: value.filter.into(),
+            music: LiveSegmentView::from_core(value.music, language),
+            podcasts: LiveSegmentView::from_core(value.podcasts, language),
+            filter: FilterState::from_core(value.filter, language),
             live_now: value.live_now.into_iter().map(Into::into).collect(),
             starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),
             recently_live: value.recently_live.into_iter().map(Into::into).collect(),
@@ -2215,9 +2210,8 @@ impl LiveTabList {
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
     pub fn view(&self, language: String) -> LiveTabView {
-        crate::lock(&self.list)
-            .view(Language::from_tag(&language))
-            .into()
+        let language = Language::from_tag(&language);
+        LiveTabView::from_core(crate::lock(&self.list).view(language), language)
     }
 }
 
@@ -2302,14 +2296,15 @@ pub enum FilterState {
     NoRow,
     TooManyExclusions { note: String },
 }
-impl From<api::FilterState> for FilterState {
-    fn from(value: api::FilterState) -> Self {
+impl FilterState {
+    pub(crate) fn from_core(value: api::FilterState, language: Language) -> Self {
+        let note = value.note(language).unwrap_or_default();
         match value {
             api::FilterState::Off => Self::Off,
             api::FilterState::Full => Self::Full,
-            api::FilterState::Partial { missing, note } => Self::Partial { missing, note },
+            api::FilterState::Partial { missing } => Self::Partial { missing, note },
             api::FilterState::NoRow => Self::NoRow,
-            api::FilterState::TooManyExclusions { note } => Self::TooManyExclusions { note },
+            api::FilterState::TooManyExclusions => Self::TooManyExclusions { note },
         }
     }
 }
@@ -2357,13 +2352,14 @@ pub fn list_filter_params(
     filter: ListFilter,
     route: ListRoute,
     medium: Option<String>,
+    language: String,
 ) -> ListFilterParams {
     let (state, params) = filter.parsed().map_or_else(
         || (api::FilterState::Off, Vec::new()),
         |filter| api::list_filter_params(&filter, route.into(), medium.as_deref()),
     );
     ListFilterParams {
-        state: state.into(),
+        state: FilterState::from_core(state, Language::from_tag(&language)),
         params: params
             .into_iter()
             .map(|(name, value)| crate::search::SearchParam {

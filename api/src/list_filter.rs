@@ -1,6 +1,7 @@
 //! The filter state of a catalog list (musicindex ADR 0128 R-QUERY-26).
 
-use musicindex_search::note::EXCLUSION_LIMIT_TITLE;
+use musicindex_language::Language;
+use musicindex_search::note::exclusion_limit_title;
 use musicindex_search::plan::IndexFilters;
 use musicindex_search::request::index_filter_pairs;
 use musicindex_search::saved_filter::{
@@ -26,11 +27,11 @@ pub enum FilterState {
     /// Each saved field applies to the list.
     Full,
     /// Some saved fields do not apply to the list.
-    Partial { missing: Vec<String>, note: String },
+    Partial { missing: Vec<String> },
     /// No row can match the filters.
     NoRow,
     /// The merged request has more than ten exclusions.
-    TooManyExclusions { note: String },
+    TooManyExclusions,
 }
 impl FilterState {
     pub(crate) fn unrequested(filter: Option<&ListFilter>) -> Self {
@@ -42,7 +43,7 @@ impl FilterState {
     }
 
     pub(crate) fn blocks(&self) -> bool {
-        matches!(self, Self::NoRow | Self::TooManyExclusions { .. })
+        matches!(self, Self::NoRow | Self::TooManyExclusions)
     }
     /// Gives the worst state of `states`, for a screen that sends more than one
     /// catalog request (musicindex ADR 0128 R-QUERY-26 item 5). The sequence
@@ -67,16 +68,23 @@ impl FilterState {
                 }
             }
         }
-        Some(Self::Partial {
-            note: not_fully_filtered_note(&tokens),
-            missing: tokens,
-        })
+        Some(Self::Partial { missing: tokens })
+    }
+
+    /// Gives the note for the saved filter when applicable.
+    #[must_use]
+    pub fn note(&self, language: Language) -> Option<String> {
+        match self {
+            Self::Partial { missing } => Some(not_fully_filtered_note(missing, language)),
+            Self::TooManyExclusions => Some(exclusion_limit_title(language)),
+            Self::Off | Self::Full | Self::NoRow => None,
+        }
     }
 
     fn rank(&self) -> u8 {
         match self {
             Self::NoRow => 4,
-            Self::TooManyExclusions { .. } => 3,
+            Self::TooManyExclusions => 3,
             Self::Partial { .. } => 2,
             Self::Full => 1,
             Self::Off => 0,
@@ -104,20 +112,12 @@ pub fn filtered_request(
             let state = if missing.is_empty() {
                 FilterState::Full
             } else {
-                FilterState::Partial {
-                    note: not_fully_filtered_note(&missing),
-                    missing,
-                }
+                FilterState::Partial { missing }
             };
             (state, Some(filters))
         }
         FilteredRequest::NoRow => (FilterState::NoRow, None),
-        FilteredRequest::TooManyExclusions => (
-            FilterState::TooManyExclusions {
-                note: EXCLUSION_LIMIT_TITLE.into(),
-            },
-            None,
-        ),
+        FilteredRequest::TooManyExclusions => (FilterState::TooManyExclusions, None),
     }
 }
 

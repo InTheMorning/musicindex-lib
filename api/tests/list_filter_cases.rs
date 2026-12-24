@@ -18,7 +18,7 @@ fn state(state: &FilterState) -> &'static str {
         FilterState::Full => "full",
         FilterState::Partial { .. } => "partial",
         FilterState::NoRow => "no_row",
-        FilterState::TooManyExclusions { .. } => "too_many_exclusions",
+        FilterState::TooManyExclusions => "too_many_exclusions",
     }
 }
 fn route(key: &str) -> ListRoute {
@@ -69,13 +69,7 @@ fn list_filter_cases() {
         assert_eq!(state(&actual), text(case, "state"), "{case}");
         assert_eq!(json!(params), case["params"], "{case}");
         let missing = match actual {
-            FilterState::Partial { missing, note } => {
-                assert_eq!(
-                    note,
-                    musicindex_search::saved_filter::not_fully_filtered_note(&missing)
-                );
-                missing
-            }
+            FilterState::Partial { missing } => missing,
             _ => Vec::new(),
         };
         assert_eq!(json!(missing), case["missing"], "{case}");
@@ -224,7 +218,7 @@ fn list_filter_cases() {
                     if search.view(Language::En).filter == FilterState::NoRow
                         || matches!(
                             search.view(Language::En).filter,
-                            FilterState::TooManyExclusions { .. }
+                            FilterState::TooManyExclusions
                         )
                     {
                         assert!(

@@ -574,7 +574,7 @@ private fun runFilterCases(path: String) {
     for (item in file.getJSONArray("param_cases").objects()) {
         val supported = item.optJSONObject("capabilities")?.let { filterFields(it) } ?: fields
         val result = listFilterParams(ListFilter(item.text("text"), supported), filterRoute(item.text("route")),
-            if (item.isNull("medium")) null else item.text("medium"))
+            if (item.isNull("medium")) null else item.text("medium"), "en")
         check(filterState(result.state) == item.text("state")) { "filter state: $item" }
         check(json(JSONArray(result.params.map { listOf(it.name, it.value) })) == json(item.getJSONArray("params"))) { "filter params: $item" }
         val missing = (result.state as? FilterState.Partial)?.missing ?: emptyList()

@@ -11,6 +11,13 @@ The app sends the planned requests and supplies host values for the field list.
 The app applies other fields to Library rows, then sorts and groups the IDs.
 The app sets plan options from node capabilities.
 
+## Texts
+
+The texts live in `../language/texts` (musicindex ADR 0162). Each function that gives a text gets the language.
+The module holds a copy of the texts, because it has no import. Do not edit the block between `BEGIN TEXTS` and `END TEXTS`.
+After a change to a `search-` or `kind-` text, run `deno run -A search/scripts/write-module-texts.mjs`.
+`createQueryText({ language })` gives `fieldTable` and `kindLabel` in that language.
+
 ## Copies and open work
 
 Stophammer keeps its own name order functions and owns the order key vectors.

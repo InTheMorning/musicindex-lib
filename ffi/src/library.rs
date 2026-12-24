@@ -694,15 +694,15 @@ pub struct LibraryView {
     /// The sorted lists and search result.
     pub lists: LibraryListsView,
 }
-impl From<core::LibraryView> for LibraryView {
-    fn from(view: core::LibraryView) -> Self {
+impl LibraryView {
+    fn from_core(view: core::LibraryView, language: Language) -> Self {
         Self {
             private_feeds: view.private_feeds.into_iter().map(Into::into).collect(),
             has_artist_facts: view.has_artist_facts,
             artist_facts_read_at: view.artist_facts_read_at,
             artist_facts_state: view.artist_facts_state.into(),
             has_public_data: view.has_public_data,
-            public_filter: view.public_filter.into(),
+            public_filter: crate::api::FilterState::from_core(view.public_filter, language),
             followed_feeds: view.followed_feeds,
             followed_feeds_by_follow: view
                 .followed_feeds_by_follow
@@ -796,9 +796,8 @@ impl LibraryModel {
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
     pub fn view(&self, language: String) -> LibraryView {
-        crate::lock(&self.model)
-            .view(Language::from_tag(&language))
-            .into()
+        let language = Language::from_tag(&language);
+        LibraryView::from_core(crate::lock(&self.model).view(language), language)
     }
 
     /// Gives Library names that start with the prefix

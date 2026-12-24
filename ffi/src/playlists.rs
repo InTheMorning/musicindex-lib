@@ -282,8 +282,8 @@ fn filter_state(v: crate::api::FilterState) -> musicindex_api::FilterState {
         F::Off => musicindex_api::FilterState::Off,
         F::Full => musicindex_api::FilterState::Full,
         F::NoRow => musicindex_api::FilterState::NoRow,
-        F::Partial { missing, note } => musicindex_api::FilterState::Partial { missing, note },
-        F::TooManyExclusions { note } => musicindex_api::FilterState::TooManyExclusions { note },
+        F::Partial { missing, .. } => musicindex_api::FilterState::Partial { missing },
+        F::TooManyExclusions { .. } => musicindex_api::FilterState::TooManyExclusions,
     }
 }
 

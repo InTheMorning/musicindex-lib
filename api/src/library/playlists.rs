@@ -319,7 +319,7 @@ pub fn playlists_sections(
             state,
             crate::FilterState::Partial { .. }
                 | crate::FilterState::NoRow
-                | crate::FilterState::TooManyExclusions { .. }
+                | crate::FilterState::TooManyExclusions
         )
     };
     let mut sections = vec![PlaylistsSection::Yours];

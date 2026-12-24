@@ -12,6 +12,8 @@
 
 use chrono::NaiveDate;
 
+use musicindex_language::{Language, Message, Value};
+
 use crate::kind::index_kind_pairs;
 use crate::query::{
     FieldValue, FieldValueState, KindValue, QueryFieldName, QueryScope, RoleValue, SearchQuery,
@@ -597,12 +599,15 @@ impl UnsupportedIndexTerms {
     /// The title of the note, for example "Music Index cannot exclude kind:
     /// and after: yet" (HitIt ADR 0087 Decision 5).
     #[must_use]
-    pub fn note_title(&self) -> String {
-        let tokens = token_list(&self.field_tokens);
+    pub fn note_title(&self, language: Language) -> String {
+        let tokens = token_list(&self.field_tokens, language);
         if tokens.is_empty() {
-            "Music Index cannot apply this search yet".to_owned()
+            language.text(Message::SearchUnsupportedEmpty, &[])
         } else {
-            format!("Music Index cannot exclude {tokens} yet")
+            language.text(
+                Message::SearchUnsupportedTitle,
+                &[("tokens", Value::Text(&tokens))],
+            )
         }
     }
 }
@@ -656,11 +661,17 @@ pub(crate) fn dropped_tokens(query: &SearchQuery, entity: IndexEntity) -> Vec<&'
 }
 
 /// Joins the tokens: `a`, `a and b`, or `a, b and c`.
-pub(crate) fn token_list(tokens: &[&str]) -> String {
+pub(crate) fn token_list(tokens: &[&str], language: Language) -> String {
     match tokens {
         [] => String::new(),
         [one] => (*one).to_owned(),
-        [first @ .., last] => format!("{} and {last}", first.join(", ")),
+        [first @ .., last] => language.text(
+            Message::SearchTokenList,
+            &[
+                ("first", Value::Text(&first.join(", "))),
+                ("last", Value::Text(last)),
+            ],
+        ),
     }
 }
 
@@ -733,7 +744,7 @@ mod tests {
             UnsupportedIndexTerms {
                 field_tokens: tokens,
             }
-            .note_title()
+            .note_title(Language::En)
         };
         assert_eq!(title(vec!["kind:"]), "Music Index cannot exclude kind: yet");
         assert_eq!(

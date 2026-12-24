@@ -6,16 +6,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { moduleTextBlock, readModuleMessages, writeModuleTextBlock } from '../scripts/write-module-texts.mjs';
 
 import {
   createQueryText,
   defaultRules,
   exampleQueryList,
-  fieldTable,
   hostKeepsRow,
   hostMatches,
   indexOrderPairs,
-  kindLabel,
   kindPairs,
   quoteFieldValue,
 } from '../web/query-text.mjs';
@@ -79,7 +78,7 @@ const failures = (queryText) => cases.filter((expected) => {
 
 test('musicindex ADR 0049 R-QUERY-3: the module gives each result of the case file', () => {
   assert.ok(cases.length > 0);
-  const queryText = createQueryText();
+  const queryText = createQueryText({ language: 'en' });
   const differences = failures(queryText).map((expected) => [
     JSON.stringify(expected.text),
     `  case:   ${JSON.stringify(canonical(expected))}`,
@@ -106,7 +105,7 @@ test('Stophammer ADR 0084: the module gives each order of the case file', () => 
 
 test('musicindex ADR 0020 R-WORD-1: the module gives each label of the case file', () => {
   assert.ok(labelCases.length > 0);
-  const { releaseKind } = createQueryText();
+  const { releaseKind, kindLabel } = createQueryText({ language: 'en' });
   for (const { stated, track_count: count, label } of labelCases) {
     assert.equal(
       kindLabel(releaseKind(stated, count)),
@@ -118,7 +117,7 @@ test('musicindex ADR 0020 R-WORD-1: the module gives each label of the case file
 
 test('musicindex ADR 0118 R-QUERY-7: the module gives the field table of the case file', () => {
   assert.deepEqual(
-    JSON.parse(JSON.stringify(fieldTable)),
+    JSON.parse(JSON.stringify(createQueryText({ language: 'en' }).fieldTable)),
     fieldTableCases,
     'musicindex ADR 0118 R-QUERY-7: correct fieldTable, or change the case with the ADR that owns the rule.',
   );
@@ -136,7 +135,7 @@ test('musicindex ADR 0118 R-QUERY-11: the module gives each quote case', () => {
 });
 
 test('musicindex ADR 0118 R-QUERY-11: a placeholder is the quoted value of its example', () => {
-  for (const row of fieldTable.filter((entry) => entry.placeholder !== null)) {
+  for (const row of createQueryText({ language: 'en' }).fieldTable.filter((entry) => entry.placeholder !== null)) {
     assert.equal(
       row.example,
       row.token + quoteFieldValue(row.placeholder),
@@ -147,7 +146,7 @@ test('musicindex ADR 0118 R-QUERY-11: a placeholder is the quoted value of its e
 
 test('musicindex ADR 0118 R-QUERY-7: the module gives each cursor case', () => {
   assert.ok(cursorCases.length > 0);
-  const queryText = createQueryText();
+  const queryText = createQueryText({ language: 'en' });
   for (const expected of cursorCases) {
     const { text, before, library } = expected;
     assert.ok(text.startsWith(before));
@@ -174,7 +173,7 @@ test('musicindex ADR 0118 R-QUERY-7: the module gives each cursor case', () => {
 
 test('musicindex ADR 0117 R-CORE-1: the module applies each field list row', () => {
   assert.ok(applyCases.length > 0);
-  const queryText = createQueryText();
+  const queryText = createQueryText({ language: 'en' });
   for (const expected of applyCases) {
     const { text, before, choice } = expected;
     assert.ok(text.startsWith(before));
@@ -196,7 +195,7 @@ test('musicindex ADR 0117 R-CORE-1: the module applies each field list row', () 
 
 test('musicindex ADR 0118 R-QUERY-8: the module gives each note case', () => {
   assert.ok(noteCases.length > 0);
-  const queryText = createQueryText();
+  const queryText = createQueryText({ language: 'en' });
   for (const expected of noteCases) {
     const { text, library, note } = expected;
     const options = optionsOf(expected);
@@ -211,7 +210,7 @@ test('musicindex ADR 0118 R-QUERY-8: the module gives each note case', () => {
 
 test('musicindex ADR 0118 R-QUERY-8: the module gives each scope note case', () => {
   assert.ok(scopeNoteCases.length > 0);
-  const queryText = createQueryText();
+  const queryText = createQueryText({ language: 'en' });
   for (const expected of scopeNoteCases) {
     const { text, entity, note } = expected;
     const options = optionsOf(expected);
@@ -302,7 +301,7 @@ test('musicindex ADR 0118 R-QUERY-21: the module gives the examples of the case 
     'musicindex ADR 0118 R-QUERY-21 item 4: change exampleQueryList and the case file together.',
   );
   assert.equal(exampleCases.length, 8);
-  const queryText = createQueryText();
+  const queryText = createQueryText({ language: 'en' });
   for (const expected of exampleCases) {
     assert.deepEqual(
       queryText.exampleQueries(optionsOf(expected)),
@@ -320,7 +319,7 @@ const eachOptionSet = () => [0, 1, 2, 3, 4, 5, 6, 7].map((bits) => ({
 }));
 
 test('musicindex ADR 0118 R-QUERY-21 items 5, 7 and 8: each example is a correct Index query', () => {
-  const queryText = createQueryText();
+  const queryText = createQueryText({ language: 'en' });
   const canExclude = ['artist:', 'title:', 'release:', 'host:'];
   for (const text of exampleQueryList) {
     const terms = queryText.parse(text);
@@ -356,7 +355,7 @@ test('musicindex ADR 0118 R-QUERY-21 items 5, 7 and 8: each example is a correct
 // positive filter, or an exclusion. `medium` is none of them. The node runs a
 // request with only exclusions only when the app sends one (`sendExclusionsOnly`).
 test('Stophammer ADR 0123 section 1: each example request has a positive term', () => {
-  const queryText = createQueryText();
+  const queryText = createQueryText({ language: 'en' });
   const positive = ['artist', 'title', 'release', 'host', 'kind', 'tracks', 'min_tracks', 'max_tracks', 'after',
     'before', 'min_duration', 'max_duration', 'role'];
   for (const options of eachOptionSet()) {
@@ -383,7 +382,7 @@ test('Stophammer ADR 0123 section 1: each example request has a positive term', 
 // A count from 1 is in the range of a request when the label of that count is one of
 // its kinds. A count of zero is the known difference of R-QUERY-6 item 1.
 test('musicindex ADR 0049 R-QUERY-6: the label and the request agree', () => {
-  const { releaseKind } = createQueryText();
+  const { releaseKind } = createQueryText({ language: 'en' });
   const all = ['album', 'ep', 'single'];
   for (let mask = 1; mask < 8; mask += 1) {
     const kinds = all.filter((_kind, bit) => mask & (1 << bit));
@@ -412,4 +411,56 @@ test('musicindex ADR 0049 R-QUERY-4 item 4: the module loads as one file with no
     /^\s*import\b|\bimport\(|\brequire\(|\bprocess\.|\bfetch\(|\bDeno\./m,
     'musicindex ADR 0049 R-QUERY-4 item 4: the module has no import and no I/O. The website calls fetch.',
   );
+});
+
+const textDrift = 'ADR 0162 R-LANG-1: the texts of query-text.mjs differ from language/texts. Run node search/scripts/write-module-texts.mjs.';
+const checkTextBlock = (source) => assert.ok(moduleTextBlock(source) === writeModuleTextBlock(), textDrift);
+
+test('ADR 0162 R-LANG-1: the text block matches the Fluent files', () => {
+  checkTextBlock(readFileSync(moduleUrl, 'utf8'));
+});
+
+test('The text guard detects a change to one character', () => {
+  const source = readFileSync(moduleUrl, 'utf8').replace('"kind-album": "Album"', '"kind-album": "album"');
+  assert.throws(() => checkTextBlock(source), { message: textDrift });
+});
+
+test('The tag, base language and English supply each message in order', () => {
+  const english = readFileSync(new URL('../../language/texts/en.ftl', import.meta.url), 'utf8');
+  const texts = {
+    en: readModuleMessages(english, 'en.ftl'),
+    fr: readModuleMessages(`
+kind-album = Album français
+kind-single = Simple
+search-field-artist-placeholder = nom de l’artiste
+`, 'fr.ftl'),
+    'fr-CA': { 'kind-album': 'Album québécois' },
+  };
+  const labels = ({ kindLabel }) => ['album', 'single', 'ep'].map(kindLabel);
+  const quebec = createQueryText({ language: 'fr-CA', texts });
+  assert.deepEqual(labels(quebec), ['Album québécois', 'Simple', 'EP']);
+  assert.deepEqual(labels(createQueryText({ language: 'fr-BE', texts })), ['Album français', 'Simple', 'EP']);
+  assert.deepEqual(labels(createQueryText({ texts })), ['Album', 'Single', 'EP']);
+  assert.equal(quebec.fieldTable[0].example, 'artist:"nom de l’artiste"');
+});
+
+test('The module uses the number form of the tag when the base language supplies the message', async () => {
+  const english = readFileSync(new URL('../../language/texts/en.ftl', import.meta.url), 'utf8');
+  const en = readModuleMessages(english, 'en.ftl');
+  const fr = readModuleMessages('search-exclusion-limit-title = Limite de { NUMBER($count) }', 'fr.ftl');
+  const source = readFileSync(moduleUrl, 'utf8').replace('const INDEX_EXCLUSION_MAX = 10;', 'const INDEX_EXCLUSION_MAX = 10000;');
+  const { createQueryText: queryTextForLimit } = await import('data:text/javascript,' + encodeURIComponent(source));
+  const plan = { skip: 'too_many_exclusions' };
+  for (const [language, base, expected] of [
+    ['fr-CA', fr, 'Limite de 10\u00a0000'],
+    ['fr-BE', fr, 'Limite de 10\u202f000'],
+    ['fr-CA', {}, 'Music Index takes up to 10,000 exclusions'],
+  ]) {
+    const queryText = queryTextForLimit({ language, texts: { en, fr: base } });
+    assert.equal(queryText.searchNote([], plan, 'absent').title, expected);
+  }
+});
+
+test('The text generator rejects an unsupported Fluent form', () => {
+  assert.throws(() => readModuleMessages('search-error = { DATETIME($date) }', 'en.ftl'), /en.ftl: search-error/);
 });

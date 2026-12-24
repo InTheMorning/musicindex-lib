@@ -529,12 +529,12 @@ fn filter_state(state: &musicindex_api::FilterState) -> Value {
     match state {
         FilterState::Off => json!({"type":"off"}),
         FilterState::Full => json!({"type":"full"}),
-        FilterState::Partial { missing, note } => {
-            json!({"type":"partial", "missing":missing,"note":note})
+        FilterState::Partial { missing } => {
+            json!({"type":"partial", "missing":missing,"note":state.note(Language::En)})
         }
         FilterState::NoRow => json!({"type":"no_row"}),
-        FilterState::TooManyExclusions { note } => {
-            json!({"type":"too_many_exclusions", "note":note})
+        FilterState::TooManyExclusions => {
+            json!({"type":"too_many_exclusions", "note":state.note(Language::En)})
         }
     }
 }

@@ -6,6 +6,8 @@
 //!
 //! The module has no I/O.
 
+use musicindex_language::{Language, Message, Value};
+
 use crate::field_list::Library;
 use crate::plan::{
     IndexEntity, IndexSearchPlan, IndexSkip, PlanOptions, dropped_tokens, refused_tokens,
@@ -23,25 +25,31 @@ pub struct SearchNote {
 }
 
 impl SearchNote {
-    fn new(title: impl Into<String>, text: impl Into<String>) -> Self {
-        Self {
-            title: title.into(),
-            text: text.into(),
-        }
+    fn new(title: String, text: String) -> Self {
+        Self { title, text }
     }
 
     /// The note of a text with no term that can run.
-    fn needs_a_word() -> Self {
+    fn needs_a_word(language: Language) -> Self {
         Self::new(
-            "Music Index needs a word or a field to search for",
-            "Add a word, a phrase or a field.",
+            language.text(Message::SearchNeedsWordTitle, &[]),
+            language.text(Message::SearchNeedsWordText, &[]),
         )
     }
 }
 
 /// The title of the note for more than 10 exclusions (musicindex ADR 0118
 /// R-QUERY-8). The search note and the saved filter state use it.
-pub const EXCLUSION_LIMIT_TITLE: &str = "Music Index takes up to 10 exclusions";
+#[must_use]
+pub fn exclusion_limit_title(language: Language) -> String {
+    language.text(
+        Message::SearchExclusionLimitTitle,
+        &[(
+            "count",
+            Value::WideCount(crate::plan::INDEX_EXCLUSION_MAX as i128),
+        )],
+    )
+}
 
 /// The note of `query` and its `plan` with the default [`PlanOptions`], or `None`
 /// when the Index part has no note (musicindex ADR 0118 R-QUERY-8).
@@ -50,8 +58,9 @@ pub fn search_note(
     query: &SearchQuery,
     plan: &IndexSearchPlan,
     library: Library,
+    language: Language,
 ) -> Option<SearchNote> {
-    search_note_with(query, plan, library, PlanOptions::default())
+    search_note_with(query, plan, library, PlanOptions::default(), language)
 }
 
 /// The note of `query` and its `plan`, or `None` when the Index part has no note
@@ -67,13 +76,18 @@ pub fn search_note_with(
     plan: &IndexSearchPlan,
     library: Library,
     options: PlanOptions,
+    language: Language,
 ) -> Option<SearchNote> {
     if let Some((_, error)) = query.field_errors().first() {
-        return Some(SearchNote::new("This search cannot run", error.message()));
+        return Some(SearchNote::new(
+            language.text(Message::SearchCannotRun, &[]),
+            error.message(language),
+        ));
     }
     let skip = match plan {
         IndexSearchPlan::Send(_) => {
-            return (!query.has_runnable_content_with(options)).then(SearchNote::needs_a_word);
+            return (!query.has_runnable_content_with(options))
+                .then(|| SearchNote::needs_a_word(language));
         }
         IndexSearchPlan::Skip(skip) => skip,
     };
@@ -81,26 +95,26 @@ pub fn search_note_with(
         IndexSkip::LibraryOnly => match library {
             Library::Present => None,
             Library::Absent => Some(SearchNote::new(
-                "This search uses a Library field",
-                "Remove is:, playlist:, has: or in:library to search Music Index.",
+                language.text(Message::SearchLibraryOnlyTitle, &[]),
+                language.text(Message::SearchLibraryOnlyText, &[]),
             )),
         },
         IndexSkip::Conflict => Some(SearchNote::new(
-            "No results",
-            "The search asks for the Library and for Music Index only. Remove one of the fields.",
+            language.text(Message::SearchNoResultsTitle, &[]),
+            language.text(Message::SearchConflictText, &[]),
         )),
         IndexSkip::Unsupported(terms) => Some(SearchNote::new(
-            terms.note_title(),
-            "Remove the - from the field.",
+            terms.note_title(language),
+            language.text(Message::SearchUnsupportedText, &[]),
         )),
         // The words of musicindex ADR 0118 R-QUERY-23 item 5.
         IndexSkip::RoleUnavailable => Some(SearchNote::new(
-            "Music Index cannot search role: yet",
-            "Remove the field to search Music Index.",
+            language.text(Message::SearchRoleUnavailableTitle, &[]),
+            language.text(Message::SearchRoleUnavailableText, &[]),
         )),
         IndexSkip::TooManyExclusions => Some(SearchNote::new(
-            EXCLUSION_LIMIT_TITLE,
-            "Remove a - term to search Music Index.",
+            exclusion_limit_title(language),
+            language.text(Message::SearchExclusionLimitText, &[]),
         )),
         // A term that can run, with no request: the `kind:` values send none.
         // `kind:playlist` alone has a request form with no positive term, so it
@@ -110,11 +124,13 @@ pub fn search_note_with(
                 && !crate::plan::playlists_need_a_word(query, options) =>
         {
             Some(SearchNote::new(
-                "No results",
-                "Music Index has no rows for these fields.",
+                language.text(Message::SearchNoResultsTitle, &[]),
+                language.text(Message::SearchNoIndexRowsText, &[]),
             ))
         }
-        IndexSkip::ExclusionsOnly | IndexSkip::NoIndexPart => Some(SearchNote::needs_a_word()),
+        IndexSkip::ExclusionsOnly | IndexSkip::NoIndexPart => {
+            Some(SearchNote::needs_a_word(language))
+        }
     }
 }
 
@@ -132,6 +148,7 @@ pub fn scope_note(
     query: &SearchQuery,
     plan: &IndexSearchPlan,
     entity: IndexEntity,
+    language: Language,
 ) -> Option<SearchNote> {
     let IndexSearchPlan::Send(request) = plan else {
         return None;
@@ -143,19 +160,30 @@ pub fn scope_note(
     if tokens.is_empty() {
         tokens = dropped_tokens(query, entity);
     }
-    let (verb, field) = if tokens.len() == 1 {
-        ("does", "field")
-    } else {
-        ("do", "fields")
+    let (title, text) = match entity {
+        IndexEntity::Publisher => (
+            Message::SearchScopePublisherTitle,
+            Message::SearchScopePublisherText,
+        ),
+        IndexEntity::Feed => (Message::SearchScopeFeedTitle, Message::SearchScopeFeedText),
+        IndexEntity::Track => (
+            Message::SearchScopeTrackTitle,
+            Message::SearchScopeTrackText,
+        ),
+        IndexEntity::Podcast => (
+            Message::SearchScopePodcastTitle,
+            Message::SearchScopePodcastText,
+        ),
     };
-    let scope = match entity {
-        IndexEntity::Publisher => "artists and labels",
-        IndexEntity::Feed => "releases",
-        IndexEntity::Track => "tracks",
-        IndexEntity::Podcast => "podcasts",
-    };
+    let count = Value::WideCount(tokens.len() as i128);
     Some(SearchNote::new(
-        format!("{} {verb} not apply to {scope}", token_list(&tokens)),
-        format!("Remove the {field} to search {scope}."),
+        language.text(
+            title,
+            &[
+                ("count", count),
+                ("tokens", Value::Text(&token_list(&tokens, language))),
+            ],
+        ),
+        language.text(text, &[("count", count)]),
     ))
 }

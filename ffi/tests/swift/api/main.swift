@@ -587,7 +587,7 @@ let fields = filterFields(filterFile["capabilities"] as! Object)
 for item in filterFile["param_cases"] as! [Object] {
     let supported = (item["capabilities"] as? Object).map(filterFields) ?? fields
     let result = listFilterParams(filter: ListFilter(text: text(item, "text"), fields: supported),
-        route: filterRoute(text(item, "route")), medium: item["medium"] as? String)
+        route: filterRoute(text(item, "route")), medium: item["medium"] as? String, language: "en")
     precondition(filterState(result.state) == text(item, "state"), "filter state: \(item)")
     precondition(result.params.map { [$0.name, $0.value] } == item["params"] as! [[String]], "filter params: \(item)")
     let missing: [String]

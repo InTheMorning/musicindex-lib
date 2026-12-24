@@ -6,6 +6,7 @@
 //! which is the unit of Swift and Kotlin. The crate counts bytes, so the binding
 //! changes each position (Rainbrook ADR 0042 item 14).
 
+use musicindex_language::Language;
 use musicindex_search::examples;
 use musicindex_search::field_list::{self, FieldListChoice, FieldListRow, Library};
 use musicindex_search::library_match::{self, LibraryItem};
@@ -219,11 +220,11 @@ pub struct SearchFixedValue {
     pub description: String,
 }
 
-impl From<&FixedValueInfo> for SearchFixedValue {
-    fn from(value: &FixedValueInfo) -> Self {
+impl SearchFixedValue {
+    fn from_info(value: &FixedValueInfo, language: Language) -> Self {
         Self {
             word: value.word.to_owned(),
-            description: value.description.to_owned(),
+            description: value.description(language),
         }
     }
 }
@@ -251,17 +252,22 @@ pub struct SearchField {
     pub fixed_values: Vec<SearchFixedValue>,
 }
 
-impl From<&QueryFieldInfo> for SearchField {
-    fn from(info: &QueryFieldInfo) -> Self {
+impl SearchField {
+    fn from_info(info: &QueryFieldInfo, language: Language) -> Self {
         Self {
             token: info.token.to_owned(),
             value_kind: info.value_kind.into(),
-            values_text: info.values_text.to_owned(),
-            example: info.example.to_owned(),
-            placeholder: info.placeholder.map(str::to_owned),
-            description: info.description.to_owned(),
+            values_text: info.values_text(language),
+            example: info.example(language),
+            placeholder: info.placeholder(language),
+            description: info.description(language),
             library_only: info.library_only,
-            fixed_values: info.name.fixed_values().iter().map(Into::into).collect(),
+            fixed_values: info
+                .name
+                .fixed_values()
+                .iter()
+                .map(|value| SearchFixedValue::from_info(value, language))
+                .collect(),
         }
     }
 }
@@ -371,13 +377,16 @@ pub fn search_plan(text: &str, options: SearchPlanOptions) -> SearchPlan {
 /// rules.
 #[uniffi::export]
 #[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn search_note(
     text: &str,
     options: SearchPlanOptions,
     library: SearchLibrary,
+    language: String,
 ) -> Option<SearchNote> {
+    let language = Language::from_tag(&language);
     let (query, plan) = plan_of(text, options);
-    note::search_note_with(&query, &plan, library.into(), options.into()).map(Into::into)
+    note::search_note_with(&query, &plan, library.into(), options.into(), language).map(Into::into)
 }
 
 /// The note of the scope `entity` when it gets no request, or `None`
@@ -385,13 +394,16 @@ pub fn search_note(
 /// crate function `note::scope_note` gives the rules.
 #[uniffi::export]
 #[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn scope_note(
     text: &str,
     options: SearchPlanOptions,
     entity: SearchEntity,
+    language: String,
 ) -> Option<SearchNote> {
+    let language = Language::from_tag(&language);
     let (query, plan) = plan_of(text, options);
-    note::scope_note(&query, &plan, entity.into()).map(Into::into)
+    note::scope_note(&query, &plan, entity.into(), language).map(Into::into)
 }
 
 /// The rows of the field list for `text` and the cursor `cursor`, in UTF-16
@@ -400,17 +412,21 @@ pub fn scope_note(
 /// rules. An empty field name prefix gives no field row.
 #[uniffi::export]
 #[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn field_list_rows(
     text: &str,
     cursor: u32,
     library: SearchLibrary,
     options: SearchPlanOptions,
+    language: String,
 ) -> SearchFieldList {
+    let language = Language::from_tag(&language);
     let result = field_list::field_list_rows_with(
         text,
         byte_offset(text, cursor),
         library.into(),
         options.into(),
+        language,
     );
     SearchFieldList {
         edit: result.edit.map(|edit| SearchTextRange {
@@ -421,10 +437,12 @@ pub fn field_list_rows(
             .rows
             .into_iter()
             .map(|row| match row {
-                FieldListRow::Field(info) => SearchFieldListRow::Field { field: info.into() },
+                FieldListRow::Field(info) => SearchFieldListRow::Field {
+                    field: SearchField::from_info(info, language),
+                },
                 FieldListRow::Value { field, value } => SearchFieldListRow::Value {
                     token: field.info().token.to_owned(),
-                    value: value.into(),
+                    value: SearchFixedValue::from_info(value, language),
                 },
             })
             .collect(),
@@ -611,21 +629,20 @@ pub struct SavedFilterCheck {
 /// R-QUERY-24). The app saves the text only when it has no error.
 #[uniffi::export]
 #[must_use]
-pub fn saved_filter_check(text: &str) -> SavedFilterCheck {
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn saved_filter_check(text: &str, language: String) -> SavedFilterCheck {
+    let language = Language::from_tag(&language);
     match musicindex_search::saved_filter::SavedFilter::parse(text) {
         Ok(filter) => SavedFilterCheck {
             errors: Vec::new(),
             warnings: filter
                 .warnings()
                 .iter()
-                .map(musicindex_search::saved_filter::SavedFilterWarning::message)
+                .map(|item| item.message(language))
                 .collect(),
         },
         Err(errors) => SavedFilterCheck {
-            errors: errors
-                .iter()
-                .map(musicindex_search::saved_filter::SavedFilterError::message)
-                .collect(),
+            errors: errors.iter().map(|item| item.message(language)).collect(),
             warnings: Vec::new(),
         },
     }

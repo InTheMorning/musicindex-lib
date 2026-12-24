@@ -29,41 +29,128 @@ export const defaultRules = {
   },
 };
 
-const fixed = (...pairs) => pairs.map(([word, description]) => ({ word, description }));
+// BEGIN TEXTS
+const TEXTS = {
+  "en": {
+    "kind-album": "Album",
+    "kind-ep": "EP",
+    "kind-single": "Single",
+    "search-field-artist-values": "an artist name",
+    "search-field-artist-description": "The track artist or the album artist",
+    "search-field-artist-placeholder": "artist name",
+    "search-field-title-values": "a title",
+    "search-field-title-description": "The track title or the release title",
+    "search-field-title-placeholder": "track title",
+    "search-field-release-values": "a release title",
+    "search-field-release-description": "The release title",
+    "search-field-release-placeholder": "release title",
+    "search-field-kind-description": "The release kind. Use commas for more than one kind",
+    "search-field-in-description": "Search only the Library or only the Index",
+    "search-field-date-values": "a date or a month",
+    "search-field-after-description": "Released on this date or after it",
+    "search-field-before-description": "Released on this date or before it",
+    "search-field-duration-description": "The track duration",
+    "search-field-host-values": "a host name",
+    "search-field-host-description": "The host of the feed URL",
+    "search-field-host-placeholder": "host name",
+    "search-field-role-description": "The role of a publisher feed",
+    "search-field-is-description": "The Library state of the track",
+    "search-field-playlist-values": "a playlist name",
+    "search-field-playlist-description": "The tracks of a playlist",
+    "search-field-playlist-placeholder": "playlist name",
+    "search-field-has-description": "A value split or an image of its own",
+    "search-value-album": "A release with many tracks",
+    "search-value-ep": "A short release",
+    "search-value-single": "A release with one track",
+    "search-value-playlist": "A playlist feed",
+    "search-value-artist": "An artist feed",
+    "search-value-label": "A label feed",
+    "search-value-curator": "A curator feed",
+    "search-value-library": "Only the Library",
+    "search-value-index": "Only Music Index",
+    "search-value-downloaded": "Each track is downloaded",
+    "search-value-partial": "Some tracks are downloaded",
+    "search-value-ready": "Ready for a show",
+    "search-value-removed": "Removed from its feed",
+    "search-value-split": "A value block with payment routes",
+    "search-value-image": "An image of its own",
+    "search-error-unknown-value": [{"value":"field"}," cannot read ",{"value":"value"},". Use one of these values: ",{"value":"values"}],
+    "search-error-one-value-only": [{"value":"field"}," takes one value, for example ",{"value":"example"}],
+    "search-error-not-a-date": [{"value":"field"}," needs a date, for example ",{"value":"example"}],
+    "search-error-not-a-duration": ["duration: needs a comparison or a range, for example ",{"value":"example"}],
+    "search-error-excluded-scope": "in: cannot have a -. Use in:library or in:index",
+    "search-error-not-a-host": "host: needs a host name with no scheme, path, port or user",
+    "search-error-one-host-only": "host: takes one host only. Use -host: to exclude a host",
+    "search-error-one-role-only": "role: takes one role only. Use -role: to exclude a role",
+    "search-needs-word-title": "Music Index needs a word or a field to search for",
+    "search-needs-word-text": "Add a word, a phrase or a field.",
+    "search-library-only-title": "This search uses a Library field",
+    "search-library-only-text": "Remove is:, playlist:, has: or in:library to search Music Index.",
+    "search-no-results-title": "No results",
+    "search-conflict-text": "The search asks for the Library and for Music Index only. Remove one of the fields.",
+    "search-role-unavailable-title": "Music Index cannot search role: yet",
+    "search-role-unavailable-text": "Remove the field to search Music Index.",
+    "search-no-index-rows-text": "Music Index has no rows for these fields.",
+    "search-cannot-run": "This search cannot run",
+    "search-unsupported-text": "Remove the - from the field.",
+    "search-exclusion-limit-text": "Remove a - term to search Music Index.",
+    "search-exclusion-limit-title": ["Music Index takes up to ",{"number":"count"}," exclusions"],
+    "search-scope-publisher-title": [{"plural":"count","fallback":"other","variants":{"one":[{"value":"tokens"}," does not apply to artists and labels"],"other":[{"value":"tokens"}," do not apply to artists and labels"]}}],
+    "search-scope-publisher-text": [{"plural":"count","fallback":"other","variants":{"one":"Remove the field to search artists and labels.","other":"Remove the fields to search artists and labels."}}],
+    "search-scope-feed-title": [{"plural":"count","fallback":"other","variants":{"one":[{"value":"tokens"}," does not apply to releases"],"other":[{"value":"tokens"}," do not apply to releases"]}}],
+    "search-scope-feed-text": [{"plural":"count","fallback":"other","variants":{"one":"Remove the field to search releases.","other":"Remove the fields to search releases."}}],
+    "search-scope-track-title": [{"plural":"count","fallback":"other","variants":{"one":[{"value":"tokens"}," does not apply to tracks"],"other":[{"value":"tokens"}," do not apply to tracks"]}}],
+    "search-scope-track-text": [{"plural":"count","fallback":"other","variants":{"one":"Remove the field to search tracks.","other":"Remove the fields to search tracks."}}],
+    "search-scope-podcast-title": [{"plural":"count","fallback":"other","variants":{"one":[{"value":"tokens"}," does not apply to podcasts"],"other":[{"value":"tokens"}," do not apply to podcasts"]}}],
+    "search-scope-podcast-text": [{"plural":"count","fallback":"other","variants":{"one":"Remove the field to search podcasts.","other":"Remove the fields to search podcasts."}}],
+    "search-unsupported-empty": "Music Index cannot apply this search yet",
+    "search-unsupported-title": ["Music Index cannot exclude ",{"value":"tokens"}," yet"],
+    "search-token-list": [{"value":"first"}," and ",{"value":"last"}],
+    "search-saved-positive-word": ["The saved filter cannot use \"",{"value":"text"},"\". Put - before it to hide it."],
+    "search-saved-library-field": ["The saved filter cannot use ",{"value":"token"}],
+    "search-saved-playlist": "The saved filter cannot use kind:playlist",
+    "search-saved-unsupported-exclusion": ["The saved filter cannot exclude ",{"value":"token"}],
+    "search-saved-no-common-kind": "The kind: terms have no common kind",
+    "search-saved-no-catalog-kind": "The kind: terms give no catalog filter",
+    "search-saved-not-full-host": ["Use a full host name for ",{"value":"value"},", for example wavlake.com"],
+    "search-saved-partial": ["This list does not apply ",{"value":"tokens"}," of the saved filter"],
+  },
+};
+// END TEXTS
 
 // The field table, in the order of HitIt ADR 0087 Decision 2 (musicindex ADR 0118
 // R-QUERY-7). The crate holds the same table. `role:` shows in the field list only
 // with the option `searchRoleFilter` (R-QUERY-23 item 5).
-export const fieldTable = Object.freeze([
-  { token: 'artist:', value_kind: 'text', values: 'an artist name', example: 'artist:"artist name"', placeholder: 'artist name', description: 'The track artist or the album artist', library_only: false, fixed_values: [] },
-  { token: 'title:', value_kind: 'text', values: 'a title', example: 'title:"track title"', placeholder: 'track title', description: 'The track title or the release title', library_only: false, fixed_values: [] },
-  { token: 'release:', value_kind: 'text', values: 'a release title', example: 'release:"release title"', placeholder: 'release title', description: 'The release title', library_only: false, fixed_values: [] },
+const FIELD_ROWS = [
+  { token: 'artist:', value_kind: 'text', has_placeholder: true, library_only: false, fixed_values: [] },
+  { token: 'title:', value_kind: 'text', has_placeholder: true, library_only: false, fixed_values: [] },
+  { token: 'release:', value_kind: 'text', has_placeholder: true, library_only: false, fixed_values: [] },
   {
-    token: 'kind:', value_kind: 'kind_list', values: 'album, ep, single, playlist', example: 'kind:single', placeholder: null, description: 'The release kind. Use commas for more than one kind', library_only: false,
-    fixed_values: fixed(['album', 'A release with many tracks'], ['ep', 'A short release'], ['single', 'A release with one track'], ['playlist', 'A playlist feed']),
+    token: 'kind:', value_kind: 'kind_list', values: 'album, ep, single, playlist', example: 'kind:single', library_only: false,
+    fixed_values: ['album', 'ep', 'single', 'playlist'],
   },
   {
-    token: 'in:', value_kind: 'scope', values: 'library, index', example: 'in:library', placeholder: null, description: 'Search only the Library or only the Index', library_only: false,
-    fixed_values: fixed(['library', 'Only the Library'], ['index', 'Only Music Index']),
+    token: 'in:', value_kind: 'scope', values: 'library, index', example: 'in:library', library_only: false,
+    fixed_values: ['library', 'index'],
   },
-  { token: 'after:', value_kind: 'date', values: 'a date or a month', example: 'after:2026-10-01', placeholder: null, description: 'Released on this date or after it', library_only: false, fixed_values: [] },
-  { token: 'before:', value_kind: 'date', values: 'a date or a month', example: 'before:2026-10', placeholder: null, description: 'Released on this date or before it', library_only: false, fixed_values: [] },
-  { token: 'duration:', value_kind: 'duration', values: '>5m, <3:30, 3m..5m', example: 'duration:3m..5m', placeholder: null, description: 'The track duration', library_only: false, fixed_values: [] },
-  { token: 'host:', value_kind: 'text', values: 'a host name', example: 'host:"host name"', placeholder: 'host name', description: 'The host of the feed URL', library_only: false, fixed_values: [] },
+  { token: 'after:', value_kind: 'date', example: 'after:2026-10-01', library_only: false, fixed_values: [] },
+  { token: 'before:', value_kind: 'date', example: 'before:2026-10', library_only: false, fixed_values: [] },
+  { token: 'duration:', value_kind: 'duration', values: '>5m, <3:30, 3m..5m', example: 'duration:3m..5m', library_only: false, fixed_values: [] },
+  { token: 'host:', value_kind: 'text', has_placeholder: true, library_only: false, fixed_values: [] },
   {
-    token: 'role:', value_kind: 'role', values: 'artist, label, curator', example: 'role:label', placeholder: null, description: 'The role of a publisher feed', library_only: false,
-    fixed_values: fixed(['artist', 'An artist feed'], ['label', 'A label feed'], ['curator', 'A curator feed']),
+    token: 'role:', value_kind: 'role', values: 'artist, label, curator', example: 'role:label', library_only: false,
+    fixed_values: ['artist', 'label', 'curator'],
   },
   {
-    token: 'is:', value_kind: 'library_state', values: 'downloaded, partial, ready, removed', example: 'is:downloaded', placeholder: null, description: 'The Library state of the track', library_only: true,
-    fixed_values: fixed(['downloaded', 'Each track is downloaded'], ['partial', 'Some tracks are downloaded'], ['ready', 'Ready for a show'], ['removed', 'Removed from its feed']),
+    token: 'is:', value_kind: 'library_state', values: 'downloaded, partial, ready, removed', example: 'is:downloaded', library_only: true,
+    fixed_values: ['downloaded', 'partial', 'ready', 'removed'],
   },
-  { token: 'playlist:', value_kind: 'text', values: 'a playlist name', example: 'playlist:"playlist name"', placeholder: 'playlist name', description: 'The tracks of a playlist', library_only: true, fixed_values: [] },
+  { token: 'playlist:', value_kind: 'text', has_placeholder: true, library_only: true, fixed_values: [] },
   {
-    token: 'has:', value_kind: 'content', values: 'split, image', example: 'has:split', placeholder: null, description: 'A value split or an image of its own', library_only: true,
-    fixed_values: fixed(['split', 'A value block with payment routes'], ['image', 'An image of its own']),
+    token: 'has:', value_kind: 'content', values: 'split, image', example: 'has:split', library_only: true,
+    fixed_values: ['split', 'image'],
   },
-].map((row) => Object.freeze({ ...row, fixed_values: Object.freeze(row.fixed_values.map(Object.freeze)) })));
+];
 
 // The text of a value for a query, with quotes when it needs them (musicindex ADR
 // 0118 R-QUERY-11). A value with white space or a double quote gets double quotes.
@@ -80,9 +167,9 @@ export const quoteFieldValue = (text) => {
 };
 
 // The rows of the field table by the field name without its colon.
-const FIELDS = Object.fromEntries(fieldTable.map((row) => [row.token.slice(0, -1), row]));
+const FIELDS = Object.fromEntries(FIELD_ROWS.map((row) => [row.token.slice(0, -1), row]));
 
-const wordsOf = (name) => FIELDS[name].fixed_values.map((value) => value.word);
+const wordsOf = (name) => FIELDS[name].fixed_values;
 
 // The fields whose value rows are names, which the app gives. The app gives the
 // host values of `host:` (musicindex ADR 0112 R-QUERY-20).
@@ -99,13 +186,7 @@ const showsField = (library, name, options = {}) => {
   return !FIELDS[name].library_only && name !== 'in';
 };
 
-// Joins the tokens: `a`, `a and b`, or `a, b and c`.
-const tokenList = (tokens) => (tokens.length < 2
-  ? tokens.join('')
-  : `${tokens.slice(0, -1).join(', ')} and ${tokens[tokens.length - 1]}`);
-
 const note = (title, text) => ({ title, text });
-const NEEDS_A_WORD = note('Music Index needs a word or a field to search for', 'Add a word, a phrase or a field.');
 
 // The count rule: the track counts that give each kind when the feed states no
 // kind (musicindex ADR 0049 R-QUERY-6). Null means that no count gives the kind,
@@ -120,11 +201,6 @@ const TRACK_COUNTS = {
 // The value of `kind` that finds a feed with no stated kind (Stophammer ADR 0085
 // section 6).
 const UNSTATED_KIND = 'unknown';
-
-const KIND_LABELS = { album: 'Album', ep: 'EP', single: 'Single' };
-
-// The visible label of a kind that releaseKind gives.
-export const kindLabel = (kind) => KIND_LABELS[kind];
 
 const inCounts = (counts, count) => counts !== null
   && count >= counts.min
@@ -208,8 +284,80 @@ export const exampleQueryList = Object.freeze([
 const pad = (number, width) => String(number).padStart(width, '0');
 const dayText = (year, month, day) => `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
 
-export function createQueryText(overrides = {}) {
+function messageFormatter(language, texts) {
+  let locale;
+  try {
+    locale = new Intl.Locale(language?.replaceAll('_', '-') ?? 'en');
+  } catch {
+    locale = new Intl.Locale('en');
+  }
+  const tags = [...new Set([locale.baseName, locale.language, 'en'])].filter(
+    (candidate) => Object.hasOwn(texts, candidate) && Object.keys(texts[candidate]).length > 0,
+  );
+  const localeHasText = tags.includes(locale.baseName) || tags.includes(locale.language);
+  const numbers = new Intl.NumberFormat(localeHasText ? locale : 'en');
+  const plurals = Object.fromEntries(tags.map((candidate) => [candidate, new Intl.PluralRules(candidate)]));
+
+  const render = (pattern, args, pluralRules) => {
+    if (typeof pattern === 'string') return pattern;
+    return pattern.map((part) => {
+      if (typeof part === 'string') return part;
+      if ('value' in part) return args[part.value];
+      if ('number' in part) return numbers.format(args[part.number]);
+      const category = pluralRules.select(args[part.plural]);
+      return render(part.variants[category] ?? part.variants[part.fallback], args, pluralRules);
+    }).join('');
+  };
+  return (key, args = {}) => {
+    const source = tags.find((candidate) => Object.hasOwn(texts[candidate], key));
+    if (source === undefined) throw new Error(`Add the message ${key} to the English catalog.`);
+    return render(texts[source][key], args, plurals[source]);
+  };
+}
+
+export function createQueryText({ language, texts = TEXTS, ...overrides } = {}) {
   const rules = { ...defaultRules, ...overrides };
+  const message = messageFormatter(language, texts);
+  const fieldTable = Object.freeze(FIELD_ROWS.map((row) => {
+    const { token, value_kind, library_only } = row;
+    const name = token.slice(0, -1);
+    const valueName = value_kind === 'date' ? 'date' : name;
+    const placeholder = row.has_placeholder ? message(`search-field-${name}-placeholder`) : null;
+    const fixedValues = row.fixed_values.map((word) => Object.freeze({
+      word,
+      description: message(`search-value-${word}`),
+    }));
+    return Object.freeze({
+      token,
+      value_kind,
+      values: row.values ?? message(`search-field-${valueName}-values`),
+      example: placeholder === null ? row.example : token + quoteFieldValue(placeholder),
+      placeholder,
+      description: message(`search-field-${name}-description`),
+      library_only,
+      fixed_values: Object.freeze(fixedValues),
+    });
+  }));
+  const fieldViews = Object.fromEntries(fieldTable.map((row) => [row.token.slice(0, -1), row]));
+  const kindLabel = (kind) => ['album', 'ep', 'single'].includes(kind) ? message(`kind-${kind}`) : undefined;
+
+  // Joins the tokens with the list message.
+  const tokenList = (tokens) => (tokens.length < 2
+    ? tokens.join('')
+    : message('search-token-list', { first: tokens.slice(0, -1).join(', '), last: tokens.at(-1) }));
+  const needsAWord = () => note(message('search-needs-word-title'), message('search-needs-word-text'));
+
+  const fieldError = (code, args) => ({
+    code,
+    get message() {
+      const name = args?.field?.slice(0, -1);
+      return message(`search-error-${code.replaceAll('_', '-')}`, {
+        values: fieldViews[name]?.values,
+        example: fieldViews[name]?.example,
+        ...args,
+      });
+    },
+  });
 
   const trim = (text) => {
     let start = 0;
@@ -368,9 +516,9 @@ export function createQueryText(overrides = {}) {
     return null;
   };
 
-  const unknownValue = (name, value) => ({
-    code: 'unknown_value',
-    message: `${name}: cannot read ${value}. Use one of these values: ${FIELDS[name].values}`,
+  const unknownValue = (name, value) => fieldError('unknown_value', {
+    field: FIELDS[name].token,
+    value,
   });
 
   const kindsState = (value) => {
@@ -391,7 +539,7 @@ export function createQueryText(overrides = {}) {
     if (value.includes(',')) {
       return {
         state: 'invalid',
-        error: { code: 'one_value_only', message: `${name}: takes one value, for example ${FIELDS[name].example}` },
+        error: fieldError('one_value_only', { field: FIELDS[name].token }),
       };
     }
     const trimmed = trim(value);
@@ -419,8 +567,8 @@ export function createQueryText(overrides = {}) {
   // `role:` term is the same (Stophammer ADR 0124 section 3). `seen` records a
   // correct term of each field in the text before this one.
   const ONE_VALUE_ERRORS = {
-    host: { code: 'one_host_only', message: 'host: takes one host only. Use -host: to exclude a host' },
-    role: { code: 'one_role_only', message: 'role: takes one role only. Use -role: to exclude a role' },
+    host: fieldError('one_host_only'),
+    role: fieldError('one_role_only'),
   };
   const hostRule = (seen, name, excluded, state) => {
     if (!(name in ONE_VALUE_ERRORS) || excluded || state.state !== 'valid') return state;
@@ -436,7 +584,7 @@ export function createQueryText(overrides = {}) {
     if (name === 'host') {
       return isHostValue(value)
         ? { state: 'valid', value: { text: value } }
-        : { state: 'invalid', error: { code: 'not_a_host', message: 'host: needs a host name with no scheme, path, port or user' } };
+        : { state: 'invalid', error: fieldError('not_a_host') };
     }
     switch (FIELDS[name].value_kind) {
       case 'text':
@@ -447,20 +595,20 @@ export function createQueryText(overrides = {}) {
         if (excluded) {
           return {
             state: 'invalid',
-            error: { code: 'excluded_scope', message: 'in: cannot have a -. Use in:library or in:index' },
+            error: fieldError('excluded_scope'),
           };
         }
         return oneValueState(name, value, 'scope');
       case 'date': {
         const date = readDate(value);
         return date === null
-          ? { state: 'invalid', error: { code: 'not_a_date', message: `${name}: needs a date, for example ${exampleValue(name)}` } }
+          ? { state: 'invalid', error: fieldError('not_a_date', { field: FIELDS[name].token, example: exampleValue(name) }) }
           : { state: 'valid', value: date };
       }
       case 'duration': {
         const range = readDuration(value);
         return range === null
-          ? { state: 'invalid', error: { code: 'not_a_duration', message: `duration: needs a comparison or a range, for example ${exampleValue('duration')}` } }
+          ? { state: 'invalid', error: fieldError('not_a_duration', { example: exampleValue('duration') }) }
           : { state: 'valid', value: range };
       }
       case 'library_state':
@@ -1024,35 +1172,35 @@ export function createQueryText(overrides = {}) {
   const searchNote = (terms, queryPlan, library, options = {}) => {
     showsField(library, 'artist');
     const failed = terms.find((term) => term.kind === 'field' && term.state === 'invalid');
-    if (failed) return note('This search cannot run', failed.error.message);
+    if (failed) return note(message('search-cannot-run'), failed.error.message);
     switch (queryPlan.skip) {
       case undefined:
-        return runnable(terms, options) ? null : NEEDS_A_WORD;
+        return runnable(terms, options) ? null : needsAWord();
       case 'library_only':
         return library === 'present'
           ? null
-          : note('This search uses a Library field', 'Remove is:, playlist:, has: or in:library to search Music Index.');
+          : note(message('search-library-only-title'), message('search-library-only-text'));
       case 'conflict':
-        return note('No results', 'The search asks for the Library and for Music Index only. Remove one of the fields.');
+        return note(message('search-no-results-title'), message('search-conflict-text'));
       case 'unsupported':
         return note(
           queryPlan.tokens.length === 0
-            ? 'Music Index cannot apply this search yet'
-            : `Music Index cannot exclude ${tokenList(queryPlan.tokens)} yet`,
-          'Remove the - from the field.',
+            ? message('search-unsupported-empty')
+            : message('search-unsupported-title', { tokens: tokenList(queryPlan.tokens) }),
+          message('search-unsupported-text'),
         );
       case 'too_many_exclusions':
-        return note('Music Index takes up to 10 exclusions', 'Remove a - term to search Music Index.');
+        return note(message('search-exclusion-limit-title', { count: INDEX_EXCLUSION_MAX }), message('search-exclusion-limit-text'));
       case 'role_unavailable':
         // The words of musicindex ADR 0118 R-QUERY-23 item 5.
-        return note('Music Index cannot search role: yet', 'Remove the field to search Music Index.');
+        return note(message('search-role-unavailable-title'), message('search-role-unavailable-text'));
       case 'no_index_part':
         // A term that can run, with no request: the `kind:` values send none.
         // `kind:playlist` alone has a request form with no positive term, so it
         // needs a word (Stophammer ADR 0123 section 1).
-        return runnable(terms, options) && !playlistsNeedAWord(terms, options) ? note('No results', 'Music Index has no rows for these fields.') : NEEDS_A_WORD;
+        return runnable(terms, options) && !playlistsNeedAWord(terms, options) ? note(message('search-no-results-title'), message('search-no-index-rows-text')) : needsAWord();
       default:
-        return NEEDS_A_WORD;
+        return needsAWord();
     }
   };
 
@@ -1080,9 +1228,10 @@ export function createQueryText(overrides = {}) {
       && terms.some((term) => term.kind === 'field' && term.excluded && term.state === 'valid' && term.field === dropped)) {
       tokens.push(dropped);
     }
-    const [verb, field] = tokens.length === 1 ? ['does', 'field'] : ['do', 'fields'];
-    const scopeName = { feed: 'releases', track: 'tracks', publisher: 'artists and labels' }[entity];
-    return note(`${tokenList(tokens)} ${verb} not apply to ${scopeName}`, `Remove the ${field} to search ${scopeName}.`);
+    return note(
+      message(`search-scope-${entity}-title`, { tokens: tokenList(tokens), count: tokens.length }),
+      message(`search-scope-${entity}-text`, { count: tokens.length }),
+    );
   };
 
   // The examples of exampleQueryList whose plan with `options` sends an Index
@@ -1090,5 +1239,5 @@ export function createQueryText(overrides = {}) {
   const exampleQueries = (options = {}) => exampleQueryList
     .filter((text) => plan(parse(text), options).skip === undefined);
 
-  return { parse, scope, indexQ, runnable, plan, releaseKind, fieldListRows, applyFieldRow, searchNote, scopeNote, exampleQueries };
+  return { fieldTable, kindLabel, parse, scope, indexQ, runnable, plan, releaseKind, fieldListRows, applyFieldRow, searchNote, scopeNote, exampleQueries };
 }

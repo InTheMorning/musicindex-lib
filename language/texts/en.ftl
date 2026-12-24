@@ -473,3 +473,107 @@ library-new-item-count = { PLURAL($count) ->
 library-playlist-section-yours = Your playlists
 library-playlist-section-curators = Curators you follow
 library-playlist-section-public-list = Public playlists
+
+search-field-artist-values = an artist name
+search-field-artist-description = The track artist or the album artist
+search-field-artist-placeholder = artist name
+search-field-title-values = a title
+search-field-title-description = The track title or the release title
+search-field-title-placeholder = track title
+search-field-release-values = a release title
+search-field-release-description = The release title
+search-field-release-placeholder = release title
+search-field-kind-description = The release kind. Use commas for more than one kind
+search-field-in-description = Search only the Library or only the Index
+search-field-date-values = a date or a month
+search-field-after-description = Released on this date or after it
+search-field-before-description = Released on this date or before it
+search-field-duration-description = The track duration
+search-field-host-values = a host name
+search-field-host-description = The host of the feed URL
+search-field-host-placeholder = host name
+search-field-role-description = The role of a publisher feed
+search-field-is-description = The Library state of the track
+search-field-playlist-values = a playlist name
+search-field-playlist-description = The tracks of a playlist
+search-field-playlist-placeholder = playlist name
+search-field-has-description = A value split or an image of its own
+search-value-album = A release with many tracks
+search-value-ep = A short release
+search-value-single = A release with one track
+search-value-playlist = A playlist feed
+search-value-artist = An artist feed
+search-value-label = A label feed
+search-value-curator = A curator feed
+search-value-library = Only the Library
+search-value-index = Only Music Index
+search-value-downloaded = Each track is downloaded
+search-value-partial = Some tracks are downloaded
+search-value-ready = Ready for a show
+search-value-removed = Removed from its feed
+search-value-split = A value block with payment routes
+search-value-image = An image of its own
+search-error-unknown-value = { $field } cannot read { $value }. Use one of these values: { $values }
+search-error-one-value-only = { $field } takes one value, for example { $example }
+search-error-not-a-date = { $field } needs a date, for example { $example }
+search-error-not-a-duration = duration: needs a comparison or a range, for example { $example }
+search-error-excluded-scope = in: cannot have a -. Use in:library or in:index
+search-error-not-a-host = host: needs a host name with no scheme, path, port or user
+search-error-one-host-only = host: takes one host only. Use -host: to exclude a host
+search-error-one-role-only = role: takes one role only. Use -role: to exclude a role
+search-needs-word-title = Music Index needs a word or a field to search for
+search-needs-word-text = Add a word, a phrase or a field.
+search-library-only-title = This search uses a Library field
+search-library-only-text = Remove is:, playlist:, has: or in:library to search Music Index.
+search-no-results-title = No results
+search-conflict-text = The search asks for the Library and for Music Index only. Remove one of the fields.
+search-role-unavailable-title = Music Index cannot search role: yet
+search-role-unavailable-text = Remove the field to search Music Index.
+search-no-index-rows-text = Music Index has no rows for these fields.
+search-cannot-run = This search cannot run
+search-unsupported-text = Remove the - from the field.
+search-exclusion-limit-text = Remove a - term to search Music Index.
+search-exclusion-limit-title = Music Index takes up to { NUMBER($count) } exclusions
+search-scope-publisher-title = { PLURAL($count) ->
+    [one] { $tokens } does not apply to artists and labels
+   *[other] { $tokens } do not apply to artists and labels
+    }
+search-scope-publisher-text = { PLURAL($count) ->
+    [one] Remove the field to search artists and labels.
+   *[other] Remove the fields to search artists and labels.
+    }
+search-scope-feed-title = { PLURAL($count) ->
+    [one] { $tokens } does not apply to releases
+   *[other] { $tokens } do not apply to releases
+    }
+search-scope-feed-text = { PLURAL($count) ->
+    [one] Remove the field to search releases.
+   *[other] Remove the fields to search releases.
+    }
+search-scope-track-title = { PLURAL($count) ->
+    [one] { $tokens } does not apply to tracks
+   *[other] { $tokens } do not apply to tracks
+    }
+search-scope-track-text = { PLURAL($count) ->
+    [one] Remove the field to search tracks.
+   *[other] Remove the fields to search tracks.
+    }
+search-scope-podcast-title = { PLURAL($count) ->
+    [one] { $tokens } does not apply to podcasts
+   *[other] { $tokens } do not apply to podcasts
+    }
+search-scope-podcast-text = { PLURAL($count) ->
+    [one] Remove the field to search podcasts.
+   *[other] Remove the fields to search podcasts.
+    }
+search-unsupported-empty = Music Index cannot apply this search yet
+search-unsupported-title = Music Index cannot exclude { $tokens } yet
+search-token-list = { $first } and { $last }
+search-saved-positive-word = The saved filter cannot use "{ $text }". Put - before it to hide it.
+search-saved-library-field = The saved filter cannot use { $token }
+search-saved-playlist = The saved filter cannot use kind:playlist
+search-saved-unsupported-exclusion = The saved filter cannot exclude { $token }
+search-saved-no-common-kind = The kind: terms have no common kind
+search-saved-no-catalog-kind = The kind: terms give no catalog filter
+search-saved-not-full-host = Use a full host name for { $value }, for example wavlake.com
+search-saved-partial = This list does not apply { $tokens } of the saved filter

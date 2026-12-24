@@ -60,7 +60,7 @@ fn view(view: &RecentTracksView) -> Value {
         FilterState::Full => "full",
         FilterState::Partial { .. } => "partial",
         FilterState::NoRow => "no_row",
-        FilterState::TooManyExclusions { .. } => "too_many_exclusions",
+        FilterState::TooManyExclusions => "too_many_exclusions",
     };
     json!({
         "filter": filter,

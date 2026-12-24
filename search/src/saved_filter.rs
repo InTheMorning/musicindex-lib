@@ -2,8 +2,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use musicindex_language::{Language, Message, Value};
+
 use crate::host::host_matches;
 use crate::kind::index_kind_pairs;
+use crate::note::exclusion_limit_title;
 use crate::plan::{INDEX_EXCLUSION_MAX, IndexEntity, IndexFilters, token_list};
 use crate::query::{
     FieldValue, FieldValueError, FieldValueState, KindValue, QueryFieldName, SearchQuery, TermKind,
@@ -40,27 +43,32 @@ pub enum SavedFilterError {
 impl SavedFilterError {
     /// Gives the error text for the app
     #[must_use]
-    pub fn message(&self) -> String {
+    pub fn message(&self, language: Language) -> String {
         match self {
-            Self::Field(error) => error.message(),
-            Self::PositiveWord { text } => {
-                format!("The saved filter cannot use \"{text}\". Put - before it to hide it.")
-            }
-            Self::LibraryField { token } => format!("The saved filter cannot use {token}"),
-            Self::Playlist => "The saved filter cannot use kind:playlist".into(),
-            Self::UnsupportedExclusion { token } => {
-                format!("The saved filter cannot exclude {token}")
-            }
-            Self::NoCommonKind => "The kind: terms have no common kind".into(),
-            Self::NoCatalogKind => "The kind: terms give no catalog filter".into(),
-            Self::TooManyExclusions => "Music Index takes up to 10 exclusions".into(),
+            Self::Field(error) => error.message(language),
+            Self::PositiveWord { text } => language.text(
+                Message::SearchSavedPositiveWord,
+                &[("text", Value::Text(text))],
+            ),
+            Self::LibraryField { token } => language.text(
+                Message::SearchSavedLibraryField,
+                &[("token", Value::Text(token))],
+            ),
+            Self::Playlist => language.text(Message::SearchSavedPlaylist, &[]),
+            Self::UnsupportedExclusion { token } => language.text(
+                Message::SearchSavedUnsupportedExclusion,
+                &[("token", Value::Text(token))],
+            ),
+            Self::NoCommonKind => language.text(Message::SearchSavedNoCommonKind, &[]),
+            Self::NoCatalogKind => language.text(Message::SearchSavedNoCatalogKind, &[]),
+            Self::TooManyExclusions => exclusion_limit_title(language),
         }
     }
 }
 
 impl std::fmt::Display for SavedFilterError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.message())
+        f.write_str(&self.message(Language::En))
     }
 }
 impl std::error::Error for SavedFilterError {}
@@ -74,11 +82,12 @@ pub enum SavedFilterWarning {
 impl SavedFilterWarning {
     /// Gives the warning text for the app
     #[must_use]
-    pub fn message(&self) -> String {
+    pub fn message(&self, language: Language) -> String {
         match self {
-            Self::NotAFullHost { value } => {
-                format!("Use a full host name for {value}, for example wavlake.com")
-            }
+            Self::NotAFullHost { value } => language.text(
+                Message::SearchSavedNotFullHost,
+                &[("value", Value::Text(value))],
+            ),
         }
     }
 }
@@ -548,10 +557,10 @@ pub fn apply_saved_filter(
 
 /// Gives the note for fields that a list cannot apply
 #[must_use]
-pub fn not_fully_filtered_note(missing: &[String]) -> String {
+pub fn not_fully_filtered_note(missing: &[String], language: Language) -> String {
     let tokens: Vec<_> = missing.iter().map(String::as_str).collect();
-    format!(
-        "This list does not apply {} of the saved filter",
-        token_list(&tokens)
+    language.text(
+        Message::SearchSavedPartial,
+        &[("tokens", Value::Text(&token_list(&tokens, language)))],
     )
 }

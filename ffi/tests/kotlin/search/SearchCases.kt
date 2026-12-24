@@ -112,7 +112,7 @@ fun main(args: Array<String>) {
         val before = item.getString("before")
         val result = fieldListRows(
             text = text, cursor = before.length.toUInt(), library = library(item.getString("library")),
-            options = options(item.optJSONObject("options")),
+            options = options(item.optJSONObject("options")), language = "en",
         )
         val edit = result.edit?.let { EditJSON(units(text, 0u, it.start), units(text, it.start, it.end)) }
         val expectedEdit = item.optJSONObject("edit")?.let { EditJSON(it.getString("before"), it.getString("text")) }
@@ -141,7 +141,7 @@ fun main(args: Array<String>) {
         } else {
             val field = given.getString("field")
             val value = given.stringOrNull("value")
-            val row = fieldListRows(text = text, cursor = cursor, library = SearchLibrary.PRESENT, options = options(null))
+            val row = fieldListRows(text = text, cursor = cursor, library = SearchLibrary.PRESENT, options = options(null), language = "en")
                 .rows.firstOrNull {
                     when (it) {
                         is SearchFieldListRow.Field -> value == null && it.field.token == field
@@ -162,7 +162,7 @@ fun main(args: Array<String>) {
     for (item in notes) {
         val text = item.getString("text")
         val actual = note(searchNote(
-            text = text, options = options(item.optJSONObject("options")), library = library(item.getString("library")),
+            text = text, options = options(item.optJSONObject("options")), library = library(item.getString("library")), language = "en",
         ))
         if (actual != note(item.optJSONObject("note"))) differences += "note of $text\n  binding: $actual"
     }
@@ -170,7 +170,7 @@ fun main(args: Array<String>) {
         val text = item.getString("text")
         val entityWord = item.getString("entity")
         val actual = note(scopeNote(
-            text = text, options = options(item.optJSONObject("options")), entity = entity(entityWord),
+            text = text, options = options(item.optJSONObject("options")), entity = entity(entityWord), language = "en",
         ))
         if (actual != note(item.optJSONObject("note"))) {
             differences += "scope note of $text for $entityWord\n  binding: $actual"
@@ -196,7 +196,7 @@ fun main(args: Array<String>) {
     val saved = JSONObject(File(args[3]).readText())
     val savedChecks = saved.getJSONArray("check_cases").objects()
     for (item in savedChecks) {
-        val result = savedFilterCheck(item.getString("text"))
+        val result = savedFilterCheck(item.getString("text"), "en")
         if (result.errors != item.getJSONArray("errors").strings() || result.warnings != item.getJSONArray("warnings").strings()) {
             differences += "saved filter check of $item: $result"
         }

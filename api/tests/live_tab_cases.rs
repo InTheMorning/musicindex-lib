@@ -137,7 +137,7 @@ fn filter(value: &musicindex_api::FilterState) -> &'static str {
         musicindex_api::FilterState::Full => "full",
         musicindex_api::FilterState::Partial { .. } => "partial",
         musicindex_api::FilterState::NoRow => "no_row",
-        musicindex_api::FilterState::TooManyExclusions { .. } => "too_many_exclusions",
+        musicindex_api::FilterState::TooManyExclusions => "too_many_exclusions",
     }
 }
 fn catalog(v: &LiveSegmentView) -> Value {

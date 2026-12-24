@@ -95,7 +95,7 @@ fn term_json(text: &str, term: &QueryTerm) -> Value {
                 FieldValueState::Invalid(error) => (
                     "invalid",
                     Value::Null,
-                    json!({ "code": error_code(error), "message": error.message() }),
+                    json!({ "code": error_code(error), "message": error.message(Language::En) }),
                 ),
             };
             json!({
@@ -346,16 +346,16 @@ fn adr_0118_r_query_7_the_crate_gives_the_field_table_of_the_case_file() {
                 .name
                 .fixed_values()
                 .iter()
-                .map(|value| json!({ "word": value.word, "description": value.description }))
+                .map(|value| json!({ "word": value.word, "description": value.description(Language::En) }))
                 .collect();
             json!({
                 "token": info.token,
                 "value_kind": value_kind_word(info.value_kind),
-                "values": info.values_text,
-                "example": info.example,
-                "description": info.description,
+                "values": info.values_text(Language::En),
+                "example": info.example(Language::En),
+                "description": info.description(Language::En),
                 "library_only": info.library_only,
-                "placeholder": info.placeholder,
+                "placeholder": info.placeholder(Language::En),
                 "fixed_values": fixed,
             })
         })
@@ -380,7 +380,13 @@ fn adr_0118_r_query_7_the_crate_gives_each_cursor_case() {
         let before = case["before"]
             .as_str()
             .expect("a case has the text before the cursor");
-        let result = field_list_rows_with(text, before.len(), library_of(case), options_of(case));
+        let result = field_list_rows_with(
+            text,
+            before.len(),
+            library_of(case),
+            options_of(case),
+            Language::En,
+        );
         let rows: Vec<Value> = result
             .rows
             .iter()
@@ -423,7 +429,7 @@ fn adr_0118_r_query_8_the_crate_gives_each_note_case() {
         let query = SearchQuery::parse(text);
         let options = options_of(case);
         let plan = IndexSearchPlan::for_query_with(&query, options);
-        let note = search_note_with(&query, &plan, library_of(case), options)
+        let note = search_note_with(&query, &plan, library_of(case), options, Language::En)
             .map(|note| json!({ "title": note.title, "text": note.text }));
         assert_eq!(
             note.as_ref().unwrap_or(&Value::Null),
@@ -451,7 +457,7 @@ fn adr_0118_r_query_8_the_crate_gives_each_scope_note_case() {
         };
         let query = SearchQuery::parse(text);
         let plan = IndexSearchPlan::for_query_with(&query, options_of(case));
-        let note = scope_note(&query, &plan, entity)
+        let note = scope_note(&query, &plan, entity, Language::En)
             .map(|note| json!({ "title": note.title, "text": note.text }));
         assert_eq!(
             note.as_ref().unwrap_or(&Value::Null),
@@ -467,10 +473,10 @@ fn adr_0118_r_query_8_the_crate_gives_each_scope_note_case() {
 #[test]
 fn adr_0118_r_query_11_a_placeholder_is_the_quoted_value_of_its_example() {
     for info in &QUERY_FIELDS {
-        if let Some(placeholder) = info.placeholder {
+        if let Some(placeholder) = info.placeholder(Language::En) {
             assert_eq!(
-                info.example,
-                format!("{}{}", info.token, quote_field_value(placeholder)),
+                info.example(Language::En),
+                format!("{}{}", info.token, quote_field_value(&placeholder)),
                 "musicindex ADR 0118 R-QUERY-11: the example of {} must be its token and its quoted \
                  placeholder. Correct the row of query::QUERY_FIELDS.",
                 info.token

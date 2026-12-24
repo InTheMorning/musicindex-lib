@@ -606,7 +606,7 @@ impl SearchList {
                     .collect()
             })
             .unwrap_or_default();
-        let all = self.all_view(&scopes, &publishers, query.as_ref());
+        let all = self.all_view(&scopes, &publishers, query.as_ref(), language);
         SearchListView {
             filter: all.filter.clone(),
             scopes,
@@ -621,6 +621,7 @@ impl SearchList {
         scopes: &[SearchScopeView],
         publishers: &[SearchListRow],
         query: Option<&SearchQuery>,
+        language: Language,
     ) -> SearchAllView {
         let first = |rows: &[SearchListRow]| rows.iter().take(ALL_ROW_LIMIT).cloned().collect();
         let scope_rows = |scope: SearchScope| {
@@ -648,7 +649,13 @@ impl SearchList {
                 .shows_podcasts()
                 .then(|| scope_rows(SearchScope::Podcasts)),
             note: self.search.as_ref().zip(query).and_then(|(search, query)| {
-                search_note_with(query, &search.plan, Library::Absent, self.options.plan)
+                search_note_with(
+                    query,
+                    &search.plan,
+                    Library::Absent,
+                    self.options.plan,
+                    language,
+                )
             }),
         }
     }
@@ -879,12 +886,18 @@ impl SearchList {
             })
             .collect();
         let state = self.requests.state(&entity.page).view(language);
-        let note = search_note_with(query, &search.plan, Library::Absent, self.options.plan)
-            .or_else(|| {
-                (matches!(search.plan, IndexSearchPlan::Send(_)) && entity.request.is_none())
-                    .then(|| scope_note(query, &search.plan, scope.entity()))
-                    .flatten()
-            });
+        let note = search_note_with(
+            query,
+            &search.plan,
+            Library::Absent,
+            self.options.plan,
+            language,
+        )
+        .or_else(|| {
+            (matches!(search.plan, IndexSearchPlan::Send(_)) && entity.request.is_none())
+                .then(|| scope_note(query, &search.plan, scope.entity(), language))
+                .flatten()
+        });
         SearchScopeView {
             filter: entity.filter.clone(),
             scope,
