@@ -7,6 +7,27 @@
       "kind": "release",
       "can_play": false,
       "has_funding": false,
+      "private_feed": false,
+      "track_count": 0,
+      "play": "not_available",
+      "right": "library",
+      "menu": [
+        "follow",
+        "auto_boost",
+        "share",
+        "report"
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
+    },
+    {
+      "name": "private-feed-page",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+      "source": "Explicit task 003",
+      "kind": "release",
+      "can_play": false,
+      "has_funding": false,
+      "private_feed": true,
       "track_count": 0,
       "play": "not_available",
       "right": "library",
@@ -25,13 +46,15 @@
       "kind": "release",
       "can_play": false,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "not_available",
       "right": "library",
       "menu": [
         "follow",
         "auto_boost",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": null
@@ -43,6 +66,7 @@
       "kind": "release",
       "can_play": false,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "not_available",
       "right": "library",
@@ -50,7 +74,8 @@
         "follow",
         "auto_boost",
         "support_links",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": null
@@ -62,6 +87,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": "library",
@@ -75,7 +101,8 @@
         "auto_boost",
         "select",
         "reverse_order",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -87,6 +114,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": "library",
@@ -101,7 +129,8 @@
         "support_links",
         "select",
         "reverse_order",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -113,11 +142,13 @@
       "kind": "artist",
       "can_play": false,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "not_available",
       "right": "follow",
       "menu": [
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": null
@@ -129,12 +160,14 @@
       "kind": "artist",
       "can_play": false,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "not_available",
       "right": "follow",
       "menu": [
         "support_links",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": null
@@ -146,6 +179,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": "follow",
@@ -154,7 +188,8 @@
         "add_to_queue",
         "download",
         "remove_downloads",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -166,6 +201,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": "follow",
@@ -175,7 +211,8 @@
         "download",
         "remove_downloads",
         "support_links",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -187,11 +224,13 @@
       "kind": "public_playlist",
       "can_play": false,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "not_available",
       "right": "follow",
       "menu": [
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": null
@@ -203,12 +242,14 @@
       "kind": "public_playlist",
       "can_play": false,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "not_available",
       "right": "follow",
       "menu": [
         "support_links",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": null
@@ -220,6 +261,7 @@
       "kind": "public_playlist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": "follow",
@@ -231,7 +273,8 @@
         "add_to_playlist",
         "select",
         "reverse_order",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -243,6 +286,7 @@
       "kind": "public_playlist",
       "can_play": true,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": "follow",
@@ -255,7 +299,8 @@
         "support_links",
         "select",
         "reverse_order",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -267,6 +312,7 @@
       "kind": "personal_playlist",
       "can_play": false,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "not_available",
       "right": null,
@@ -281,6 +327,7 @@
       "kind": "personal_playlist",
       "can_play": false,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "not_available",
       "right": null,
@@ -295,6 +342,7 @@
       "kind": "personal_playlist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": null,
@@ -316,6 +364,7 @@
       "kind": "personal_playlist",
       "can_play": true,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": null,
@@ -337,6 +386,7 @@
       "kind": "curator",
       "can_play": false,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "none",
       "right": "follow",
@@ -353,6 +403,7 @@
       "kind": "curator",
       "can_play": false,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "none",
       "right": "follow",
@@ -370,6 +421,7 @@
       "kind": "curator",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "none",
       "right": "follow",
@@ -386,6 +438,7 @@
       "kind": "curator",
       "can_play": true,
       "has_funding": true,
+      "private_feed": false,
       "track_count": 8,
       "play": "none",
       "right": "follow",
@@ -403,6 +456,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 7,
       "play": "available",
       "right": "library",
@@ -415,7 +469,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -427,6 +482,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": "library",
@@ -440,7 +496,8 @@
         "auto_boost",
         "select",
         "reverse_order",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -452,6 +509,7 @@
       "kind": "public_playlist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 7,
       "play": "available",
       "right": "follow",
@@ -462,7 +520,8 @@
         "remove_downloads",
         "add_to_playlist",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -474,6 +533,7 @@
       "kind": "public_playlist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": "follow",
@@ -485,7 +545,8 @@
         "add_to_playlist",
         "select",
         "reverse_order",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -497,6 +558,7 @@
       "kind": "personal_playlist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 8,
       "play": "available",
       "right": null,
@@ -518,6 +580,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -544,7 +607,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -556,6 +620,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -581,7 +646,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": "Remove All Downloads"
@@ -593,6 +659,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -618,7 +685,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": null
@@ -630,6 +698,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 1,
       "downloads": {
         "complete": true,
@@ -649,7 +718,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download",
       "remove_downloads_word": null
@@ -661,6 +731,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 1,
       "downloads": {
         "complete": true,
@@ -680,7 +751,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": "Remove Download"
@@ -692,6 +764,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -717,7 +790,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": "Remove All Downloads"
@@ -729,6 +803,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -754,7 +829,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": "Remove All Downloads"
@@ -766,6 +842,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -793,7 +870,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -805,6 +883,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -831,7 +910,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -843,6 +923,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": false,
@@ -869,7 +950,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -881,6 +963,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -905,7 +988,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -917,6 +1001,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 1,
       "downloads": {
         "complete": true,
@@ -939,7 +1024,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download",
       "remove_downloads_word": "Remove Download"
@@ -951,6 +1037,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -974,7 +1061,8 @@
         "follow",
         "auto_boost",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -986,6 +1074,7 @@
       "kind": "personal_playlist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -1020,6 +1109,7 @@
       "kind": "public_playlist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -1043,7 +1133,8 @@
         "remove_downloads",
         "add_to_playlist",
         "select",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": "Remove All Downloads"
@@ -1055,6 +1146,7 @@
       "kind": "release",
       "can_play": false,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 3,
       "downloads": {
         "complete": true,
@@ -1076,7 +1168,8 @@
         "remove_downloads",
         "follow",
         "auto_boost",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": "Remove All Downloads"
@@ -1088,6 +1181,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 6,
       "downloads": {
         "complete": true,
@@ -1119,7 +1213,8 @@
         "add_to_queue",
         "download",
         "remove_downloads",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -1131,6 +1226,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 6,
       "downloads": {
         "complete": true,
@@ -1161,7 +1257,8 @@
         "play_next",
         "add_to_queue",
         "remove_downloads",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": null,
       "remove_downloads_word": "Remove All Downloads"
@@ -1173,6 +1270,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 6,
       "downloads": {
         "complete": true,
@@ -1203,7 +1301,8 @@
         "play_next",
         "add_to_queue",
         "download",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": null
@@ -1215,6 +1314,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 6,
       "downloads": {
         "complete": false,
@@ -1246,7 +1346,8 @@
         "add_to_queue",
         "download",
         "remove_downloads",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
@@ -1258,6 +1359,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": false,
+      "private_feed": false,
       "track_count": 0,
       "play": "available",
       "right": "follow",
@@ -1266,7 +1368,8 @@
         "add_to_queue",
         "download",
         "remove_downloads",
-        "share"
+        "share",
+        "report"
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"

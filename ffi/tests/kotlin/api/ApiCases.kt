@@ -201,6 +201,7 @@ fun main(args: Array<String>) {
     runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
     runPlayFeed(searchCaseFile.resolveSibling("play-feed-cases.json"))
     runInfoMenu(searchCaseFile.resolveSibling("info-menu-cases.json"))
+    runReportCases(searchCaseFile.resolveSibling("report-cases.json"))
     val file = JSONObject(searchCaseFile.readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -737,7 +738,7 @@ private fun runPageActions(path: String) {
             })
         }
         val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"),
-            c.getLong("track_count").toUInt(), downloads, language = "en")
+            c.getLong("track_count").toUInt(), downloads, c.getBoolean("private_feed"), language = "en")
         val expected = obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu"),
             "download_word" to c.get("download_word"), "remove_downloads_word" to c.get("remove_downloads_word"))
         check(json(actionsJSON(actual)) == json(expected)) { "page actions: $c" }
@@ -1540,4 +1541,21 @@ private fun runInfoMenu(file: File) {
         }
     }
     println("Kotlin binding: ${cases.size} cases of info-menu-cases.json pass.")
+}
+
+private fun runReportCases(path: File) {
+    for (c in JSONArray(path.readText()).objects()) {
+        for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
+        val language = c.text("language")
+        check(reportLabel(language) == c.text("label"))
+        val subject = ReportSubject(
+            ReportKind.valueOf(c.text("kind").uppercase()), c.text("title"),
+            if (c.isNull("feed_guid")) null else c.text("feed_guid"),
+            if (c.isNull("track_guid")) null else c.text("track_guid"),
+        )
+        val message = reportMessage(subject, c.text("app_version"), language)
+        val actual = message?.let { obj("subject" to it.subject, "text" to it.text) }
+        check(json(actual) == json(c.get("expected"))) { "report message: ${c.text("name")}" }
+    }
+    println("Kotlin binding: report-cases.json passes.")
 }

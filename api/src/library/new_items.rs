@@ -649,6 +649,7 @@ impl NewItems {
             );
             if row.kind != NewRowKind::Track {
                 row.menu.push(TrackRowAction::MarkHeard.item(language));
+                row.menu.push(TrackRowAction::Report.item(language));
             }
             sections
                 .entry(NewHeading::for_time(row.found_at, day_start))

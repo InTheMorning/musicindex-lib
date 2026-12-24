@@ -75,6 +75,7 @@ func trackActionName(_ action: TrackRowAction) -> String {
     case .removeFromPlaylist: "remove_from_playlist"
     case .removeFromUpNext: "remove_from_up_next"
     case .markHeard: "mark_heard"
+    case .report: "report"
     }
 }
 func trackItemJSON(_ item: TrackRowItem) -> Object {

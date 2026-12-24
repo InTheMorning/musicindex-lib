@@ -9,7 +9,7 @@
 //! ```
 //! use musicindex_language::Language;
 //! use musicindex_api::{MediumGroup, PageKind, PagePlay, page_actions, page_total_text};
-//! assert_eq!(page_actions(PageKind::Artist, true, false, 0, None, Language::En).play, PagePlay::Available);
+//! assert_eq!(page_actions(PageKind::Artist, true, false, 0, None, false, Language::En).play, PagePlay::Available);
 //! assert_eq!(page_total_text(&[Some(20)], MediumGroup::Music, Language::En).as_deref(), Some("1 track, 1 min"));
 //! ```
 
@@ -62,6 +62,8 @@ pub enum PageMenuItem {
     Share,
     /// Starts or stops a follow for the release (musicindex ADR 0155 R-NEW-2).
     Follow,
+    /// Opens a report for the page.
+    Report,
 }
 
 /// The action row and menu (ADR 0142 R-PAGEHEADER-3)
@@ -79,14 +81,25 @@ pub struct PageActions {
     pub remove_downloads_word: Option<String>,
 }
 
-pub(crate) fn withheld_actions() -> PageActions {
+pub(crate) fn withheld_actions(kind: PageKind) -> PageActions {
+    let mut menu = vec![PageMenuItem::Share];
+    if can_report_page(kind) {
+        menu.push(PageMenuItem::Report);
+    }
     PageActions {
         play: PagePlay::None,
         right: None,
-        menu: vec![PageMenuItem::Share],
+        menu,
         download_word: None,
         remove_downloads_word: None,
     }
+}
+
+fn can_report_page(kind: PageKind) -> bool {
+    matches!(
+        kind,
+        PageKind::Release | PageKind::Artist | PageKind::PublicPlaylist
+    )
 }
 
 /// The download states of the tracks on a page (musicindex ADR 0153 R-GROUPDL-4)
@@ -117,7 +130,7 @@ pub struct PageDownloads {
 ///     complete: true,
 ///     states: vec![Some(LibraryItemState::Downloaded)],
 /// };
-/// let actions = page_actions(PageKind::Release, true, false, 1, Some(&downloads), Language::En);
+/// let actions = page_actions(PageKind::Release, true, false, 1, Some(&downloads), false, Language::En);
 /// assert_eq!(actions.download_word, None);
 /// assert_eq!(actions.remove_downloads_word.as_deref(), Some("Remove Download"));
 /// ```
@@ -128,6 +141,7 @@ pub fn page_actions(
     has_funding: bool,
     track_count: u32,
     downloads: Option<&PageDownloads>,
+    private_feed: bool,
     language: Language,
 ) -> PageActions {
     let play = if kind == PageKind::Curator {
@@ -196,6 +210,9 @@ pub fn page_actions(
     }
     if kind != PageKind::PersonalPlaylist {
         menu.push(PageMenuItem::Share);
+    }
+    if !private_feed && can_report_page(kind) {
+        menu.push(PageMenuItem::Report);
     }
     PageActions {
         play,

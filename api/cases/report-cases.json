@@ -1,0 +1,159 @@
+[
+  {
+    "name": "release",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "release",
+    "title": "Low Tide",
+    "feed_guid": "r",
+    "track_guid": null,
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Report: Low Tide",
+      "text": "Release: Low Tide\nFeed GUID: r\nApp version: 1.2.3\n\nReason:\n"
+    }
+  },
+  {
+    "name": "podcast",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "podcast",
+    "title": "Sound Check",
+    "feed_guid": "p",
+    "track_guid": null,
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Report: Sound Check",
+      "text": "Podcast: Sound Check\nFeed GUID: p\nApp version: 1.2.3\n\nReason:\n"
+    }
+  },
+  {
+    "name": "artist",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "artist",
+    "title": "Ava Lark",
+    "feed_guid": null,
+    "track_guid": null,
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Report: Ava Lark",
+      "text": "Artist: Ava Lark\nApp version: 1.2.3\n\nReason:\n"
+    }
+  },
+  {
+    "name": "playlist",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "playlist",
+    "title": "Night Drive",
+    "feed_guid": "m",
+    "track_guid": null,
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Report: Night Drive",
+      "text": "Playlist: Night Drive\nFeed GUID: m\nApp version: 1.2.3\n\nReason:\n"
+    }
+  },
+  {
+    "name": "track",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "track",
+    "title": "Street Lights",
+    "feed_guid": "r",
+    "track_guid": "t",
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Report: Street Lights",
+      "text": "Track: Street Lights\nFeed GUID: r\nTrack GUID: t\nApp version: 1.2.3\n\nReason:\n"
+    }
+  },
+  {
+    "name": "episode",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "episode",
+    "title": "Sound Check 3",
+    "feed_guid": "p",
+    "track_guid": "e",
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Report: Sound Check 3",
+      "text": "Episode: Sound Check 3\nFeed GUID: p\nTrack GUID: e\nApp version: 1.2.3\n\nReason:\n"
+    }
+  },
+  {
+    "name": "live_item",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "live_item",
+    "title": "Midnight Session",
+    "feed_guid": "l",
+    "track_guid": null,
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Report: Midnight Session",
+      "text": "Live Item: Midnight Session\nFeed GUID: l\nApp version: 1.2.3\n\nReason:\n"
+    }
+  },
+  {
+    "name": "private-key",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "episode",
+    "title": "Private episode",
+    "feed_guid": "private:show",
+    "track_guid": "e",
+    "app_version": "1.2.3",
+    "expected": null
+  },
+  {
+    "name": "one-line-values",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "en",
+    "label": "Report This Content",
+    "kind": "track",
+    "title": "A\r\nB\u2028C\u2029D\tE",
+    "feed_guid": "f\u0000g",
+    "track_guid": "t\u0085u",
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Report: A  B C D E",
+      "text": "Track: A  B C D E\nFeed GUID: f g\nTrack GUID: t u\nApp version: 1.2.3\n\nReason:\n"
+    }
+  },
+  {
+    "name": "french-fallback-and-empty-values",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Explicit task 003",
+    "language": "fr",
+    "label": "Report This Content",
+    "kind": "playlist",
+    "title": "Rock & Roll #1",
+    "feed_guid": "",
+    "track_guid": "",
+    "app_version": "",
+    "expected": {
+      "subject": "Report: Rock & Roll #1",
+      "text": "Playlist: Rock & Roll #1\n\nReason:\n"
+    }
+  }
+]

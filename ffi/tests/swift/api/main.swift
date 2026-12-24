@@ -200,6 +200,7 @@ let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
 try runStoredGroups(searchCaseURL.deletingLastPathComponent().appendingPathComponent("stored-group-cases.json"))
 try runPlayFeed(searchCaseURL.deletingLastPathComponent().appendingPathComponent("play-feed-cases.json"))
 try runInfoMenu(searchCaseURL.deletingLastPathComponent().appendingPathComponent("info-menu-cases.json"))
+try runReportCases(searchCaseURL.deletingLastPathComponent().appendingPathComponent("report-cases.json"))
 let data = try Data(contentsOf: searchCaseURL)
 let file = try JSONSerialization.jsonObject(with: data) as! Object
 let baseUrl = text(file, "base_url")
@@ -745,6 +746,7 @@ func actionsJSON(_ actions: PageActions) -> Object {
         case .select: return "select"
         case .reverseOrder: return "reverse_order"
         case .share: return "share"
+        case .report: return "report"
         }
     }
     return [
@@ -776,7 +778,7 @@ func runPageActions(_ path: String) throws {
             PageDownloads(complete: flag(downloads, "complete"), states: (downloads["states"] as! [Any]).map(pageDownloadState))
         }
         let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
-            trackCount: UInt32(number(c, "track_count")), downloads: downloads, language: "en")
+            trackCount: UInt32(number(c, "track_count")), downloads: downloads, privateFeed: flag(c, "private_feed"), language: "en")
         let expected = Object(uniqueKeysWithValues: ["play", "right", "menu", "download_word", "remove_downloads_word"].map { ($0, c[$0]!) })
         precondition(equal(actionsJSON(actual), expected), "page actions: \(c)")
     }
@@ -1663,4 +1665,23 @@ func runInfoMenu(_ url: URL) throws {
         }
     }
     print("Swift binding: \(cases.count) cases of info-menu-cases.json pass.")
+}
+
+func runReportCases(_ path: URL) throws {
+    let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: path)) as! [Object]
+    let kinds: [String: ReportKind] = [
+        "release": .release, "podcast": .podcast, "artist": .artist, "playlist": .playlist,
+        "track": .track, "episode": .episode, "live_item": .liveItem,
+    ]
+    for c in cases {
+        for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let language = text(c, "language")
+        precondition(reportLabel(language: language) == text(c, "label"))
+        let subject = ReportSubject(kind: kinds[text(c, "kind")]!, title: text(c, "title"),
+            feedGuid: c["feed_guid"] as? String, trackGuid: c["track_guid"] as? String)
+        let message = reportMessage(subject: subject, appVersion: text(c, "app_version"), language: language)
+        let actual = nullable(message.map { ["subject": $0.subject, "text": $0.text] })
+        precondition(equal(actual, c["expected"]!), "report message: \(text(c, "name"))")
+    }
+    print("Swift binding: report-cases.json passes.")
 }

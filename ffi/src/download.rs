@@ -165,6 +165,7 @@ pub enum TrackRowAction {
     RemoveFromPlaylist,
     RemoveFromUpNext,
     MarkHeard,
+    Report,
 }
 
 impl From<core::TrackRowAction> for TrackRowAction {
@@ -181,6 +182,7 @@ impl From<core::TrackRowAction> for TrackRowAction {
             core::TrackRowAction::RemoveFromPlaylist => Self::RemoveFromPlaylist,
             core::TrackRowAction::RemoveFromUpNext => Self::RemoveFromUpNext,
             core::TrackRowAction::MarkHeard => Self::MarkHeard,
+            core::TrackRowAction::Report => Self::Report,
         }
     }
 }

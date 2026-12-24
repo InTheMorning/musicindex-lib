@@ -2533,6 +2533,7 @@ pub enum PageMenuItem {
     ReverseOrder,
     Share,
     Follow,
+    Report,
 }
 impl From<api::PageMenuItem> for PageMenuItem {
     fn from(value: api::PageMenuItem) -> Self {
@@ -2548,6 +2549,7 @@ impl From<api::PageMenuItem> for PageMenuItem {
             api::PageMenuItem::ReverseOrder => Self::ReverseOrder,
             api::PageMenuItem::Share => Self::Share,
             api::PageMenuItem::Follow => Self::Follow,
+            api::PageMenuItem::Report => Self::Report,
         }
     }
 }
@@ -3304,7 +3306,7 @@ impl From<PageDownloads> for api::PageDownloads {
 }
 
 /// Gives the header actions in display sequence
-#[uniffi::export(default(downloads = None))]
+#[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn page_actions(
@@ -3313,6 +3315,7 @@ pub fn page_actions(
     has_funding: bool,
     track_count: u32,
     downloads: Option<PageDownloads>,
+    private_feed: bool,
     language: String,
 ) -> PageActions {
     let downloads = downloads.map(Into::into);
@@ -3322,6 +3325,7 @@ pub fn page_actions(
         has_funding,
         track_count,
         downloads.as_ref(),
+        private_feed,
         Language::from_tag(&language),
     )
     .into()

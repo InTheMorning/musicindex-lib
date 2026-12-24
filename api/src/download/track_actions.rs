@@ -42,6 +42,7 @@ pub enum TrackRowAction {
     RemoveFromPlaylist,
     RemoveFromUpNext,
     MarkHeard,
+    Report,
 }
 
 /// A menu or slide item with a label and a destructive role.
@@ -78,6 +79,7 @@ impl TrackRowAction {
             Self::RemoveFromPlaylist => language.text(Message::ActionRemoveFromPlaylist, &[]),
             Self::RemoveFromUpNext => language.text(Message::ActionRemoveFromUpNext, &[]),
             Self::MarkHeard => language.text(Message::ActionMarkHeard, &[]),
+            Self::Report => crate::report_label(language),
         };
         TrackRowItem {
             action: self,
@@ -155,6 +157,10 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
             (input.place != List).then_some(trailing_first),
         )
     };
+
+    if !input.private_feed {
+        menu.push(TrackRowAction::Report.item(language));
+    }
 
     TrackRowActions {
         menu,

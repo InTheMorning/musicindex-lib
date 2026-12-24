@@ -1143,7 +1143,7 @@ impl OpenPage {
                 subtitle: None,
                 image_url: None,
                 funding_links: Vec::new(),
-                actions: withheld_actions(),
+                actions: withheld_actions(kind),
             });
         }
         let subtitle = match self.kind {
@@ -1228,6 +1228,7 @@ impl OpenPage {
                 !funding_links.is_empty(),
                 track_count,
                 None,
+                false,
                 language,
             ),
             funding_links,

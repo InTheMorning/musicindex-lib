@@ -16,7 +16,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "add_to_library", "label": "Add to Library", "destructive": false }
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -47,7 +48,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -78,7 +80,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -112,7 +115,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -147,7 +151,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -178,7 +183,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -209,7 +215,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -237,7 +244,8 @@
     "expected": {
       "menu": [
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [],
       "leading_full": null,
@@ -262,7 +270,8 @@
     "expected": {
       "menu": [
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [],
       "leading_full": null,
@@ -287,7 +296,8 @@
     "expected": {
       "menu": [
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [],
       "leading_full": null,
@@ -312,7 +322,8 @@
     "expected": {
       "menu": [
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [],
       "leading_full": null,
@@ -340,7 +351,8 @@
     "expected": {
       "menu": [
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [],
       "leading_full": null,
@@ -369,7 +381,8 @@
     "expected": {
       "menu": [
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [],
       "leading_full": null,
@@ -394,7 +407,8 @@
     "expected": {
       "menu": [
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [],
       "leading_full": null,
@@ -422,7 +436,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -453,7 +468,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -484,7 +500,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -515,7 +532,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -549,7 +567,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "remove_download", "label": "Remove Download", "destructive": false },
-        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -584,7 +603,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -615,7 +635,8 @@
         { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
         { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         { "action": "play_next", "label": "Play Next", "destructive": false },
@@ -643,7 +664,8 @@
     "expected": {
       "menu": [
         { "action": "download", "label": "Download", "destructive": false },
-        { "action": "add_to_library", "label": "Add to Library", "destructive": false }
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [],
       "leading_full": null,
@@ -870,7 +892,8 @@
           "action": "mark_heard",
           "label": "Mark as Heard",
           "destructive": false
-        }
+        },
+        { "action": "report", "label": "Report This Content", "destructive": false }
       ],
       "leading": [
         {

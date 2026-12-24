@@ -100,6 +100,9 @@ pub mod boost;
 /// Download rules with no platform I/O.
 pub mod download;
 
+pub mod report;
+pub use report::{ReportKind, ReportMessage, ReportSubject, report_label, report_message};
+
 pub mod page_header;
 #[doc(inline)]
 pub use page_header::{

@@ -52,6 +52,7 @@ fn actions(value: &PageActions) -> Value {
             PageMenuItem::Select => "select",
             PageMenuItem::ReverseOrder => "reverse_order",
             PageMenuItem::Share => "share",
+            PageMenuItem::Report => "report",
         })
         .collect();
     json!({
@@ -358,6 +359,7 @@ fn page_action_cases() {
             case["has_funding"].as_bool().expect("has_funding"),
             u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
             downloads.as_ref(),
+            case["private_feed"].as_bool().expect("private_feed"),
             Language::En,
         );
         assert_eq!(
