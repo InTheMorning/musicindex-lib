@@ -105,6 +105,8 @@ pub struct RecentFeedRow {
 /// A link from a feed to a publisher feed (musicindex ADR 0125 R-API-2)
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PublisherLink {
+    /// The publisher link has the explicit mark.
+    pub is_explicit: bool,
     /// The GUID of the publisher feed.
     pub feed_guid: String,
     /// The title of the publisher feed, or `None`.
@@ -117,6 +119,7 @@ pub struct PublisherLink {
 impl From<ConfirmedPublisher> for PublisherLink {
     fn from(value: ConfirmedPublisher) -> Self {
         Self {
+            is_explicit: is_explicit(value.explicit, None),
             feed_guid: value.feed_guid,
             title: value.title,
             role: value.role,
@@ -127,6 +130,7 @@ impl From<ConfirmedPublisher> for PublisherLink {
 impl From<UnconfirmedPublisher> for PublisherLink {
     fn from(value: UnconfirmedPublisher) -> Self {
         Self {
+            is_explicit: is_explicit(value.explicit, None),
             feed_guid: value.feed_guid,
             title: value.title,
             role: None,
@@ -306,7 +310,7 @@ impl RecentFeedsQueryState {
                 .rows
                 .iter()
                 .cloned()
-                .map(|item| feed_row(item, self.query.group, language))
+                .map(|item| feed_row(item, self.query.group, language, self.show_explicit))
                 .collect(),
             state: requests.state(&self.page).view(language),
             has_more: self.page.has_more,
@@ -316,7 +320,12 @@ impl RecentFeedsQueryState {
     }
 }
 
-fn feed_row(item: FeedResponse, group: MediumGroup, language: Language) -> RecentFeedRow {
+fn feed_row(
+    item: FeedResponse,
+    group: MediumGroup,
+    language: Language,
+    show_explicit: bool,
+) -> RecentFeedRow {
     // A playlist feed or a publisher feed is not a release row
     // (musicindex ADR 0122 R-CLIENT-3 item 2).
     let not_release = matches!(
@@ -360,8 +369,14 @@ fn feed_row(item: FeedResponse, group: MediumGroup, language: Language) -> Recen
         release_date: item.release_date,
         subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
         subtitle: credit.map(|line| line.text),
-        confirmed_publisher: item.confirmed_publisher.map(PublisherLink::from),
-        unconfirmed_publisher: item.unconfirmed_publisher.map(PublisherLink::from),
+        confirmed_publisher: item
+            .confirmed_publisher
+            .map(PublisherLink::from)
+            .filter(|link| show_explicit || !link.is_explicit),
+        unconfirmed_publisher: item
+            .unconfirmed_publisher
+            .map(PublisherLink::from)
+            .filter(|link| show_explicit || !link.is_explicit),
         type_word,
     }
 }

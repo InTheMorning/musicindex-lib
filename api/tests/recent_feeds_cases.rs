@@ -2,12 +2,20 @@
 mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
-    MediumGroup, PublisherLink, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
+    ListFilter, MediumGroup, PublisherLink, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
 };
 use musicindex_language::Language;
+use musicindex_search::saved_filter::{FilterFields, SavedFilter};
 use serde_json::{Value, json};
 fn event(value: &Value) -> RecentFeedsEvent {
     match value["type"].as_str().expect("type") {
+        "filter" => RecentFeedsEvent::Filter {
+            filter: value["text"].as_str().map(|text| ListFilter {
+                show_explicit: value["show_explicit"].as_bool().unwrap_or(false),
+                saved: SavedFilter::parse(text).expect("filter"),
+                fields: FilterFields::from_capabilities(&value["capabilities"]),
+            }),
+        },
         "open" => RecentFeedsEvent::Open {
             query: RecentFeedsQuery {
                 artist_key: value["query"]["artist_key"].as_str().map(str::to_owned),
@@ -86,10 +94,21 @@ fn cases() {
             if let Some(note) = &view.note {
                 actual["note"] = json!(note);
             }
+            if step["view"].get("explicit_unknown").is_some() {
+                actual["explicit_unknown"] = json!(view.explicit_unknown);
+            }
+            if step["view"].get("marks").is_some() {
+                actual["marks"] = json!(
+                    view.rows
+                        .iter()
+                        .map(|row| row.is_explicit)
+                        .collect::<Vec<_>>()
+                );
+            }
             assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
         }
     }
 }
 fn link(link: &PublisherLink) -> Value {
-    json!({"feed_guid": link.feed_guid, "title": link.title, "role": link.role, "role_agreement": link.role_agreement})
+    json!({"feed_guid": link.feed_guid, "title": link.title, "role": link.role, "role_agreement": link.role_agreement, "is_explicit": link.is_explicit})
 }

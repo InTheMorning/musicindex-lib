@@ -175,7 +175,20 @@ fn cases() {
                 }
                 assert_cover_mosaic(row);
             }
-            assert_eq!(view(&actual), expected, "{label} view");
+            let mut actual_view = view(&actual);
+            if expected.get("marks").is_some() {
+                actual_view["marks"] = json!(
+                    actual
+                        .rows
+                        .iter()
+                        .map(|row| row.is_explicit)
+                        .collect::<Vec<_>>()
+                );
+            }
+            if expected.get("explicit_unknown").is_some() {
+                actual_view["explicit_unknown"] = json!(actual.explicit_unknown);
+            }
+            assert_eq!(actual_view, expected, "{label} view");
             for check in step["needs"].as_array().into_iter().flatten() {
                 let row = check["row"].as_str();
                 let actual = match check["edge"].as_str().expect("edge") {

@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 /// The stophammer revision of `api/openapi/openapi.json`.
-pub const STOPHAMMER_REVISION: &str = "6ea9978e2aa0a59269768393ff600fc0451f73d5";
+pub const STOPHAMMER_REVISION: &str = "f1b8298e38c193ab747281a4dd67172885d4fe18";
 
 /// The path of the copy of the document, from the workspace folder.
 pub const DOCUMENT_PATH: &str = "api/openapi/openapi.json";
@@ -98,7 +98,9 @@ pub fn generate(document: &str) -> Result<String, String> {
 fn allow_older_responses(definitions: &mut BTreeMap<String, Value>) {
     for (schema, fields) in [
         ("CapabilitiesResponse", &["source"][..]),
+        ("ArtistNameRow", &["explicit"]),
         ("ArtistTrackItem", &["explicit"]),
+        ("ConfirmedPublisher", &["explicit"]),
         ("FeedRemoteItemResponse", &["remote_explicit"]),
         ("FeedResponse", &["declared_explicit"]),
         ("LiveItemListResponse", &["explicit"]),
@@ -107,6 +109,7 @@ fn allow_older_responses(definitions: &mut BTreeMap<String, Value>) {
         ("SearchResponseItem", &["explicit"]),
         ("TrackResponse", &["declared_explicit"]),
         ("TrackSummary", &["explicit"]),
+        ("UnconfirmedPublisher", &["explicit"]),
         (
             "LiveItemAlternateEnclosureResponse",
             &["is_default", "sources"],

@@ -3096,7 +3096,8 @@
                   "feed_guid": "p1",
                   "title": "Label One",
                   "role": "label",
-                  "role_agreement": "both"
+                  "role_agreement": "both",
+                  "is_explicit": false
                 },
                 "unconfirmed_publisher": null,
                 "type_word": null
@@ -3113,7 +3114,8 @@
                   "feed_guid": "p2",
                   "title": null,
                   "role": null,
-                  "role_agreement": null
+                  "role_agreement": null,
+                  "is_explicit": false
                 },
                 "unconfirmed_publisher": null,
                 "type_word": null
@@ -3131,7 +3133,8 @@
                   "feed_guid": "p3",
                   "title": "Curator",
                   "role": null,
-                  "role_agreement": null
+                  "role_agreement": null,
+                  "is_explicit": false
                 },
                 "type_word": null
               },
@@ -4091,6 +4094,65 @@
             "has_more": false,
             "can_load_more": true
           }
+        }
+      ]
+    },
+    {
+      "name": "Playlist publisher links use the explicit setting",
+      "owner": "musicindex ADR 0164",
+      "source": "docs/tasks/explicit-task-005.md",
+      "steps": [
+        {
+          "event": {"type": "open", "query": {}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "marks": [], "state": "loading", "has_more": false, "can_load_more": false, "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"feed_guid": "a", "title": "a", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "confirmed_publisher": {"feed_guid": "p1", "title": "Label One", "role": "label", "role_agreement": "both", "explicit": true}, "raw_medium": "musicL"},
+              {"feed_guid": "b", "title": "b", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0, "confirmed_publisher": {"feed_guid": "p2", "explicit": null}, "raw_medium": "musicL"},
+              {"feed_guid": "c", "title": "c", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/c", "updated_at": 0, "unconfirmed_publisher": {"feed_guid": "p3", "title": "Curator", "explicit": true}, "raw_medium": "musicL"},
+              {"feed_guid": "d", "title": "d", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/d", "updated_at": 0, "raw_medium": "musicL", "unconfirmed_publisher": {"feed_guid": "p4", "explicit": null}}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "a", "feed_guid": "a", "title": "a", "image_url": null, "release_date": null, "subtitle": null, "subtitle_is_fallback": false, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": null},
+              {"id": "b", "feed_guid": "b", "title": "b", "image_url": null, "release_date": null, "subtitle": null, "subtitle_is_fallback": false, "confirmed_publisher": {"feed_guid": "p2", "title": null, "role": null, "role_agreement": null, "is_explicit": false}, "unconfirmed_publisher": null, "type_word": null},
+              {"id": "c", "feed_guid": "c", "title": "c", "image_url": null, "release_date": null, "subtitle": null, "subtitle_is_fallback": false, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": null},
+              {"id": "d", "feed_guid": "d", "title": "d", "image_url": null, "release_date": null, "subtitle": null, "subtitle_is_fallback": false, "confirmed_publisher": null, "unconfirmed_publisher": {"feed_guid": "p4", "title": null, "role": null, "role_agreement": null, "is_explicit": false}, "type_word": null}
+            ],
+            "marks": [false, false, false, false], "state": "idle", "has_more": false, "can_load_more": false, "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "filter", "text": "", "show_explicit": true, "capabilities": {}},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "marks": [], "state": "loading", "has_more": false, "can_load_more": false, "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"feed_guid": "a", "title": "a", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "confirmed_publisher": {"feed_guid": "p1", "title": "Label One", "role": "label", "role_agreement": "both", "explicit": true}, "raw_medium": "musicL"},
+              {"feed_guid": "b", "title": "b", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0, "confirmed_publisher": {"feed_guid": "p2", "explicit": null}, "raw_medium": "musicL"},
+              {"feed_guid": "c", "title": "c", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/c", "updated_at": 0, "unconfirmed_publisher": {"feed_guid": "p3", "title": "Curator", "explicit": true}, "raw_medium": "musicL"},
+              {"feed_guid": "d", "title": "d", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/d", "updated_at": 0, "raw_medium": "musicL", "unconfirmed_publisher": {"feed_guid": "p4", "explicit": null}}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "a", "feed_guid": "a", "title": "a", "image_url": null, "release_date": null, "subtitle": null, "subtitle_is_fallback": false, "confirmed_publisher": {"feed_guid": "p1", "title": "Label One", "role": "label", "role_agreement": "both", "is_explicit": true}, "unconfirmed_publisher": null, "type_word": null},
+              {"id": "b", "feed_guid": "b", "title": "b", "image_url": null, "release_date": null, "subtitle": null, "subtitle_is_fallback": false, "confirmed_publisher": {"feed_guid": "p2", "title": null, "role": null, "role_agreement": null, "is_explicit": false}, "unconfirmed_publisher": null, "type_word": null},
+              {"id": "c", "feed_guid": "c", "title": "c", "image_url": null, "release_date": null, "subtitle": null, "subtitle_is_fallback": false, "confirmed_publisher": null, "unconfirmed_publisher": {"feed_guid": "p3", "title": "Curator", "role": null, "role_agreement": null, "is_explicit": true}, "type_word": null},
+              {"id": "d", "feed_guid": "d", "title": "d", "image_url": null, "release_date": null, "subtitle": null, "subtitle_is_fallback": false, "confirmed_publisher": null, "unconfirmed_publisher": {"feed_guid": "p4", "title": null, "role": null, "role_agreement": null, "is_explicit": false}, "type_word": null}
+            ],
+            "marks": [false, false, false, false], "state": "idle", "has_more": false, "can_load_more": false, "explicit_unknown": false}
         }
       ]
     }

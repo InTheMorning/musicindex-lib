@@ -294,7 +294,11 @@ private fun nodeView(value: NodeOptions, base: String) = obj(
     "recent_tracks" to value.recentTracks, "host_list" to value.hostList,
     "browse_agreed_role_other_than" to value.browseAgreedRoleOtherThan,
 )
+private fun listCaseFilter(value: JSONObject): ListFilter? =
+    if (value.isNull("text")) null
+    else ListFilter(value.optBoolean("show_explicit"), value.text("text"), filterFields(value.getJSONObject("capabilities")))
 private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text("type")) {
+    "filter" -> RecentFeedsEvent.Filter(listCaseFilter(value))
     "open" -> value.getJSONObject("query").let { query -> RecentFeedsEvent.Open(RecentFeedsQuery(
         if (query.isNull("artist_key")) null else query.text("artist_key"),
         if (query.isNull("medium")) null else query.text("medium"),
@@ -312,6 +316,7 @@ private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text(
     else -> error("unknown event")
 }
 private fun namesEvent(value: JSONObject): ArtistNamesEvent = when (value.text("type")) {
+    "filter" -> ArtistNamesEvent.Filter(listCaseFilter(value))
     "open" -> ArtistNamesEvent.Open(value.text("prefix"))
     "response" -> ArtistNamesEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
         if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
@@ -324,12 +329,9 @@ private fun namesEvent(value: JSONObject): ArtistNamesEvent = when (value.text("
 }
 private val browseSorts = listOf("a_to_z" to ArtistBrowseSort.A_TO_Z, "newest" to ArtistBrowseSort.NEWEST)
 private fun browseEvent(value: JSONObject): ArtistBrowseEvent = when (value.checkKeys(
-    "type", "text", "capabilities", "sort", "letter", "request", "status", "retry_after", "body", "body_text", "now_ms",
+    "type", "text", "capabilities", "sort", "letter", "request", "status", "retry_after", "body", "body_text", "now_ms", "show_explicit",
 ).text("type")) {
-    "filter" -> ArtistBrowseEvent.Filter(
-        if (value.isNull("text")) null
-        else ListFilter(value.optBoolean("show_explicit"), value.text("text"), filterFields(value.getJSONObject("capabilities"))),
-    )
+    "filter" -> ArtistBrowseEvent.Filter(listCaseFilter(value))
     "open" -> ArtistBrowseEvent.Open
     "sort" -> ArtistBrowseEvent.Sort(browseSorts.first { it.first == value.text("sort") }.second)
     "jump" -> ArtistBrowseEvent.Jump(value.text("letter"))
@@ -407,7 +409,8 @@ private fun recentView(view: RecentFeedsView) = obj(
     view.note?.let { put("note", it) }
 }
 private fun link(link: PublisherLink?): Any? = link?.let {
-    obj("feed_guid" to it.feedGuid, "title" to it.title, "role" to it.role, "role_agreement" to it.roleAgreement)
+    obj("feed_guid" to it.feedGuid, "title" to it.title, "role" to it.role, "role_agreement" to it.roleAgreement,
+        "is_explicit" to it.isExplicit)
 }
 private fun namesView(view: ArtistNamesView) = obj(
     "rows" to JSONArray(view.rows.map { row -> obj(
@@ -451,6 +454,7 @@ private fun runListCases(path: String) {
         }
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
             val event = step.getJSONObject("event")
+            val expectedView = step.optJSONObject("view")
             val effects: JSONArray
             val actual: JSONObject
             if (path.contains("feed-page")) {
@@ -466,19 +470,28 @@ private fun runListCases(path: String) {
             } else if (path.contains("artist-browse")) {
                 step.checkKeys("event", "effects", "view", "needs")
                 effects = JSONArray(browse.update(browseEvent(event)).map { effect(it) })
-                actual = browseView(browse.view(language = "en"))
+                val view = browse.view(language = "en")
+                actual = browseView(view)
+                if (expectedView?.has("explicit_unknown") == true) actual.put("explicit_unknown", view.explicitUnknown)
+                if (expectedView?.has("marks") == true) actual.put("marks", JSONArray(view.rows.map { it.isExplicit }))
             } else if (path.contains("recent-tracks")) {
                 effects = JSONArray(tracks.update(tracksEvent(event)).map { effect(it) })
                 actual = tracksView(tracks.view(language = "en"))
             } else if (path.contains("recent-feeds")) {
                 effects = JSONArray(recent.update(recentEvent(event)).map { effect(it) })
-                actual = recentView(recent.view(language = "en"))
+                val view = recent.view(language = "en")
+                actual = recentView(view)
+                if (expectedView?.has("marks") == true) actual.put("marks", JSONArray(view.rows.map { it.isExplicit }))
+                if (expectedView?.has("explicit_unknown") == true) actual.put("explicit_unknown", view.explicitUnknown)
             } else if (path.contains("live-tab")) {
                 effects = JSONArray(live.update(liveEvent(event)).map { effect(it) })
                 actual = liveView(live.view(language = "en"))
             } else {
                 effects = JSONArray(names.update(namesEvent(event)).map { effect(it) })
-                actual = namesView(names.view(language = "en"))
+                val view = names.view(language = "en")
+                actual = namesView(view)
+                if (expectedView?.has("explicit_unknown") == true) actual.put("explicit_unknown", view.explicitUnknown)
+                if (expectedView?.has("marks") == true) actual.put("marks", JSONArray(view.rows.map { it.isExplicit }))
             }
             check(json(effects) == json(step.getJSONArray("effects"))) {
                 "$path ${c.text("name")} step $index: effects $effects"

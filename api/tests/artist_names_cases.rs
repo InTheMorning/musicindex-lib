@@ -1,11 +1,19 @@
 //! Runs the artist-names cases through the Rust API.
 mod common;
 use common::{body, document, effect, state};
-use musicindex_api::{ArtistNamesEvent, ArtistNamesList};
+use musicindex_api::{ArtistNamesEvent, ArtistNamesList, ListFilter};
 use musicindex_language::Language;
+use musicindex_search::saved_filter::{FilterFields, SavedFilter};
 use serde_json::{Value, json};
 fn event(value: &Value) -> ArtistNamesEvent {
     match value["type"].as_str().expect("type") {
+        "filter" => ArtistNamesEvent::Filter {
+            filter: value["text"].as_str().map(|text| ListFilter {
+                show_explicit: value["show_explicit"].as_bool().unwrap_or(false),
+                saved: SavedFilter::parse(text).expect("filter"),
+                fields: FilterFields::from_capabilities(&value["capabilities"]),
+            }),
+        },
         "open" => ArtistNamesEvent::Open {
             prefix: value["prefix"].as_str().expect("prefix").into(),
         },
@@ -57,7 +65,18 @@ fn cases() {
             let rows: Vec<_> = view.rows.iter().map(|row| json!({
                 "id": row.id, "name": row.name, "feed_guid": row.feed_guid, "image_url": row.image_url,
             })).collect();
-            let actual = json!({"rows": rows, "state": state(&view.state)});
+            let mut actual = json!({"rows": rows, "state": state(&view.state)});
+            if step["view"].get("explicit_unknown").is_some() {
+                actual["explicit_unknown"] = json!(view.explicit_unknown);
+            }
+            if step["view"].get("marks").is_some() {
+                actual["marks"] = json!(
+                    view.rows
+                        .iter()
+                        .map(|row| row.is_explicit)
+                        .collect::<Vec<_>>()
+                );
+            }
             assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
         }
     }

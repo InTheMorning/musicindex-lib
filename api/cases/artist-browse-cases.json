@@ -2478,6 +2478,211 @@
         {"event": {"type": "open"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts"}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}},
         {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": [{"kind": "name", "key": "anna", "name": "Anna", "sort_name": "anna", "release_count": 2, "cover_image_urls": ["https://images.example/a.jpg", "https://images.example/b.jpg"]}], "pagination": {"has_more": false}, "meta": {"api_version": "v1", "node_pubkey": "node"}}}, "effects": [], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [{"id": "name:anna", "name": "Anna", "image_url": null, "cover_image_urls": ["https://images.example/a.jpg", "https://images.example/b.jpg"], "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "A", "target": {"kind": "artist_name", "artist_key": "anna", "name": "Anna"}}], "state": "idle", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [{"id": "A", "letter": "A", "first_row": 0, "rows": 1}], "shows_letter_rail": true}}
       ]
+    },
+    {
+      "name": "Artist browse skips a page of explicit publishers",
+      "owner": "musicindex ADR 0164",
+      "source": "docs/tasks/explicit-task-005.md",
+      "group": "artists",
+      "artist_newest": false,
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts"}],
+          "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true, "agreed_roles": ["artist"], "two_way_link_count": 1}
+            ],
+            "pagination": {"has_more": true, "cursor": "next"},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&cursor=next"}],
+          "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": true, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true, "agreed_roles": ["artist"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": false, "agreed_roles": ["artist"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "c", "name": "Alma", "sort_name": "alma", "feed_guid": "c", "explicit": null, "agreed_roles": ["artist"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "d", "name": "Ava", "sort_name": "ava", "feed_guid": "d", "agreed_roles": ["artist"], "two_way_link_count": 1}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "publisher:b", "name": "Alba", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist \u00b7 1 release", "heading": "A", "target": {"kind": "artist_publisher", "feed_guid": "b", "name": "Alba"}},
+              {"id": "publisher:c", "name": "Alma", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist \u00b7 1 release", "heading": "A", "target": {"kind": "artist_publisher", "feed_guid": "c", "name": "Alma"}},
+              {"id": "publisher:d", "name": "Ava", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist \u00b7 1 release", "heading": "A", "target": {"kind": "artist_publisher", "feed_guid": "d", "name": "Ava"}}
+            ],
+            "filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "state": "idle", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [{"id": "A", "letter": "A", "first_row": 0, "rows": 3}], "shows_letter_rail": true, "marks": [false, false, false], "explicit_unknown": true}
+        },
+        {
+          "event": {"type": "filter", "text": "", "show_explicit": true, "capabilities": {}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts"}],
+          "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true, "agreed_roles": ["artist"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": false, "agreed_roles": ["artist"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "c", "name": "Alma", "sort_name": "alma", "feed_guid": "c", "explicit": null, "agreed_roles": ["artist"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "d", "name": "Ava", "sort_name": "ava", "feed_guid": "d", "agreed_roles": ["artist"], "two_way_link_count": 1}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "publisher:a", "name": "Ada", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist \u00b7 1 release", "heading": "A", "target": {"kind": "artist_publisher", "feed_guid": "a", "name": "Ada"}},
+              {"id": "publisher:b", "name": "Alba", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist \u00b7 1 release", "heading": "A", "target": {"kind": "artist_publisher", "feed_guid": "b", "name": "Alba"}},
+              {"id": "publisher:c", "name": "Alma", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist \u00b7 1 release", "heading": "A", "target": {"kind": "artist_publisher", "feed_guid": "c", "name": "Alma"}},
+              {"id": "publisher:d", "name": "Ava", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist \u00b7 1 release", "heading": "A", "target": {"kind": "artist_publisher", "feed_guid": "d", "name": "Ava"}}
+            ],
+            "filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "state": "idle", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [{"id": "A", "letter": "A", "first_row": 0, "rows": 4}], "shows_letter_rail": true, "marks": [true, false, false, false], "explicit_unknown": false}
+        }
+      ]
+    },
+    {
+      "name": "Backstage newest uses the publisher explicit flag",
+      "owner": "musicindex ADR 0164",
+      "source": "docs/tasks/explicit-task-005.md",
+      "group": "backstage",
+      "artist_newest": true,
+      "steps": [
+        {
+          "event": {"type": "sort", "sort": "newest"},
+          "effects": [],
+          "view": {"filter": "off", "sort": "newest", "sorts": ["a_to_z", "newest"], "rows": [], "state": "idle", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&sort=date"}],
+          "view": {"filter": "off", "sort": "newest", "sorts": ["a_to_z", "newest"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true, "agreed_roles": ["label"], "two_way_link_count": 1}
+            ],
+            "pagination": {"has_more": true, "cursor": "next"},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&sort=date&cursor=next"}],
+          "view": {"filter": "off", "sort": "newest", "sorts": ["a_to_z", "newest"], "rows": [], "state": "loading", "has_more": true, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {
+            "data": [
+
+            ],
+            "pagination": {"has_more": true, "cursor": "mixed"},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {"filter": "off", "sort": "newest", "sorts": ["a_to_z", "newest"], "rows": [], "state": "idle", "has_more": true, "can_load_more": true, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&sort=date&cursor=mixed"}],
+          "view": {"filter": "off", "sort": "newest", "sorts": ["a_to_z", "newest"], "rows": [], "state": "loading", "has_more": true, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true, "agreed_roles": ["label"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": false, "agreed_roles": ["label"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "c", "name": "Alma", "sort_name": "alma", "feed_guid": "c", "explicit": null, "agreed_roles": ["label"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "d", "name": "Ava", "sort_name": "ava", "feed_guid": "d", "agreed_roles": ["label"], "two_way_link_count": 1}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "publisher:b", "name": "Alba", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label \u00b7 1 release", "heading": null, "target": {"kind": "artist_publisher", "feed_guid": "b", "name": "Alba"}},
+              {"id": "publisher:c", "name": "Alma", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label \u00b7 1 release", "heading": null, "target": {"kind": "artist_publisher", "feed_guid": "c", "name": "Alma"}},
+              {"id": "publisher:d", "name": "Ava", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label \u00b7 1 release", "heading": null, "target": {"kind": "artist_publisher", "feed_guid": "d", "name": "Ava"}}
+            ],
+            "filter": "off", "sort": "newest", "sorts": ["a_to_z", "newest"], "state": "idle", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": [false, false, false], "explicit_unknown": true}
+        },
+        {
+          "event": {"type": "filter", "text": "", "show_explicit": true, "capabilities": {}},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&sort=date"}],
+          "view": {"filter": "off", "sort": "newest", "sorts": ["a_to_z", "newest"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true, "agreed_roles": ["label"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": false, "agreed_roles": ["label"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "c", "name": "Alma", "sort_name": "alma", "feed_guid": "c", "explicit": null, "agreed_roles": ["label"], "two_way_link_count": 1},
+              {"kind": "publisher", "key": "d", "name": "Ava", "sort_name": "ava", "feed_guid": "d", "agreed_roles": ["label"], "two_way_link_count": 1}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "publisher:a", "name": "Ada", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label \u00b7 1 release", "heading": null, "target": {"kind": "artist_publisher", "feed_guid": "a", "name": "Ada"}},
+              {"id": "publisher:b", "name": "Alba", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label \u00b7 1 release", "heading": null, "target": {"kind": "artist_publisher", "feed_guid": "b", "name": "Alba"}},
+              {"id": "publisher:c", "name": "Alma", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label \u00b7 1 release", "heading": null, "target": {"kind": "artist_publisher", "feed_guid": "c", "name": "Alma"}},
+              {"id": "publisher:d", "name": "Ava", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label \u00b7 1 release", "heading": null, "target": {"kind": "artist_publisher", "feed_guid": "d", "name": "Ava"}}
+            ],
+            "filter": "off", "sort": "newest", "sorts": ["a_to_z", "newest"], "state": "idle", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": [true, false, false, false], "explicit_unknown": false}
+        }
+      ]
+    },
+    {
+      "name": "Artist browse counts an explicit row as new only one time",
+      "owner": "musicindex ADR 0164",
+      "source": "docs/tasks/explicit-task-005.md",
+      "group": "artists",
+      "artist_newest": false,
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts"}],
+          "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [{"kind": "publisher", "key": "l", "name": "Label", "sort_name": "label", "feed_guid": "l", "explicit": false, "agreed_roles": ["label"], "two_way_link_count": 1}],
+            "pagination": {"has_more": true, "cursor": "two"},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&cursor=two"}],
+          "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": true, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {
+            "data": [{"kind": "publisher", "key": "l", "name": "Label", "sort_name": "label", "feed_guid": "l", "explicit": false, "agreed_roles": ["label"], "two_way_link_count": 1},
+                     {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true, "agreed_roles": ["artist"], "two_way_link_count": 1}],
+            "pagination": {"has_more": true, "cursor": "three"},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&cursor=three"}],
+          "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": true, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {
+            "data": [{"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true, "agreed_roles": ["artist"], "two_way_link_count": 1}],
+            "pagination": {"has_more": true, "cursor": "four"},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "idle", "has_more": true, "can_load_more": true, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
+        }
+      ]
     }
   ]
 }

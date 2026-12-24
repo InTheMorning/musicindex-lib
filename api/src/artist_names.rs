@@ -5,7 +5,8 @@
 //! [`ArtistNamesList::hosts`] gives the host values after `host:` (musicindex
 //! ADR 0112 R-QUERY-19 and R-QUERY-20).
 //!
-//! The panel reads one page. The list filters names with [`sort_key`] and keeps
+//! The panel reads the next page if it hides all rows on a page.
+//! The list filters names with [`sort_key`] and keeps
 //! the first eight different IDs in the sequence of the node. It sends the
 //! prefix of a name or a title through [`order_key`]. Each time is in milliseconds on the app clock.
 //!
@@ -140,6 +141,7 @@ struct ArtistNamesQueryState {
     prefix: String,
     page: PagedRequest,
     rows: Vec<ArtistNameListRow>,
+    has_unknown_flag: bool,
     ids: HashSet<String>,
 }
 impl ArtistNamesQueryState {
@@ -153,6 +155,7 @@ impl ArtistNamesQueryState {
             prefix,
             page: PagedRequest::new(!filter.blocks()),
             rows: Vec::new(),
+            has_unknown_flag: false,
             ids: HashSet::new(),
         }
     }
@@ -178,10 +181,14 @@ impl ArtistNamesQueryState {
     ) {
         let page = &mut self.page;
         // Each row comes with the key that must start with the prefix.
-        let rows: Option<Vec<(String, ArtistNameListRow)>> = match self.source {
+        let rows = match self.source {
             NameSource::Artists => requests
                 .response::<ArtistNamesPage>(page, response, ListFailure::Unavailable, effects)
-                .map(|rows| rows.into_iter().map(artist_row).collect()),
+                .map(|mut rows| {
+                    let empty = retain_visible(&mut rows, self.show_explicit, |row| row.explicit);
+                    page.continue_if(empty);
+                    rows.into_iter().map(artist_row).collect::<Vec<_>>()
+                }),
             NameSource::Releases => requests
                 .response::<RecentFeedsPage>(page, response, ListFailure::Unavailable, effects)
                 .map(|mut rows| {
@@ -201,11 +208,12 @@ impl ArtistNamesQueryState {
                 }),
         };
         let prefix = sort_key(&self.prefix);
-        for (key, row) in rows.into_iter().flatten() {
+        for (key, row, explicit) in rows.into_iter().flatten() {
             if self.rows.len() == NAME_ROW_LIMIT {
                 break;
             }
             if key.starts_with(&prefix) && self.ids.insert(row.id.clone()) {
+                self.has_unknown_flag |= explicit.is_none();
                 self.rows.push(row);
             }
         }
@@ -216,7 +224,7 @@ impl ArtistNamesQueryState {
             // flag (musicindex ADR 0164 R-EXPLICIT-1).
             explicit_unknown: matches!(self.source, NameSource::Artists)
                 && !self.show_explicit
-                && !self.rows.is_empty()
+                && self.has_unknown_flag
                 && !self
                     .filter_params
                     .iter()
@@ -228,23 +236,24 @@ impl ArtistNamesQueryState {
     }
 }
 
-fn artist_row(item: ArtistNameRow) -> (String, ArtistNameListRow) {
+fn artist_row(item: ArtistNameRow) -> (String, ArtistNameListRow, Option<bool>) {
     let id = row_id(&item);
     (
         item.sort_name,
         ArtistNameListRow {
-            is_explicit: false,
+            is_explicit: is_explicit(item.explicit, None),
             id,
             name: item.name,
             feed_guid: item.feed_guid,
             image_url: item.image_url,
         },
+        item.explicit,
     )
 }
 
 /// A row with only a text. Two texts with the same sort key are one row, so a
 /// title shows one time (musicindex ADR 0112 R-QUERY-19 item 2).
-fn text_row(name: String, explicit: Option<bool>) -> (String, ArtistNameListRow) {
+fn text_row(name: String, explicit: Option<bool>) -> (String, ArtistNameListRow, Option<bool>) {
     let key = sort_key(&name);
     (
         key.clone(),
@@ -255,6 +264,7 @@ fn text_row(name: String, explicit: Option<bool>) -> (String, ArtistNameListRow)
             feed_guid: None,
             image_url: None,
         },
+        explicit,
     )
 }
 

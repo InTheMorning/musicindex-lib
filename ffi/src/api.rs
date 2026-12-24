@@ -762,6 +762,8 @@ pub struct RecentFeedRow {
 /// The binding form of `musicindex_api::PublisherLink`.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PublisherLink {
+    /// The publisher link has the explicit mark.
+    pub is_explicit: bool,
     /// The GUID of the publisher feed.
     pub feed_guid: String,
     /// The title of the publisher feed, or `None`.
@@ -774,6 +776,7 @@ pub struct PublisherLink {
 impl From<api::PublisherLink> for PublisherLink {
     fn from(value: api::PublisherLink) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             feed_guid: value.feed_guid,
             title: value.title,
             role: value.role,

@@ -1738,6 +1738,128 @@
           }
         }
       ]
+    },
+    {
+      "name": "Artist names use the explicit setting",
+      "owner": "musicindex ADR 0164",
+      "source": "docs/tasks/explicit-task-005.md",
+      "steps": [
+        {
+          "event": {"type": "open", "prefix": "a"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/artist-names?from=a"}],
+          "view": {"rows": [], "state": "loading", "marks": [], "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true}
+            ],
+            "pagination": {"has_more": true, "cursor": "next"},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/artist-names?from=a&cursor=next"}],
+          "view": {"rows": [], "state": "loading", "marks": [], "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true},
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": false},
+              {"kind": "publisher", "key": "c", "name": "Alma", "sort_name": "alma", "feed_guid": "c", "explicit": null},
+              {"kind": "publisher", "key": "d", "name": "Ava", "sort_name": "ava", "feed_guid": "d"}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "publisher:b", "name": "Alba", "feed_guid": "b", "image_url": null},
+              {"id": "publisher:c", "name": "Alma", "feed_guid": "c", "image_url": null},
+              {"id": "publisher:d", "name": "Ava", "feed_guid": "d", "image_url": null}
+            ],
+            "state": "idle", "marks": [false, false, false], "explicit_unknown": true}
+        },
+        {
+          "event": {"type": "filter", "text": "", "show_explicit": true, "capabilities": {}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/artist-names?from=a"}],
+          "view": {"rows": [], "state": "loading", "marks": [], "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "a", "name": "Ada", "sort_name": "ada", "feed_guid": "a", "explicit": true},
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": false},
+              {"kind": "publisher", "key": "c", "name": "Alma", "sort_name": "alma", "feed_guid": "c", "explicit": null},
+              {"kind": "publisher", "key": "d", "name": "Ava", "sort_name": "ava", "feed_guid": "d"}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "publisher:a", "name": "Ada", "feed_guid": "a", "image_url": null},
+              {"id": "publisher:b", "name": "Alba", "feed_guid": "b", "image_url": null},
+              {"id": "publisher:c", "name": "Alma", "feed_guid": "c", "image_url": null},
+              {"id": "publisher:d", "name": "Ava", "feed_guid": "d", "image_url": null}
+            ],
+            "state": "idle", "marks": [true, false, false, false], "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "filter", "text": "", "show_explicit": false, "capabilities": {"list_filters": {"artist-names": {"feed": ["not_explicit"], "publisher": ["not_explicit"]}}}},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/artist-names?from=a&not_explicit=true"}],
+          "view": {"rows": [], "state": "loading", "marks": [], "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": false},
+              {"kind": "publisher", "key": "c", "name": "Alma", "sort_name": "alma", "feed_guid": "c", "explicit": null},
+              {"kind": "publisher", "key": "d", "name": "Ava", "sort_name": "ava", "feed_guid": "d"}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "publisher:b", "name": "Alba", "feed_guid": "b", "image_url": null},
+              {"id": "publisher:c", "name": "Alma", "feed_guid": "c", "image_url": null},
+              {"id": "publisher:d", "name": "Ava", "feed_guid": "d", "image_url": null}
+            ],
+            "state": "idle", "marks": [false, false, false], "explicit_unknown": false}
+        }
+      ]
+    },
+    {
+      "name": "Only visible artist names affect the unknown flag",
+      "owner": "musicindex ADR 0164",
+      "source": "docs/tasks/explicit-task-005.md",
+      "steps": [
+        {
+          "event": {"type": "open", "prefix": "al"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/artist-names?from=al"}],
+          "view": {"rows": [], "state": "loading", "marks": [], "explicit_unknown": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": false},
+              {"kind": "publisher", "key": "b", "name": "Alba", "sort_name": "alba", "feed_guid": "b", "explicit": null},
+              {"kind": "publisher", "key": "d", "name": "Ava", "sort_name": "ava", "feed_guid": "d"}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "publisher:b", "name": "Alba", "feed_guid": "b", "image_url": null}
+            ],
+            "state": "idle", "marks": [false], "explicit_unknown": false}
+        }
+      ]
     }
   ]
 }

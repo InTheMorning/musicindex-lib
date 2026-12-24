@@ -288,8 +288,14 @@ func nodeView(_ value: NodeOptions, _ base: String) -> Object {
     ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest,
      "recent_tracks": value.recentTracks, "host_list": value.hostList, "browse_agreed_role_other_than": value.browseAgreedRoleOtherThan]
 }
+func listCaseFilter(_ value: Object) -> ListFilter? {
+    guard let saved = value["text"] as? String else { return nil }
+    let fields = filterFields(value["capabilities"] as! Object)
+    return ListFilter(showExplicit: flag(value, "show_explicit"), text: saved, fields: fields)
+}
 func recentEvent(_ value: Object) -> RecentFeedsEvent {
     switch text(value, "type") {
+    case "filter": return .filter(filter: listCaseFilter(value))
     case "open":
         let query = value["query"] as! Object
         return .open(query: RecentFeedsQuery(artistKey: query["artist_key"] as? String,
@@ -308,6 +314,7 @@ func recentEvent(_ value: Object) -> RecentFeedsEvent {
 }
 func namesEvent(_ value: Object) -> ArtistNamesEvent {
     switch text(value, "type") {
+    case "filter": return .filter(filter: listCaseFilter(value))
     case "open": return .open(prefix: text(value, "prefix"))
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
@@ -322,12 +329,9 @@ func namesEvent(_ value: Object) -> ArtistNamesEvent {
 let browseSorts: [(String, ArtistBrowseSort)] = [("a_to_z", .aToZ), ("newest", .newest)]
 func browseEvent(_ value: Object) -> ArtistBrowseEvent {
     checkKeys(value, ["type", "text", "capabilities", "sort", "letter", "request", "status",
-                      "retry_after", "body", "body_text", "now_ms"])
+                      "retry_after", "body", "body_text", "now_ms", "show_explicit"])
     switch text(value, "type") {
-    case "filter":
-        guard let saved = value["text"] as? String else { return .filter(filter: nil) }
-        let options = nodeOptions(status: 200, body: try! JSONSerialization.data(withJSONObject: value["capabilities"]!))
-        return .filter(filter: ListFilter(showExplicit: flag(value, "show_explicit"), text: saved, fields: options.filterFields))
+    case "filter": return .filter(filter: listCaseFilter(value))
     case "open": return .open
     case "sort": return .sort(sort: browseSorts.first { $0.0 == text(value, "sort") }!.1)
     case "jump": return .jump(letter: text(value, "letter"))
@@ -407,7 +411,7 @@ func recentView(_ view: RecentFeedsView) -> Object {
 func link(_ link: PublisherLink?) -> Any {
     guard let link else { return null }
     return ["feed_guid": link.feedGuid, "title": nullable(link.title), "role": nullable(link.role),
-            "role_agreement": nullable(link.roleAgreement)] as Object
+            "role_agreement": nullable(link.roleAgreement), "is_explicit": link.isExplicit] as Object
 }
 func namesView(_ view: ArtistNamesView) -> Object {
     ["rows": view.rows.map { row in [
@@ -457,7 +461,8 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
         }
         for (index, step) in (c["steps"] as! [Object]).enumerated() {
             let event = step["event"] as! Object
-            let actual: Object
+            var actual: Object
+            let expectedView = step["view"] as? Object
             let effects: [Object]
             if path.contains("feed-page") {
                 effects = feed.update(event: feedEvent(event)).map(effect)
@@ -473,19 +478,28 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             } else if path.contains("artist-browse") {
                 checkKeys(step, ["event", "effects", "view", "needs"])
                 effects = browse.update(event: browseEvent(event)).map(effect)
-                actual = browseView(browse.view(language: "en"))
+                let view = browse.view(language: "en")
+                actual = browseView(view)
+                if expectedView?["explicit_unknown"] != nil { actual["explicit_unknown"] = view.explicitUnknown }
+                if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
             } else if path.contains("recent-tracks") {
                 effects = tracks.update(event: tracksEvent(event)).map(effect)
                 actual = tracksView(tracks.view(language: "en"))
             } else if path.contains("recent-feeds") {
                 effects = recent.update(event: recentEvent(event)).map(effect)
-                actual = recentView(recent.view(language: "en"))
+                let view = recent.view(language: "en")
+                actual = recentView(view)
+                if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
+                if expectedView?["explicit_unknown"] != nil { actual["explicit_unknown"] = view.explicitUnknown }
             } else if path.contains("live-tab") {
                 effects = live.update(event: liveEvent(event)).map(effect)
                 actual = liveView(live.view(language: "en"))
             } else {
                 effects = names.update(event: namesEvent(event)).map(effect)
-                actual = namesView(names.view(language: "en"))
+                let view = names.view(language: "en")
+                actual = namesView(view)
+                if expectedView?["explicit_unknown"] != nil { actual["explicit_unknown"] = view.explicitUnknown }
+                if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
             }
             precondition(equal(effects, step["effects"]!), "\(path) \(text(c, "name")) step \(index): effects \(effects)")
             if let expected = step["expect"] as? Object { checkSubset(actual, expected) } else {

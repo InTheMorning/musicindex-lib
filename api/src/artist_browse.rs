@@ -422,42 +422,31 @@ impl OpenBrowse {
         effects: &mut Vec<ListEffect>,
     ) {
         let by_name = self.route == ListRoute::FeedsByName;
-        let show_explicit = self.show_explicit;
         let Some(page) = self.page(side) else {
             return;
         };
         let items: Option<Vec<_>> = if by_name {
             requests
                 .response::<RecentFeedsPage>(page, response, ListFailure::Unavailable, effects)
-                .map(|mut feeds| {
-                    retain_visible(&mut feeds, show_explicit, |feed| Some(feed.explicit));
-                    feeds
-                        .into_iter()
-                        .map(|feed| {
-                            let explicit = Some(feed.explicit);
-                            (publisher_name_row(feed), explicit)
-                        })
-                        .collect()
-                })
+                .map(|feeds| feeds.into_iter().map(publisher_name_row).collect())
         } else {
-            requests
-                .response::<ArtistNamesPage>(page, response, ListFailure::Unavailable, effects)
-                .map(|rows| rows.into_iter().map(|row| (row, None)).collect())
+            requests.response::<ArtistNamesPage>(page, response, ListFailure::Unavailable, effects)
         };
-        let Some(items) = items else {
+        let Some(mut items) = items else {
             return;
         };
         let empty_by_name_page = by_name && items.is_empty();
         let known = self.ids.len();
+        items.retain(|item| self.ids.insert(row_id(item)));
+        // An empty page can give the cursor of the next page. A page with no new
+        // ID stops the automatic read, so count the IDs before the hide rule.
+        let progress = self.ids.len() > known || empty_by_name_page;
+        retain_visible(&mut items, self.show_explicit, |row| row.explicit);
         let mut rows: Vec<_> = items
             .into_iter()
-            .filter(|(item, _)| self.ids.insert(row_id(item)))
-            .filter_map(|(item, explicit)| BrowseRow::new(item, explicit, self.sort, self.group))
+            .filter_map(|item| BrowseRow::new(item, self.sort, self.group))
             .collect();
         let visible = !rows.is_empty();
-        // An empty page can give the cursor of the next page.
-        // Stop at a cursor the list read before.
-        let progress = self.ids.len() > known || empty_by_name_page;
         for row in &rows {
             self.add_group_row(row, side);
         }
@@ -530,6 +519,7 @@ fn browse_medium(route: ListRoute) -> Option<&'static str> {
 /// Maps a publisher feed to the fields of a publisher name row.
 fn publisher_name_row(feed: FeedResponse) -> ArtistNameRow {
     ArtistNameRow {
+        explicit: Some(feed.explicit),
         kind: "publisher".to_owned(),
         key: feed.feed_guid.clone(),
         feed_guid: Some(feed.feed_guid),
@@ -556,7 +546,6 @@ fn publisher_name_row(feed: FeedResponse) -> ArtistNameRow {
 #[derive(Debug)]
 struct BrowseRow {
     item: ArtistNameRow,
-    explicit: Option<bool>,
     id: String,
     heading: Option<String>,
     group: BrowseRowGroup,
@@ -571,7 +560,6 @@ enum BrowseRowGroup {
 impl BrowseRow {
     fn new(
         item: ArtistNameRow,
-        explicit: Option<bool>,
         sort: ArtistBrowseSort,
         group: PublisherBrowseGroup,
     ) -> Option<Self> {
@@ -607,7 +595,6 @@ impl BrowseRow {
             (sort == ArtistBrowseSort::AToZ).then(|| heading_letter(&item.sort_name).to_string());
         Some(Self {
             item,
-            explicit,
             id,
             heading,
             group,
@@ -650,7 +637,7 @@ impl BrowseRow {
             )
         };
         ArtistBrowseRow {
-            is_explicit: is_explicit(self.explicit, None),
+            is_explicit: is_explicit(item.explicit, None),
             id: self.id.clone(),
             name: item.name.clone(),
             image_url: item.image_url.clone(),
@@ -919,7 +906,7 @@ impl ArtistBrowseList {
                 .filter_params
                 .iter()
                 .any(|(key, _)| *key == NOT_EXPLICIT)
-            && open.rows.iter().any(|row| row.explicit.is_none());
+            && open.rows.iter().any(|row| row.item.explicit.is_none());
         view.rows = open.rows.iter().map(|row| row.view(language)).collect();
         view.state = self.requests.state(&open.later).view(language);
         view.has_more = open.later.has_more;
