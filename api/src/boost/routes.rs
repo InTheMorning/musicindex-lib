@@ -1,12 +1,8 @@
 //! Boost route rows and segments (Rainbrook ADR 0048 and musicindex ADR 0082).
 //!
 //! Groups keep zero payments. Segments use positive percentages and put fees after recipients.
-//! Number texts use the `en_US` form.
 use super::{plan::BoostShare, record::nonblank, sheet::sats_number};
-use musicindex_language::{
-    Language,
-    number::{Rounding, decimal},
-};
+use musicindex_language::{Language, Message, Rounding, Value, number::percent};
 use musicindex_relay_client::live_value::DestinationKind;
 use std::cmp::Ordering;
 
@@ -25,23 +21,17 @@ pub struct RouteRow {
     pub sats_text: String,
     pub fee_text: Option<String>,
 }
-fn percentage(value: f64) -> String {
-    format!(
-        "{}\u{a0}%",
-        decimal(value, 1, 1, Rounding::HalfUp, Language::En)
-    )
-}
 impl RouteRow {
-    fn new(share: &BoostShare, total: f64) -> Self {
+    fn new(share: &BoostShare, total: f64, language: Language) -> Self {
         let (full_address, short_address, type_text) = match &share.destination.kind {
             DestinationKind::Node { pubkey } => (
                 pubkey.clone(),
                 musicindex_value::short_address(pubkey),
-                "Lightning node",
+                Message::BoostRouteNode,
             ),
             DestinationKind::LightningAddress { name, host } => {
                 let address = format!("{name}@{host}");
-                (address.clone(), address, "Lightning address")
+                (address.clone(), address, Message::BoostRouteAddress)
             }
         };
         let name = share
@@ -51,32 +41,36 @@ impl RouteRow {
             .and_then(nonblank)
             .unwrap_or(&full_address)
             .into();
-        let percentage_text = percentage(share.percent);
+        let percentage_text = percent(share.percent, language);
+        let share_count = |value| Value::Decimal {
+            value,
+            minimum: 0,
+            maximum: 2,
+            rounding: Rounding::HalfEven,
+        };
         Self {
             share: share.clone(),
             name,
             full_address,
             short_address,
-            type_text: type_text.into(),
-            shares_text: format!(
-                "Shares: {} of {}",
-                decimal(
-                    share.destination.split,
-                    0,
-                    2,
-                    Rounding::HalfEven,
-                    Language::En
-                ),
-                decimal(total, 0, 2, Rounding::HalfEven, Language::En)
+            type_text: language.text(type_text, &[]),
+            shares_text: language.text(
+                Message::BoostRouteShares,
+                &[
+                    ("shares", share_count(share.destination.split)),
+                    ("total", share_count(total)),
+                ],
             ),
             fee: share.destination.fee,
             fraction: share.percent / 100.0,
-            fee_text: share
-                .destination
-                .fee
-                .then(|| format!("{percentage_text} of the total")),
+            fee_text: share.destination.fee.then(|| {
+                language.text(
+                    Message::BoostRouteFeeText,
+                    &[("percent", Value::Text(&percentage_text))],
+                )
+            }),
             percentage_text,
-            sats_text: sats_number(share.msat),
+            sats_text: sats_number(share.msat, language),
         }
     }
 }
@@ -121,29 +115,37 @@ impl BoostRoutes {
     /// # Examples
     /// ```
     /// use musicindex_api::boost::BoostRoutes;
-    /// let routes = BoostRoutes::new(&[]);
+    /// use musicindex_language::Language;
+    /// let routes = BoostRoutes::new(&[], Language::En);
     /// assert!(routes.segments.is_empty());
     /// assert_eq!(routes.groups[0].empty_text, "No recipients.");
     /// ```
     #[must_use]
-    pub fn new(shares: &[BoostShare]) -> Self {
+    pub fn new(shares: &[BoostShare], language: Language) -> Self {
         let total = shares.iter().fold(0.0, |sum, s| sum + s.destination.split);
-        let rows: Vec<_> = shares.iter().map(|s| RouteRow::new(s, total)).collect();
+        let rows: Vec<_> = shares
+            .iter()
+            .map(|s| RouteRow::new(s, total, language))
+            .collect();
         let mut by_share: Vec<_> = rows.iter().collect();
         by_share.sort_by(|a, b| larger_first(a.share.destination.split, b.share.destination.split));
         let groups = [
-            ("Recipients", false, "No recipients."),
-            ("Fees", true, "No fees."),
+            (
+                Message::BoostRouteRecipients,
+                false,
+                Message::BoostRouteNoRecipients,
+            ),
+            (Message::BoostRouteFees, true, Message::BoostRouteNoFees),
         ]
         .into_iter()
         .map(|(title, fee, empty)| RouteGroup {
-            title: title.into(),
+            title: language.text(title, &[]),
             rows: by_share
                 .iter()
                 .filter(|r| r.fee == fee)
                 .map(|r| (*r).clone())
                 .collect(),
-            empty_text: empty.into(),
+            empty_text: language.text(empty, &[]),
         })
         .collect();
         let positive: Vec<_> = rows
@@ -185,22 +187,32 @@ impl BoostRoutes {
             .map(|i| rows[*i].clone())
             .collect();
         if !other.is_empty() {
-            segments.push(RouteSegment::new("Other".into(), other, true));
+            segments.push(RouteSegment::new(
+                language.text(Message::BoostRouteOther, &[]),
+                other,
+                true,
+            ));
         }
         let accessibility_name = ordered
             .iter()
             .map(|i| {
                 let row = &rows[*i];
-                format!(
-                    "{} {}{}",
-                    row.name,
-                    row.percentage_text,
-                    if row.fee { " fee" } else { "" }
+                let message = if row.fee {
+                    Message::BoostRouteFeeName
+                } else {
+                    Message::BoostRouteName
+                };
+                language.text(
+                    message,
+                    &[
+                        ("name", Value::Text(&row.name)),
+                        ("percent", Value::Text(&row.percentage_text)),
+                    ],
                 )
             })
             .collect::<Vec<_>>()
             .join(" · ");
-        let names_line = names_line(&rows, &largest, &named, &ordered);
+        let names_line = names_line(&rows, &largest, &named, &ordered, language);
         Self {
             segments,
             accessibility_name,
@@ -222,7 +234,13 @@ fn larger_first(left: f64, right: f64) -> Ordering {
     }
 }
 
-fn names_line(rows: &[RouteRow], largest: &[usize], named: &[usize], ordered: &[usize]) -> String {
+fn names_line(
+    rows: &[RouteRow],
+    largest: &[usize],
+    named: &[usize],
+    ordered: &[usize],
+    language: Language,
+) -> String {
     let line_indices: Vec<_> = largest
         .iter()
         .filter(|i| named.contains(i))
@@ -234,10 +252,15 @@ fn names_line(rows: &[RouteRow], largest: &[usize], named: &[usize], ordered: &[
         .filter(|i| line_indices.contains(i))
         .map(|i| {
             let row = &rows[*i];
-            format!(
-                "{} {}",
-                row.name.split('@').next().unwrap_or(&row.name),
-                row.percentage_text
+            language.text(
+                Message::BoostRouteName,
+                &[
+                    (
+                        "name",
+                        Value::Text(row.name.split('@').next().unwrap_or(&row.name)),
+                    ),
+                    ("percent", Value::Text(&row.percentage_text)),
+                ],
             )
         })
         .collect();
@@ -246,10 +269,19 @@ fn names_line(rows: &[RouteRow], largest: &[usize], named: &[usize], ordered: &[
         .filter(|i| !line_indices.contains(i))
         .collect();
     if !remaining.is_empty() {
-        let percent = remaining
+        let total_percent = remaining
             .iter()
             .fold(0.0, |sum, i| sum + rows[**i].share.percent);
-        line.push(format!("{} more {}", remaining.len(), percentage(percent)));
+        line.push(language.text(
+            Message::BoostRouteMore,
+            &[
+                (
+                    "count",
+                    Value::Count(i64::try_from(remaining.len()).unwrap_or(i64::MAX)),
+                ),
+                ("percent", Value::Text(&percent(total_percent, language))),
+            ],
+        ));
     }
     line.join(" · ")
 }
@@ -259,12 +291,11 @@ mod tests {
     use super::*;
     use serde_json::Value;
 
-    #[test]
-    fn percent_text_cases() {
+    fn check_percent_text_cases(key: &str, language: impl Fn(&Value) -> Language) {
         let file: Value =
             serde_json::from_str(include_str!("../../../value/cases/percentages-cases.json"))
                 .expect("the percentage cases file is JSON");
-        let cases = file["percent_text_cases"]
+        let cases = file[key]
             .as_array()
             .expect("the percent text cases are an array");
         assert!(
@@ -274,13 +305,31 @@ mod tests {
 
         for case in cases {
             let expected = case["text"].as_str().expect("each case has text");
-            let actual = percentage(case["percent"].as_f64().expect("each case has a percent"));
+            let actual = percent(
+                case["percent"].as_f64().expect("each case has a percent"),
+                language(case),
+            );
             assert_eq!(
                 actual, expected,
-                "musicindex ADR 0082 R-ROUTES-4 item 4: percent {}",
-                case["percent"]
+                "musicindex ADR 0082 R-ROUTES-4 item 4: {key} {case}"
             );
         }
+    }
+
+    #[test]
+    fn percent_text_cases() {
+        check_percent_text_cases("percent_text_cases", |_| Language::En);
+    }
+
+    #[test]
+    fn percent_text_language_cases() {
+        check_percent_text_cases("percent_text_language_cases", |case| match case["language"]
+            .as_str()
+        {
+            Some("en") => Language::En,
+            Some("fr") => Language::Fr,
+            tag => panic!("Unexpected language tag: {tag:?}"),
+        });
     }
 
     #[test]

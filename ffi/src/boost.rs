@@ -888,6 +888,10 @@ pub fn boost_running_played_seconds(running: BoostRunning, time: f64) -> f64 {
 /// Calls the crate rule `auto_boost_heart`
 #[uniffi::export]
 #[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
 pub fn auto_boost_heart(
     enabled: bool,
     amount: AutoBoostAmount,
@@ -895,6 +899,7 @@ pub fn auto_boost_heart(
     played_seconds: f64,
     threshold_seconds: f64,
     reduce_motion: bool,
+    language: String,
 ) -> AutoBoostHeart {
     heart::auto_boost_heart(
         enabled,
@@ -903,6 +908,7 @@ pub fn auto_boost_heart(
         played_seconds,
         threshold_seconds,
         reduce_motion,
+        Language::from_tag(&language),
     )
     .into()
 }
@@ -910,12 +916,17 @@ pub fn auto_boost_heart(
 /// Calls the crate rule `auto_boost_line_before`
 #[uniffi::export]
 #[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
 pub fn auto_boost_line_before(
     enabled: bool,
     amount: AutoBoostAmount,
     has_value: Option<bool>,
     played_seconds: f64,
     threshold_seconds: f64,
+    language: String,
 ) -> Option<String> {
     heart::auto_boost_line_before(
         enabled,
@@ -923,6 +934,7 @@ pub fn auto_boost_line_before(
         has_value,
         played_seconds,
         threshold_seconds,
+        Language::from_tag(&language),
     )
 }
 
@@ -938,8 +950,15 @@ pub fn auto_boost_line_after(
     amount_sats: i64,
     recipients: Vec<String>,
     result: BoostResult,
+    language: String,
 ) -> String {
-    heart::auto_boost_line_after(&title, amount_sats, &recipients, &result.into())
+    heart::auto_boost_line_after(
+        &title,
+        amount_sats,
+        &recipients,
+        &result.into(),
+        Language::from_tag(&language),
+    )
 }
 
 /// Calls the crate rule `boost_result_failed`
@@ -1777,8 +1796,8 @@ pub fn boost_parse_minimum_play_seconds(text: String) -> Option<i64> {
     clippy::needless_pass_by_value,
     reason = "UniFFI takes owned input values"
 )]
-pub fn boost_edit_amount(text: String, stored: i64) -> BoostNumberEdit {
-    settings::edit_amount(&text, stored).into()
+pub fn boost_edit_amount(text: String, stored: i64, language: String) -> BoostNumberEdit {
+    settings::edit_amount(&text, stored, Language::from_tag(&language)).into()
 }
 
 /// Calls the crate rule `edit_minimum_play_seconds`.
@@ -1788,8 +1807,12 @@ pub fn boost_edit_amount(text: String, stored: i64) -> BoostNumberEdit {
     clippy::needless_pass_by_value,
     reason = "UniFFI takes owned input values"
 )]
-pub fn boost_edit_minimum_play_seconds(text: String, stored: i64) -> BoostNumberEdit {
-    settings::edit_minimum_play_seconds(&text, stored).into()
+pub fn boost_edit_minimum_play_seconds(
+    text: String,
+    stored: i64,
+    language: String,
+) -> BoostNumberEdit {
+    settings::edit_minimum_play_seconds(&text, stored, Language::from_tag(&language)).into()
 }
 
 /// Calls the crate rule `edit_daily_limit`.
@@ -1799,8 +1822,8 @@ pub fn boost_edit_minimum_play_seconds(text: String, stored: i64) -> BoostNumber
     clippy::needless_pass_by_value,
     reason = "UniFFI takes owned input values"
 )]
-pub fn boost_edit_daily_limit(text: String, stored: i64) -> BoostNumberEdit {
-    settings::edit_daily_limit(&text, stored).into()
+pub fn boost_edit_daily_limit(text: String, stored: i64, language: String) -> BoostNumberEdit {
+    settings::edit_daily_limit(&text, stored, Language::from_tag(&language)).into()
 }
 
 /// Calls the crate rule `edit_message`.
@@ -1810,8 +1833,8 @@ pub fn boost_edit_daily_limit(text: String, stored: i64) -> BoostNumberEdit {
     clippy::needless_pass_by_value,
     reason = "UniFFI takes owned input values"
 )]
-pub fn boost_edit_message(text: String) -> BoostTextEdit {
-    settings::edit_message(&text).into()
+pub fn boost_edit_message(text: String, language: String) -> BoostTextEdit {
+    settings::edit_message(&text, Language::from_tag(&language)).into()
 }
 
 /// Calls the crate rule `edit_sender_name`.
@@ -1821,8 +1844,8 @@ pub fn boost_edit_message(text: String) -> BoostTextEdit {
     clippy::needless_pass_by_value,
     reason = "UniFFI takes owned input values"
 )]
-pub fn boost_edit_sender_name(text: String) -> BoostTextEdit {
-    settings::edit_sender_name(&text).into()
+pub fn boost_edit_sender_name(text: String, language: String) -> BoostTextEdit {
+    settings::edit_sender_name(&text, Language::from_tag(&language)).into()
 }
 
 /// Calls the crate rule `stored_amount_sats`.
@@ -2455,16 +2478,24 @@ pub fn boost_entry_retryable_sats(entry: BoostHistoryEntry) -> i64 {
 /// Gives the entry value through the crate.
 #[uniffi::export]
 #[must_use]
-pub fn boost_history_result_words(entry: BoostHistoryEntry) -> String {
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_history_result_words(entry: BoostHistoryEntry, language: String) -> String {
     let e: history::BoostHistoryEntry = entry.into();
-    history::result_words(&e)
+    history::result_words(&e, Language::from_tag(&language))
 }
 /// Gives the entry value through the crate.
 #[uniffi::export]
 #[must_use]
-pub fn boost_history_result_line(entry: BoostHistoryEntry) -> String {
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_history_result_line(entry: BoostHistoryEntry, language: String) -> String {
     let e: history::BoostHistoryEntry = entry.into();
-    history::result_line(&e)
+    history::result_line(&e, Language::from_tag(&language))
 }
 /// Gives the result text through the crate.
 #[uniffi::export]
@@ -2481,20 +2512,32 @@ pub fn boost_history_part_mark(result: BoostPaymentResult) -> String {
 /// Gives the result text through the crate.
 #[uniffi::export]
 #[must_use]
-pub fn boost_history_part_label(result: BoostPaymentResult) -> String {
-    history::part_label(result.into()).into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_history_part_label(result: BoostPaymentResult, language: String) -> String {
+    history::part_label(result.into(), Language::from_tag(&language))
 }
 /// Gives the part text through the crate.
 #[uniffi::export]
 #[must_use]
-pub fn boost_history_path_text(part: BoostPartResult) -> Option<String> {
-    history::path_text(&part.into()).map(Into::into)
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_history_path_text(part: BoostPartResult, language: String) -> String {
+    history::path_text(&part.into(), Language::from_tag(&language))
 }
 /// Gives the part text through the crate.
 #[uniffi::export]
 #[must_use]
-pub fn boost_history_reason_text(part: BoostPartResult) -> Option<String> {
-    history::reason_text(&part.into())
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_history_reason_text(part: BoostPartResult, language: String) -> Option<String> {
+    history::reason_text(&part.into(), Language::from_tag(&language))
 }
 
 /// The binding value for `BoostRouteRow`
@@ -2613,8 +2656,16 @@ impl From<ManualBoostPreview> for sheet::ManualBoostPreview {
 /// Calls the crate rule `boost_routes`
 #[uniffi::export]
 #[must_use]
-pub fn boost_routes(shares: Vec<BoostShare>) -> BoostRoutes {
-    routes::BoostRoutes::new(&shares.into_iter().map(Into::into).collect::<Vec<_>>()).into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_routes(shares: Vec<BoostShare>, language: String) -> BoostRoutes {
+    routes::BoostRoutes::new(
+        &shares.into_iter().map(Into::into).collect::<Vec<_>>(),
+        Language::from_tag(&language),
+    )
+    .into()
 }
 
 /// Calls the crate rule `boost_routing_fee_sats`
@@ -2641,71 +2692,122 @@ pub fn boost_manual_preview(
 /// Calls the crate rule `boost_send_button`
 #[uniffi::export]
 #[must_use]
-pub fn boost_send_button(amount_sats: i64) -> String {
-    sheet::send_button(amount_sats)
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_send_button(amount_sats: i64, language: String) -> String {
+    sheet::send_button(amount_sats, Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_routing_fee_estimate`
 #[uniffi::export]
 #[must_use]
-pub fn boost_routing_fee_estimate(preview: ManualBoostPreview) -> String {
-    sheet::routing_fee_estimate(&preview.into())
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_routing_fee_estimate(preview: ManualBoostPreview, language: String) -> String {
+    sheet::routing_fee_estimate(&preview.into(), Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_payments_footer`
 #[uniffi::export]
 #[must_use]
-pub fn boost_payments_footer(target: ManualBoostTarget, amount_sats: i64) -> String {
-    sheet::payments_footer(&target.into(), amount_sats)
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_payments_footer(
+    target: ManualBoostTarget,
+    amount_sats: i64,
+    language: String,
+) -> String {
+    sheet::payments_footer(&target.into(), amount_sats, Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_auto_boost_settings_value`
 #[uniffi::export]
 #[must_use]
-pub fn boost_auto_boost_settings_value(enabled: bool, amount_sats: i64) -> String {
-    sheet::auto_boost_settings_value(enabled, amount_sats)
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_auto_boost_settings_value(
+    enabled: bool,
+    amount_sats: i64,
+    language: String,
+) -> String {
+    sheet::auto_boost_settings_value(enabled, amount_sats, Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_override_title`
 #[uniffi::export]
 #[must_use]
-pub fn boost_override_title(target: BoostOverrideTarget) -> String {
-    sheet::override_title(&target.into()).into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_override_title(target: BoostOverrideTarget, language: String) -> String {
+    sheet::override_title(&target.into(), Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_override_value`
 #[uniffi::export]
 #[must_use]
-pub fn boost_override_value(choice: Option<BoostOverrideChoice>) -> String {
-    sheet::override_value(choice.map(Into::into).as_ref())
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_override_value(choice: Option<BoostOverrideChoice>, language: String) -> String {
+    sheet::override_value(
+        choice.map(Into::into).as_ref(),
+        Language::from_tag(&language),
+    )
 }
 
 /// Calls the crate rule `boost_auto_boost_footer`
 #[uniffi::export]
 #[must_use]
-pub fn boost_auto_boost_footer() -> String {
-    sheet::AUTO_BOOST_FOOTER.into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_auto_boost_footer(language: String) -> String {
+    sheet::auto_boost_footer(Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_history_footer`
 #[uniffi::export]
 #[must_use]
-pub fn boost_history_footer() -> String {
-    sheet::HISTORY_FOOTER.into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_history_footer(language: String) -> String {
+    sheet::history_footer(Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_amount_range_text`
 #[uniffi::export]
 #[must_use]
-pub fn boost_amount_range_text() -> String {
-    sheet::amount_range_text()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_amount_range_text(language: String) -> String {
+    sheet::amount_range_text(Language::from_tag(&language))
 }
 
 /// Calls the crate rule `sats_label`: "1 sat", "42.75 sats" or "5,000 sats"
 #[uniffi::export]
 #[must_use]
-pub fn boost_sats_label(msat: i64) -> String {
-    sheet::sats_label(msat)
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_sats_label(msat: i64, language: String) -> String {
+    sheet::sats_label(msat, Language::from_tag(&language))
 }
 
 /// The binding value for `CountUnit`

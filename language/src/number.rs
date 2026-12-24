@@ -36,6 +36,24 @@ pub fn decimal(
         .map_or_else(|| special(value).into(), |value| format(&value, language))
 }
 
+/// Formats a percentage with one digit after the decimal sign
+///
+/// A nonbreaking space comes before the percent sign.
+///
+/// # Examples
+/// ```
+/// use musicindex_language::{Language, number::percent};
+/// assert_eq!(percent(1.15, Language::En), "1.2\u{a0}%");
+/// assert_eq!(percent(1.15, Language::Fr), "1,2\u{a0}%");
+/// ```
+#[must_use]
+pub fn percent(value: f64, language: Language) -> String {
+    format!(
+        "{}\u{a0}%",
+        decimal(value, 1, 1, Rounding::HalfUp, language)
+    )
+}
+
 pub(crate) fn rounded(
     value: f64,
     minimum: usize,

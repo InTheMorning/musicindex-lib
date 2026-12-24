@@ -7,11 +7,12 @@
 //! # Examples
 //! ```
 //! use musicindex_api::boost::settings::{FieldEdit, cut_name, edit_amount};
-//! assert_eq!(edit_amount(" 250 ", 100), FieldEdit::Valid(250));
+//! use musicindex_language::Language;
+//! assert_eq!(edit_amount(" 250 ", 100, Language::En), FieldEdit::Valid(250));
 //! assert_eq!(cut_name("My app"), "My app");
 //! ```
-use super::{limit, noun, overrides::AMOUNT_RANGE, record::is_space};
-use musicindex_language::{Language, number::grouped};
+use super::{limit, overrides::AMOUNT_RANGE, record::is_space};
+use musicindex_language::{Language, Message, Value};
 use std::ops::RangeInclusive;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -64,18 +65,18 @@ fn edit_number(
     text: &str,
     stored: i64,
     range: &RangeInclusive<i64>,
-    unit: (&str, &str),
-    subject: &str,
+    message: Message,
+    language: Language,
 ) -> FieldEdit<i64> {
     parse_number(text, range).map_or_else(
         || {
-            FieldEdit::Invalid(format!(
-                "Enter {} to {} {}. The {subject} stays {} {}.",
-                grouped(*range.start(), Language::En),
-                grouped(*range.end(), Language::En),
-                unit.1,
-                grouped(stored, Language::En),
-                noun(stored, unit.0, unit.1)
+            FieldEdit::Invalid(language.text(
+                message,
+                &[
+                    ("minimum", Value::Count(*range.start())),
+                    ("maximum", Value::Count(*range.end())),
+                    ("stored", Value::Count(stored)),
+                ],
             ))
         },
         FieldEdit::Valid,
@@ -84,41 +85,59 @@ fn edit_number(
 
 /// Gives the amount edit result.
 #[must_use]
-pub fn edit_amount(text: &str, stored: i64) -> FieldEdit<i64> {
-    edit_number(text, stored, &AMOUNT_RANGE, ("sat", "sats"), "amount")
+pub fn edit_amount(text: &str, stored: i64, language: Language) -> FieldEdit<i64> {
+    edit_number(
+        text,
+        stored,
+        &AMOUNT_RANGE,
+        Message::BoostEditAmount,
+        language,
+    )
 }
 /// Gives the minimum play time edit result.
 #[must_use]
-pub fn edit_minimum_play_seconds(text: &str, stored: i64) -> FieldEdit<i64> {
+pub fn edit_minimum_play_seconds(text: &str, stored: i64, language: Language) -> FieldEdit<i64> {
     edit_number(
         text,
         stored,
         &MINIMUM_PLAY_SECONDS_RANGE,
-        ("second", "seconds"),
-        "time",
+        Message::BoostEditTime,
+        language,
     )
 }
 /// Gives the daily limit edit result (Rainbrook ADR 0039).
 #[must_use]
-pub fn edit_daily_limit(text: &str, stored: i64) -> FieldEdit<i64> {
-    edit_number(text, stored, &limit::CUSTOM_RANGE, ("sat", "sats"), "limit")
+pub fn edit_daily_limit(text: &str, stored: i64, language: Language) -> FieldEdit<i64> {
+    edit_number(
+        text,
+        stored,
+        &limit::CUSTOM_RANGE,
+        Message::BoostEditLimit,
+        language,
+    )
 }
-fn edit_text(text: &str, maximum: usize) -> FieldEdit<String> {
+fn edit_text(text: &str, maximum: usize, language: Language) -> FieldEdit<String> {
     if text.graphemes(true).count() <= maximum {
         FieldEdit::Valid(text.into())
     } else {
-        FieldEdit::Invalid(format!("Use a maximum of {maximum} characters."))
+        FieldEdit::Invalid(language.text(
+            Message::BoostEditLength,
+            &[(
+                "maximum",
+                Value::Count(i64::try_from(maximum).unwrap_or(i64::MAX)),
+            )],
+        ))
     }
 }
 /// Gives the message edit result without a trim or cut.
 #[must_use]
-pub fn edit_message(text: &str) -> FieldEdit<String> {
-    edit_text(text, MAX_MESSAGE_LENGTH)
+pub fn edit_message(text: &str, language: Language) -> FieldEdit<String> {
+    edit_text(text, MAX_MESSAGE_LENGTH, language)
 }
 /// Gives the sender name edit result without a trim or cut.
 #[must_use]
-pub fn edit_sender_name(text: &str) -> FieldEdit<String> {
-    edit_text(text, MAX_NAME_LENGTH)
+pub fn edit_sender_name(text: &str, language: Language) -> FieldEdit<String> {
+    edit_text(text, MAX_NAME_LENGTH, language)
 }
 /// Gives the stored amount or the default for an invalid value.
 #[must_use]

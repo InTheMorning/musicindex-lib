@@ -120,8 +120,8 @@ private class State {
             }
             "heart" -> {
                 val a=amount(e.getJSONObject("amount"));val enabled=e.getBoolean("enabled");val value=e.boolOrNull("has_value");val p=e.getDouble("played");val t=e.getDouble("threshold")
-                val h=autoBoostHeart(enabled,a,value,p,t,e.getBoolean("reduce_motion"))
-                obj("heart" to obj("fill" to h.fill,"amount" to h.amount,"accessibility_value" to h.accessibilityValue),"line" to autoBoostLineBefore(enabled,a,value,p,t))
+                val h=autoBoostHeart(enabled,a,value,p,t,e.getBoolean("reduce_motion"), "en")
+                obj("heart" to obj("fill" to h.fill,"amount" to h.amount,"accessibility_value" to h.accessibilityValue),"line" to autoBoostLineBefore(enabled,a,value,p,t, "en"))
             }
             "heart_none" -> obj("fill" to 0,"amount" to null,"accessibility_value" to null)
             "mark_record" -> { mark.record(e.getBoolean("failed"),e.stringOrNull("boosted"),e.stringOrNull("current"));mark.isShown() }
@@ -144,7 +144,7 @@ private class State {
             "pv_end" -> values.end(e.getString("play"))?.let(::playValueJson) ?: JSONObject.NULL
             "result" -> {
                 val r=result(e.getJSONObject("result"))
-                obj("text" to boostStatusText(r,"en"),"retry" to boostRetryText(r,"en"),"failed" to boostResultFailed(r),"paid_sats" to wholeSats(r.paidMsat.coerceAtLeast(0).toULong()).toLong(),"unknown_sats" to wholeSats(r.unknownMsat.coerceAtLeast(0).toULong()).toLong(),"after" to autoBoostLineAfter(e.getString("title"),e.getLong("amount_sats"),strings(e.getJSONArray("recipients")),r))
+                obj("text" to boostStatusText(r,"en"),"retry" to boostRetryText(r,"en"),"failed" to boostResultFailed(r),"paid_sats" to wholeSats(r.paidMsat.coerceAtLeast(0).toULong()).toLong(),"unknown_sats" to wholeSats(r.unknownMsat.coerceAtLeast(0).toULong()).toLong(),"after" to autoBoostLineAfter(e.getString("title"),e.getLong("amount_sats"),strings(e.getJSONArray("recipients")),r, "en"))
             }
             "spent_sats" -> boostSpentSats(result(e.getJSONObject("result")))
             "skip_text" -> boostSkipText(reason(e.getJSONObject("reason")),"en")
@@ -237,11 +237,11 @@ private fun settingsStep(e:JSONObject):Any? = when(e.getString("op")) {
     }
     "parse_amount" -> boostParseAmount(e.getString("text"))
     "parse_minimum_play_seconds" -> boostParseMinimumPlaySeconds(e.getString("text"))
-    "edit_amount" -> numberEditJson(boostEditAmount(e.getString("text"),e.getLong("stored")))
-    "edit_minimum_play_seconds" -> numberEditJson(boostEditMinimumPlaySeconds(e.getString("text"),e.getLong("stored")))
-    "edit_daily_limit" -> numberEditJson(boostEditDailyLimit(e.getString("text"),e.getLong("stored")))
-    "edit_message" -> textEditJson(boostEditMessage(e.getString("text")))
-    "edit_sender_name" -> textEditJson(boostEditSenderName(e.getString("text")))
+    "edit_amount" -> numberEditJson(boostEditAmount(e.getString("text"),e.getLong("stored"), "en"))
+    "edit_minimum_play_seconds" -> numberEditJson(boostEditMinimumPlaySeconds(e.getString("text"),e.getLong("stored"), "en"))
+    "edit_daily_limit" -> numberEditJson(boostEditDailyLimit(e.getString("text"),e.getLong("stored"), "en"))
+    "edit_message" -> textEditJson(boostEditMessage(e.getString("text"), "en"))
+    "edit_sender_name" -> textEditJson(boostEditSenderName(e.getString("text"), "en"))
     "stored_amount_sats" -> boostStoredAmountSats(e.longOrNull("stored"))
     "stored_minimum_play_seconds" -> boostStoredMinimumPlaySeconds(e.longOrNull("stored"))
     "cut_message" -> boostCutMessage(e.getString("text"))
@@ -318,8 +318,8 @@ private fun historyStep(e:JSONObject):Any? = when(e.getString("op")) {
     "merge" -> boostHistoryMerge(e.getJSONArray("session").objects().map(::historyEntry),e.getJSONArray("loaded").objects().map(::historyEntry)).map { it.id }
     "retry_spent" -> boostRetrySpentSats(e.getJSONArray("old").objects().map(::payerPart),e.getJSONArray("new").objects().map(::payerPart))
     "retryable" -> { val v=historyEntry(e.getJSONObject("entry"));obj("parts" to v.parts.map { boostPartIsRetryable(it) },"count" to boostEntryRetryableCount(v)) }
-    "entry" -> { val v=historyEntry(e.getJSONObject("entry"));val result=when(boostEntryResult(v)) {BoostEntryResult.CONFIRMED -> "confirmed";BoostEntryResult.PARTLY_FAILED -> "partly_failed";BoostEntryResult.FAILED -> "failed";BoostEntryResult.NOT_KNOWN_YET -> "not_known_yet"};obj("result" to result,"confirmed_sats" to boostEntryConfirmedSats(v),"has_retryable_parts" to boostEntryHasRetryableParts(v),"retryable_sats" to boostEntryRetryableSats(v),"result_words" to boostHistoryResultWords(v),"result_line" to boostHistoryResultLine(v)) }
-    "part_texts" -> { val v=payerPart(e.getJSONObject("part"));obj("mark" to boostHistoryPartMark(v.result),"label" to boostHistoryPartLabel(v.result),"path" to boostHistoryPathText(v),"reason" to boostHistoryReasonText(v)) }
+    "entry" -> { val v=historyEntry(e.getJSONObject("entry"));val result=when(boostEntryResult(v)) {BoostEntryResult.CONFIRMED -> "confirmed";BoostEntryResult.PARTLY_FAILED -> "partly_failed";BoostEntryResult.FAILED -> "failed";BoostEntryResult.NOT_KNOWN_YET -> "not_known_yet"};obj("result" to result,"confirmed_sats" to boostEntryConfirmedSats(v),"has_retryable_parts" to boostEntryHasRetryableParts(v),"retryable_sats" to boostEntryRetryableSats(v),"result_words" to boostHistoryResultWords(v, "en"),"result_line" to boostHistoryResultLine(v, "en")) }
+    "part_texts" -> { val v=payerPart(e.getJSONObject("part"));obj("mark" to boostHistoryPartMark(v.result),"label" to boostHistoryPartLabel(v.result, "en"),"path" to boostHistoryPathText(v, "en"),"reason" to boostHistoryReasonText(v, "en")) }
     "marks" -> { check(boostHistoryCapacity()==200u);obj("confirmed" to boostHistoryEntryMark(BoostEntryResult.CONFIRMED),"partly_failed" to boostHistoryEntryMark(BoostEntryResult.PARTLY_FAILED),"failed" to boostHistoryEntryMark(BoostEntryResult.FAILED),"not_known_yet" to boostHistoryEntryMark(BoostEntryResult.NOT_KNOWN_YET)) }
     else -> error("Unknown history operation")
 }
@@ -335,7 +335,7 @@ private fun routeShare(v:JSONObject) = BoostShare(routeDestination(v.getJSONObje
 private fun shareJson(s:BoostShare) = obj("destination" to destinationJson(s.destination),"percent" to floatJson(s.percent),"msat" to s.msat)
 private fun routeRowJson(r:BoostRouteRow) = obj("share" to shareJson(r.share),"name" to r.name,"full_address" to r.fullAddress,"short_address" to r.shortAddress,"type_text" to r.typeText,"shares_text" to r.sharesText,"fee" to r.fee,"fraction" to floatJson(r.fraction),"percentage_text" to r.percentageText,"sats_text" to r.satsText,"fee_text" to r.feeText)
 private fun routesStep(e:JSONObject):Any {
-    val r=boostRoutes(e.getJSONArray("shares").objects().map(::routeShare))
+    val r=boostRoutes(e.getJSONArray("shares").objects().map(::routeShare), "en")
     return obj("groups" to r.groups.map { obj("title" to it.title,"empty_text" to it.emptyText,"rows" to it.rows.map(::routeRowJson)) },"segments" to r.segments.map { obj("name" to it.name,"rows" to it.rows.map(::routeRowJson),"is_other" to it.isOther,"fraction" to floatJson(it.fraction),"fee" to it.fee) },"names_line" to r.namesLine,"accessibility_name" to r.accessibilityName)
 }
 // The table stores each expected row in one location. Each list compares each row field.
@@ -356,20 +356,20 @@ private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
     "routing_fee" -> { val d=routeDestination(e.getJSONObject("destination"));val a=e.getJSONArray("msats");boostRoutingFeeSats((0 until a.length()).map { BoostPart(d,a.getLong(it)) }) }
     "preview","estimate" -> {
         val p=boostManualPreview(e.getLong("amount_sats"),e.getJSONArray("destinations").objects().map(::routeDestination))
-        if(e.getString("op")=="estimate") boostRoutingFeeEstimate(p) else obj("shares" to p.shares.map(::shareJson),"routing_fee_sats" to p.routingFeeSats)
+        if(e.getString("op")=="estimate") boostRoutingFeeEstimate(p, "en") else obj("shares" to p.shares.map(::shareJson),"routing_fee_sats" to p.routingFeeSats)
     }
-    "send_button" -> boostSendButton(e.getLong("amount_sats"))
+    "send_button" -> boostSendButton(e.getLong("amount_sats"), "en")
     "payments_footer" -> {
         val t=track(e.optJSONObject("track"))?.let { ManualBoostTarget.Station(it) } ?: ManualBoostTarget.OnDemand(e.getString("title"),"",payload(e.getJSONObject("payload"))!!)
-        boostPaymentsFooter(t,e.getLong("amount_sats"))
+        boostPaymentsFooter(t,e.getLong("amount_sats"), "en")
     }
-    "auto_boost_settings_value" -> boostAutoBoostSettingsValue(e.getBoolean("enabled"),e.getLong("amount_sats"))
-    "override_title" -> boostOverrideTitle(target(e.getJSONObject("target")))
-    "override_value" -> boostOverrideValue(e.optJSONObject("choice")?.let(::choice))
-    "auto_boost_footer" -> boostAutoBoostFooter()
-    "history_footer" -> boostHistoryFooter()
-    "amount_range_text" -> boostAmountRangeText()
-    "sats_label" -> boostSatsLabel(e.getLong("msat"))
+    "auto_boost_settings_value" -> boostAutoBoostSettingsValue(e.getBoolean("enabled"),e.getLong("amount_sats"), "en")
+    "override_title" -> boostOverrideTitle(target(e.getJSONObject("target")), "en")
+    "override_value" -> boostOverrideValue(e.optJSONObject("choice")?.let(::choice), "en")
+    "auto_boost_footer" -> boostAutoBoostFooter("en")
+    "history_footer" -> boostHistoryFooter("en")
+    "amount_range_text" -> boostAmountRangeText("en")
+    "sats_label" -> boostSatsLabel(e.getLong("msat"), "en")
     "count_text" -> boostCountText(e.getLong("count"),CountUnit.valueOf(e.getString("unit").uppercase()),"en")
     else -> error("Unknown sheet operation")
 }

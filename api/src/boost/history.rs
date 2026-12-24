@@ -1,6 +1,5 @@
 //! Boost history and stored bytes (Rainbrook ADR 0047 and ADR 0048 items 57 and 58).
 use super::{
-    noun,
     payer::{
         BoostFailure, BoostPartKind, BoostPartResult, BoostPaymentPath, BoostPaymentResult,
         BoostRetryPayment,
@@ -9,6 +8,7 @@ use super::{
     status_text::sats,
     stored::{optional, stored_integer, stored_unsigned, text, uuid_text},
 };
+use musicindex_language::{Language, Message, Value as TextValue};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
@@ -554,43 +554,45 @@ pub fn write_history(history: &BoostHistory) -> Option<Vec<u8>> {
 }
 /// Gives the words of the entry result.
 #[must_use]
-pub fn result_words(entry: &BoostHistoryEntry) -> String {
-    let total = entry.parts.len();
-    let payment = noun(
-        i64::try_from(total).unwrap_or(i64::MAX),
-        "payment",
-        "payments",
-    );
-    match entry.result() {
-        BoostEntryResult::Failed | BoostEntryResult::PartlyFailed => format!(
-            "{} of {total} {payment} failed",
-            entry
-                .parts
-                .iter()
-                .filter(|p| p.result == BoostPaymentResult::Failed)
-                .count()
-        ),
-        BoostEntryResult::NotKnownYet => format!(
-            "{} of {total} {payment} not known yet",
-            entry
-                .parts
-                .iter()
-                .filter(|p| p.result == BoostPaymentResult::Unknown)
-                .count()
-        ),
-        BoostEntryResult::Confirmed => {
-            if total == 1 {
-                "Payment confirmed".into()
-            } else {
-                format!("All {total} payments confirmed")
-            }
+pub fn result_words(entry: &BoostHistoryEntry, language: Language) -> String {
+    let total = TextValue::Count(i64::try_from(entry.parts.len()).unwrap_or(i64::MAX));
+    let (message, result) = match entry.result() {
+        BoostEntryResult::Failed | BoostEntryResult::PartlyFailed => {
+            (Message::BoostHistoryFailed, BoostPaymentResult::Failed)
         }
-    }
+        BoostEntryResult::NotKnownYet => {
+            (Message::BoostHistoryUnknown, BoostPaymentResult::Unknown)
+        }
+        BoostEntryResult::Confirmed => {
+            return language.text(Message::BoostHistoryConfirmed, &[("total", total)]);
+        }
+    };
+    let count = entry
+        .parts
+        .iter()
+        .filter(|part| part.result == result)
+        .count();
+    language.text(
+        message,
+        &[
+            (
+                "count",
+                TextValue::Count(i64::try_from(count).unwrap_or(i64::MAX)),
+            ),
+            ("total", total),
+        ],
+    )
 }
 /// Gives the mark and words of the entry result.
 #[must_use]
-pub fn result_line(entry: &BoostHistoryEntry) -> String {
-    format!("{} {}", entry_mark(entry.result()), result_words(entry))
+pub fn result_line(entry: &BoostHistoryEntry, language: Language) -> String {
+    language.text(
+        Message::BoostHistoryResultLine,
+        &[
+            ("mark", TextValue::Text(entry_mark(entry.result()))),
+            ("result", TextValue::Text(&result_words(entry, language))),
+        ],
+    )
 }
 /// Gives the mark of the entry result.
 #[must_use]
@@ -637,34 +639,48 @@ pub fn part_mark(result: BoostPaymentResult) -> &'static str {
 }
 /// Gives the label of the part result.
 #[must_use]
-pub fn part_label(result: BoostPaymentResult) -> &'static str {
-    match result {
-        BoostPaymentResult::Confirmed => "Confirmed",
-        BoostPaymentResult::Failed => "Failed",
-        BoostPaymentResult::Unknown => "Not known yet",
-    }
+pub fn part_label(result: BoostPaymentResult, language: Language) -> String {
+    let message = match result {
+        BoostPaymentResult::Confirmed => Message::BoostHistoryPartConfirmed,
+        BoostPaymentResult::Failed => Message::BoostHistoryPartFailed,
+        BoostPaymentResult::Unknown => Message::BoostHistoryPartUnknown,
+    };
+    language.text(message, &[])
 }
-/// Gives the path text of a lightning address part.
+/// Gives the path text of a payment part.
 #[must_use]
-pub fn path_text(part: &BoostPartResult) -> Option<&'static str> {
-    if part.kind == BoostPartKind::Keysend {
-        return None;
-    }
-    part.path.map(|p| match p {
-        BoostPaymentPath::Keysend => "Keysend",
-        BoostPaymentPath::Invoice => "Invoice",
-    })
+pub fn path_text(part: &BoostPartResult, language: Language) -> String {
+    let message = match (part.kind, part.path) {
+        (BoostPartKind::Keysend, _) => Message::BoostHistoryPathKeysend,
+        (BoostPartKind::LightningAddress, None) => Message::BoostHistoryPathAddress,
+        (BoostPartKind::LightningAddress, Some(BoostPaymentPath::Keysend)) => {
+            Message::BoostHistoryPathAddressKeysend
+        }
+        (BoostPartKind::LightningAddress, Some(BoostPaymentPath::Invoice)) => {
+            Message::BoostHistoryPathAddressInvoice
+        }
+    };
+    language.text(message, &[])
 }
 /// Gives the failure reason text of a part.
 #[must_use]
-pub fn reason_text(part: &BoostPartResult) -> Option<String> {
-    Some(match part.failure.as_ref()? {
-        BoostFailure::WalletError { code, message } => format!("Wallet error {code}: {message}"),
-        BoostFailure::Unsupported => "The wallet does not support this payment.".into(),
-        BoostFailure::InvalidResponse => "The wallet answer was not valid.".into(),
-        BoostFailure::NotSent => "The payment was not sent.".into(),
-        BoostFailure::LightningAddress => "The lightning address request failed.".into(),
-    })
+pub fn reason_text(part: &BoostPartResult, language: Language) -> Option<String> {
+    let message = match part.failure.as_ref()? {
+        BoostFailure::WalletError { code, message } => {
+            return Some(language.text(
+                Message::BoostHistoryWalletError,
+                &[
+                    ("code", TextValue::Text(code)),
+                    ("message", TextValue::Text(message)),
+                ],
+            ));
+        }
+        BoostFailure::Unsupported => Message::BoostHistoryUnsupported,
+        BoostFailure::InvalidResponse => Message::BoostHistoryInvalidResponse,
+        BoostFailure::NotSent => Message::BoostHistoryNotSent,
+        BoostFailure::LightningAddress => Message::BoostHistoryAddressFailed,
+    };
+    Some(language.text(message, &[]))
 }
 
 #[cfg(test)]

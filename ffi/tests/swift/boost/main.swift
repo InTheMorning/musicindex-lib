@@ -160,11 +160,11 @@ func settingsStep(_ e: Object) -> Any {
         return ["default_amount_sats":c.defaultAmountSats,"max_message_length":c.maxMessageLength,"max_name_length":c.maxNameLength,"default_app_name":c.defaultAppName,"minimum_play_seconds_minimum":c.minimumPlaySecondsMinimum,"minimum_play_seconds_maximum":c.minimumPlaySecondsMaximum,"default_minimum_play_seconds":c.defaultMinimumPlaySeconds,"default_enabled":c.defaultEnabled,"default_stations_and_live_items":c.defaultStationsAndLiveItems,"default_once_per_song_each_day":c.defaultOncePerSongEachDay,"default_episodes_without_songs":c.defaultEpisodesWithoutSongs] as Object
     case "parse_amount": return nullable(boostParseAmount(text:text(e,"text")))
     case "parse_minimum_play_seconds": return nullable(boostParseMinimumPlaySeconds(text:text(e,"text")))
-    case "edit_amount": return numberEditJSON(boostEditAmount(text:text(e,"text"),stored:int(e,"stored")))
-    case "edit_minimum_play_seconds": return numberEditJSON(boostEditMinimumPlaySeconds(text:text(e,"text"),stored:int(e,"stored")))
-    case "edit_daily_limit": return numberEditJSON(boostEditDailyLimit(text:text(e,"text"),stored:int(e,"stored")))
-    case "edit_message": return textEditJSON(boostEditMessage(text:text(e,"text")))
-    case "edit_sender_name": return textEditJSON(boostEditSenderName(text:text(e,"text")))
+    case "edit_amount": return numberEditJSON(boostEditAmount(text:text(e,"text"),stored:int(e,"stored"), language:"en"))
+    case "edit_minimum_play_seconds": return numberEditJSON(boostEditMinimumPlaySeconds(text:text(e,"text"),stored:int(e,"stored"), language:"en"))
+    case "edit_daily_limit": return numberEditJSON(boostEditDailyLimit(text:text(e,"text"),stored:int(e,"stored"), language:"en"))
+    case "edit_message": return textEditJSON(boostEditMessage(text:text(e,"text"), language:"en"))
+    case "edit_sender_name": return textEditJSON(boostEditSenderName(text:text(e,"text"), language:"en"))
     case "stored_amount_sats": return boostStoredAmountSats(stored:(e["stored"] as? NSNumber)?.int64Value)
     case "stored_minimum_play_seconds": return boostStoredMinimumPlaySeconds(stored:(e["stored"] as? NSNumber)?.int64Value)
     case "cut_message": return boostCutMessage(text:text(e,"text"))
@@ -203,8 +203,8 @@ final class State {
             return ["next_audio_time":nullable(pairing.nextAudioTime()),"dead":pairing.deadBlockIsHeard(),"payload":nullable(t.flatMap { pairing.payload(track:$0)?.blockGuid }),"manual":nullable(t.flatMap { pairing.manualPayload(track:$0,valueEnded:e["value_ended"] as? Bool ?? false)?.blockGuid })] as Object
         case "heart":
             let a=amount(e["amount"] as! Object),enabled=bool(e,"enabled"),value=e["has_value"] as? Bool,p=number(e,"played"),t=number(e,"threshold")
-            let h=autoBoostHeart(enabled:enabled,amount:a,hasValue:value,playedSeconds:p,thresholdSeconds:t,reduceMotion:bool(e,"reduce_motion"))
-            return ["heart":["fill":h.fill,"amount":nullable(h.amount),"accessibility_value":nullable(h.accessibilityValue)],"line":nullable(autoBoostLineBefore(enabled:enabled,amount:a,hasValue:value,playedSeconds:p,thresholdSeconds:t))] as Object
+            let h=autoBoostHeart(enabled:enabled,amount:a,hasValue:value,playedSeconds:p,thresholdSeconds:t,reduceMotion:bool(e,"reduce_motion"), language:"en")
+            return ["heart":["fill":h.fill,"amount":nullable(h.amount),"accessibility_value":nullable(h.accessibilityValue)],"line":nullable(autoBoostLineBefore(enabled:enabled,amount:a,hasValue:value,playedSeconds:p,thresholdSeconds:t, language:"en"))] as Object
         case "heart_none":
             // No candidate gives the empty heart in the app.
             return ["fill":0,"amount":null,"accessibility_value":null] as Object
@@ -227,7 +227,7 @@ final class State {
         case "pv_end":return values.end(playId:text(e,"play")).map(playValueJSON) ?? null
         case "result":
             let r=result(e["result"] as! Object)
-            return ["text":boostStatusText(result:r,language:"en"),"retry":boostRetryText(result:r,language:"en"),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r)] as Object
+            return ["text":boostStatusText(result:r,language:"en"),"retry":boostRetryText(result:r,language:"en"),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r, language:"en")] as Object
         case "spent_sats":return boostSpentSats(result:result(e["result"] as! Object))
         case "skip_text":return nullable(boostSkipText(reason:reason(e["reason"] as! Object),language:"en"))
         case "no_wallet":return boostNoWalletText(language:"en")
@@ -416,10 +416,10 @@ func historyStep(_ e:Object) -> Any {
         let v=historyEntry(e["entry"] as! Object),r=boostEntryResult(entry:v)
         let result:String
         switch r {case .confirmed:result="confirmed";case .partlyFailed:result="partly_failed";case .failed:result="failed";case .notKnownYet:result="not_known_yet"}
-        return ["result":result,"confirmed_sats":boostEntryConfirmedSats(entry:v),"has_retryable_parts":boostEntryHasRetryableParts(entry:v),"retryable_sats":boostEntryRetryableSats(entry:v),"result_words":boostHistoryResultWords(entry:v),"result_line":boostHistoryResultLine(entry:v)] as Object
+        return ["result":result,"confirmed_sats":boostEntryConfirmedSats(entry:v),"has_retryable_parts":boostEntryHasRetryableParts(entry:v),"retryable_sats":boostEntryRetryableSats(entry:v),"result_words":boostHistoryResultWords(entry:v, language:"en"),"result_line":boostHistoryResultLine(entry:v, language:"en")] as Object
     case "part_texts":
         let v=payerPart(e["part"] as! Object)
-        return ["mark":boostHistoryPartMark(result:v.result),"label":boostHistoryPartLabel(result:v.result),"path":nullable(boostHistoryPathText(part:v)),"reason":nullable(boostHistoryReasonText(part:v))] as Object
+        return ["mark":boostHistoryPartMark(result:v.result),"label":boostHistoryPartLabel(result:v.result, language:"en"),"path":boostHistoryPathText(part:v, language:"en"),"reason":nullable(boostHistoryReasonText(part:v, language:"en"))] as Object
     case "marks":
         precondition(boostHistoryCapacity()==200)
         return ["confirmed":boostHistoryEntryMark(result:.confirmed),"partly_failed":boostHistoryEntryMark(result:.partlyFailed),"failed":boostHistoryEntryMark(result:.failed),"not_known_yet":boostHistoryEntryMark(result:.notKnownYet)]
@@ -443,7 +443,7 @@ func routeRowJSON(_ r: BoostRouteRow) -> Object {
     ["share":shareJSON(r.share),"name":r.name,"full_address":r.fullAddress,"short_address":r.shortAddress,"type_text":r.typeText,"shares_text":r.sharesText,"fee":r.fee,"fraction":floatJSON(r.fraction),"percentage_text":r.percentageText,"sats_text":r.satsText,"fee_text":nullable(r.feeText)]
 }
 func routesStep(_ e: Object) -> Any {
-    let r=boostRoutes(shares:(e["shares"] as! [Object]).map(routeShare))
+    let r=boostRoutes(shares:(e["shares"] as! [Object]).map(routeShare), language:"en")
     return ["groups":r.groups.map { ["title":$0.title,"empty_text":$0.emptyText,"rows":$0.rows.map(routeRowJSON)] as Object },
             "segments":r.segments.map { ["name":$0.name,"rows":$0.rows.map(routeRowJSON),"is_other":$0.isOther,"fraction":floatJSON($0.fraction),"fee":$0.fee] as Object },"names_line":r.namesLine,"accessibility_name":r.accessibilityName] as Object
 }
@@ -465,20 +465,20 @@ func sheetStep(_ e: Object) -> Any {
         return boostRoutingFeeSats(parts:(e["msats"] as! [NSNumber]).map { BoostPart(destination:d,msat:$0.int64Value) })
     case "preview","estimate":
         let p=boostManualPreview(amountSats:int(e,"amount_sats"),destinations:(e["destinations"] as! [Object]).map(routeDestination))
-        if text(e,"op")=="estimate" { return boostRoutingFeeEstimate(preview:p) }
+        if text(e,"op")=="estimate" { return boostRoutingFeeEstimate(preview:p, language:"en") }
         return ["shares":p.shares.map(shareJSON),"routing_fee_sats":p.routingFeeSats] as Object
-    case "send_button":return boostSendButton(amountSats:int(e,"amount_sats"))
+    case "send_button":return boostSendButton(amountSats:int(e,"amount_sats"), language:"en")
     case "payments_footer":
         let t:ManualBoostTarget
         if let track=track(e["track"]) { t = .station(track:track) } else { t = .onDemand(title:text(e,"title"),artist:"",payload:payload(e["payload"])!) }
-        return boostPaymentsFooter(target:t,amountSats:int(e,"amount_sats"))
-    case "auto_boost_settings_value":return boostAutoBoostSettingsValue(enabled:bool(e,"enabled"),amountSats:int(e,"amount_sats"))
-    case "override_title":return boostOverrideTitle(target:target(e["target"] as! Object))
-    case "override_value":return boostOverrideValue(choice:(e["choice"] as? Object).map(choice))
-    case "auto_boost_footer":return boostAutoBoostFooter()
-    case "history_footer":return boostHistoryFooter()
-    case "amount_range_text":return boostAmountRangeText()
-    case "sats_label":return boostSatsLabel(msat:int(e,"msat"))
+        return boostPaymentsFooter(target:t,amountSats:int(e,"amount_sats"), language:"en")
+    case "auto_boost_settings_value":return boostAutoBoostSettingsValue(enabled:bool(e,"enabled"),amountSats:int(e,"amount_sats"), language:"en")
+    case "override_title":return boostOverrideTitle(target:target(e["target"] as! Object), language:"en")
+    case "override_value":return boostOverrideValue(choice:(e["choice"] as? Object).map(choice), language:"en")
+    case "auto_boost_footer":return boostAutoBoostFooter(language:"en")
+    case "history_footer":return boostHistoryFooter(language:"en")
+    case "amount_range_text":return boostAmountRangeText(language:"en")
+    case "sats_label":return boostSatsLabel(msat:int(e,"msat"), language:"en")
     case "count_text":
         let units:[String:CountUnit]=["sat":.sat,"track":.track,"release":.release,"artist":.artist]
         return boostCountText(count:int(e,"count"),unit:units[text(e,"unit")]!,language:"en")

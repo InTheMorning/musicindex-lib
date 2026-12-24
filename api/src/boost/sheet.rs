@@ -2,13 +2,13 @@
 //!
 //! The preview uses the shared split amounts. The app draws the sheet and pays the parts.
 use super::{
-    noun,
+    history::CAPACITY,
     overrides::{AMOUNT_RANGE, BoostOverrideChoice, BoostOverrideTarget},
     plan::{BoostPart, BoostShare, ManualBoostTarget, boost_shares},
 };
 use musicindex_language::{
-    Language,
-    number::{Rounding, decimal, grouped},
+    Language, Message, Value,
+    number::{Rounding, decimal},
 };
 use musicindex_relay_client::live_value::LiveValueDestination;
 
@@ -55,24 +55,28 @@ impl ManualBoostPreview {
 }
 /// Gives the Send button text
 #[must_use]
-pub fn send_button(amount_sats: i64) -> String {
-    format!("Send {amount_sats} {}", noun(amount_sats, "sat", "sats"))
+pub fn send_button(amount_sats: i64, language: Language) -> String {
+    language.text(
+        Message::BoostSendButton,
+        &[("sats", Value::Count(amount_sats))],
+    )
 }
 /// Gives the routing fee estimate text
 #[must_use]
-pub fn routing_fee_estimate(preview: &ManualBoostPreview) -> String {
+pub fn routing_fee_estimate(preview: &ManualBoostPreview, language: Language) -> String {
     let count =
         i64::try_from(preview.shares.iter().filter(|s| s.msat > 0).count()).unwrap_or(i64::MAX);
-    let fee = preview.routing_fee_sats;
-    format!(
-        "Routing fees are extra: about {fee} {} for {count} {}.",
-        noun(fee, "sat", "sats"),
-        noun(count, "payment", "payments")
+    language.text(
+        Message::BoostRoutingFeeEstimate,
+        &[
+            ("fee", Value::Count(preview.routing_fee_sats)),
+            ("count", Value::Count(count)),
+        ],
     )
 }
 /// Gives the payment list footer
 #[must_use]
-pub fn payments_footer(target: &ManualBoostTarget, amount_sats: i64) -> String {
+pub fn payments_footer(target: &ManualBoostTarget, amount_sats: i64, language: Language) -> String {
     let name = match target {
         ManualBoostTarget::Station(track) => track
             .album
@@ -81,77 +85,107 @@ pub fn payments_footer(target: &ManualBoostTarget, amount_sats: i64) -> String {
             .unwrap_or(&track.title),
         ManualBoostTarget::OnDemand { title, .. } => title,
     };
-    format!(
-        "The split of {name} for {amount_sats} {}.",
-        noun(amount_sats, "sat", "sats")
+    language.text(
+        Message::BoostPaymentsFooter,
+        &[
+            ("name", Value::Text(name)),
+            ("sats", Value::Count(amount_sats)),
+        ],
     )
 }
 /// Gives the auto-boost settings value
 #[must_use]
-pub fn auto_boost_settings_value(enabled: bool, amount_sats: i64) -> String {
+pub fn auto_boost_settings_value(enabled: bool, amount_sats: i64, language: Language) -> String {
     if enabled {
-        format!("On, {amount_sats} {}", noun(amount_sats, "sat", "sats"))
+        language.text(
+            Message::BoostSettingsOn,
+            &[("sats", Value::Count(amount_sats))],
+        )
     } else {
-        "Off".into()
+        language.text(Message::BoostSettingsOff, &[])
     }
 }
 /// Gives the override title for the target
 #[must_use]
-pub fn override_title(target: &BoostOverrideTarget) -> &'static str {
-    match target {
-        BoostOverrideTarget::Release { .. } => "For this release",
-        BoostOverrideTarget::Station { .. } => "For this station",
-    }
+pub fn override_title(target: &BoostOverrideTarget, language: Language) -> String {
+    let message = match target {
+        BoostOverrideTarget::Release { .. } => Message::BoostOverrideRelease,
+        BoostOverrideTarget::Station { .. } => Message::BoostOverrideStation,
+    };
+    language.text(message, &[])
 }
 /// Gives the override choice text
 #[must_use]
-pub fn override_value(choice: Option<&BoostOverrideChoice>) -> String {
+pub fn override_value(choice: Option<&BoostOverrideChoice>, language: Language) -> String {
     match choice {
         Some(BoostOverrideChoice::Amount { sats }) => {
-            format!("{sats} {}", noun(*sats, "sat", "sats"))
+            language.text(Message::CountSat, &[("count", Value::Count(*sats))])
         }
-        Some(BoostOverrideChoice::Never) => "Never".into(),
-        None => "Default".into(),
+        Some(BoostOverrideChoice::Never) => language.text(Message::BoostOverrideNever, &[]),
+        None => language.text(Message::BoostOverrideDefault, &[]),
     }
 }
-/// The auto-boost settings footer
-pub const AUTO_BOOST_FOOTER: &str =
-    "The amount, the daily limit and the minimum play time are in Auto-boost settings.";
-/// The boost history footer
-pub const HISTORY_FOOTER: &str =
-    "The app keeps the last 200 boosts. A tap on a boost shows each payment.";
-/// Gives the error text for an invalid amount
+/// Gives the auto-boost settings footer
 #[must_use]
-pub fn amount_range_text() -> String {
-    format!(
-        "Enter {} to {} sats.",
-        grouped(*AMOUNT_RANGE.start(), Language::En),
-        grouped(*AMOUNT_RANGE.end(), Language::En)
+pub fn auto_boost_footer(language: Language) -> String {
+    language.text(Message::BoostAutoBoostFooter, &[])
+}
+/// Gives the boost history footer
+#[must_use]
+pub fn history_footer(language: Language) -> String {
+    language.text(
+        Message::BoostHistoryFooter,
+        &[(
+            "count",
+            Value::Count(i64::try_from(CAPACITY).unwrap_or(i64::MAX)),
+        )],
     )
 }
-/// Gives the sats of a millisat amount with 0 to 3 decimals, in the `en_US` form
+/// Gives the error text for an invalid amount
+#[must_use]
+pub fn amount_range_text(language: Language) -> String {
+    language.text(
+        Message::BoostAmountRange,
+        &[
+            ("minimum", Value::Count(*AMOUNT_RANGE.start())),
+            ("maximum", Value::Count(*AMOUNT_RANGE.end())),
+        ],
+    )
+}
+
 #[expect(
     clippy::cast_precision_loss,
     reason = "the iPhone converts millisats to Double before division"
 )]
-pub(crate) fn sats_number(msat: i64) -> String {
-    decimal(msat as f64 / 1000.0, 0, 3, Rounding::HalfEven, Language::En)
+fn fractional_sats(msat: i64) -> f64 {
+    msat as f64 / 1000.0
 }
-/// Gives the sats of a millisat amount with its word: "1 sat", "42.75 sats" or "5,000 sats"
-///
-/// Only 1000 msat gives the singular word.
+
+/// Formats a millisat value in sats with up to three decimal digits
+pub(crate) fn sats_number(msat: i64, language: Language) -> String {
+    decimal(fractional_sats(msat), 0, 3, Rounding::HalfEven, language)
+}
+/// Formats a millisat value in sats with its unit
 ///
 /// # Examples
 /// ```
 /// use musicindex_api::boost::sheet::sats_label;
-/// assert_eq!(sats_label(1000), "1 sat");
-/// assert_eq!(sats_label(42_750), "42.75 sats");
+/// use musicindex_language::Language;
+/// assert_eq!(sats_label(1000, Language::En), "1 sat");
+/// assert_eq!(sats_label(42_750, Language::En), "42.75 sats");
 /// ```
 #[must_use]
-pub fn sats_label(msat: i64) -> String {
-    format!(
-        "{} {}",
-        sats_number(msat),
-        if msat == 1000 { "sat" } else { "sats" }
+pub fn sats_label(msat: i64, language: Language) -> String {
+    language.text(
+        Message::CountSat,
+        &[(
+            "count",
+            Value::Decimal {
+                value: fractional_sats(msat),
+                minimum: 0,
+                maximum: 3,
+                rounding: Rounding::HalfEven,
+            },
+        )],
     )
 }

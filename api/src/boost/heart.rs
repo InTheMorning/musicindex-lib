@@ -1,10 +1,9 @@
 //! Heart fill, accessibility text, and failed result marks (Rainbrook ADR 0047).
 use super::{
-    noun,
     overrides::{AutoBoostAmount, BoostOverrideTarget},
     status_text::{BoostResult, boost_status_text},
 };
-use musicindex_language::Language;
+use musicindex_language::{Language, Message, Value};
 use serde::{Deserialize, Serialize};
 /// The fill and text of the Boost heart
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -42,31 +41,36 @@ pub fn auto_boost_line_before(
     has_value: Option<bool>,
     played_seconds: f64,
     threshold_seconds: f64,
+    language: Language,
 ) -> Option<String> {
     if !enabled {
-        return Some("Auto-boost is off".into());
+        return Some(language.text(Message::BoostHeartOff, &[]));
     }
     let sats = match amount {
         AutoBoostAmount::NotPermitted => return None,
         AutoBoostAmount::Never { target } => {
-            return Some(format!(
-                "Auto-boost is off for this {}",
-                match target {
-                    BoostOverrideTarget::Release { .. } => "release",
-                    BoostOverrideTarget::Station { .. } => "station",
-                }
-            ));
+            let message = match target {
+                BoostOverrideTarget::Release { .. } => Message::BoostHeartOffRelease,
+                BoostOverrideTarget::Station { .. } => Message::BoostHeartOffStation,
+            };
+            return Some(language.text(message, &[]));
         }
-        AutoBoostAmount::Amount { sats } => sats,
+        AutoBoostAmount::Amount { sats } => Value::Count(*sats),
     };
     if !has_value? {
-        return Some("No auto-boost. This track has no recipient.".into());
+        return Some(language.text(Message::BoostHeartNoRecipient, &[]));
     }
-    let text = format!("{sats} {} when this song ends", noun(*sats, "sat", "sats"));
-    Some(remaining(played_seconds, threshold_seconds).map_or_else(
-        || text.clone(),
-        |s| format!("{text}, after {}:{:02} more", s / 60, s % 60),
-    ))
+    Some(match remaining(played_seconds, threshold_seconds) {
+        Some(seconds) => language.text(
+            Message::BoostHeartBeforeWithTime,
+            &[
+                ("sats", sats),
+                ("minutes", Value::Count(seconds / 60)),
+                ("seconds", Value::Text(&format!("{:02}", seconds % 60))),
+            ],
+        ),
+        None => language.text(Message::BoostHeartBefore, &[("sats", sats)]),
+    })
 }
 /// Gives the heart from counted audio and the selected amount
 #[must_use]
@@ -77,6 +81,7 @@ pub fn auto_boost_heart(
     played_seconds: f64,
     threshold_seconds: f64,
     reduce_motion: bool,
+    language: Language,
 ) -> AutoBoostHeart {
     if let AutoBoostAmount::Amount { sats } = amount
         && enabled
@@ -94,17 +99,14 @@ pub fn auto_boost_heart(
         } else {
             fraction
         };
-        let text = format!(
-            "Auto-boost sends {sats} {} when this song ends",
-            noun(*sats, "sat", "sats")
-        );
+        let amount = Value::Count(*sats);
         let accessibility_value =
             match remaining(played_seconds, threshold_seconds).filter(|s| *s > 0) {
-                Some(seconds) => format!(
-                    "{text}, after {seconds} more {}.",
-                    if seconds == 1 { "second" } else { "seconds" }
+                Some(seconds) => language.text(
+                    Message::BoostHeartAccessibilityWithTime,
+                    &[("sats", amount), ("seconds", Value::Count(seconds))],
                 ),
-                None => format!("{text}."),
+                None => language.text(Message::BoostHeartAccessibility, &[("sats", amount)]),
             };
         return AutoBoostHeart {
             fill,
@@ -121,6 +123,7 @@ pub fn auto_boost_heart(
             has_value,
             played_seconds,
             threshold_seconds,
+            language,
         ),
     }
 }
@@ -131,17 +134,28 @@ pub fn auto_boost_line_after(
     amount_sats: i64,
     recipients: &[String],
     result: &BoostResult,
+    language: Language,
 ) -> String {
-    let names = if recipients.is_empty() {
-        String::new()
+    let status = boost_status_text(result, language);
+    let values = [
+        ("title", Value::Text(title)),
+        ("sats", Value::Count(amount_sats)),
+        ("status", Value::Text(&status)),
+    ];
+    if recipients.is_empty() {
+        language.text(Message::BoostHeartAfter, &values)
     } else {
-        format!(" to {}", recipients.join(", "))
-    };
-    format!(
-        "{title}, {amount_sats} {}{names}. {}",
-        noun(amount_sats, "sat", "sats"),
-        boost_status_text(result, Language::En)
-    )
+        let [title, sats, status] = values;
+        language.text(
+            Message::BoostHeartAfterWithRecipients,
+            &[
+                title,
+                sats,
+                status,
+                ("recipients", Value::Text(&recipients.join(", "))),
+            ],
+        )
+    }
 }
 /// The failed mark for the play after a boosted play
 #[derive(Clone, Debug, Default, Eq, PartialEq)]

@@ -6,16 +6,24 @@ pub use number::Rounding;
 
 use fixed_decimal::Decimal;
 use fluent_bundle::{FluentArgs, FluentResource, FluentValue, concurrent::FluentBundle};
-use icu_locale_core::{Locale, locale};
+use icu_locale_core::{Locale, locale, subtags::region};
 use std::sync::LazyLock;
 use unic_langid::LanguageIdentifier;
 
 type Bundle = FluentBundle<FluentResource>;
 
+const FR_SOURCE: &str = include_str!("../texts/fr.ftl");
+
 static EN: LazyLock<Bundle> =
-    LazyLock::new(|| bundle(Language::En, include_str!("../texts/en.ftl")));
-static FR: LazyLock<Bundle> =
-    LazyLock::new(|| bundle(Language::Fr, include_str!("../texts/fr.ftl")));
+    LazyLock::new(|| bundle(Language::En, include_str!("../texts/en.ftl"), None));
+static FR: LazyLock<Bundle> = LazyLock::new(|| bundle(Language::Fr, FR_SOURCE, None));
+static FR_CA: LazyLock<Bundle> = LazyLock::new(|| {
+    bundle(
+        Language::FrCa,
+        FR_SOURCE,
+        Some(include_str!("../texts/fr-CA.ftl")),
+    )
+});
 
 /// The language of a client message
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,33 +32,35 @@ pub enum Language {
     En,
     /// French.
     Fr,
+    /// Quebec French.
+    FrCa,
 }
 
 impl Language {
-    /// Gets the base language from a BCP 47 tag
+    /// Gets the language from a BCP 47 tag
     ///
     /// The function also accepts Android tags with underscores.
     /// It gives English if the tag is invalid or its language has no messages.
     #[must_use]
     pub fn from_tag(tag: &str) -> Self {
-        match base_language(tag) {
-            Self::Fr
-                if Message::ALL
-                    .iter()
-                    .any(|message| FR.has_message(message.key())) =>
-            {
-                Self::Fr
-            }
-            _ => Self::En,
+        let language = language_for_tag(tag);
+        if language != Self::En
+            && !Message::ALL
+                .iter()
+                .any(|message| FR.has_message(message.key()))
+        {
+            return Self::En;
         }
+        language
     }
 
-    /// Gives the base language tag
+    /// Gives the language tag
     #[must_use]
     pub const fn tag(self) -> &'static str {
         match self {
             Self::En => "en",
             Self::Fr => "fr",
+            Self::FrCa => "fr-CA",
         }
     }
 
@@ -58,6 +68,7 @@ impl Language {
         match self {
             Self::En => locale!("en"),
             Self::Fr => locale!("fr"),
+            Self::FrCa => locale!("fr-CA"),
         }
     }
 
@@ -78,13 +89,65 @@ impl Language {
         let selected = match self {
             Self::En => &*EN,
             Self::Fr => &*FR,
+            Self::FrCa => &*FR_CA,
         };
-        text(selected, message, values)
+        text(selected, &EN, message, values)
+    }
+
+    /// Gives the number function for the bundle of a client
+    ///
+    /// The client gives it to `FluentBundle::set_formatter`. A number then has the group and
+    /// decimal signs of this language. The fraction digits of the number apply, and a number
+    /// without a maximum has a maximum of three. Fluent keeps a number as an `f64`, so a count
+    /// above 2^53 can lose digits.
+    ///
+    /// # Examples
+    /// ```
+    /// use fluent_bundle::{FluentArgs, FluentBundle, FluentResource};
+    /// use musicindex_language::Language;
+    /// let mut bundle = FluentBundle::new(vec!["fr".parse()?]);
+    /// bundle.set_use_isolating(false);
+    /// bundle.set_formatter(Some(Language::Fr.number_formatter()));
+    /// let source = "pistes = { $count } pistes".to_owned();
+    /// bundle.add_resource(FluentResource::try_new(source).unwrap()).unwrap();
+    /// let args = FluentArgs::from_iter([("count", 5000)]);
+    /// let pattern = bundle.get_message("pistes").and_then(|m| m.value()).unwrap();
+    /// let text = bundle.format_pattern(pattern, Some(&args), &mut vec![]);
+    /// assert_eq!(text, "5\u{202f}000 pistes");
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[must_use]
+    pub fn number_formatter<M>(self) -> fn(&FluentValue<'_>, &M) -> Option<String> {
+        match self {
+            Self::En => |value, _| fluent_number(value, Self::En),
+            Self::Fr => |value, _| fluent_number(value, Self::Fr),
+            Self::FrCa => |value, _| fluent_number(value, Self::FrCa),
+        }
     }
 }
 
-fn base_language(tag: &str) -> Language {
+fn fluent_number(value: &FluentValue<'_>, language: Language) -> Option<String> {
+    let FluentValue::Number(number) = value else {
+        return None;
+    };
+    let minimum = number.options.minimum_fraction_digits.unwrap_or(0);
+    let maximum = number.options.maximum_fraction_digits.unwrap_or(3);
+    Some(number::decimal(
+        number.value,
+        minimum,
+        maximum.max(minimum),
+        Rounding::HalfEven,
+        language,
+    ))
+}
+
+fn language_for_tag(tag: &str) -> Language {
     match tag.replace('_', "-").parse::<Locale>() {
+        Ok(locale)
+            if locale.id.language.as_str() == "fr" && locale.id.region == Some(region!("CA")) =>
+        {
+            Language::FrCa
+        }
         Ok(locale) if locale.id.language.as_str() == "fr" => Language::Fr,
         _ => Language::En,
     }
@@ -133,6 +196,60 @@ messages! {
     BoostNeverRelease => "boost-never-release",
     BoostNeverStation => "boost-never-station",
     BoostSongPaidToday => "boost-song-paid-today",
+    BoostHeartOff => "boost-heart-off",
+    BoostHeartOffRelease => "boost-heart-off-release",
+    BoostHeartOffStation => "boost-heart-off-station",
+    BoostHeartNoRecipient => "boost-heart-no-recipient",
+    BoostHeartBefore => "boost-heart-before",
+    BoostHeartBeforeWithTime => "boost-heart-before-with-time",
+    BoostHeartAccessibility => "boost-heart-accessibility",
+    BoostHeartAccessibilityWithTime => "boost-heart-accessibility-with-time",
+    BoostHeartAfter => "boost-heart-after",
+    BoostHeartAfterWithRecipients => "boost-heart-after-with-recipients",
+    BoostHistoryFailed => "boost-history-failed",
+    BoostHistoryUnknown => "boost-history-unknown",
+    BoostHistoryConfirmed => "boost-history-confirmed",
+    BoostHistoryResultLine => "boost-history-result-line",
+    BoostHistoryPartConfirmed => "boost-history-part-confirmed",
+    BoostHistoryPartFailed => "boost-history-part-failed",
+    BoostHistoryPartUnknown => "boost-history-part-unknown",
+    BoostHistoryPathKeysend => "boost-history-path-keysend",
+    BoostHistoryPathAddress => "boost-history-path-address",
+    BoostHistoryPathAddressKeysend => "boost-history-path-address-keysend",
+    BoostHistoryPathAddressInvoice => "boost-history-path-address-invoice",
+    BoostHistoryWalletError => "boost-history-wallet-error",
+    BoostHistoryUnsupported => "boost-history-unsupported",
+    BoostHistoryInvalidResponse => "boost-history-invalid-response",
+    BoostHistoryNotSent => "boost-history-not-sent",
+    BoostHistoryAddressFailed => "boost-history-address-failed",
+    BoostRouteNode => "boost-route-node",
+    BoostRouteAddress => "boost-route-address",
+    BoostRouteShares => "boost-route-shares",
+    BoostRouteFeeText => "boost-route-fee-text",
+    BoostRouteRecipients => "boost-route-recipients",
+    BoostRouteNoRecipients => "boost-route-no-recipients",
+    BoostRouteFees => "boost-route-fees",
+    BoostRouteNoFees => "boost-route-no-fees",
+    BoostRouteOther => "boost-route-other",
+    BoostRouteName => "boost-route-name",
+    BoostRouteFeeName => "boost-route-fee-name",
+    BoostRouteMore => "boost-route-more",
+    BoostEditAmount => "boost-edit-amount",
+    BoostEditTime => "boost-edit-time",
+    BoostEditLimit => "boost-edit-limit",
+    BoostEditLength => "boost-edit-length",
+    BoostSendButton => "boost-send-button",
+    BoostRoutingFeeEstimate => "boost-routing-fee-estimate",
+    BoostPaymentsFooter => "boost-payments-footer",
+    BoostSettingsOn => "boost-settings-on",
+    BoostSettingsOff => "boost-settings-off",
+    BoostOverrideRelease => "boost-override-release",
+    BoostOverrideStation => "boost-override-station",
+    BoostOverrideNever => "boost-override-never",
+    BoostOverrideDefault => "boost-override-default",
+    BoostAutoBoostFooter => "boost-auto-boost-footer",
+    BoostHistoryFooter => "boost-history-footer",
+    BoostAmountRange => "boost-amount-range",
 }
 
 /// A named value in a client message
@@ -151,12 +268,17 @@ pub enum Value<'a> {
     },
 }
 
-fn bundle(language: Language, source: &str) -> Bundle {
+fn bundle(language: Language, source: &str, overrides: Option<&str>) -> Bundle {
     let id: LanguageIdentifier = language.tag().parse().unwrap_or_default();
     let mut bundle = Bundle::new_concurrent(vec![id]);
     bundle.set_use_isolating(false);
     if let Ok(resource) = FluentResource::try_new(source.to_owned()) {
         let _ = bundle.add_resource(resource);
+    }
+    if let Some(resource) =
+        overrides.and_then(|source| FluentResource::try_new(source.to_owned()).ok())
+    {
+        bundle.add_resource_overriding(resource);
     }
     // Numeric values carry their decimal digits through Fluent as text.
     let _ = bundle.add_function("NUMBER", move |args, _| match args {
@@ -177,7 +299,12 @@ fn bundle(language: Language, source: &str) -> Bundle {
     bundle
 }
 
-fn text(bundle: &Bundle, message: Message, values: &[(&'static str, Value<'_>)]) -> String {
+fn text(
+    bundle: &Bundle,
+    english: &Bundle,
+    message: Message,
+    values: &[(&'static str, Value<'_>)],
+) -> String {
     let mut args = FluentArgs::with_capacity(values.len());
     for (name, value) in values {
         let value = match value {
@@ -196,7 +323,7 @@ fn text(bundle: &Bundle, message: Message, values: &[(&'static str, Value<'_>)])
         args.set(*name, value);
     }
     render(bundle, message, &args)
-        .or_else(|| render(&EN, message, &args))
+        .or_else(|| render(english, message, &args))
         .unwrap_or_default()
 }
 
@@ -221,11 +348,13 @@ count-sat = { PLURAL($count) ->
    *[other] { NUMBER($count) } sats
     }
 ",
+            None,
         );
         for (value, expected) in [(0, "0 sat"), (1, "1 sat"), (2, "2 sats")] {
             assert_eq!(
                 text(
                     &french,
+                    &EN,
                     Message::CountSat,
                     &[("count", Value::Count(value))]
                 ),
@@ -243,11 +372,12 @@ count-sat = { PLURAL($count) ->
                 rounding: Rounding::HalfEven,
             };
             let args = [("count", value)];
-            assert_eq!(text(&french, Message::CountSat, &args), expected);
+            assert_eq!(text(&french, &EN, Message::CountSat, &args), expected);
         }
         assert_eq!(
             text(
                 &french,
+                &EN,
                 Message::CountTrack,
                 &[("count", Value::Count(5000))]
             ),
@@ -256,21 +386,127 @@ count-sat = { PLURAL($count) ->
     }
 
     #[test]
-    fn tags_use_the_base_language() {
-        for tag in ["fr", "fr-CA", "fr_CA", "FR-latn-CA", "fr-CA-u-nu-latn"] {
-            assert_eq!(base_language(tag), Language::Fr, "{tag}");
+    fn quebec_french_uses_the_variant_then_french_then_english() {
+        let english = bundle(
+            Language::En,
+            "count-artist = { NUMBER($count) } artists",
+            None,
+        );
+        let quebec = bundle(
+            Language::FrCa,
+            r"
+count-track = { NUMBER($count) } pistes
+count-release = { PLURAL($count) ->
+    [one] { NUMBER($count) } parution
+   *[other] { NUMBER($count) } parutions
+    }
+",
+            Some("count-track = { NUMBER($count) } morceaux"),
+        );
+        let value = Value::Decimal {
+            value: 1_234_567.5,
+            minimum: 0,
+            maximum: 1,
+            rounding: Rounding::HalfEven,
+        };
+        for (message, expected) in [
+            (Message::CountTrack, "1\u{a0}234\u{a0}567,5 morceaux"),
+            (Message::CountRelease, "1\u{a0}234\u{a0}567,5 parutions"),
+            (Message::CountArtist, "1,234,567.5 artists"),
+        ] {
+            assert_eq!(
+                text(&quebec, &english, message, &[("count", value)]),
+                expected
+            );
+        }
+        assert_eq!(
+            text(
+                &quebec,
+                &english,
+                Message::CountRelease,
+                &[("count", Value::Count(0))],
+            ),
+            "0 parution"
+        );
+    }
+
+    #[test]
+    fn number_formatter_obeys_the_fraction_digits() {
+        use fluent_bundle::types::{FluentNumber, FluentNumberOptions};
+        let number = |value, minimum, maximum| {
+            FluentValue::Number(FluentNumber::new(
+                value,
+                FluentNumberOptions {
+                    minimum_fraction_digits: minimum,
+                    maximum_fraction_digits: maximum,
+                    ..FluentNumberOptions::default()
+                },
+            ))
+        };
+        let english = Language::En.number_formatter::<()>();
+        let french = Language::Fr.number_formatter::<()>();
+        for (value, en, fr) in [
+            (number(0.0, None, None), "0", "0"),
+            (number(5000.0, Some(0), None), "5,000", "5\u{202f}000"),
+            (number(1.5, Some(2), None), "1.50", "1,50"),
+            (number(1.25, None, Some(1)), "1.2", "1,2"),
+            (number(1.0, Some(4), None), "1.0000", "1,0000"),
+        ] {
+            assert_eq!(english(&value, &()).as_deref(), Some(en));
+            assert_eq!(french(&value, &()).as_deref(), Some(fr));
+        }
+        assert_eq!(french(&"5000".into(), &()), None);
+    }
+
+    #[test]
+    fn french_number_signs_follow_the_locale() {
+        let number = FluentValue::from(1_234_567.5);
+        for (language, expected) in [
+            (Language::Fr, "1\u{202f}234\u{202f}567,5"),
+            (Language::FrCa, "1\u{a0}234\u{a0}567,5"),
+        ] {
+            let formatter = language.number_formatter::<()>();
+            assert_eq!(formatter(&number, &()).as_deref(), Some(expected));
+        }
+    }
+
+    #[test]
+    fn tags_select_the_french_region() {
+        for tag in [
+            "fr-CA",
+            "fr_CA",
+            "fr-Latn-CA",
+            "FR-latn-ca",
+            "fr-CA-u-nu-latn",
+        ] {
+            assert_eq!(language_for_tag(tag), Language::FrCa, "{tag}");
+        }
+        for tag in ["fr", "fr-FR", "fr-BE"] {
+            assert_eq!(language_for_tag(tag), Language::Fr, "{tag}");
         }
         for tag in ["en-Latn-CA", "de-DE", "fr!", "fr--CA", "fr-CA-u", ""] {
-            assert_eq!(base_language(tag), Language::En, "{tag}");
+            assert_eq!(language_for_tag(tag), Language::En, "{tag}");
         }
     }
 
     #[test]
     fn unsupported_tags_use_english() {
-        for tag in ["en-Latn-CA", "de-DE", "fr!", "", "fr-CA", "fr_CA"] {
+        for tag in [
+            "en-Latn-CA",
+            "de-DE",
+            "fr!",
+            "",
+            "fr-CA",
+            "fr_CA",
+            "fr-Latn-CA",
+            "fr",
+            "fr-FR",
+            "fr-BE",
+        ] {
             assert_eq!(Language::from_tag(tag), Language::En, "{tag}");
         }
         assert_eq!(Language::Fr.tag(), "fr");
+        assert_eq!(Language::FrCa.tag(), "fr-CA");
         assert_eq!(
             Language::from_tag("de").text(Message::CountSat, &[("count", Value::Count(1))]),
             "1 sat"

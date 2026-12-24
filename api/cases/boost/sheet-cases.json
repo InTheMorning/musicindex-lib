@@ -26,7 +26,7 @@
       "source": "BoostSheetTextTests.testSendButtonUsesTheFieldAmount",
       "steps": [
         {"event": {"op": "send_button","amount_sats": 42},"expected": "Send 42 sats"},
-        {"event": {"op": "send_button","amount_sats": 100000},"expected": "Send 100000 sats"}
+        {"event": {"op": "send_button","amount_sats": 100000},"expected": "Send 100,000 sats"}
       ]
     },
     {

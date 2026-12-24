@@ -11,15 +11,20 @@ Use `NUMBER($name)` for a number in the text.
 Use `PLURAL($name)` to select a text with the plural rules of the language.
 English supplies the text and number format if the selected language has no message for the key.
 
+The file `texts/fr-CA.ftl` contains only messages that differ from `texts/fr.ftl`.
+For Quebec French, the crate looks for each message in `fr-CA`, then in `fr`, then in English.
+The crate uses Quebec French number formats for messages from the two French files.
+
+A client with its own Fluent files gives `Language::number_formatter` to `FluentBundle::set_formatter`.
+Its messages then use `{ $name }`, and the functions `NUMBER` and `PLURAL` are not necessary.
+
 ## Open choices
 
-The French file needs the words in the glossary before it can ship.
-
+`texts/fr.ftl` and `texts/fr-CA.ftl` have no messages at this time, so each French tag gives English.
 The glossary of musicindex (`docs/glossary.md`) owns the French words.
-Operator choice, 2026-12-24: "Track" is always "Piste", for example "1 piste". "Playlist" is "Liste de lecture".
-"Titre" is only for a title, and "Song" stays "Morceau".
+Its mark `[fr-CA: WORD]` gives the word for Quebec French.
 
-Only the boost status messages are in this crate at this time.
+Only the boost messages are in this crate at this time.
 Subsequent tasks move the other shared messages.
 
 ## Check

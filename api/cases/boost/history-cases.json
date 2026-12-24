@@ -3331,7 +3331,7 @@
           "expected": {
             "mark": "✓",
             "label": "Confirmed",
-            "path": null,
+            "path": "Keysend",
             "reason": null
           }
         },
@@ -3352,7 +3352,7 @@
           "expected": {
             "mark": "✕",
             "label": "Failed",
-            "path": null,
+            "path": "Keysend",
             "reason": null
           }
         },
@@ -3373,7 +3373,7 @@
           "expected": {
             "mark": "?",
             "label": "Not known yet",
-            "path": null,
+            "path": "Keysend",
             "reason": null
           }
         }
@@ -3879,7 +3879,7 @@
           "expected": {
             "mark": "✓",
             "label": "Confirmed",
-            "path": "Keysend",
+            "path": "Lightning address, keysend",
             "reason": null
           }
         },
@@ -3900,7 +3900,7 @@
           "expected": {
             "mark": "✓",
             "label": "Confirmed",
-            "path": "Invoice",
+            "path": "Lightning address, invoice",
             "reason": null
           }
         },
@@ -3921,7 +3921,7 @@
           "expected": {
             "mark": "✓",
             "label": "Confirmed",
-            "path": null,
+            "path": "Lightning address",
             "reason": null
           }
         },
@@ -3942,7 +3942,7 @@
           "expected": {
             "mark": "✓",
             "label": "Confirmed",
-            "path": null,
+            "path": "Keysend",
             "reason": null
           }
         }
@@ -3974,7 +3974,7 @@
           "expected": {
             "mark": "✕",
             "label": "Failed",
-            "path": null,
+            "path": "Keysend",
             "reason": "Wallet error PAYMENT_FAILED: No route"
           }
         },
@@ -3997,7 +3997,7 @@
           "expected": {
             "mark": "✕",
             "label": "Failed",
-            "path": null,
+            "path": "Keysend",
             "reason": "The wallet does not support this payment."
           }
         },
@@ -4020,7 +4020,7 @@
           "expected": {
             "mark": "✕",
             "label": "Failed",
-            "path": null,
+            "path": "Keysend",
             "reason": "The wallet answer was not valid."
           }
         },
@@ -4043,7 +4043,7 @@
           "expected": {
             "mark": "✕",
             "label": "Failed",
-            "path": null,
+            "path": "Keysend",
             "reason": "The payment was not sent."
           }
         },
@@ -4066,7 +4066,7 @@
           "expected": {
             "mark": "✕",
             "label": "Failed",
-            "path": null,
+            "path": "Keysend",
             "reason": "The lightning address request failed."
           }
         },
@@ -4087,7 +4087,7 @@
           "expected": {
             "mark": "✕",
             "label": "Failed",
-            "path": null,
+            "path": "Keysend",
             "reason": null
           }
         }

@@ -143,7 +143,7 @@ impl State {
             }
             "heart" => {
                 let amount: AutoBoostAmount = read(&e["amount"]);
-                json!({"heart":heart::auto_boost_heart(boolean(e,"enabled"),&amount,e["has_value"].as_bool(),number(e,"played"),number(e,"threshold"),boolean(e,"reduce_motion")),"line":heart::auto_boost_line_before(boolean(e,"enabled"),&amount,e["has_value"].as_bool(),number(e,"played"),number(e,"threshold"))})
+                json!({"heart":heart::auto_boost_heart(boolean(e,"enabled"),&amount,e["has_value"].as_bool(),number(e,"played"),number(e,"threshold"),boolean(e,"reduce_motion"), Language::En),"line":heart::auto_boost_line_before(boolean(e,"enabled"),&amount,e["has_value"].as_bool(),number(e,"played"),number(e,"threshold"), Language::En)})
             }
             "heart_none" => json!(heart::AutoBoostHeart::NONE),
             "mark_record" => {
@@ -204,7 +204,7 @@ impl State {
             ),
             "result" => {
                 let r: BoostResult = read(&e["result"]);
-                json!({"text":status_text::boost_status_text(&r, Language::En),"retry":status_text::boost_retry_text(&r, Language::En),"failed":r.failed(),"paid_sats":r.paid_sats(),"unknown_sats":r.unknown_sats(),"after":heart::auto_boost_line_after(&text(e,"title"),int(e,"amount_sats"),&read::<Vec<String>>(&e["recipients"]),&r)})
+                json!({"text":status_text::boost_status_text(&r, Language::En),"retry":status_text::boost_retry_text(&r, Language::En),"failed":r.failed(),"paid_sats":r.paid_sats(),"unknown_sats":r.unknown_sats(),"after":heart::auto_boost_line_after(&text(e,"title"),int(e,"amount_sats"),&read::<Vec<String>>(&e["recipients"]),&r, Language::En)})
             }
             "spent_sats" => json!(read::<BoostResult>(&e["result"]).spent_sats()),
             "skip_text" => json!(status_text::boost_skip_text(
@@ -446,17 +446,23 @@ fn settings_step(e: &Value) -> Value {
         "parse_minimum_play_seconds" => {
             json!(settings::parse_minimum_play_seconds(&text(e, "text")))
         }
-        "edit_amount" => edit_json(settings::edit_amount(&text(e, "text"), int(e, "stored"))),
+        "edit_amount" => edit_json(settings::edit_amount(
+            &text(e, "text"),
+            int(e, "stored"),
+            Language::En,
+        )),
         "edit_minimum_play_seconds" => edit_json(settings::edit_minimum_play_seconds(
             &text(e, "text"),
             int(e, "stored"),
+            Language::En,
         )),
         "edit_daily_limit" => edit_json(settings::edit_daily_limit(
             &text(e, "text"),
             int(e, "stored"),
+            Language::En,
         )),
-        "edit_message" => edit_json(settings::edit_message(&text(e, "text"))),
-        "edit_sender_name" => edit_json(settings::edit_sender_name(&text(e, "text"))),
+        "edit_message" => edit_json(settings::edit_message(&text(e, "text"), Language::En)),
+        "edit_sender_name" => edit_json(settings::edit_sender_name(&text(e, "text"), Language::En)),
         "stored_amount_sats" => json!(settings::stored_amount_sats(read(&e["stored"]))),
         "stored_minimum_play_seconds" => {
             json!(settings::stored_minimum_play_seconds(read(&e["stored"])))
@@ -892,7 +898,7 @@ fn history_step(e: &Value) -> Value {
             let original = history_entry(&e["entry"]);
             let entry = original.replacing_parts(original.parts.clone());
             assert_eq!(entry, original);
-            json!({"result":match entry.result() {BoostEntryResult::Confirmed=>"confirmed",BoostEntryResult::PartlyFailed=>"partly_failed",BoostEntryResult::Failed=>"failed",BoostEntryResult::NotKnownYet=>"not_known_yet"},"confirmed_sats":entry.confirmed_sats(),"has_retryable_parts":entry.has_retryable_parts(),"retryable_sats":entry.retryable_sats(),"result_words":history::result_words(&entry),"result_line":history::result_line(&entry)})
+            json!({"result":match entry.result() {BoostEntryResult::Confirmed=>"confirmed",BoostEntryResult::PartlyFailed=>"partly_failed",BoostEntryResult::Failed=>"failed",BoostEntryResult::NotKnownYet=>"not_known_yet"},"confirmed_sats":entry.confirmed_sats(),"has_retryable_parts":entry.has_retryable_parts(),"retryable_sats":entry.retryable_sats(),"result_words":history::result_words(&entry, Language::En),"result_line":history::result_line(&entry, Language::En)})
         }
         "merge" => {
             let list = |key: &str| {
@@ -918,7 +924,7 @@ fn history_step(e: &Value) -> Value {
         }
         "part_texts" => {
             let p = payer_part(&e["part"]);
-            json!({"mark":history::part_mark(p.result),"label":history::part_label(p.result),"path":history::path_text(&p),"reason":history::reason_text(&p)})
+            json!({"mark":history::part_mark(p.result),"label":history::part_label(p.result, Language::En),"path":history::path_text(&p, Language::En),"reason":history::reason_text(&p, Language::En)})
         }
         "marks" => {
             assert_eq!(history::CAPACITY, 200);
@@ -999,7 +1005,7 @@ fn routes_step(e: &Value) -> Value {
         .iter()
         .map(route_share)
         .collect();
-    let r = musicindex_api::boost::BoostRoutes::new(&shares);
+    let r = musicindex_api::boost::BoostRoutes::new(&shares, Language::En);
     json!({"groups":r.groups.iter().map(|g| json!({"title":g.title,"empty_text":g.empty_text,"rows":g.rows.iter().map(row_json).collect::<Vec<_>>()})).collect::<Vec<_>>(),
     "segments":r.segments.iter().map(|s| json!({"name":s.name,"rows":s.rows.iter().map(row_json).collect::<Vec<_>>(),"is_other":s.is_other,"fraction":float_json(s.fraction),"fee":s.fee})).collect::<Vec<_>>(),"names_line":r.names_line,"accessibility_name":r.accessibility_name})
 }
@@ -1054,12 +1060,12 @@ fn sheet_step(e: &Value) -> Value {
                 .collect();
             let p = ManualBoostPreview::new(int(e, "amount_sats"), &ds);
             if e["op"] == "estimate" {
-                json!(sheet::routing_fee_estimate(&p))
+                json!(sheet::routing_fee_estimate(&p, Language::En))
             } else {
                 json!({"shares":p.shares.iter().map(share_json).collect::<Vec<_>>(),"routing_fee_sats":p.routing_fee_sats})
             }
         }
-        "send_button" => json!(sheet::send_button(int(e, "amount_sats"))),
+        "send_button" => json!(sheet::send_button(int(e, "amount_sats"), Language::En)),
         "payments_footer" => {
             let target = if e["track"].is_object() {
                 ManualBoostTarget::Station(track(&e["track"]).unwrap())
@@ -1070,20 +1076,26 @@ fn sheet_step(e: &Value) -> Value {
                     payload: payload(&e["payload"]).unwrap(),
                 }
             };
-            json!(sheet::payments_footer(&target, int(e, "amount_sats")))
+            json!(sheet::payments_footer(
+                &target,
+                int(e, "amount_sats"),
+                Language::En
+            ))
         }
         "auto_boost_settings_value" => json!(sheet::auto_boost_settings_value(
             boolean(e, "enabled"),
-            int(e, "amount_sats")
+            int(e, "amount_sats"),
+            Language::En
         )),
-        "override_title" => json!(sheet::override_title(&read(&e["target"]))),
+        "override_title" => json!(sheet::override_title(&read(&e["target"]), Language::En)),
         "override_value" => json!(sheet::override_value(
-            read::<Option<BoostOverrideChoice>>(&e["choice"]).as_ref()
+            read::<Option<BoostOverrideChoice>>(&e["choice"]).as_ref(),
+            Language::En
         )),
-        "auto_boost_footer" => json!(sheet::AUTO_BOOST_FOOTER),
-        "history_footer" => json!(sheet::HISTORY_FOOTER),
-        "amount_range_text" => json!(sheet::amount_range_text()),
-        "sats_label" => json!(sheet::sats_label(int(e, "msat"))),
+        "auto_boost_footer" => json!(sheet::auto_boost_footer(Language::En)),
+        "history_footer" => json!(sheet::history_footer(Language::En)),
+        "amount_range_text" => json!(sheet::amount_range_text(Language::En)),
+        "sats_label" => json!(sheet::sats_label(int(e, "msat"), Language::En)),
         "count_text" => {
             let unit = match text(e, "unit").as_str() {
                 "sat" => CountUnit::Sat,
