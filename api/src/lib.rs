@@ -101,7 +101,10 @@ pub mod boost;
 pub mod download;
 
 pub mod report;
-pub use report::{ReportKind, ReportMessage, ReportSubject, report_label, report_message};
+pub use report::{
+    ReportKind, ReportMessage, ReportSubject, content_concern_label, live_statement, report_label,
+    report_message,
+};
 
 pub mod page_header;
 #[doc(inline)]

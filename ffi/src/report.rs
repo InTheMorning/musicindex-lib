@@ -73,6 +73,22 @@ pub fn report_label(language: String) -> String {
     api::report_label(Language::from_tag(&language))
 }
 
+/// Gives the statement for live shows
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn live_statement(language: String) -> String {
+    api::live_statement(Language::from_tag(&language))
+}
+
+/// Gives the label for the content concern action
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn content_concern_label(language: String) -> String {
+    api::content_concern_label(Language::from_tag(&language))
+}
+
 /// Gives the report message for an indexed item
 ///
 /// Use the station type to identify a typed station.

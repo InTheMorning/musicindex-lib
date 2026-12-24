@@ -1554,6 +1554,8 @@ private fun runReportCases(path: File) {
         for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
         val language = c.text("language")
         check(reportLabel(language) == c.text("label"))
+        check(liveStatement(language) == c.text("live_statement"))
+        check(contentConcernLabel(language) == c.text("content_concern_label"))
         val subject = ReportSubject(
             ReportKind.valueOf(c.text("kind").uppercase()), c.text("title"),
             if (c.isNull("feed_guid")) null else c.text("feed_guid"),

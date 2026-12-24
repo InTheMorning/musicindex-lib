@@ -320,6 +320,8 @@ messages! {
     ActionRemoveFromUpNext => "action-remove-from-up-next",
     ActionMarkHeard => "action-mark-heard",
     ActionReport => "action-report",
+    LiveNotReviewed => "live-not-reviewed",
+    ActionReportConcern => "action-report-concern",
     ReportSubject => "report-subject",
     ReportTitle => "report-title",
     ReportPodcast => "report-podcast",

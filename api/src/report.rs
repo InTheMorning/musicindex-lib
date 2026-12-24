@@ -45,6 +45,18 @@ pub fn report_label(language: Language) -> String {
     language.text(Message::ActionReport, &[])
 }
 
+/// Gives the statement for live shows (musicindex ADR 0164 R-EXPLICIT-7)
+#[must_use]
+pub fn live_statement(language: Language) -> String {
+    language.text(Message::LiveNotReviewed, &[])
+}
+
+/// Gives the label for the content concern action (musicindex ADR 0164 R-EXPLICIT-8)
+#[must_use]
+pub fn content_concern_label(language: Language) -> String {
+    language.text(Message::ActionReportConcern, &[])
+}
+
 /// Gives the report message for an indexed item
 ///
 /// A private feed key gives `None`. A typed station has a local ID and no feed GUID.

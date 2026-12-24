@@ -1,4 +1,6 @@
-use musicindex_api::{ReportKind, ReportSubject, report_label, report_message};
+use musicindex_api::{
+    ReportKind, ReportSubject, content_concern_label, live_statement, report_label, report_message,
+};
 use musicindex_language::Language;
 use serde_json::{Value, json};
 
@@ -14,6 +16,18 @@ fn report_cases() {
         }
         let language = Language::from_tag(text("language"));
         assert_eq!(report_label(language), text("label"), "{}", text("name"));
+        assert_eq!(
+            live_statement(language),
+            text("live_statement"),
+            "{}",
+            text("name")
+        );
+        assert_eq!(
+            content_concern_label(language),
+            text("content_concern_label"),
+            "{}",
+            text("name")
+        );
         let kind = match text("kind") {
             "release" => ReportKind::Release,
             "podcast" => ReportKind::Podcast,

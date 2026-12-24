@@ -1680,6 +1680,8 @@ func runReportCases(_ path: URL) throws {
         for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
         let language = text(c, "language")
         precondition(reportLabel(language: language) == text(c, "label"))
+        precondition(liveStatement(language: language) == text(c, "live_statement"))
+        precondition(contentConcernLabel(language: language) == text(c, "content_concern_label"))
         let subject = ReportSubject(kind: kinds[text(c, "kind")]!, title: text(c, "title"),
             feedGuid: c["feed_guid"] as? String, trackGuid: c["track_guid"] as? String)
         let message = reportMessage(subject: subject, appVersion: text(c, "app_version"), language: language)
