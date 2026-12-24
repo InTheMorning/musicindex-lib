@@ -18,12 +18,13 @@ use musicindex_api::{
         record::{self, BoostContext, BoostSender},
         settings,
         song_record::{self, DailySongRecord},
-        status_text::{self, BoostResult},
+        status_text::{self, BoostResult, CountUnit},
         trigger::BoostTrigger,
     },
     play_feed::PlayFeed,
     player::PlayMoment,
 };
+use musicindex_language::Language;
 use musicindex_relay_client::{
     live_value::{self, DestinationKind, LiveValueDestination, LiveValuePayload},
     track_display::{self, TrackDisplay},
@@ -203,11 +204,14 @@ impl State {
             ),
             "result" => {
                 let r: BoostResult = read(&e["result"]);
-                json!({"text":status_text::boost_status_text(&r),"retry":status_text::boost_retry_text(&r),"failed":r.failed(),"paid_sats":r.paid_sats(),"unknown_sats":r.unknown_sats(),"after":heart::auto_boost_line_after(&text(e,"title"),int(e,"amount_sats"),&read::<Vec<String>>(&e["recipients"]),&r)})
+                json!({"text":status_text::boost_status_text(&r, Language::En),"retry":status_text::boost_retry_text(&r, Language::En),"failed":r.failed(),"paid_sats":r.paid_sats(),"unknown_sats":r.unknown_sats(),"after":heart::auto_boost_line_after(&text(e,"title"),int(e,"amount_sats"),&read::<Vec<String>>(&e["recipients"]),&r)})
             }
             "spent_sats" => json!(read::<BoostResult>(&e["result"]).spent_sats()),
-            "skip_text" => json!(status_text::boost_skip_text(&read(&e["reason"]))),
-            "no_wallet" => json!(status_text::NO_WALLET_TEXT),
+            "skip_text" => json!(status_text::boost_skip_text(
+                &read(&e["reason"]),
+                Language::En
+            )),
+            "no_wallet" => json!(status_text::boost_no_wallet_text(Language::En)),
             "keysend_url" => json!(lightning_address::keysend_url(
                 &text(e, "name"),
                 &text(e, "host")
@@ -1080,11 +1084,16 @@ fn sheet_step(e: &Value) -> Value {
         "history_footer" => json!(sheet::HISTORY_FOOTER),
         "amount_range_text" => json!(sheet::amount_range_text()),
         "sats_label" => json!(sheet::sats_label(int(e, "msat"))),
-        "count_text" => json!(musicindex_api::boost::status_text::count_text(
-            int(e, "count"),
-            &text(e, "singular"),
-            &text(e, "plural")
-        )),
+        "count_text" => {
+            let unit = match text(e, "unit").as_str() {
+                "sat" => CountUnit::Sat,
+                "track" => CountUnit::Track,
+                "release" => CountUnit::Release,
+                "artist" => CountUnit::Artist,
+                unit => panic!("unknown count unit {unit}"),
+            };
+            json!(status_text::count_text(int(e, "count"), unit, Language::En))
+        }
         op => panic!("unknown sheet operation {op}"),
     }
 }

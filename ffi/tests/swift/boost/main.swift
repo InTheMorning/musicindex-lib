@@ -227,10 +227,10 @@ final class State {
         case "pv_end":return values.end(playId:text(e,"play")).map(playValueJSON) ?? null
         case "result":
             let r=result(e["result"] as! Object)
-            return ["text":boostStatusText(result:r),"retry":boostRetryText(result:r),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r)] as Object
+            return ["text":boostStatusText(result:r,language:"en"),"retry":boostRetryText(result:r,language:"en"),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r)] as Object
         case "spent_sats":return boostSpentSats(result:result(e["result"] as! Object))
-        case "skip_text":return nullable(boostSkipText(reason:reason(e["reason"] as! Object)))
-        case "no_wallet":return boostNoWalletText()
+        case "skip_text":return nullable(boostSkipText(reason:reason(e["reason"] as! Object),language:"en"))
+        case "no_wallet":return boostNoWalletText(language:"en")
         case "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount":return lightningStep(e)
         case "default_app_name":return boostDefaultAppName()
         case "payload_kind":
@@ -479,7 +479,9 @@ func sheetStep(_ e: Object) -> Any {
     case "history_footer":return boostHistoryFooter()
     case "amount_range_text":return boostAmountRangeText()
     case "sats_label":return boostSatsLabel(msat:int(e,"msat"))
-    case "count_text":return boostCountText(count:int(e,"count"),singular:text(e,"singular"),plural:text(e,"plural"))
+    case "count_text":
+        let units:[String:CountUnit]=["sat":.sat,"track":.track,"release":.release,"artist":.artist]
+        return boostCountText(count:int(e,"count"),unit:units[text(e,"unit")]!,language:"en")
     default:fatalError("Unknown sheet operation")
     }
 }

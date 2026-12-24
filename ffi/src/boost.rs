@@ -5,6 +5,7 @@ use musicindex_api::boost::{
     heart, history, limit, overrides, pairing, payer, plan, play_values, record, routes, settings,
     sheet, song_record, status_text, trigger,
 };
+use musicindex_language::Language;
 use std::sync::{Arc, Mutex};
 
 /// The binding value for `BoostCompleted`
@@ -958,29 +959,45 @@ pub fn boost_spent_sats(result: BoostResult) -> i64 {
 /// Calls the crate rule `boost_status_text`
 #[uniffi::export]
 #[must_use]
-pub fn boost_status_text(result: BoostResult) -> String {
-    status_text::boost_status_text(&result.into())
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_status_text(result: BoostResult, language: String) -> String {
+    status_text::boost_status_text(&result.into(), Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_retry_text`
 #[uniffi::export]
 #[must_use]
-pub fn boost_retry_text(result: BoostResult) -> String {
-    status_text::boost_retry_text(&result.into())
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_retry_text(result: BoostResult, language: String) -> String {
+    status_text::boost_retry_text(&result.into(), Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_skip_text`
 #[uniffi::export]
 #[must_use]
-pub fn boost_skip_text(reason: BoostSkipReason) -> Option<String> {
-    status_text::boost_skip_text(&reason.into())
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_skip_text(reason: BoostSkipReason, language: String) -> Option<String> {
+    status_text::boost_skip_text(&reason.into(), Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_no_wallet_text`
 #[uniffi::export]
 #[must_use]
-pub fn boost_no_wallet_text() -> String {
-    status_text::NO_WALLET_TEXT.into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_no_wallet_text(language: String) -> String {
+    status_text::boost_no_wallet_text(Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_shares`
@@ -2691,15 +2708,35 @@ pub fn boost_sats_label(msat: i64) -> String {
     sheet::sats_label(msat)
 }
 
-/// Calls the crate rule `count_text`: "1 sat", "5,000 sats" or "2 payments"
+/// The binding value for `CountUnit`
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum CountUnit {
+    Sat,
+    Track,
+    Release,
+    Artist,
+}
+
+impl From<CountUnit> for status_text::CountUnit {
+    fn from(unit: CountUnit) -> Self {
+        match unit {
+            CountUnit::Sat => Self::Sat,
+            CountUnit::Track => Self::Track,
+            CountUnit::Release => Self::Release,
+            CountUnit::Artist => Self::Artist,
+        }
+    }
+}
+
+/// Formats a count with its unit through the crate
 #[uniffi::export]
 #[must_use]
 #[expect(
     clippy::needless_pass_by_value,
     reason = "UniFFI takes owned input values"
 )]
-pub fn boost_count_text(count: i64, singular: String, plural: String) -> String {
-    status_text::count_text(count, &singular, &plural)
+pub fn boost_count_text(count: i64, unit: CountUnit, language: String) -> String {
+    status_text::count_text(count, unit.into(), Language::from_tag(&language))
 }
 
 /// The track play and its value payload.

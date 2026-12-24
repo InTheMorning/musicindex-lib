@@ -1,8 +1,10 @@
 //! Heart fill, accessibility text, and failed result marks (Rainbrook ADR 0047).
 use super::{
-    overrides::AutoBoostAmount,
-    status_text::{BoostResult, boost_status_text, noun, target_word},
+    noun,
+    overrides::{AutoBoostAmount, BoostOverrideTarget},
+    status_text::{BoostResult, boost_status_text},
 };
+use musicindex_language::Language;
 use serde::{Deserialize, Serialize};
 /// The fill and text of the Boost heart
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -49,7 +51,10 @@ pub fn auto_boost_line_before(
         AutoBoostAmount::Never { target } => {
             return Some(format!(
                 "Auto-boost is off for this {}",
-                target_word(target)
+                match target {
+                    BoostOverrideTarget::Release { .. } => "release",
+                    BoostOverrideTarget::Station { .. } => "station",
+                }
             ));
         }
         AutoBoostAmount::Amount { sats } => sats,
@@ -135,7 +140,7 @@ pub fn auto_boost_line_after(
     format!(
         "{title}, {amount_sats} {}{names}. {}",
         noun(amount_sats, "sat", "sats"),
-        boost_status_text(result)
+        boost_status_text(result, Language::En)
     )
 }
 /// The failed mark for the play after a boosted play

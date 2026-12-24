@@ -1,5 +1,6 @@
 //! Boost result counts and status text (Rainbrook ADR 0047).
 use super::{overrides::BoostOverrideTarget, plan::BoostSkipReason};
+use musicindex_language::{Language, Message, Value};
 use serde::{Deserialize, Serialize};
 
 /// The result counts that the status text and heart mark use
@@ -57,97 +58,178 @@ impl BoostResult {
     #[must_use]
     pub fn failed(&self) -> bool {
         (self.paid_parts == 0 && self.unknown_parts == 0)
-            || self.total_parts > self.paid_parts + self.unknown_parts
+            || i128::from(self.total_parts)
+                > i128::from(self.paid_parts) + i128::from(self.unknown_parts)
     }
 }
-/// Gives the singular word for a count of 1, else the plural word
-pub(crate) fn noun<'a>(count: i64, singular: &'a str, plural: &'a str) -> &'a str {
-    if count == 1 { singular } else { plural }
+/// The unit of a count
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CountUnit {
+    /// Sats.
+    Sat,
+    /// Tracks.
+    Track,
+    /// Releases.
+    Release,
+    /// Artists.
+    Artist,
 }
-/// Gives the count with the `en_US` group comma and the singular or plural word
+
+/// Formats a count with its unit in the selected language
 ///
 /// # Examples
 /// ```
-/// use musicindex_api::boost::status_text::count_text;
-/// assert_eq!(count_text(1, "sat", "sats"), "1 sat");
-/// assert_eq!(count_text(5000, "sat", "sats"), "5,000 sats");
+/// use musicindex_api::boost::status_text::{CountUnit, count_text};
+/// use musicindex_language::Language;
+/// assert_eq!(count_text(5000, CountUnit::Sat, Language::En), "5,000 sats");
 /// ```
 #[must_use]
-pub fn count_text(count: i64, singular: &str, plural: &str) -> String {
-    format!(
-        "{} {}",
-        super::number::grouped(count),
-        noun(count, singular, plural)
+pub fn count_text(count: i64, unit: CountUnit, language: Language) -> String {
+    let message = match unit {
+        CountUnit::Sat => Message::CountSat,
+        CountUnit::Track => Message::CountTrack,
+        CountUnit::Release => Message::CountRelease,
+        CountUnit::Artist => Message::CountArtist,
+    };
+    language.text(message, &[("count", Value::Count(count))])
+}
+
+fn join(first: &str, second: &str, language: Language) -> String {
+    language.text(
+        Message::Sentences,
+        &[
+            ("first", Value::Text(first)),
+            ("second", Value::Text(second)),
+        ],
     )
 }
-/// The text for an absent wallet
-pub const NO_WALLET_TEXT: &str = "No boost. Connect a wallet.";
+
+/// Gives the text for an absent wallet
+#[must_use]
+pub fn boost_no_wallet_text(language: Language) -> String {
+    join(
+        &language.text(Message::BoostNoBoost, &[]),
+        &language.text(Message::BoostConnectWallet, &[]),
+        language,
+    )
+}
+
 /// Gives the status text for the result counts
 #[must_use]
-pub fn boost_status_text(result: &BoostResult) -> String {
+pub fn boost_status_text(result: &BoostResult, language: Language) -> String {
     if result.paid_parts <= 0 && result.unknown_parts <= 0 {
-        return "The boost failed. No payment was sent.".into();
+        return join(
+            &language.text(Message::BoostFailed, &[]),
+            &language.text(Message::BoostNoPayment, &[]),
+            language,
+        );
     }
     let mut sentences = Vec::new();
     if result.paid_parts > 0 {
-        let paid = result.paid_sats();
-        sentences.push(format!("Boosted {paid} {}.", noun(paid, "sat", "sats")));
+        sentences.push(language.text(
+            Message::BoostPaid,
+            &[("count", Value::Count(result.paid_sats()))],
+        ));
     }
-    let failed = result.total_parts - result.paid_parts - result.unknown_parts;
+    let failed = i128::from(result.total_parts)
+        - i128::from(result.paid_parts)
+        - i128::from(result.unknown_parts);
     if failed > 0 {
-        sentences.push(format!(
-            "{failed} of {} {} failed.",
-            result.total_parts,
-            noun(result.total_parts, "payment", "payments")
+        sentences.push(language.text(
+            Message::BoostPaymentsFailed,
+            &[
+                (
+                    "failed",
+                    Value::Count(i64::try_from(failed).unwrap_or(i64::MAX)),
+                ),
+                ("total", Value::Count(result.total_parts)),
+            ],
         ));
     }
     if result.unknown_parts > 0 {
-        sentences.push(format!(
-            "The result of {} {} is not known.",
-            result.unknown_parts,
-            noun(result.unknown_parts, "payment", "payments")
+        sentences.push(language.text(
+            Message::BoostPaymentsUnknown,
+            &[("count", Value::Count(result.unknown_parts))],
         ));
     }
-    sentences.join(" ")
+    sentences
+        .into_iter()
+        .reduce(|first, second| join(&first, &second, language))
+        .unwrap_or_default()
 }
-/// Gives the result text with the retry prefix
+
+/// Gives the status text for a retry
 #[must_use]
-pub fn boost_retry_text(result: &BoostResult) -> String {
-    format!("Retry: {}", boost_status_text(result))
+pub fn boost_retry_text(result: &BoostResult, language: Language) -> String {
+    language.text(
+        Message::BoostRetry,
+        &[("status", Value::Text(&boost_status_text(result, language)))],
+    )
 }
+
 /// Gives a skip message when the reason needs one
 #[must_use]
-pub fn boost_skip_text(reason: &BoostSkipReason) -> Option<String> {
-    Some(match reason {
-        BoostSkipReason::OverDailyLimit { remaining_sats } => {
-            if *remaining_sats == 1 {
-                "No boost. Only 1 sat of the daily limit remains.".into()
-            } else {
-                format!("No boost. Only {remaining_sats} sats of the daily limit remain.")
-            }
-        }
-        BoostSkipReason::NothingToPay => "No boost. The track has no recipient.".into(),
-        BoostSkipReason::TooShort { minimum_seconds } => {
-            format!(
-                "No boost. The track played for less than {minimum_seconds} {}.",
-                noun(*minimum_seconds, "second", "seconds")
-            )
-        }
-        BoostSkipReason::Never { target } => format!(
-            "No boost. Auto-boost is off for this {}.",
-            target_word(target)
+pub fn boost_skip_text(reason: &BoostSkipReason, language: Language) -> Option<String> {
+    let detail = match reason {
+        BoostSkipReason::OverDailyLimit { remaining_sats } => language.text(
+            Message::BoostLimit,
+            &[("count", Value::Count(*remaining_sats))],
         ),
-        BoostSkipReason::SongPaidToday => "No boost. This song got an auto-boost today.".into(),
+        BoostSkipReason::NothingToPay => language.text(Message::BoostNoRecipient, &[]),
+        BoostSkipReason::TooShort { minimum_seconds } => language.text(
+            Message::BoostTooShort,
+            &[("count", Value::Count(*minimum_seconds))],
+        ),
+        BoostSkipReason::Never { target } => {
+            let message = match target {
+                BoostOverrideTarget::Release { .. } => Message::BoostNeverRelease,
+                BoostOverrideTarget::Station { .. } => Message::BoostNeverStation,
+            };
+            language.text(message, &[])
+        }
+        BoostSkipReason::SongPaidToday => language.text(Message::BoostSongPaidToday, &[]),
         BoostSkipReason::Disabled
         | BoostSkipReason::OutOfScope
         | BoostSkipReason::NoTrack
         | BoostSkipReason::NoPayload
         | BoostSkipReason::AlreadyPaid => return None,
-    })
+    };
+    Some(join(
+        &language.text(Message::BoostNoBoost, &[]),
+        &detail,
+        language,
+    ))
 }
-pub(super) fn target_word(target: &BoostOverrideTarget) -> &'static str {
-    match target {
-        BoostOverrideTarget::Release { .. } => "release",
-        BoostOverrideTarget::Station { .. } => "station",
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn status_groups_each_count() {
+        let result = BoostResult {
+            paid_msat: 5_000_000,
+            paid_parts: 1,
+            unknown_parts: 2_000,
+            total_parts: 5_001,
+            ..BoostResult::default()
+        };
+        assert_eq!(
+            boost_status_text(&result, Language::En),
+            "Boosted 5,000 sats. 3,000 of 5,001 payments failed. The result of 2,000 payments is not known."
+        );
+    }
+
+    #[test]
+    fn count_units_use_their_messages() {
+        for (unit, single, many) in [
+            (CountUnit::Sat, "1 sat", "2 sats"),
+            (CountUnit::Track, "1 track", "2 tracks"),
+            (CountUnit::Release, "1 release", "2 releases"),
+            (CountUnit::Artist, "1 artist", "2 artists"),
+        ] {
+            assert_eq!(count_text(1, unit, Language::En), single);
+            assert_eq!(count_text(2, unit, Language::En), many);
+        }
     }
 }

@@ -155,19 +155,30 @@ fn texts(package: &Value, name: &str, license: &str) -> Vec<(String, String)> {
     }
     files.dedup_by(|a, b| a.0 == b.0);
     if files.is_empty() {
-        let (_, text) = FALLBACK_TEXTS
-            .iter()
-            .find(|(id, _)| *id == license)
-            .unwrap_or_else(|| {
-                panic!(
-                    "api task 043: the crate {name} has no license file and no fallback text for \
-                     {license}. Add the text to ffi/notices/texts/ and to FALLBACK_TEXTS."
-                )
-            });
+        // These releases omit the MIT text from their package.
+        let source_mit = match (name, license) {
+            ("fluent-langneg", "Apache-2.0 OR MIT") => Some("fluent-langneg-LICENSE-MIT"),
+            ("intl_pluralrules", "Apache-2.0/MIT") => Some("intl_pluralrules-LICENSE-MIT"),
+            _ => None,
+        };
+        let (label, text) = if let Some(text) = source_mit {
+            ("LICENSE-MIT from the source repository".into(), text)
+        } else {
+            let (_, text) = FALLBACK_TEXTS
+                .iter()
+                .find(|(id, _)| *id == license)
+                .unwrap_or_else(|| {
+                    panic!(
+                        "api task 043: the crate {name} has no license file and no fallback text for \
+                         {license}. Add the text to ffi/notices/texts/ and to FALLBACK_TEXTS."
+                    )
+                });
+            (format!("standard {license} text"), *text)
+        };
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("notices/texts")
             .join(text);
-        return vec![(format!("standard {license} text"), read_text(&path))];
+        return vec![(label, read_text(&path))];
     }
     files
         .into_iter()

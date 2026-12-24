@@ -10,7 +10,8 @@
 //! assert_eq!(edit_amount(" 250 ", 100), FieldEdit::Valid(250));
 //! assert_eq!(cut_name("My app"), "My app");
 //! ```
-use super::{limit, number::grouped, overrides::AMOUNT_RANGE, record::is_space, status_text::noun};
+use super::{limit, noun, overrides::AMOUNT_RANGE, record::is_space};
+use musicindex_language::{Language, number::grouped};
 use std::ops::RangeInclusive;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -70,10 +71,10 @@ fn edit_number(
         || {
             FieldEdit::Invalid(format!(
                 "Enter {} to {} {}. The {subject} stays {} {}.",
-                grouped(*range.start()),
-                grouped(*range.end()),
+                grouped(*range.start(), Language::En),
+                grouped(*range.end(), Language::En),
                 unit.1,
-                grouped(stored),
+                grouped(stored, Language::En),
                 noun(stored, unit.0, unit.1)
             ))
         },

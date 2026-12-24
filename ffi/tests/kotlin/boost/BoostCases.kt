@@ -144,11 +144,11 @@ private class State {
             "pv_end" -> values.end(e.getString("play"))?.let(::playValueJson) ?: JSONObject.NULL
             "result" -> {
                 val r=result(e.getJSONObject("result"))
-                obj("text" to boostStatusText(r),"retry" to boostRetryText(r),"failed" to boostResultFailed(r),"paid_sats" to wholeSats(r.paidMsat.coerceAtLeast(0).toULong()).toLong(),"unknown_sats" to wholeSats(r.unknownMsat.coerceAtLeast(0).toULong()).toLong(),"after" to autoBoostLineAfter(e.getString("title"),e.getLong("amount_sats"),strings(e.getJSONArray("recipients")),r))
+                obj("text" to boostStatusText(r,"en"),"retry" to boostRetryText(r,"en"),"failed" to boostResultFailed(r),"paid_sats" to wholeSats(r.paidMsat.coerceAtLeast(0).toULong()).toLong(),"unknown_sats" to wholeSats(r.unknownMsat.coerceAtLeast(0).toULong()).toLong(),"after" to autoBoostLineAfter(e.getString("title"),e.getLong("amount_sats"),strings(e.getJSONArray("recipients")),r))
             }
             "spent_sats" -> boostSpentSats(result(e.getJSONObject("result")))
-            "skip_text" -> boostSkipText(reason(e.getJSONObject("reason")))
-            "no_wallet" -> boostNoWalletText()
+            "skip_text" -> boostSkipText(reason(e.getJSONObject("reason")),"en")
+            "no_wallet" -> boostNoWalletText("en")
             "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount" -> lightningStep(e)
             "default_app_name" -> boostDefaultAppName()
             "payload_kind" -> {
@@ -370,7 +370,7 @@ private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
     "history_footer" -> boostHistoryFooter()
     "amount_range_text" -> boostAmountRangeText()
     "sats_label" -> boostSatsLabel(e.getLong("msat"))
-    "count_text" -> boostCountText(e.getLong("count"),e.getString("singular"),e.getString("plural"))
+    "count_text" -> boostCountText(e.getLong("count"),CountUnit.valueOf(e.getString("unit").uppercase()),"en")
     else -> error("Unknown sheet operation")
 }
 

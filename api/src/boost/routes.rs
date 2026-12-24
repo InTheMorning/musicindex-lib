@@ -2,11 +2,10 @@
 //!
 //! Groups keep zero payments. Segments use positive percentages and put fees after recipients.
 //! Number texts use the `en_US` form.
-use super::{
+use super::{plan::BoostShare, record::nonblank, sheet::sats_number};
+use musicindex_language::{
+    Language,
     number::{Rounding, decimal},
-    plan::BoostShare,
-    record::nonblank,
-    sheet::sats_number,
 };
 use musicindex_relay_client::live_value::DestinationKind;
 use std::cmp::Ordering;
@@ -27,7 +26,10 @@ pub struct RouteRow {
     pub fee_text: Option<String>,
 }
 fn percentage(value: f64) -> String {
-    format!("{}\u{a0}%", decimal(value, 1, 1, Rounding::HalfUp))
+    format!(
+        "{}\u{a0}%",
+        decimal(value, 1, 1, Rounding::HalfUp, Language::En)
+    )
 }
 impl RouteRow {
     fn new(share: &BoostShare, total: f64) -> Self {
@@ -58,8 +60,14 @@ impl RouteRow {
             type_text: type_text.into(),
             shares_text: format!(
                 "Shares: {} of {}",
-                decimal(share.destination.split, 0, 2, Rounding::HalfEven),
-                decimal(total, 0, 2, Rounding::HalfEven)
+                decimal(
+                    share.destination.split,
+                    0,
+                    2,
+                    Rounding::HalfEven,
+                    Language::En
+                ),
+                decimal(total, 0, 2, Rounding::HalfEven, Language::En)
             ),
             fee: share.destination.fee,
             fraction: share.percent / 100.0,

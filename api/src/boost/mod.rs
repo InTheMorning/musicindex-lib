@@ -15,7 +15,6 @@ pub mod heart;
 pub mod history;
 pub mod lightning_address;
 pub mod limit;
-mod number;
 pub mod overrides;
 pub mod pairing;
 pub mod payer;
@@ -47,6 +46,10 @@ pub use record::{
 };
 pub use song_record::DailySongRecord;
 pub use status_text::BoostResult;
+
+fn noun<'a>(count: i64, singular: &'a str, plural: &'a str) -> &'a str {
+    if count == 1 { singular } else { plural }
+}
 pub use trigger::{BoostCompleted, BoostRunning, BoostTrigger};
 
 pub use routes::{BoostRoutes, RouteGroup, RouteRow, RouteSegment};

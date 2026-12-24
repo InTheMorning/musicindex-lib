@@ -1,0 +1,21 @@
+[package]
+name = "musicindex-language"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
+publish = false
+
+[dependencies]
+fluent-bundle = "0.16"
+unic-langid = "0.9"
+icu_decimal = "2.1"
+fixed_decimal = "0.7"
+icu_locale_core = "2.1"
+icu_plurals = "2.1"
+
+[dev-dependencies]
+fluent-syntax = "0.12"
+
+[lints.clippy]
+pedantic = "warn"

@@ -1,11 +1,12 @@
 //! Boost history and stored bytes (Rainbrook ADR 0047 and ADR 0048 items 57 and 58).
 use super::{
+    noun,
     payer::{
         BoostFailure, BoostPartKind, BoostPartResult, BoostPaymentPath, BoostPaymentResult,
         BoostRetryPayment,
     },
     record::BoostTlvRecord,
-    status_text::{noun, sats},
+    status_text::sats,
     stored::{optional, stored_integer, stored_unsigned, text, uuid_text},
 };
 use serde::Serialize;
