@@ -83,6 +83,12 @@
           "view": {
             "rows": [
               {
+                "id": "name:x",
+                "name": "Eclectic",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
                 "id": "name:e",
                 "name": "Écho",
                 "feed_guid": null,
@@ -106,6 +112,12 @@
           "effects": [],
           "view": {
             "rows": [
+              {
+                "id": "name:x",
+                "name": "Eclectic",
+                "feed_guid": null,
+                "image_url": null
+              },
               {
                 "id": "name:e",
                 "name": "Écho",
@@ -1858,6 +1870,93 @@
               {"id": "publisher:b", "name": "Alba", "feed_guid": "b", "image_url": null}
             ],
             "state": "idle", "marks": [false], "explicit_unknown": false}
+        }
+      ]
+    },
+    {
+      "name": "An accented prefix finds the order key of the node",
+      "owner": "musicindex ADR 0112 R-QUERY-19 item 2",
+      "source": "docs/tasks/artist-names-task-001.md",
+      "steps": [
+        {
+          "event": {"type": "open", "prefix": "É"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/artist-names?from=e"}],
+          "view": {"rows": [], "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "name", "key": "école", "name": "École", "sort_name": "ecole"},
+              {"kind": "name", "key": "fado", "name": "Fado", "sort_name": "fado"}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "name:école", "name": "École", "feed_guid": null, "image_url": null}
+            ],
+            "state": "idle"}
+        }
+      ]
+    },
+    {
+      "name": "A number prefix finds a longer number",
+      "owner": "musicindex ADR 0112 R-QUERY-19 item 2",
+      "source": "docs/tasks/artist-names-task-001.md",
+      "steps": [
+        {
+          "event": {"type": "open", "prefix": "5"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/artist-names?from=%2300000000000000000005"}],
+          "view": {"rows": [], "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"kind": "name", "key": "5 seconds", "name": "5 Seconds", "sort_name": "#00000000000000000005 seconds"},
+              {"kind": "name", "key": "6 lack", "name": "6 Lack", "sort_name": "#00000000000000000006 lack"},
+              {"kind": "name", "key": "50 cent", "name": "50 Cent", "sort_name": "#00000000000000000050 cent"}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "name:5 seconds", "name": "5 Seconds", "feed_guid": null, "image_url": null},
+              {"id": "name:50 cent", "name": "50 Cent", "feed_guid": null, "image_url": null}
+            ],
+            "state": "idle"}
+        }
+      ]
+    },
+    {
+      "name": "A prefix with no accent finds an accented release title",
+      "owner": "musicindex ADR 0112 R-QUERY-19 item 2",
+      "source": "docs/tasks/artist-names-task-001.md",
+      "list": "releases",
+      "steps": [
+        {
+          "event": {"type": "open", "prefix": "e"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/by-name?from=e"}],
+          "view": {"rows": [], "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+            "data": [
+              {"feed_guid": "a", "title": "École", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "raw_medium": "music"},
+              {"feed_guid": "b", "title": "Fado", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0, "raw_medium": "music"}
+            ],
+            "pagination": {"has_more": false, "cursor": null},
+            "meta": {"api_version": "1", "node_pubkey": "node"}
+          }},
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "école", "name": "École", "feed_guid": null, "image_url": null}
+            ],
+            "state": "idle"}
         }
       ]
     }

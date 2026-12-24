@@ -6,7 +6,7 @@
 //! ADR 0112 R-QUERY-19 and R-QUERY-20).
 //!
 //! The panel reads the next page if it hides all rows on a page.
-//! The list filters names with [`sort_key`] and keeps
+//! The list compares each name with the prefix through [`fold_marks`] and keeps
 //! the first eight different IDs in the sequence of the node. It sends the
 //! prefix of a name or a title through [`order_key`]. Each time is in milliseconds on the app clock.
 //!
@@ -31,7 +31,7 @@ use crate::generated::{ArtistNameRow, ArtistNamesPage, HostListResponse, RecentF
 use crate::request::{ListFailure, PagedRequest, Requests, Response};
 use crate::url::url;
 use crate::{ListEffect, ListState};
-use musicindex_search::name_order::{order_key, sort_key};
+use musicindex_search::name_order::{fold_marks, order_key, sort_key};
 use std::collections::HashSet;
 
 /// The maximum number of names in the panel
@@ -180,7 +180,6 @@ impl ArtistNamesQueryState {
         effects: &mut Vec<ListEffect>,
     ) {
         let page = &mut self.page;
-        // Each row comes with the key that must start with the prefix.
         let rows = match self.source {
             NameSource::Artists => requests
                 .response::<ArtistNamesPage>(page, response, ListFailure::Unavailable, effects)
@@ -207,12 +206,14 @@ impl ArtistNamesQueryState {
                         .collect()
                 }),
         };
-        let prefix = sort_key(&self.prefix);
-        for (key, row, explicit) in rows.into_iter().flatten() {
+        // `sort_name` of the node is an order key. An order key adds zeros before a
+        // number, so it cannot find "50 Cent" from "5" (Stophammer ADR 0090 §2).
+        let prefix = fold_marks(&self.prefix);
+        for (row, explicit) in rows.into_iter().flatten() {
             if self.rows.len() == NAME_ROW_LIMIT {
                 break;
             }
-            if key.starts_with(&prefix) && self.ids.insert(row.id.clone()) {
+            if fold_marks(&row.name).starts_with(&prefix) && self.ids.insert(row.id.clone()) {
                 self.has_unknown_flag |= explicit.is_none();
                 self.rows.push(row);
             }
@@ -236,10 +237,9 @@ impl ArtistNamesQueryState {
     }
 }
 
-fn artist_row(item: ArtistNameRow) -> (String, ArtistNameListRow, Option<bool>) {
+fn artist_row(item: ArtistNameRow) -> (ArtistNameListRow, Option<bool>) {
     let id = row_id(&item);
     (
-        item.sort_name,
         ArtistNameListRow {
             is_explicit: is_explicit(item.explicit, None),
             id,
@@ -253,13 +253,11 @@ fn artist_row(item: ArtistNameRow) -> (String, ArtistNameListRow, Option<bool>) 
 
 /// A row with only a text. Two texts with the same sort key are one row, so a
 /// title shows one time (musicindex ADR 0112 R-QUERY-19 item 2).
-fn text_row(name: String, explicit: Option<bool>) -> (String, ArtistNameListRow, Option<bool>) {
-    let key = sort_key(&name);
+fn text_row(name: String, explicit: Option<bool>) -> (ArtistNameListRow, Option<bool>) {
     (
-        key.clone(),
         ArtistNameListRow {
             is_explicit: is_explicit(explicit, None),
-            id: key,
+            id: sort_key(&name),
             name,
             feed_guid: None,
             image_url: None,
