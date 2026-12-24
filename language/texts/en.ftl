@@ -464,7 +464,6 @@ row-track = Track
 row-artist-name = Artist name
 row-show = Show
 row-episode = Episode
-library-unverified-link = unverified link
 row-release = Release
 private-feed-error-unreadable = This address does not give a feed that Rainbrook can read. Make sure that you copied the feed URL, not the web page.
 private-feed-error-no-medium = This feed does not say what kind of feed it is. Ask its publisher to add a podcast:medium tag.

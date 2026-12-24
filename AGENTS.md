@@ -30,7 +30,8 @@ plan](docs/plans/search-move-phase-plan.md) states the lowest Rust version.
 Studio keep a copy. Owners: musicindex ADR 0065 and ADR 0148.
 
 `language/` gives the texts that a client shows, with one Fluent file for each language, and the number text of the
-language. The client gives the language tag. The French file has no text at this time. Owner: musicindex ADR 0162.
+language. The client gives the language tag. The French texts are a draft that no French reader examined. Owner:
+musicindex ADR 0162.
 
 `value/` gives the split percentages, the split of a payment in millisats and the short form of an address. Studio
 keeps its JavaScript copy, and that item is open in ADR 0075. Owners: musicindex ADR 0075, ADR 0076 and ADR 0114.

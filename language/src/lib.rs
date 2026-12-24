@@ -40,18 +40,19 @@ impl Language {
     /// Gets the language from a BCP 47 tag
     ///
     /// The function also accepts Android tags with underscores.
-    /// It gives English if the tag is invalid or its language has no messages.
+    /// It gives English if the tag is invalid or its language is not French.
     #[must_use]
     pub fn from_tag(tag: &str) -> Self {
-        let language = language_for_tag(tag);
-        if language != Self::En
-            && !Message::ALL
-                .iter()
-                .any(|message| FR.has_message(message.key()))
-        {
-            return Self::En;
+        match tag.replace('_', "-").parse::<Locale>() {
+            Ok(locale)
+                if locale.id.language.as_str() == "fr"
+                    && locale.id.region == Some(region!("CA")) =>
+            {
+                Self::FrCa
+            }
+            Ok(locale) if locale.id.language.as_str() == "fr" => Self::Fr,
+            _ => Self::En,
         }
-        language
     }
 
     /// Gives the language tag
@@ -139,18 +140,6 @@ fn fluent_number(value: &FluentValue<'_>, language: Language) -> Option<String> 
         Rounding::HalfEven,
         language,
     ))
-}
-
-fn language_for_tag(tag: &str) -> Language {
-    match tag.replace('_', "-").parse::<Locale>() {
-        Ok(locale)
-            if locale.id.language.as_str() == "fr" && locale.id.region == Some(region!("CA")) =>
-        {
-            Language::FrCa
-        }
-        Ok(locale) if locale.id.language.as_str() == "fr" => Language::Fr,
-        _ => Language::En,
-    }
 }
 
 macro_rules! messages {
@@ -411,7 +400,6 @@ messages! {
     LibraryPlaylistSectionYours => "library-playlist-section-yours",
     LibraryPlaylistSectionCurators => "library-playlist-section-curators",
     LibraryPlaylistSectionPublicList => "library-playlist-section-public-list",
-    LibraryUnverifiedLink => "library-unverified-link",
     RowRelease => "row-release",
     SearchFieldArtistValues => "search-field-artist-values",
     SearchFieldArtistDescription => "search-field-artist-description",
@@ -756,38 +744,59 @@ count-release = { PLURAL($count) ->
             "FR-latn-ca",
             "fr-CA-u-nu-latn",
         ] {
-            assert_eq!(language_for_tag(tag), Language::FrCa, "{tag}");
+            assert_eq!(Language::from_tag(tag), Language::FrCa, "{tag}");
         }
         for tag in ["fr", "fr-FR", "fr-BE"] {
-            assert_eq!(language_for_tag(tag), Language::Fr, "{tag}");
+            assert_eq!(Language::from_tag(tag), Language::Fr, "{tag}");
         }
         for tag in ["en-Latn-CA", "de-DE", "fr!", "fr--CA", "fr-CA-u", ""] {
-            assert_eq!(language_for_tag(tag), Language::En, "{tag}");
+            assert_eq!(Language::from_tag(tag), Language::En, "{tag}");
         }
     }
 
     #[test]
-    fn unsupported_tags_use_english() {
-        for tag in [
-            "en-Latn-CA",
-            "de-DE",
-            "fr!",
-            "",
-            "fr-CA",
-            "fr_CA",
-            "fr-Latn-CA",
-            "fr",
-            "fr-FR",
-            "fr-BE",
-        ] {
-            assert_eq!(Language::from_tag(tag), Language::En, "{tag}");
-        }
+    fn languages_have_tags() {
         assert_eq!(Language::Fr.tag(), "fr");
         assert_eq!(Language::FrCa.tag(), "fr-CA");
         assert_eq!(
             Language::from_tag("de").text(Message::CountSat, &[("count", Value::Count(1))]),
             "1 sat"
         );
+    }
+
+    #[test]
+    fn each_french_message_formats_without_the_english_fallback() {
+        let names = include_str!("../texts/en.ftl")
+            .split('$')
+            .skip(1)
+            .filter_map(|text| text.split(|c: char| !c.is_ascii_alphanumeric()).next());
+        for count in ["0", "1", "2", "1000000"] {
+            let args = FluentArgs::from_iter(names.clone().map(|name| (name, count)));
+            for message in Message::ALL {
+                for (language, bundle) in [(Language::Fr, &FR), (Language::FrCa, &FR_CA)] {
+                    assert!(
+                        render(bundle, *message, &args).is_some(),
+                        "ADR 0162 R-LANG-2: `{}` cannot format `{}` for {count}. \
+                         Correct language/texts/{}.ftl.",
+                        language.tag(),
+                        message.key(),
+                        language.tag()
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn quebec_french_replaces_only_its_own_words() {
+        for (message, french, quebec) in [
+            (Message::RowPlaylist, "Playlist", "Liste de lecture"),
+            (Message::ScopePodcasts, "Podcasts", "Balados"),
+            (Message::ScopeTracks, "Pistes", "Pistes"),
+        ] {
+            assert_eq!(Language::Fr.text(message, &[]), french);
+            assert_eq!(Language::FrCa.text(message, &[]), quebec);
+        }
     }
 
     #[test]
@@ -800,7 +809,7 @@ count-release = { PLURAL($count) ->
         let args = [("count", Value::Count(i64::MIN))];
         assert_eq!(
             Language::Fr.text(Message::CountSat, &args),
-            "-9,223,372,036,854,775,808 sats"
+            "-9\u{202f}223\u{202f}372\u{202f}036\u{202f}854\u{202f}775\u{202f}808 sats"
         );
         for (value, expected) in [
             (f64::NAN, "NaN sats"),

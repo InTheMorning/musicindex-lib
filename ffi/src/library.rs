@@ -1201,6 +1201,9 @@ pub enum NewRowKind {
     Release,
     Track,
     Playlist,
+    /// A new playlist of a followed curator. The title, the page and the GUID are those of the playlist.
+    ///
+    /// Its report uses `ReportKind::Playlist` (musicindex ADR 0164 R-EXPLICIT-6 item 1).
     Curator,
 }
 

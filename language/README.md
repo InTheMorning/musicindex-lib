@@ -20,12 +20,10 @@ Its messages then use `{ $name }`, and the functions `NUMBER` and `PLURAL` are n
 
 ## Open choices
 
-`texts/fr.ftl` and `texts/fr-CA.ftl` have no messages at this time, so each French tag gives English.
+The texts in `texts/fr.ftl` and `texts/fr-CA.ftl` are a draft.
+A French reader and a reader from Quebec must examine them (musicindex ADR 0162 R-LANG-6).
 The glossary of musicindex (`docs/glossary.md`) owns the French words.
 Its mark `[fr-CA: WORD]` gives the word for Quebec French.
-
-Only the boost messages are in this crate at this time.
-Subsequent tasks move the other shared messages.
 
 ## Check
 

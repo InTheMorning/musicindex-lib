@@ -1,1 +1,593 @@
-# The French text needs the words in the glossary (musicindex ADR 0162 R-LANG-6).
+# A French reader has not examined this draft (musicindex ADR 0162 R-LANG-6).
+count-sat = { PLURAL($count) ->
+    [one] { NUMBER($count) } sat
+   *[other] { NUMBER($count) } sats
+    }
+count-track = { PLURAL($count) ->
+    [one] { NUMBER($count) } piste
+   *[other] { NUMBER($count) } pistes
+    }
+count-release = { PLURAL($count) ->
+    [one] { NUMBER($count) } sortie
+   *[other] { NUMBER($count) } sorties
+    }
+count-artist = { PLURAL($count) ->
+    [one] { NUMBER($count) } artiste
+   *[other] { NUMBER($count) } artistes
+    }
+sentences = { $first } { $second }
+boost-failed = Le boost a échoué.
+boost-no-payment = Aucun paiement n’a été envoyé.
+boost-paid = { PLURAL($count) ->
+    [one] Boost de { NUMBER($count) } sat envoyé.
+   *[other] Boost de { NUMBER($count) } sats envoyé.
+    }
+boost-payments-failed = { PLURAL($failed) ->
+    [one] { NUMBER($failed) } paiement sur { NUMBER($total) } a échoué.
+   *[other] { NUMBER($failed) } paiements sur { NUMBER($total) } ont échoué.
+    }
+boost-payments-unknown = { PLURAL($count) ->
+    [one] Le résultat de { NUMBER($count) } paiement n’est pas connu.
+   *[other] Le résultat de { NUMBER($count) } paiements n’est pas connu.
+    }
+boost-retry = Renvoi : { $status }
+boost-no-boost = Aucun boost.
+boost-connect-wallet = Connectez un portefeuille.
+boost-limit = { PLURAL($count) ->
+    [one] Il ne reste que { NUMBER($count) } sat avant d’atteindre la limite quotidienne.
+   *[other] Il ne reste que { NUMBER($count) } sats avant d’atteindre la limite quotidienne.
+    }
+boost-no-recipient = La piste n’a aucun destinataire.
+boost-too-short = { PLURAL($count) ->
+    [one] La piste a été lue pendant moins de { NUMBER($count) } seconde.
+   *[other] La piste a été lue pendant moins de { NUMBER($count) } secondes.
+    }
+boost-never-release = Le boost automatique est désactivé pour cette sortie.
+boost-never-station = Le boost automatique est désactivé pour cette station.
+boost-song-paid-today = Ce morceau a déjà reçu un boost automatique aujourd’hui.
+boost-heart-off = Le boost automatique est désactivé
+boost-heart-off-release = Le boost automatique est désactivé pour cette sortie
+boost-heart-off-station = Le boost automatique est désactivé pour cette station
+boost-heart-no-recipient = Aucun boost automatique. Cette piste n’a aucun destinataire.
+boost-heart-before = { PLURAL($sats) ->
+    [one] { NUMBER($sats) } sat à la fin de ce morceau
+   *[other] { NUMBER($sats) } sats à la fin de ce morceau
+    }
+boost-heart-before-with-time = { PLURAL($sats) ->
+    [one] { NUMBER($sats) } sat à la fin de ce morceau, après { NUMBER($minutes) }:{ NUMBER($seconds) } d’écoute supplémentaire
+   *[other] { NUMBER($sats) } sats à la fin de ce morceau, après { NUMBER($minutes) }:{ NUMBER($seconds) } d’écoute supplémentaire
+    }
+boost-heart-accessibility = { PLURAL($sats) ->
+    [one] Le boost automatique envoie { NUMBER($sats) } sat à la fin de ce morceau.
+   *[other] Le boost automatique envoie { NUMBER($sats) } sats à la fin de ce morceau.
+    }
+boost-heart-accessibility-with-time = Le boost automatique envoie { NUMBER($sats) } { PLURAL($sats) ->
+    [one] sat
+   *[other] sats
+    } à la fin de ce morceau, après { NUMBER($seconds) } { PLURAL($seconds) ->
+    [one] seconde
+   *[other] secondes
+    } d’écoute supplémentaire.
+boost-heart-after = { PLURAL($sats) ->
+    [one] { $title }, { NUMBER($sats) } sat. { $status }
+   *[other] { $title }, { NUMBER($sats) } sats. { $status }
+    }
+boost-heart-after-with-recipients = { PLURAL($sats) ->
+    [one] { $title }, { NUMBER($sats) } sat à { $recipients }. { $status }
+   *[other] { $title }, { NUMBER($sats) } sats à { $recipients }. { $status }
+    }
+boost-history-failed = { PLURAL($count) ->
+    [one] { NUMBER($count) } paiement sur { NUMBER($total) } a échoué
+   *[other] { NUMBER($count) } paiements sur { NUMBER($total) } ont échoué
+    }
+boost-history-unknown = { PLURAL($count) ->
+    [one] Le résultat n’est pas encore connu pour { NUMBER($count) } paiement sur { NUMBER($total) }
+   *[other] Le résultat n’est pas encore connu pour { NUMBER($count) } paiements sur { NUMBER($total) }
+    }
+boost-history-confirmed = { PLURAL($total) ->
+    [one] Paiement confirmé
+   *[other] Les { NUMBER($total) } paiements sont confirmés
+    }
+boost-history-result-line = { $mark } { $result }
+boost-history-part-confirmed = Confirmé
+boost-history-part-failed = Échec
+boost-history-part-unknown = Pas encore connu
+boost-history-path-keysend = Keysend
+boost-history-path-address = Adresse Lightning
+boost-history-path-address-keysend = Adresse Lightning, keysend
+boost-history-path-address-invoice = Adresse Lightning, facture
+boost-history-wallet-error = Erreur du portefeuille { $code } : { $message }
+boost-history-unsupported = Le portefeuille ne prend pas en charge ce paiement.
+boost-history-invalid-response = La réponse du portefeuille n’était pas valide.
+boost-history-not-sent = Le paiement n’a pas été envoyé.
+boost-history-address-failed = La demande à l’adresse Lightning a échoué.
+boost-route-node = Nœud Lightning
+boost-route-address = Adresse Lightning
+boost-route-shares = Parts : { NUMBER($shares) } sur { NUMBER($total) }
+boost-route-fee-text = { $percent } du total
+boost-route-recipients = Destinataires
+boost-route-no-recipients = Aucun destinataire.
+boost-route-fees = Frais
+boost-route-no-fees = Aucuns frais.
+boost-route-other = Autres
+boost-route-name = { $name } { $percent }
+boost-route-fee-name = { $name } { $percent } de frais
+boost-route-more = { PLURAL($count) ->
+    [one] { NUMBER($count) } autre { $percent }
+   *[other] { NUMBER($count) } autres { $percent }
+    }
+boost-edit-amount = Saisissez un montant de { NUMBER($minimum) } à { NUMBER($maximum) } sats. { PLURAL($stored) ->
+    [one] Le montant reste à { NUMBER($stored) } sat.
+   *[other] Le montant reste à { NUMBER($stored) } sats.
+    }
+boost-edit-time = Saisissez une durée de { NUMBER($minimum) } à { NUMBER($maximum) } secondes. { PLURAL($stored) ->
+    [one] La durée reste à { NUMBER($stored) } seconde.
+   *[other] La durée reste à { NUMBER($stored) } secondes.
+    }
+boost-edit-limit = Saisissez une limite de { NUMBER($minimum) } à { NUMBER($maximum) } sats. { PLURAL($stored) ->
+    [one] La limite reste à { NUMBER($stored) } sat.
+   *[other] La limite reste à { NUMBER($stored) } sats.
+    }
+boost-edit-length = Utilisez au maximum { NUMBER($maximum) } caractères.
+boost-send-button = { PLURAL($sats) ->
+    [one] Envoyer { NUMBER($sats) } sat
+   *[other] Envoyer { NUMBER($sats) } sats
+    }
+boost-routing-fee-estimate = Les frais de routage s’ajoutent : environ { NUMBER($fee) } { PLURAL($fee) ->
+    [one] sat
+   *[other] sats
+    } pour { NUMBER($count) } { PLURAL($count) ->
+    [one] paiement.
+   *[other] paiements.
+    }
+boost-payments-footer = { PLURAL($sats) ->
+    [one] Répartition de { NUMBER($sats) } sat pour « { $name } ».
+   *[other] Répartition de { NUMBER($sats) } sats pour « { $name } ».
+    }
+boost-settings-on = { PLURAL($sats) ->
+    [one] Activé, { NUMBER($sats) } sat
+   *[other] Activé, { NUMBER($sats) } sats
+    }
+boost-settings-off = Désactivé
+boost-override-release = Pour cette sortie
+boost-override-station = Pour cette station
+boost-override-never = Jamais
+boost-override-default = Par défaut
+boost-auto-boost-footer = Le montant, la limite quotidienne et la durée minimale de lecture sont dans Réglages du boost automatique.
+boost-history-footer = L’application conserve les { NUMBER($count) } derniers boosts. Touchez un boost pour afficher chaque paiement.
+boost-amount-range = Saisissez un montant de { NUMBER($minimum) } à { NUMBER($maximum) } sats.
+wallet-not-connection = Ce code QR ne contient pas de lien de connexion à un portefeuille.
+wallet-storage-failure = Rainbrook ne peut pas accéder à la connexion de portefeuille enregistrée.
+wallet-relay-connection = Rainbrook ne peut pas se connecter au relais.
+wallet-connected-alias = Connecté à { $alias }. { PLURAL($count) ->
+    [one] { NUMBER($count) } méthode disponible.
+   *[other] { NUMBER($count) } méthodes disponibles.
+    }
+wallet-connected = Connecté au portefeuille. { PLURAL($count) ->
+    [one] { NUMBER($count) } méthode disponible.
+   *[other] { NUMBER($count) } méthodes disponibles.
+    }
+wallet-needs-keysend = Ce portefeuille ne prend pas en charge keysend. Les paiements en continu nécessitent keysend.
+wallet-no-info = Le portefeuille n’a pas publié ses informations. Vérifiez la connexion dans votre portefeuille.
+wallet-unsupported-encryption = Le portefeuille utilise un chiffrement que Rainbrook ne prend pas en charge.
+wallet-relay-rejected = Le relais n’a pas accepté la demande.
+wallet-invalid-response = Rainbrook ne peut pas lire la réponse du portefeuille.
+wallet-invalid-scheme = Ce lien n’est pas un lien Nostr Wallet Connect.
+wallet-invalid-key = La clé du portefeuille dans le lien est incorrecte.
+wallet-invalid-relay = Le lien doit contenir une adresse de relais sécurisée (wss).
+wallet-invalid-secret = Le secret dans le lien est incorrect.
+wallet-unsupported-payment = Le portefeuille ne prend pas en charge ce paiement.
+wallet-error = Le portefeuille a renvoyé l’erreur { $code }.
+wallet-timeout = Le portefeuille n’a pas répondu en { NUMBER($seconds) } secondes.
+queue-end-stop = Arrêter
+queue-end-play-station = Lire la station sélectionnée
+queue-end-repeat-context = Répéter
+player-source-formats = Formats
+player-source-versions = Versions
+player-source-audio = Audio
+player-source-video = Vidéo
+player-source-height = { $height }p
+player-source-bitrate = { NUMBER($rate) } kbit/s
+player-drop-limit = Le réseau n’est pas revenu en { NUMBER($minutes) } minutes. Touchez Lire pour continuer.
+player-stall-budget = Le flux audio n’a pas répondu en { NUMBER($seconds) } secondes. Vérifiez votre connexion, puis touchez Lire.
+player-behind-live = { $duration } de retard sur le direct
+player-spoken-seconds = { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } seconde
+   *[other] { NUMBER($seconds) } secondes
+    }
+player-spoken-seconds-behind-live = { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } seconde
+   *[other] { NUMBER($seconds) } secondes
+    } de retard sur le direct
+player-spoken-minutes = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    }
+player-spoken-minutes-behind-live = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } de retard sur le direct
+player-spoken-minutes-seconds = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } seconde
+   *[other] { NUMBER($seconds) } secondes
+    }
+player-spoken-minutes-seconds-behind-live = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } seconde
+   *[other] { NUMBER($seconds) } secondes
+    } de retard sur le direct
+player-spoken-hours = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } heure
+   *[other] { NUMBER($hours) } heures
+    }
+player-spoken-hours-behind-live = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } heure
+   *[other] { NUMBER($hours) } heures
+    } de retard sur le direct
+player-spoken-hours-seconds = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } heure
+   *[other] { NUMBER($hours) } heures
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } seconde
+   *[other] { NUMBER($seconds) } secondes
+    }
+player-spoken-hours-seconds-behind-live = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } heure
+   *[other] { NUMBER($hours) } heures
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } seconde
+   *[other] { NUMBER($seconds) } secondes
+    } de retard sur le direct
+player-spoken-hours-minutes = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } heure
+   *[other] { NUMBER($hours) } heures
+    } { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    }
+player-spoken-hours-minutes-behind-live = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } heure
+   *[other] { NUMBER($hours) } heures
+    } { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } de retard sur le direct
+player-spoken-hours-minutes-seconds = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } heure
+   *[other] { NUMBER($hours) } heures
+    } { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } seconde
+   *[other] { NUMBER($seconds) } secondes
+    }
+player-spoken-hours-minutes-seconds-behind-live = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } heure
+   *[other] { NUMBER($hours) } heures
+    } { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } seconde
+   *[other] { NUMBER($seconds) } secondes
+    } de retard sur le direct
+player-interrupted = Lecture interrompue
+player-cannot-play = Impossible de lire le flux audio
+player-waiting-for-network = En attente du réseau
+player-no-station = Ajoutez une station dans Réglages
+player-seek-spoken = { $position } sur { $duration }
+stream-default-artist = Radio en direct
+download-not-in-library = Pas dans la bibliothèque
+download-in-library = Dans la bibliothèque
+download-queued = En attente
+download-downloaded = Téléchargé
+download-failed = Échec du téléchargement
+download-percent = Téléchargement, { NUMBER($percent) } pour cent
+download-partly = { PLURAL($downloaded) ->
+    [one] { NUMBER($downloaded) } sur { NUMBER($total) } téléchargée
+   *[other] { NUMBER($downloaded) } sur { NUMBER($total) } téléchargées
+    }
+action-add-to-library = Ajouter à la bibliothèque
+download-page-partly = Partiellement téléchargé
+download-page-running = Téléchargement en cours
+action-play-next = Lire ensuite
+action-add-to-queue = Ajouter à la file d’attente
+action-add-to-playlist = Ajouter à la playlist…
+action-copy-rss-url = Copier l’URL RSS
+action-remove-from-library = Retirer de la bibliothèque
+action-download = Télécharger
+action-remove-download = Supprimer le téléchargement
+action-remove-from-playlist = Retirer de la playlist
+action-remove-from-up-next = Retirer
+action-mark-heard = Marquer comme écouté
+action-report = Signaler ce contenu
+live-not-reviewed = Les émissions en direct ne sont pas vérifiées. Une émission peut avoir un contenu que son flux ne signale pas comme explicite.
+action-report-concern = Signaler un problème de contenu
+report-subject = Signalement : { $title }
+report-title = { $kind } : { $title }
+report-podcast = Podcast
+report-live-item = Élément en direct
+report-feed-guid = GUID du flux : { $guid }
+report-track-guid = GUID de la piste : { $guid }
+report-app-version = Version de l’application : { $version }
+report-reason = Motif :
+info-listing = Fiche sur musicindex.org
+info-rss = Flux RSS
+info-open-release = Ouvrir la sortie
+info-support-links = Liens de soutien
+info-copy-stream = Copier l’URL du flux audio
+info-edit-station = Modifier la station
+info-website = Site web : { $name }
+info-song = Morceau : { $name }
+info-now-playing = En cours de lecture : { $name }
+info-station = Station : { $name }
+station-read-failed = Impossible de lire la liste de stations enregistrée.
+station-stream-empty = Saisissez une URL de flux audio.
+station-stream-invalid = Saisissez une URL de flux audio HTTP ou HTTPS complète.
+station-stream-credentials = Utilisez une URL de flux audio sans nom d’utilisateur ni mot de passe.
+station-stream-fragment = Retirez de l’URL du flux audio le fragment qui suit le caractère #.
+station-alternate-empty = Saisissez l’URL d’un autre flux audio, ou laissez ce champ vide.
+station-alternate-invalid = Saisissez une URL HTTP ou HTTPS complète pour l’autre flux audio.
+station-alternate-credentials = Utilisez pour l’autre flux audio une URL sans nom d’utilisateur ni mot de passe.
+station-alternate-fragment = Retirez de l’URL de l’autre flux audio le fragment qui suit le caractère #.
+station-same-streams = L’autre flux audio doit être différent du flux audio.
+station-track-info = Saisissez l’adresse correcte de la valeur en direct, ou laissez ce champ vide.
+station-list-full = Supprimez d’abord une station. La liste contient déjà { NUMBER($count) } stations.
+page-explicit-hidden = Le contenu explicite est masqué.
+page-download-all = Tout télécharger
+page-remove-all-downloads = Supprimer tous les téléchargements
+page-following = Suivi
+page-follow = Suivre
+page-playlist-order = Inverser, actuellement Ordre de la playlist
+page-playlist-order-reversed = Inverser, actuellement Ordre de la playlist, Inversé
+page-track-order = Inverser, actuellement Ordre des pistes
+page-track-order-reversed = Inverser, actuellement Ordre des pistes, Inversé
+page-reverse = Inverser
+page-artist-releases = Artiste · { PLURAL($count) ->
+    [one] { NUMBER($count) } sortie
+   *[other] { NUMBER($count) } sorties
+    }
+page-artist = Artiste
+page-playlist = Playlist
+page-updated-date = mise à jour en { $date }
+page-episodes = { PLURAL($count) ->
+    [one] { NUMBER($count) } épisode
+   *[other] { NUMBER($count) } épisodes
+    }
+page-track-minutes = { PLURAL($count) ->
+    [one] { NUMBER($count) } piste, { NUMBER($minutes) } min
+   *[other] { NUMBER($count) } pistes, { NUMBER($minutes) } min
+    }
+page-track-hours = { PLURAL($count) ->
+    [one] { NUMBER($count) } piste, { NUMBER($hours) } h
+   *[other] { NUMBER($count) } pistes, { NUMBER($hours) } h
+    }
+page-track-hours-minutes = { PLURAL($count) ->
+    [one] { NUMBER($count) } piste, { NUMBER($hours) } h { NUMBER($minutes) } min
+   *[other] { NUMBER($count) } pistes, { NUMBER($hours) } h { NUMBER($minutes) } min
+    }
+page-episode-minutes = { PLURAL($count) ->
+    [one] { NUMBER($count) } épisode, { NUMBER($minutes) } min
+   *[other] { NUMBER($count) } épisodes, { NUMBER($minutes) } min
+    }
+page-episode-hours = { PLURAL($count) ->
+    [one] { NUMBER($count) } épisode, { NUMBER($hours) } h
+   *[other] { NUMBER($count) } épisodes, { NUMBER($hours) } h
+    }
+page-episode-hours-minutes = { PLURAL($count) ->
+    [one] { NUMBER($count) } épisode, { NUMBER($hours) } h { NUMBER($minutes) } min
+   *[other] { NUMBER($count) } épisodes, { NUMBER($hours) } h { NUMBER($minutes) } min
+    }
+pill-remove-track = { PLURAL($count) ->
+    [one] « { $title } » retiré
+   *[other] { NUMBER($count) } pistes retirées
+    }
+pill-remove-release = { PLURAL($count) ->
+    [one] « { $title } » retiré
+   *[other] { NUMBER($count) } sorties retirées
+    }
+pill-remove-artist = { PLURAL($count) ->
+    [one] « { $title } » retiré
+   *[other] { NUMBER($count) } artistes retirés
+    }
+pill-remove-download = { PLURAL($count) ->
+    [one] Téléchargement de « { $title } » supprimé
+   *[other] { NUMBER($count) } téléchargements supprimés
+    }
+pill-remove-playlist = { PLURAL($count) ->
+    [one] Playlist « { $title } » supprimée
+   *[other] { NUMBER($count) } playlists supprimées
+    }
+pill-remove-station = { PLURAL($count) ->
+    [one] Station « { $title } » supprimée
+   *[other] { NUMBER($count) } stations supprimées
+    }
+pill-heard = Marqué comme écouté
+pill-up-next-play = { PLURAL($count) ->
+    [one] À lire ensuite
+   *[other] { NUMBER($count) } pistes à lire ensuite
+    }
+pill-up-next-add = { PLURAL($count) ->
+    [one] Ajouté à la liste À suivre
+   *[other] { NUMBER($count) } pistes ajoutées à la liste À suivre
+    }
+pill-undo-remove-all = Annuler la suppression
+pill-undo = Annuler
+request-no-podcasts = Cet index n’a aucun podcast.
+request-unavailable = musicindex n’est pas disponible
+request-cannot-run-search = musicindex ne peut pas effectuer cette recherche
+scope-releases = Sorties
+scope-tracks = Pistes
+scope-artists = Artistes
+scope-backstage = Coulisses
+scope-podcasts = Podcasts
+kind-album = Album
+kind-ep = EP
+kind-single = Single
+link-label-confirmed = Confirmé
+link-label-role-from-release = Rôle indiqué par la sortie
+link-label-claim = Revendication
+link-label-name = Nom
+link-help-confirmed = Les deux flux se désignent l’un l’autre et indiquent ce rôle.
+link-help-role-from-release = Les deux flux se désignent l’un l’autre. Le rôle vient de la sortie.
+link-help-claim = Un seul flux désigne l’autre. Le lien reste à confirmer par l’autre flux.
+link-help-name = Un nom seulement. Aucun flux n’est lié.
+link-row-role-from-release = rôle indiqué par la sortie
+link-row-claim = revendication
+link-row-name = nom
+role-artist = Artiste
+role-label = Label
+role-hosting = Éditeur
+role-curator = Curateur
+role-producer = Producteur
+role-host = Animateur
+role-author = Auteur
+role-network = Réseau
+role-sponsor = Sponsor
+row-feed = Flux
+count-playlist = { PLURAL($count) ->
+    [one] { NUMBER($count) } playlist
+   *[other] { NUMBER($count) } playlists
+    }
+row-unknown-artist = Artiste inconnu
+row-playlist = Playlist
+row-track-not-indexed = Piste non indexée
+row-track = Piste
+row-artist-name = Nom d’artiste
+row-show = Émission
+row-episode = Épisode
+row-release = Sortie
+private-feed-error-unreadable = Cette adresse ne donne pas un flux que Rainbrook peut lire. Vérifiez que vous avez copié l’URL du flux, et non celle de la page web.
+private-feed-error-no-medium = Ce flux n’indique pas de quel type de flux il s’agit. Demandez à son éditeur d’ajouter une balise podcast:medium.
+private-feed-error-no-audio-enclosure = Ce flux ne contient aucun audio à lire.
+private-feed-error-network = Rainbrook ne peut pas accéder à cette adresse. Vérifiez la connexion réseau et réessayez.
+private-feed-error-status = Le serveur n’a pas renvoyé ce flux. Vérifiez que l’URL du flux est correcte, ou réessayez plus tard.
+private-feed-mark = Privé
+private-feed-alert = Rainbrook ne peut pas ajouter ce flux
+private-feed-untitled = Flux sans titre
+library-new-heading-today = Aujourd’hui
+library-new-heading-this-week = Cette semaine
+library-new-heading-earlier = Plus tôt
+library-new-track-in = Nouvelle piste dans { $release }
+library-new-playlist-from = Nouvelle playlist de { $curator }
+library-new-accessibility = { $title }, { $subtitle }, Nouveauté
+library-new-track-count = { PLURAL($count) ->
+    [one] { NUMBER($count) } nouvelle piste
+   *[other] { NUMBER($count) } nouvelles pistes
+    }
+library-new-item-count = { PLURAL($count) ->
+    [one] { NUMBER($count) } nouvel élément
+   *[other] { NUMBER($count) } nouveaux éléments
+    }
+library-playlist-section-yours = Vos playlists
+library-playlist-section-curators = Curateurs que vous suivez
+library-playlist-section-public-list = Playlists publiques
+search-field-artist-values = un nom d’artiste
+search-field-artist-description = L’artiste de la piste ou de l’album
+search-field-artist-placeholder = nom d’artiste
+search-field-title-values = un titre
+search-field-title-description = Le titre de la piste ou de la sortie
+search-field-title-placeholder = titre de la piste
+search-field-release-values = un titre de sortie
+search-field-release-description = Le titre de la sortie
+search-field-release-placeholder = titre de la sortie
+search-field-kind-description = Le type de sortie. Séparez plusieurs types par des virgules
+search-field-in-description = Rechercher uniquement dans la bibliothèque ou dans l’index
+search-field-date-values = une date ou un mois
+search-field-after-description = Sortie à cette date ou après
+search-field-before-description = Sortie à cette date ou avant
+search-field-duration-description = La durée de la piste
+search-field-host-values = un nom d’hôte
+search-field-host-description = L’hôte de l’URL du flux
+search-field-host-placeholder = nom d’hôte
+search-field-role-description = Le rôle d’un flux d’éditeur
+search-field-is-description = L’état de la piste dans la bibliothèque
+search-field-playlist-values = un nom de playlist
+search-field-playlist-description = Les pistes d’une playlist
+search-field-playlist-placeholder = nom de la playlist
+search-field-has-description = Un partage de valeur ou une image qui lui est propre
+search-value-album = Une sortie avec de nombreuses pistes
+search-value-ep = Une sortie courte
+search-value-single = Une sortie avec une seule piste
+search-value-playlist = Un flux de playlist
+search-value-artist = Un flux d’artiste
+search-value-label = Un flux de label
+search-value-curator = Un flux de curateur
+search-value-library = Uniquement la bibliothèque
+search-value-index = Uniquement Music Index
+search-value-downloaded = Toutes les pistes sont téléchargées
+search-value-partial = Certaines pistes sont téléchargées
+search-value-ready = Prête pour une émission
+search-value-removed = Retirée de son flux
+search-value-split = Un bloc de valeur avec des destinataires de paiement
+search-value-image = Une image qui lui est propre
+search-error-unknown-value = { $field } n’accepte pas la valeur { $value }. Utilisez l’une de ces valeurs : { $values }
+search-error-one-value-only = { $field } accepte une seule valeur, par exemple { $example }
+search-error-not-a-date = { $field } nécessite une date, par exemple { $example }
+search-error-not-a-duration = duration: nécessite une comparaison ou un intervalle, par exemple { $example }
+search-error-excluded-scope = in: n’accepte pas de -. Utilisez in:library ou in:index
+search-error-not-a-host = host: nécessite un nom d’hôte sans schéma, chemin, port ni nom d’utilisateur
+search-error-one-host-only = host: accepte un seul hôte. Utilisez -host: pour exclure un hôte
+search-error-one-role-only = role: accepte un seul rôle. Utilisez -role: pour exclure un rôle
+search-needs-word-title = Music Index a besoin d’un mot ou d’un champ pour lancer la recherche
+search-needs-word-text = Ajoutez un mot, une expression ou un champ.
+search-library-only-title = Cette recherche utilise un champ de la bibliothèque
+search-library-only-text = Retirez is:, playlist:, has: ou in:library pour rechercher dans Music Index.
+search-no-results-title = Aucun résultat
+search-conflict-text = La recherche comporte deux restrictions incompatibles : la bibliothèque uniquement et Music Index uniquement. Retirez l’un des champs.
+search-role-unavailable-title = Music Index ne permet pas encore de rechercher avec le champ role:
+search-role-unavailable-text = Retirez le champ pour rechercher dans Music Index.
+search-no-index-rows-text = Music Index ne donne aucun résultat pour ces champs.
+search-cannot-run = Impossible d’effectuer cette recherche
+search-unsupported-text = Retirez le - du champ.
+search-exclusion-limit-text = Retirez un terme avec - pour rechercher dans Music Index.
+search-exclusion-limit-title = Music Index accepte jusqu’à { NUMBER($count) } exclusions
+search-scope-publisher-title = { PLURAL($count) ->
+    [one] { $tokens } ne s’applique pas aux artistes et aux labels
+   *[other] { $tokens } ne s’appliquent pas aux artistes et aux labels
+    }
+search-scope-publisher-text = { PLURAL($count) ->
+    [one] Retirez le champ pour rechercher des artistes et des labels.
+   *[other] Retirez les champs pour rechercher des artistes et des labels.
+    }
+search-scope-feed-title = { PLURAL($count) ->
+    [one] { $tokens } ne s’applique pas aux sorties
+   *[other] { $tokens } ne s’appliquent pas aux sorties
+    }
+search-scope-feed-text = { PLURAL($count) ->
+    [one] Retirez le champ pour rechercher des sorties.
+   *[other] Retirez les champs pour rechercher des sorties.
+    }
+search-scope-track-title = { PLURAL($count) ->
+    [one] { $tokens } ne s’applique pas aux pistes
+   *[other] { $tokens } ne s’appliquent pas aux pistes
+    }
+search-scope-track-text = { PLURAL($count) ->
+    [one] Retirez le champ pour rechercher des pistes.
+   *[other] Retirez les champs pour rechercher des pistes.
+    }
+search-scope-podcast-title = { PLURAL($count) ->
+    [one] { $tokens } ne s’applique pas aux podcasts
+   *[other] { $tokens } ne s’appliquent pas aux podcasts
+    }
+search-scope-podcast-text = { PLURAL($count) ->
+    [one] Retirez le champ pour rechercher des podcasts.
+   *[other] Retirez les champs pour rechercher des podcasts.
+    }
+search-unsupported-empty = Music Index ne peut pas encore appliquer cette recherche
+search-unsupported-title = Music Index ne peut pas encore exclure { $tokens }
+search-token-list = { $first } et { $last }
+search-saved-positive-word = Le filtre enregistré ne peut pas utiliser « { $text } ». Ajoutez - devant pour le masquer.
+search-saved-library-field = Le filtre enregistré ne peut pas utiliser { $token }
+search-saved-playlist = Le filtre enregistré ne peut pas utiliser kind:playlist
+search-saved-unsupported-exclusion = Le filtre enregistré ne peut pas exclure { $token }
+search-saved-no-common-kind = Les termes kind: n’ont aucun type en commun
+search-saved-no-catalog-kind = Les termes kind: ne donnent aucun filtre de catalogue
+search-saved-not-full-host = Utilisez un nom d’hôte complet pour { $value }, par exemple wavlake.com
+search-saved-partial = Cette liste n’applique pas { $tokens } du filtre enregistré

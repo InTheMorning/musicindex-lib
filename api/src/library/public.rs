@@ -193,7 +193,7 @@ pub(super) fn rows(
                     item.artwork_url.clone_from(&playlist.image_url);
                     item.is_explicit = is_explicit(Some(playlist.explicit), None);
                     if playlist.unconfirmed_publisher.is_some() {
-                        item.note = Some(language.text(Message::LibraryUnverifiedLink, &[]));
+                        item.note = Some(language.text(Message::LinkRowClaim, &[]));
                     }
                 }
                 Some(item)

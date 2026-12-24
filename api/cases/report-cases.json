@@ -159,21 +159,39 @@
     }
   },
   {
-    "name": "french-fallback-and-empty-values",
+    "name": "french-and-empty-values",
     "owner": "musicindex ADR 0164 R-EXPLICIT-6",
-    "source": "Explicit task 003",
+    "source": "Language task 007",
     "language": "fr",
-    "label": "Report This Content",
-    "live_statement": "Live shows are not reviewed. A show can have content that its feed does not mark as explicit.",
-    "content_concern_label": "Report a Content Concern",
+    "label": "Signaler ce contenu",
+    "live_statement": "Les émissions en direct ne sont pas vérifiées. Une émission peut avoir un contenu que son flux ne signale pas comme explicite.",
+    "content_concern_label": "Signaler un problème de contenu",
     "kind": "playlist",
     "title": "Rock & Roll #1",
     "feed_guid": "",
     "track_guid": "",
     "app_version": "",
     "expected": {
-      "subject": "Report: Rock & Roll #1",
-      "text": "Playlist: Rock & Roll #1\n\nReason:\n"
+      "subject": "Signalement\u00a0: Rock & Roll #1",
+      "text": "Playlist\u00a0: Rock & Roll #1\n\nMotif\u00a0:\n"
+    }
+  },
+  {
+    "name": "quebec-french",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-6",
+    "source": "Language task 007",
+    "language": "fr-CA",
+    "label": "Signaler ce contenu",
+    "live_statement": "Les émissions en direct ne sont pas vérifiées. Une émission peut avoir un contenu que son flux ne signale pas comme explicite.",
+    "content_concern_label": "Signaler un problème de contenu",
+    "kind": "playlist",
+    "title": "Rock & Roll #1",
+    "feed_guid": "f",
+    "track_guid": "t",
+    "app_version": "1.2.3",
+    "expected": {
+      "subject": "Signalement\u00a0: Rock & Roll #1",
+      "text": "Liste de lecture\u00a0: Rock & Roll #1\nGUID du flux\u00a0: f\nGUID de la piste\u00a0: t\nVersion de l’application\u00a0: 1.2.3\n\nMotif\u00a0:\n"
     }
   }
 ]
