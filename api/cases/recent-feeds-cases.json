@@ -2,8 +2,406 @@
   "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
   "source": "Rainbrook a20ed59",
   "base_url": "https://node.example/old?x=1#top",
-  "format": "Each step gives an event, effects and the complete view. A query can give group \"podcast\". The Podcasts browse tab reads GET /podcast/v1/feeds/recent through RecentFeedsQuery.group (musicindex ADR 0149 R-PODSEARCH-4 item 2). That group sends no filter parameter. A view gives note only when it has a note.",
+  "format": "Each step gives an event, effects and a view. The runner checks sections, kind and newest_item_at when the case gives these fields. A query can give group \"podcast\". The Podcasts browse tab reads GET /podcast/v1/feeds/recent through RecentFeedsQuery.group (musicindex ADR 0149 R-PODSEARCH-4 item 2). That group sends no filter parameter. A view gives note only when it has a note. Releases cases can check row IDs, release filters, groups and group pages.",
+  "span_cases": [
+    {"name": "One local day", "language": "en", "oldest": {"year": 2026, "month": 10, "day": 15, "month_day_text": "Oct 15", "date_text": "Oct 15, 2026"}, "newest": {"year": 2026, "month": 10, "day": 15, "month_day_text": "Oct 15", "date_text": "Oct 15, 2026"}, "expected": "Oct 15"},
+    {"name": "Two local days", "language": "en", "oldest": {"year": 2026, "month": 10, "day": 1, "month_day_text": "Oct 1", "date_text": "Oct 1, 2026"}, "newest": {"year": 2026, "month": 10, "day": 15, "month_day_text": "Oct 15", "date_text": "Oct 15, 2026"}, "expected": "Oct 1 to Oct 15"},
+    {"name": "Two local years", "language": "en", "oldest": {"year": 2025, "month": 10, "day": 15, "month_day_text": "Oct 15", "date_text": "Oct 15, 2025"}, "newest": {"year": 2026, "month": 10, "day": 15, "month_day_text": "Oct 15", "date_text": "Oct 15, 2026"}, "expected": "Oct 15, 2025 to Oct 15, 2026"},
+    {"name": "Two local days in French", "language": "fr", "oldest": {"year": 2026, "month": 10, "day": 1, "month_day_text": "1 oct.", "date_text": "1 oct. 2026"}, "newest": {"year": 2026, "month": 10, "day": 15, "month_day_text": "15 oct.", "date_text": "15 oct. 2026"}, "expected": "du 1 oct. au 15 oct."}
+  ],
   "cases": [
+    {
+      "name": "The kind row sends the node filters and the explicit parameter",
+      "owner": "musicindex ADR 0169",
+      "source": "search task 009",
+      "steps": [
+        {
+          "event": {"type": "filter", "text": "", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_explicit"]}}}},
+          "effects": [],
+          "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "all"}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": [{"filter": "all", "label": "All", "selected": true}, {"filter": "albums_and_eps", "label": "Albums and EPs", "selected": false}, {"filter": "singles", "label": "Singles", "selected": false}]}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "albums_and_eps"}},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&min_tracks=2&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": [{"filter": "all", "label": "All", "selected": false}, {"filter": "albums_and_eps", "label": "Albums and EPs", "selected": true}, {"filter": "singles", "label": "Singles", "selected": false}]}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "singles"}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": [{"filter": "all", "label": "All", "selected": false}, {"filter": "albums_and_eps", "label": "Albums and EPs", "selected": false}, {"filter": "singles", "label": "Singles", "selected": true}]}
+        },
+        {
+          "event": {"type": "open", "query": {}},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/feeds/recent?not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": []}
+        }
+      ]
+    },
+    {
+      "name": "The kind row needs all three parameters for the selected medium",
+      "owner": "musicindex ADR 0169",
+      "source": "search task 009",
+      "steps": [
+        {
+          "event": {"type": "open", "query": {"releases": "singles"}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": []}
+        },
+        {
+          "event": {"type": "filter", "text": "", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "not_explicit"]}}}},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": []}
+        },
+        {
+          "event": {"type": "filter", "text": "", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_explicit"]}}}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": [{"filter": "all", "label": "All", "selected": false}, {"filter": "albums_and_eps", "label": "Albums and EPs", "selected": false}, {"filter": "singles", "label": "Singles", "selected": true}]}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "singles", "medium": "publisher"}},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/feeds/recent?medium=publisher&include=named_feeds&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": []}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "singles", "artist_key": "artist"}},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/old/v1/feeds/recent?artist_key=artist&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": []}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "all", "artist_key": "artist"}},
+          "effects": [],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": []}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "singles", "group": "podcast"}},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/old/podcast/v1/feeds/recent?not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": []}
+        }
+      ]
+    },
+    {
+      "name": "The saved kind intersects the kind choice",
+      "owner": "musicindex ADR 0169",
+      "source": "search task 009",
+      "steps": [
+        {
+          "event": {"type": "filter", "text": "kind:album", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_explicit"]}}}},
+          "effects": [],
+          "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "singles"}},
+          "effects": [],
+          "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false, "items": [], "release_filters": [{"filter": "all", "label": "All", "selected": false}, {"filter": "albums_and_eps", "label": "Albums and EPs", "selected": false}, {"filter": "singles", "label": "Singles", "selected": true}], "filter_no_row": true}
+        },
+        {
+          "event": {"type": "filter", "text": "kind:single", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_explicit"]}}}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": [{"filter": "all", "label": "All", "selected": false}, {"filter": "albums_and_eps", "label": "Albums and EPs", "selected": false}, {"filter": "singles", "label": "Singles", "selected": true}], "filter_no_row": false}
+        }
+      ]
+    },
+    {
+      "name": "Three visible singles group by newest item time",
+      "owner": "musicindex ADR 0169",
+      "source": "search task 009",
+      "steps": [
+        {
+          "event": {"type": "open", "query": {"releases": "all"}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": []}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+              "data": [
+                {"feed_guid": "a", "title": "a", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "episode_count": 1, "newest_item_at": 1728950400, "release_artist": "Artist", "release_date": 20, "image_url": "https://image.example/a"},
+                {"feed_guid": "b", "title": "b", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0, "episode_count": 1, "newest_item_at": 1728950400, "release_artist": " ARTIST ", "release_date": 10, "image_url": "https://image.example/a"},
+                {"feed_guid": "hidden", "title": "a", "copy_count": 0, "created_at": 0, "explicit": true, "feed_url": "https://feed.example/a", "updated_at": 0, "episode_count": 1, "newest_item_at": 1728950400, "release_artist": "Artist", "release_date": 20, "image_url": "https://image.example/a"},
+                {"feed_guid": "c", "title": "c", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/c", "updated_at": 0, "episode_count": 1, "newest_item_at": 1727740800, "release_artist": "Artist", "image_url": "https://image.example/c"},
+                {"feed_guid": "d", "title": "d", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/d", "updated_at": 0, "episode_count": 1, "newest_item_at": 1727740799, "release_artist": "Artist"}
+              ],
+              "pagination": {"has_more": true, "cursor": "next"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }},
+          "effects": [],
+          "view": {"row_ids": ["a", "b", "c", "d"], "state": "idle", "has_more": true, "can_load_more": true, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1, 2], "newest_date": 1728950400, "oldest_date": 1727740800, "open": false, "count_text": "3 Singles", "cover_image_urls": ["https://image.example/a", "https://image.example/c"], "target": {"artist_key": "artist", "name": "Artist"}}, {"row": 3}]},
+          "pages": [{"id": "singles:a", "count": 12, "expected": {"artist": "Artist", "newest_date": 1728950400, "oldest_date": 1727740800, "rows": ["a", "b", "c"], "play_label": "Play 3 Singles", "all_label": "All 12 Singles", "all_target": {"artist_key": "artist", "name": "Artist"}}, "keep": false}, {"id": "singles:a", "count": 0, "expected": {"artist": "Artist", "newest_date": 1728950400, "oldest_date": 1727740800, "rows": ["a", "b", "c"], "play_label": "Play 3 Singles", "all_label": "All Singles", "all_target": {"artist_key": "artist", "name": "Artist"}}, "keep": false}, {"id": "singles:a", "count": 1, "expected": {"artist": "Artist", "newest_date": 1728950400, "oldest_date": 1727740800, "rows": ["a", "b", "c"], "play_label": "Play 3 Singles", "all_label": "All Singles", "all_target": {"artist_key": "artist", "name": "Artist"}}, "keep": false}, {"id": "singles:missing", "count": null, "expected": null, "keep": false}],
+          "group_labels": [{"id": "singles:a", "dates": "Oct 1 to Oct 15", "expected": "Artist: 3 singles, Oct 1 to Oct 15"}]
+        }
+      ]
+    },
+    {
+      "name": "Publisher keys and name keys stay distinct",
+      "owner": "musicindex ADR 0169",
+      "source": "search task 009",
+      "steps": [
+        {
+          "event": {"type": "open", "query": {"releases": "all"}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": []}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+              "data": [
+                {"feed_guid": "a", "title": "a", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "episode_count": 1, "newest_item_at": 100, "release_artist": "First", "named_feeds": [{"publisher_feed_guid": "artist", "remote_feed_title": "Artist Feed", "two_way_validated": true, "role_agreement": "both", "role": "artist"}]},
+                {"feed_guid": "b", "title": "b", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0, "episode_count": 1, "newest_item_at": 99, "release_artist": "artist", "named_feeds": [{"publisher_feed_guid": "artist", "remote_feed_title": "Artist Feed", "two_way_validated": true, "role_agreement": "both", "role": "artist"}, {"publisher_feed_guid": "other", "remote_feed_title": "Second Feed", "two_way_validated": true, "role_agreement": "both", "role": "artist"}]},
+                {"feed_guid": "c", "title": "c", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/c", "updated_at": 0, "episode_count": 1, "newest_item_at": 98, "release_artist": "Second", "named_feeds": [{"publisher_feed_guid": "artist", "remote_feed_title": "Artist Feed", "two_way_validated": true, "role_agreement": "both", "role": "artist"}]},
+                {"feed_guid": "d", "title": "d", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/d", "updated_at": 0, "episode_count": 1, "newest_item_at": 97, "release_artist": "artist"},
+                {"feed_guid": "e", "title": "e", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/e", "updated_at": 0, "episode_count": 1, "newest_item_at": 96, "release_artist": "Credit", "named_feeds": [{"publisher_feed_guid": "untitled", "remote_feed_title": null, "two_way_validated": true, "role_agreement": "both", "role": "artist"}]},
+                {"feed_guid": "f", "title": "f", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/f", "updated_at": 0, "episode_count": 1, "newest_item_at": 95, "release_artist": "Other credit", "named_feeds": [{"publisher_feed_guid": "untitled", "remote_feed_title": null, "two_way_validated": true, "role_agreement": "both", "role": "artist"}]},
+                {"feed_guid": "g", "title": "g", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/g", "updated_at": 0, "episode_count": 1, "newest_item_at": 94, "release_artist": "Artist", "release_artist_source": "placeholder"},
+                {"feed_guid": "h", "title": "h", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/h", "updated_at": 0, "episode_count": 1, "newest_item_at": 93, "release_artist": "  "},
+                {"feed_guid": "i", "title": "i", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/i", "updated_at": 0, "episode_count": 1, "newest_item_at": 92, "release_artist": ""},
+                {"feed_guid": "j", "title": "j", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/j", "updated_at": 0, "episode_count": 1, "newest_item_at": 91, "release_artist": "artist", "raw_medium": "musicL"},
+                {"feed_guid": "k", "title": "k", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/k", "updated_at": 0, "episode_count": 1, "newest_item_at": 90, "release_artist": "Ada", "named_feeds": [{"publisher_feed_guid": "north", "remote_feed_title": "North", "two_way_validated": true, "role_agreement": "none", "role": null}]},
+                {"feed_guid": "l", "title": "l", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/l", "updated_at": 0, "episode_count": 1, "newest_item_at": 89, "release_artist": "Ada", "named_feeds": [{"publisher_feed_guid": "north", "remote_feed_title": "North", "two_way_validated": true, "role_agreement": "none", "role": null}]},
+                {"feed_guid": "m", "title": "m", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/m", "updated_at": 0, "episode_count": 1, "newest_item_at": 88, "release_artist": "Singer One", "named_feeds": [{"publisher_feed_guid": "covers", "remote_feed_title": "Covers", "two_way_validated": true, "role_agreement": "both", "role": "cover artist"}]},
+                {"feed_guid": "n", "title": "n", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/n", "updated_at": 0, "episode_count": 1, "newest_item_at": 87, "release_artist": "Singer Two", "named_feeds": [{"publisher_feed_guid": "covers", "remote_feed_title": "Covers", "two_way_validated": true, "role_agreement": "both", "role": "cover artist"}]}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }},
+          "effects": [],
+          "view": {"row_ids": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n"], "state": "idle", "has_more": false, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist Feed", "rows": [0, 2], "newest_date": 100, "oldest_date": 98, "open": false, "count_text": "2 Singles", "cover_image_urls": [], "target": {"feed_guid": "artist", "name": "Artist Feed"}}, {"row": 1}, {"row": 3}, {"id": "singles:e", "artist": "Credit", "rows": [4, 5], "newest_date": 96, "oldest_date": 95, "open": false, "count_text": "2 Singles", "cover_image_urls": [], "target": {"feed_guid": "untitled", "name": "Credit"}}, {"row": 6}, {"row": 7}, {"row": 8}, {"row": 9}, {"id": "singles:k", "artist": "Ada", "rows": [10, 11], "newest_date": 90, "oldest_date": 89, "open": false, "count_text": "2 Singles", "cover_image_urls": [], "target": {"query": "Ada"}}, {"row": 12}, {"row": 13}]},
+          "pages": [{"id": "singles:a", "count": null, "expected": {"artist": "Artist Feed", "newest_date": 100, "oldest_date": 98, "rows": ["a", "c"], "play_label": "Play 2 Singles", "all_label": "All Singles", "all_target": {"feed_guid": "artist", "name": "Artist Feed"}}, "keep": false}]
+        }
+      ]
+    },
+    {
+      "name": "Each load permits five extra pages and a failure stops the read",
+      "owner": "musicindex ADR 0169",
+      "source": "search task 009",
+      "steps": [
+        {
+          "event": {"type": "open", "query": {"releases": "all"}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": []}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+              "data": [
+                {"feed_guid": "a", "title": "a", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "episode_count": 1, "newest_item_at": 100, "release_artist": "Artist"},
+                {"feed_guid": "b", "title": "b", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0, "episode_count": 1, "newest_item_at": 99, "release_artist": "Artist"}
+              ],
+              "pagination": {"has_more": true, "cursor": "p2"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p2"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": [], "pagination": {"has_more": true, "cursor": "p3"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p3"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": [], "pagination": {"has_more": true, "cursor": "p4"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p4"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 0, "body": {"data": [], "pagination": {"has_more": true, "cursor": "p5"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p5"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "now_ms": 0, "body": {"data": [], "pagination": {"has_more": true, "cursor": "p6"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p6"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 6, "status": 200, "now_ms": 0, "body": {"data": [], "pagination": {"has_more": true, "cursor": "p7"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [],
+          "view": {"row_ids": ["a", "b"], "state": "idle", "has_more": true, "can_load_more": true, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p7"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 7, "status": 200, "now_ms": 0, "body": {"data": [], "pagination": {"has_more": true, "cursor": "p8"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 8, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p8"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 8, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "hidden8", "title": "hidden", "copy_count": 0, "created_at": 0, "explicit": true, "feed_url": "https://feed.example/hidden", "updated_at": 0, "episode_count": 1, "newest_item_at": 98, "release_artist": "Artist"}], "pagination": {"has_more": true, "cursor": "p9"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 9, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p9"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 9, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "hidden9", "title": "hidden", "copy_count": 0, "created_at": 0, "explicit": true, "feed_url": "https://feed.example/hidden", "updated_at": 0, "episode_count": 1, "newest_item_at": 98, "release_artist": "Artist"}], "pagination": {"has_more": true, "cursor": "p10"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 10, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p10"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 10, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "hidden10", "title": "hidden", "copy_count": 0, "created_at": 0, "explicit": true, "feed_url": "https://feed.example/hidden", "updated_at": 0, "episode_count": 1, "newest_item_at": 98, "release_artist": "Artist"}], "pagination": {"has_more": true, "cursor": "p11"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 11, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p11"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 11, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "hidden11", "title": "hidden", "copy_count": 0, "created_at": 0, "explicit": true, "feed_url": "https://feed.example/hidden", "updated_at": 0, "episode_count": 1, "newest_item_at": 98, "release_artist": "Artist"}], "pagination": {"has_more": true, "cursor": "p12"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 12, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p12"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "all"}},
+          "effects": [],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 12, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "hidden12", "title": "hidden", "copy_count": 0, "created_at": 0, "explicit": true, "feed_url": "https://feed.example/hidden", "updated_at": 0, "episode_count": 1, "newest_item_at": 98, "release_artist": "Artist"}], "pagination": {"has_more": true, "cursor": "p13"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [],
+          "view": {"row_ids": ["a", "b"], "state": "idle", "has_more": true, "can_load_more": true, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]},
+          "group_labels": [{"id": "singles:a", "dates": "Oct 1 to Oct 15", "expected": "Artist: 2 or more singles, Oct 1 to Oct 15"}]
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 13, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p13"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "response", "request": 13, "status": 200, "now_ms": 0, "body": {"data": [], "pagination": {"has_more": true, "cursor": "p14"}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [{"type": "send", "request": 14, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p14"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "network_failed", "request": 14},
+          "effects": [],
+          "view": {"row_ids": ["a", "b"], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        }
+      ]
+    },
+    {
+      "name": "The group page keeps its rows when the last page adds a single",
+      "owner": "musicindex ADR 0169",
+      "source": "search task 009",
+      "steps": [
+        {
+          "event": {"type": "filter", "text": "", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_explicit"]}}}},
+          "effects": [],
+          "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "singles"}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": [], "release_filters": [{"filter": "all", "label": "All", "selected": false}, {"filter": "albums_and_eps", "label": "Albums and EPs", "selected": false}, {"filter": "singles", "label": "Singles", "selected": true}]}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {
+              "data": [
+                {"feed_guid": "a", "title": "a", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "episode_count": 1, "newest_item_at": 100, "release_artist": "Artist"},
+                {"feed_guid": "b", "title": "b", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0, "episode_count": 1, "newest_item_at": 99, "release_artist": "Artist"}
+              ],
+              "pagination": {"has_more": true, "cursor": "next"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&tracks=1&not_explicit=true&cursor=next"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}], "release_filters": [{"filter": "all", "label": "Tout", "selected": false}, {"filter": "albums_and_eps", "label": "Albums et EP", "selected": false}, {"filter": "singles", "label": "Singles", "selected": true}]},
+          "language": "fr",
+          "pages": [{"id": "singles:a", "count": null, "expected": {"artist": "Artist", "newest_date": 100, "oldest_date": 99, "rows": ["a", "b"], "play_label": "Lire 2 singles", "all_label": "Tous les singles", "all_target": {"artist_key": "artist", "name": "Artist"}}, "keep": true}],
+          "group_labels": [{"id": "singles:a", "dates": "du 1 oct. au 15 oct.", "expected": "Artist : 2 singles ou plus, du 1 oct. au 15 oct."}]
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {
+              "data": [
+                {"feed_guid": "c", "title": "c", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/c", "updated_at": 0, "episode_count": 1, "newest_item_at": 98, "release_artist": "Artist"}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }},
+          "effects": [],
+          "view": {"row_ids": ["a", "b", "c"], "state": "idle", "has_more": false, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1, 2], "newest_date": 100, "oldest_date": 98, "open": false, "count_text": "3 singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}], "release_filters": [{"filter": "all", "label": "Tout", "selected": false}, {"filter": "albums_and_eps", "label": "Albums et EP", "selected": false}, {"filter": "singles", "label": "Singles", "selected": true}]},
+          "language": "fr",
+          "kept_page": {"artist": "Artist", "newest_date": 100, "oldest_date": 99, "rows": ["a", "b"], "play_label": "Lire 2 singles", "all_label": "Tous les singles", "all_target": {"artist_key": "artist", "name": "Artist"}},
+          "pages": [{"id": "singles:a", "count": 12, "expected": {"artist": "Artist", "newest_date": 100, "oldest_date": 98, "rows": ["a", "b", "c"], "play_label": "Lire 3 singles", "all_label": "Les 12 singles", "all_target": {"artist_key": "artist", "name": "Artist"}}, "keep": false}],
+          "group_labels": [{"id": "singles:a", "dates": "du 1 oct. au 15 oct.", "expected": "Artist : 3 singles, du 1 oct. au 15 oct."}]
+        }
+      ]
+    },
+    {
+      "name": "An artist name page gives section counts after its last page",
+      "owner": "musicindex ADR 0169 R-SINGLES-5",
+      "source": "search task 008",
+      "steps": [
+        {
+          "event": {"type": "open", "query": {"artist_key": "name:Artist"}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?artist_key=name%3AArtist"}],
+          "view": {"rows": [], "sections": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {
+            "type": "response", "request": 1, "status": 200, "now_ms": 0,
+            "body": {
+              "data": [
+                {"feed_guid": "a", "title": "Album", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "episode_count": 2, "newest_item_at": 0, "release_date": 12},
+                {"feed_guid": "b", "title": "Undated", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0}
+              ],
+              "pagination": {"has_more": true, "cursor": "next"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "a", "feed_guid": "a", "title": "Album", "image_url": null, "release_date": 12, "newest_item_at": 0, "kind": "album", "subtitle": "Unknown artist", "subtitle_is_fallback": true, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": "Album"},
+              {"id": "b", "feed_guid": "b", "title": "Undated", "image_url": null, "release_date": null, "newest_item_at": null, "kind": null, "subtitle": "Unknown artist", "subtitle_is_fallback": true, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": null}
+            ],
+            "sections": [{"kind": "albums_and_eps", "title": "Albums and EPs", "count": null, "rows": [0, 1]}],
+            "state": "idle", "has_more": true, "can_load_more": true
+          }
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent?artist_key=name%3AArtist&cursor=next"}],
+          "view": {
+            "rows": [
+              {"id": "a", "feed_guid": "a", "title": "Album", "image_url": null, "release_date": 12, "subtitle": "Unknown artist", "subtitle_is_fallback": true, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": "Album"},
+              {"id": "b", "feed_guid": "b", "title": "Undated", "image_url": null, "release_date": null, "subtitle": "Unknown artist", "subtitle_is_fallback": true, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": null}
+            ],
+            "sections": [{"kind": "albums_and_eps", "title": "Albums and EPs", "count": null, "rows": [0, 1]}],
+            "state": "loading", "has_more": true, "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response", "request": 2, "status": 200, "now_ms": 0,
+            "body": {
+              "data": [
+                {"feed_guid": "c", "title": "Single", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/c", "updated_at": 0, "episode_count": 1, "newest_item_at": 10},
+                {"feed_guid": "d", "title": "EP", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/d", "updated_at": 0, "episode_count": 1, "release_kind": "ep", "newest_item_at": 0}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {"id": "a", "feed_guid": "a", "title": "Album", "image_url": null, "release_date": 12, "subtitle": "Unknown artist", "subtitle_is_fallback": true, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": "Album"},
+              {"id": "b", "feed_guid": "b", "title": "Undated", "image_url": null, "release_date": null, "subtitle": "Unknown artist", "subtitle_is_fallback": true, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": null},
+              {"id": "c", "feed_guid": "c", "title": "Single", "image_url": null, "release_date": null, "newest_item_at": 10, "kind": "single", "subtitle": "Unknown artist", "subtitle_is_fallback": true, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": "Single"},
+              {"id": "d", "feed_guid": "d", "title": "EP", "image_url": null, "release_date": null, "newest_item_at": 0, "kind": "ep", "subtitle": "Unknown artist", "subtitle_is_fallback": true, "confirmed_publisher": null, "unconfirmed_publisher": null, "type_word": "EP"}
+            ],
+            "sections": [
+              {"kind": "albums_and_eps", "title": "Albums and EPs", "count": 3, "rows": [0, 3, 1]},
+              {"kind": "singles", "title": "Singles", "count": 1, "rows": [2]}
+            ],
+            "state": "idle", "has_more": false, "can_load_more": false
+          }
+        }
+      ]
+    },
     {
       "name": "URL {}",
       "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
@@ -4006,6 +4404,30 @@
                   "updated_at": 0,
                   "raw_medium": "musicL",
                   "release_kind": "album"
+                },
+                {
+                  "feed_guid": "e",
+                  "title": "e",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/e",
+                  "updated_at": 0,
+                  "raw_medium": "publisher",
+                  "release_kind": "album",
+                  "episode_count": 1
+                },
+                {
+                  "feed_guid": "f",
+                  "title": "f",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/f",
+                  "updated_at": 0,
+                  "raw_medium": "video",
+                  "release_kind": "album",
+                  "episode_count": 1
                 }
               ],
               "pagination": {
@@ -4033,7 +4455,8 @@
                 "subtitle_is_fallback": true,
                 "confirmed_publisher": null,
                 "unconfirmed_publisher": null,
-                "type_word": "Album"
+                "type_word": "Album",
+                "kind": "album"
               },
               {
                 "id": "b",
@@ -4045,7 +4468,8 @@
                 "subtitle_is_fallback": true,
                 "confirmed_publisher": null,
                 "unconfirmed_publisher": null,
-                "type_word": null
+                "type_word": null,
+                "kind": null
               },
               {
                 "id": "c",
@@ -4057,7 +4481,8 @@
                 "subtitle_is_fallback": true,
                 "confirmed_publisher": null,
                 "unconfirmed_publisher": null,
-                "type_word": "Single"
+                "type_word": "Single",
+                "kind": "single"
               },
               {
                 "id": "d",
@@ -4069,12 +4494,40 @@
                 "subtitle_is_fallback": false,
                 "confirmed_publisher": null,
                 "unconfirmed_publisher": null,
-                "type_word": null
+                "type_word": null,
+                "kind": null
+              },
+              {
+                "id": "e",
+                "feed_guid": "e",
+                "title": "e",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": null,
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null,
+                "type_word": null,
+                "kind": null
+              },
+              {
+                "id": "f",
+                "feed_guid": "f",
+                "title": "f",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": null,
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null,
+                "type_word": "Show",
+                "kind": null
               }
             ],
             "state": "idle",
             "has_more": false,
-            "can_load_more": false
+            "can_load_more": false,
+            "sections": []
           }
         }
       ]
@@ -4089,14 +4542,15 @@
             "type": "open",
             "query": {
               "group": "podcast",
-              "limit": 8
+              "limit": 8,
+              "artist_key": "name:Artist"
             }
           },
           "effects": [
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/old/podcast/v1/feeds/recent?limit=8"
+              "url": "https://node.example/old/podcast/v1/feeds/recent?artist_key=name%3AArtist&limit=8"
             }
           ],
           "view": {
@@ -4121,7 +4575,8 @@
                   "created_at": 0,
                   "explicit": false,
                   "feed_url": "https://feed.example/a",
-                  "updated_at": 0
+                  "updated_at": 0,
+                  "episode_count": 1
                 },
                 {
                   "feed_guid": "b",
@@ -4160,7 +4615,8 @@
                 "subtitle_is_fallback": true,
                 "confirmed_publisher": null,
                 "unconfirmed_publisher": null,
-                "type_word": "Show"
+                "type_word": "Show",
+                "kind": null
               },
               {
                 "id": "b",
@@ -4172,12 +4628,14 @@
                 "subtitle_is_fallback": false,
                 "confirmed_publisher": null,
                 "unconfirmed_publisher": null,
-                "type_word": "Show"
+                "type_word": "Show",
+                "kind": null
               }
             ],
             "state": "idle",
             "has_more": false,
-            "can_load_more": false
+            "can_load_more": false,
+            "sections": []
           }
         }
       ]

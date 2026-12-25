@@ -298,6 +298,21 @@ func listCaseFilter(_ value: Object) -> ListFilter? {
     let fields = filterFields(value["capabilities"] as! Object)
     return ListFilter(showExplicit: flag(value, "show_explicit"), text: saved, fields: fields)
 }
+func releaseFilter(_ value: String) -> ReleaseFilter {
+    switch value {
+    case "all": return .all
+    case "albums_and_eps": return .albumsAndEps
+    case "singles": return .singles
+    default: fatalError("Unknown release filter.")
+    }
+}
+func releaseFilterKey(_ value: ReleaseFilter) -> String {
+    switch value {
+    case .all: return "all"
+    case .albumsAndEps: return "albums_and_eps"
+    case .singles: return "singles"
+    }
+}
 func recentEvent(_ value: Object) -> RecentFeedsEvent {
     switch text(value, "type") {
     case "filter": return .filter(filter: listCaseFilter(value))
@@ -305,7 +320,8 @@ func recentEvent(_ value: Object) -> RecentFeedsEvent {
         let query = value["query"] as! Object
         return .open(query: RecentFeedsQuery(artistKey: query["artist_key"] as? String,
             medium: query["medium"] as? String, limit: (query["limit"] as? NSNumber).map { $0.uint32Value },
-            group: (query["group"] as? String).map { $0 == "podcast" ? MediumGroup.podcast : MediumGroup.music }))
+            group: (query["group"] as? String).map { $0 == "podcast" ? MediumGroup.podcast : MediumGroup.music },
+            releases: (query["releases"] as? String).map(releaseFilter)))
     case "load_more": return .loadMore
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
@@ -401,14 +417,83 @@ func browseView(_ view: ArtistBrowseView) -> Object {
      "shows_letter_rail": view.showsLetterRail,
      "jump": view.jump.map { ["number": Int64($0.number), "row_id": $0.rowId] as Object } ?? null]
 }
-func recentView(_ view: RecentFeedsView) -> Object {
-    var result: Object = ["rows": view.rows.map { row in [
-        "id": row.id, "feed_guid": row.feedGuid, "title": row.title,
-        "image_url": nullable(row.imageUrl), "release_date": nullable(row.releaseDate),
-        "subtitle": nullable(row.subtitle), "subtitle_is_fallback": row.subtitleIsFallback,
-        "confirmed_publisher": link(row.confirmedPublisher), "unconfirmed_publisher": link(row.unconfirmedPublisher),
-        "type_word": nullable(row.typeWord),
-    ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore]
+func sectionJSON(_ section: ReleaseSection) -> Object {
+    let kind = section.kind == .albumsAndEps ? "albums_and_eps" : "singles"
+    return ["kind": kind, "title": section.title, "count": nullable(section.count.map(Int64.init)),
+            "rows": section.rows.map(Int64.init)]
+}
+func singlesTarget(_ target: SearchListRowTarget) -> Object {
+    switch target {
+    case let .artistPublisher(feedGuid, name): return ["feed_guid": feedGuid, "name": name]
+    case let .artistName(artistKey, name): return ["artist_key": artistKey, "name": name]
+    case let .search(query): return ["query": query]
+    default: fatalError("Expected an artist or search target.")
+    }
+}
+func recentItem(_ item: RecentFeedItem) -> Object {
+    switch item {
+    case let .release(row): return ["row": Int64(row)]
+    case let .singles(group):
+        return ["id": group.id, "artist": group.artist, "rows": group.rows.map(Int64.init),
+            "newest_date": group.newestDate, "oldest_date": group.oldestDate, "open": group.open,
+            "count_text": group.countText, "cover_image_urls": group.coverImageUrls, "target": singlesTarget(group.target)]
+    }
+}
+func singlesPageJSON(_ page: SinglesPage) -> Object {
+    ["artist": page.artist, "newest_date": page.newestDate, "oldest_date": page.oldestDate,
+     "rows": page.rows.map(\.id), "play_label": page.playLabel, "all_label": page.allLabel,
+     "all_target": singlesTarget(page.allTarget)]
+}
+func checkSingles(_ step: Object, _ list: RecentFeedsList, _ view: RecentFeedsView,
+                  _ language: String, _ kept: inout SinglesPage?) {
+    for item in step["pages"] as? [Object] ?? [] {
+        let page = list.singlesPage(groupId: text(item, "id"),
+            allCount: (item["count"] as? NSNumber)?.uint32Value, language: language)
+        precondition(equal(nullable(page.map(singlesPageJSON)), item["expected"]!), "\(item)")
+        if flag(item, "keep") { kept = page }
+    }
+    if let expected = step["kept_page"] { precondition(equal(singlesPageJSON(kept!), expected)) }
+    for item in step["group_labels"] as? [Object] ?? [] {
+        let group = view.items.compactMap { entry -> SinglesGroup? in
+            if case let .singles(group) = entry, group.id == text(item, "id") { return group }
+            return nil
+        }.first!
+        precondition(singlesGroupLabel(group: group, dates: text(item, "dates"), language: language) == text(item, "expected"))
+    }
+}
+func spanDay(_ day: Object) -> SpanDay {
+    SpanDay(year: (day["year"] as! NSNumber).int32Value, month: UInt32(number(day, "month")),
+        day: UInt32(number(day, "day")), monthDayText: text(day, "month_day_text"), dateText: text(day, "date_text"))
+}
+func recentView(_ view: RecentFeedsView, expected: Object?) -> Object {
+    let expectedRows = expected?["rows"] as? [Object] ?? []
+    let rows: [Object] = view.rows.enumerated().map { index, row in
+        var result: Object = [
+            "id": row.id, "feed_guid": row.feedGuid, "title": row.title,
+            "image_url": nullable(row.imageUrl), "release_date": nullable(row.releaseDate),
+            "subtitle": nullable(row.subtitle), "subtitle_is_fallback": row.subtitleIsFallback,
+            "confirmed_publisher": link(row.confirmedPublisher), "unconfirmed_publisher": link(row.unconfirmedPublisher),
+            "type_word": nullable(row.typeWord),
+        ]
+        if index < expectedRows.count {
+            if expectedRows[index]["newest_item_at"] != nil { result["newest_item_at"] = nullable(row.newestItemAt) }
+            if expectedRows[index]["kind"] != nil { result["kind"] = nullable(row.kind.map { "\($0)" }) }
+        }
+        return result
+    }
+    var result: Object = ["rows": rows, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore]
+    if expected?["row_ids"] != nil {
+        result.removeValue(forKey: "rows")
+        result["row_ids"] = view.rows.map(\.id)
+    }
+    if expected?["filter_no_row"] != nil { result["filter_no_row"] = view.filter == .noRow }
+    if expected?["items"] != nil { result["items"] = view.items.map(recentItem) }
+    if expected?["release_filters"] != nil {
+        result["release_filters"] = view.releaseFilters.map {
+            ["filter": releaseFilterKey($0.filter), "label": $0.label, "selected": $0.selected] as Object
+        }
+    }
+    if expected?["sections"] != nil { result["sections"] = view.sections.map(sectionJSON) }
     // A view with no note leaves out the key.
     if let note = view.note { result["note"] = note }
     return result
@@ -438,6 +523,11 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
     let base = text(file, "base_url")
     let cases = file["cases"] as! [Object]
     var count = 0
+    for span in file["span_cases"] as? [Object] ?? [] {
+        let oldest = spanDay(span["oldest"] as! Object)
+        let newest = spanDay(span["newest"] as! Object)
+        precondition(singlesSpanText(oldest: oldest, newest: newest, language: text(span, "language")) == text(span, "expected"))
+    }
     for c in cases {
         if path.contains("artist-browse") {
             checkKeys(c, ["name", "owner", "source", "steps", "group", "artist_newest", "browse_agreed_role_other_than"])
@@ -445,6 +535,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             checkKeys(c, ["name", "owner", "source", "steps"])
         }
         let recent = RecentFeedsList(baseUrl: base)
+        var keptSinglesPage: SinglesPage?
         let names: ArtistNamesList
         switch c["list"] as? String ?? "artists" {
         case "artists": names = ArtistNamesList(baseUrl: base)
@@ -493,8 +584,10 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 actual = tracksView(tracks.view(language: "en"))
             } else if path.contains("recent-feeds") {
                 effects = recent.update(event: recentEvent(event)).map(effect)
-                let view = recent.view(language: "en")
-                actual = recentView(view)
+                let language = step["language"] as? String ?? "en"
+                let view = recent.view(language: language)
+                checkSingles(step, recent, view, language, &keptSinglesPage)
+                actual = recentView(view, expected: expectedView)
                 if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
                 if expectedView?["explicit_unknown"] != nil { actual["explicit_unknown"] = view.explicitUnknown }
             } else if path.contains("live-tab") {
@@ -879,6 +972,7 @@ func linkStateText(_ state: LinkState) -> String {
 }
 func workJSON(_ w: PageWork) -> Object {
     ["feed_guid":w.feedGuid, "title":w.title, "title_is_fallback":w.titleIsFallback, "image_url":nullable(w.imageUrl),
+     "kind":nullable(w.kind.map { "\($0)" }),
      "newest_item_at":nullable(w.newestItemAt), "state":linkStateText(w.state), "row_text":w.rowText, "dot":"\(w.dot)", "hollow":w.hollow, "target":feedTarget(w.target)]
 }
 func feedTarget(_ value: SearchListRowTarget) -> Object {
@@ -912,7 +1006,7 @@ func feedView(_ view: FeedPageView) -> Object {
         ] } ?? null,
     ] }
     return ["kind":nullable(view.kind.map(feedKindText)),
-        "works":view.works.map { ["listed":$0.listed.map(workJSON), "claims":$0.claims.map(workJSON)] as Object } ?? null,
+        "works":view.works.map { ["listed":$0.listed.map(workJSON), "claims":$0.claims.map(workJSON), "sections":$0.sections.map(sectionJSON)] as Object } ?? null,
         "state":state(view.state), "header":header, "release":view.release.map(releaseJSON) ?? null, "rows":rows, "can_play":view.canPlay,
         "can_add_release":view.canAddRelease, "footer":view.footer.map { ["date":nullable($0.date), "total":$0.total] as Object } ?? null]
 }

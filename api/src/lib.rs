@@ -37,6 +37,8 @@ pub mod node_options;
 pub mod play_feed;
 pub mod recent_feeds;
 pub mod recent_tracks;
+pub mod release_sections;
+pub mod singles_group;
 pub use artist_browse::{
     ArtistBrowseEvent, ArtistBrowseGroup, ArtistBrowseJump, ArtistBrowseList, ArtistBrowseRow,
     ArtistBrowseSort, ArtistBrowseView, PublisherBrowseGroup,
@@ -53,9 +55,13 @@ pub use node_options::{NodeOptions, node_options, node_options_url};
 pub use play_feed::{PlayFeed, play_feed_url, read_play_feed};
 pub use recent_feeds::{
     PublisherLink, RecentFeedRow, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
-    RecentFeedsView,
+    RecentFeedsView, ReleaseFilter, ReleaseFilterOption,
 };
 pub use recent_tracks::{RecentTrackRow, RecentTracksEvent, RecentTracksList, RecentTracksView};
+pub use release_sections::{ReleaseSection, ReleaseSectionKind};
+pub use singles_group::{
+    RecentFeedItem, SinglesGroup, SinglesPage, SpanDay, singles_group_label, singles_span_text,
+};
 pub use url::is_private_key;
 
 pub mod live_tab;

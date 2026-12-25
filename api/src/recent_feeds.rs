@@ -21,15 +21,26 @@ use crate::list_filter::{
     explicit_list_param, is_explicit, optional_params, retain_visible, shows_explicit,
 };
 use crate::{FilterState, ListFilter};
-use musicindex_language::Language;
-use musicindex_search::saved_filter::ListRoute;
+use musicindex_language::{Language, Message};
+use musicindex_search::{
+    plan::IndexFilters,
+    query::KindValue,
+    request::index_filter_pairs,
+    saved_filter::ListRoute,
+    window_groups::{EXTRA_PAGE_CAP, WindowItem},
+};
 
 use crate::generated::{ConfirmedPublisher, FeedResponse, RecentFeedsPage, UnconfirmedPublisher};
 use crate::paging::PAGE_LIMIT;
+use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response, at_edge};
+use crate::singles_group::{RecentFeedItem, SinglesGroup, SinglesPage, groups, row_index};
 use crate::url::url;
 use crate::{ListEffect, ListState, MediumGroup, no_podcasts_text};
-use musicindex_publisher::row_text::{release_credit_line, release_type_word};
+use musicindex_publisher::row_text::{
+    release_credit_line, release_type_word, resolve_release_kind,
+};
+use musicindex_search::kind::ReleaseKind;
 use std::collections::HashSet;
 use stophammer_parser::medium_group::{MediumClass, MediumGroup as FeedGroup, classify};
 
@@ -71,6 +82,66 @@ pub struct RecentFeedsQuery {
     pub limit: Option<u32>,
     /// The route group. The group `podcast` gives the shows of the node.
     pub group: MediumGroup,
+    /// The release filter for Browse Releases, or `None` for other lists.
+    pub releases: Option<ReleaseFilter>,
+}
+
+impl RecentFeedsQuery {
+    fn release_filter(&self) -> Option<ReleaseFilter> {
+        if self.group == MediumGroup::Music && self.artist_key.is_none() {
+            self.releases
+        } else {
+            None
+        }
+    }
+}
+
+/// The release filter in Browse Releases
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ReleaseFilter {
+    /// All releases.
+    #[default]
+    All,
+    /// Albums and EPs.
+    AlbumsAndEps,
+    /// Singles.
+    Singles,
+}
+
+/// One selection for the release filter
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ReleaseFilterOption {
+    /// The release filter.
+    pub filter: ReleaseFilter,
+    /// The label in the selected language.
+    pub label: String,
+    /// The filter is selected.
+    pub selected: bool,
+}
+
+impl ReleaseFilter {
+    fn kinds(self) -> Vec<KindValue> {
+        match self {
+            Self::All => Vec::new(),
+            Self::AlbumsAndEps => vec![KindValue::Album, KindValue::Ep],
+            Self::Singles => vec![KindValue::Single],
+        }
+    }
+
+    fn options(self, language: Language) -> Vec<ReleaseFilterOption> {
+        [
+            (Self::All, Message::ReleaseFilterAll),
+            (Self::AlbumsAndEps, Message::ReleaseSectionAlbums),
+            (Self::Singles, Message::ReleaseSectionSingles),
+        ]
+        .into_iter()
+        .map(|(filter, message)| ReleaseFilterOption {
+            filter,
+            label: language.text(message, &[]),
+            selected: self == filter,
+        })
+        .collect()
+    }
 }
 
 /// A recent feed row with its credit line
@@ -88,6 +159,10 @@ pub struct RecentFeedRow {
     pub image_url: Option<String>,
     /// The release date in Unix seconds.
     pub release_date: Option<i64>,
+    /// The time of the newest item from the node, in Unix seconds.
+    pub newest_item_at: Option<i64>,
+    /// The release type.
+    pub kind: Option<ReleaseKind>,
     /// The credit line, or `None` when the row has no credit line.
     pub subtitle: Option<String>,
     /// The credit line is a fallback.
@@ -178,6 +253,12 @@ pub struct RecentFeedsView {
     pub filter: FilterState,
     /// The rows in the sequence of the node.
     pub rows: Vec<RecentFeedRow>,
+    /// The release sections of an artist name page, with indexes in `rows`.
+    pub sections: Vec<ReleaseSection>,
+    /// The available release filters in Browse Releases.
+    pub release_filters: Vec<ReleaseFilterOption>,
+    /// The releases and singles groups in Browse Releases.
+    pub items: Vec<RecentFeedItem>,
     /// The request state.
     pub state: ListState,
     /// The node has more rows.
@@ -193,6 +274,8 @@ pub struct RecentFeedsView {
 pub(crate) struct RecentFeedsQueryState {
     filter: FilterState,
     filter_params: Vec<(&'static str, String)>,
+    release_filter: Option<ReleaseFilter>,
+    extra_pages: usize,
     query: RecentFeedsQuery,
     pub(crate) page: PagedRequest,
     rows: Vec<FeedResponse>,
@@ -208,9 +291,35 @@ impl RecentFeedsQueryState {
         self
     }
     pub(crate) fn with_filter(query: RecentFeedsQuery, saved: Option<&ListFilter>) -> Self {
+        let medium = query.medium.as_deref();
+        let route = ListRoute::FeedsRecent;
+        let release_filter = query.release_filter().filter(|_| {
+            saved.is_some_and(|saved| {
+                let fields = saved.fields.list_fields(route, medium);
+                ["kind", "tracks", "min_tracks"]
+                    .iter()
+                    .all(|field| fields.contains(field))
+            })
+        });
         let (filter, filter_params) = match query.group {
             MediumGroup::Music => {
-                optional_params(saved, ListRoute::FeedsRecent, query.medium.as_deref())
+                if let (Some(choice), Some(saved)) = (release_filter, saved) {
+                    let request = IndexFilters {
+                        kinds: choice.kinds(),
+                        ..IndexFilters::default()
+                    };
+                    let (state, filters) = crate::filtered_request(
+                        &request,
+                        Some(saved),
+                        &saved.fields.list_fields(route, medium),
+                    );
+                    let mut pairs =
+                        filters.map_or_else(Vec::new, |filters| index_filter_pairs(&filters));
+                    pairs.extend(explicit_list_param(Some(saved), route, medium));
+                    (state, pairs)
+                } else {
+                    optional_params(saved, route, medium)
+                }
             }
             // The saved filter sends no parameter on the podcast path, as on the
             // podcast live items (musicindex ADR 0140 R-LIVETAB-2 item 5).
@@ -233,6 +342,8 @@ impl RecentFeedsQueryState {
         Self {
             filter: filter.clone(),
             filter_params,
+            release_filter,
+            extra_pages: 0,
             query,
             page: PagedRequest::new(enabled && !filter.blocks()),
             rows: Vec::new(),
@@ -256,6 +367,9 @@ impl RecentFeedsQueryState {
         }
         if let Some(value) = self.query.limit {
             pairs.push(("limit", value.to_string()));
+        }
+        if self.query.release_filter().is_some() {
+            pairs.push(("include", "named_feeds".to_owned()));
         }
         pairs.extend(self.filter_params.clone());
         requests.send(
@@ -293,31 +407,110 @@ impl RecentFeedsQueryState {
             effects,
         ) {
             let empty = retain_visible(&mut rows, self.show_explicit, |row| Some(row.explicit));
-            self.page.continue_if(empty);
             for item in rows {
                 if !self.ids.insert(item.feed_guid.clone()) {
                     continue;
                 }
                 self.rows.push(item);
             }
+            if !self.page.can_continue() {
+                return;
+            }
+            // The limit of an open window also applies to a page with only
+            // hidden rows (musicindex ADR 0169 R-SINGLES-4 item 8).
+            if self.groups_singles() && groups(&self.rows, false).1.any_open {
+                if self.extra_pages < EXTRA_PAGE_CAP {
+                    self.extra_pages += 1;
+                    self.page.continue_if(true);
+                }
+            } else {
+                self.page.continue_if(empty);
+            }
         }
     }
+
+    fn groups_singles(&self) -> bool {
+        self.query.release_filter().is_some()
+            && self.release_filter != Some(ReleaseFilter::AlbumsAndEps)
+    }
+
+    fn items(&self, language: Language) -> Vec<RecentFeedItem> {
+        if self.query.release_filter().is_none() {
+            return Vec::new();
+        }
+        if !self.groups_singles() {
+            return (0..self.rows.len())
+                .map(|index| RecentFeedItem::Release {
+                    row: row_index(index),
+                })
+                .collect();
+        }
+        let (entries, groups) = groups(&self.rows, self.page.ended());
+        groups
+            .items
+            .into_iter()
+            .map(|item| match item {
+                WindowItem::Plain(index) => RecentFeedItem::Release {
+                    row: row_index(index),
+                },
+                WindowItem::Group(window) => {
+                    let key = entries[window.anchor()]
+                        .group_key
+                        .as_ref()
+                        .expect("each group has an artist key");
+                    RecentFeedItem::Singles {
+                        group: SinglesGroup::from_window(&window, key, &self.rows, language),
+                    }
+                }
+            })
+            .collect()
+    }
+
     pub(crate) fn view(&self, requests: &Requests, language: Language) -> RecentFeedsView {
+        let rows: Vec<_> = self
+            .rows
+            .iter()
+            .cloned()
+            .map(|item| feed_row(item, self.query.group, language, self.show_explicit))
+            .collect();
+        let sections = if self.query.group == MediumGroup::Music && self.query.artist_key.is_some()
+        {
+            release_sections(
+                rows.iter().map(|row| (row.kind, row.newest_item_at)),
+                self.page.ended() && !self.page.has_more,
+                language,
+            )
+        } else {
+            Vec::new()
+        };
         RecentFeedsView {
             explicit_unknown: false,
             filter: self.filter.clone(),
-            rows: self
-                .rows
-                .iter()
-                .cloned()
-                .map(|item| feed_row(item, self.query.group, language, self.show_explicit))
-                .collect(),
+            rows,
+            sections,
+            release_filters: self
+                .release_filter
+                .map_or_else(Vec::new, |filter| filter.options(language)),
+            items: self.items(language),
             state: requests.state(&self.page).view(language),
             has_more: self.page.has_more,
             can_load_more: self.page.can_load_more(),
             note: self.no_podcasts.then(|| no_podcasts_text(language)),
         }
     }
+}
+
+pub(crate) fn feed_kind(item: &FeedResponse, group: MediumGroup) -> Option<ReleaseKind> {
+    let medium = item.raw_medium.as_deref();
+    if group == MediumGroup::Podcast
+        || matches!(
+            FeedRowKind::of(medium),
+            FeedRowKind::Playlist | FeedRowKind::Publisher
+        )
+    {
+        return None;
+    }
+    resolve_release_kind(medium, item.release_kind.as_deref(), item.episode_count)
 }
 
 fn feed_row(
@@ -332,14 +525,14 @@ fn feed_row(
         FeedRowKind::of(item.raw_medium.as_deref()),
         FeedRowKind::Playlist | FeedRowKind::Publisher
     );
+    // Each release row on the podcast path uses the show word.
+    let medium = match group {
+        MediumGroup::Music => item.raw_medium.as_deref(),
+        MediumGroup::Podcast => Some(MediumGroup::Podcast.medium()),
+    };
     let type_word = if not_release {
         None
     } else {
-        // The podcast path gives shows, also for feeds without a `medium` value.
-        let medium = match group {
-            MediumGroup::Music => item.raw_medium.as_deref(),
-            MediumGroup::Podcast => Some(MediumGroup::Podcast.medium()),
-        };
         release_type_word(
             medium,
             item.release_kind.as_deref(),
@@ -347,6 +540,7 @@ fn feed_row(
             language,
         )
     };
+    let kind = feed_kind(&item, group);
     let credit = if not_release {
         crate::search_list::named_artist_line(
             item.release_artist.as_deref(),
@@ -367,6 +561,8 @@ fn feed_row(
         title: item.title,
         image_url: item.image_url,
         release_date: item.release_date,
+        newest_item_at: item.newest_item_at,
+        kind,
         subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
         subtitle: credit.map(|line| line.text),
         confirmed_publisher: item
@@ -430,8 +626,12 @@ impl RecentFeedsList {
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
-            RecentFeedsEvent::Open { query } => {
+            RecentFeedsEvent::Open { mut query } => {
+                query.releases = query.release_filter();
                 if let Some(open) = self.open.as_mut().filter(|open| open.query == query) {
+                    if open.page.can_load_more() {
+                        open.extra_pages = 0;
+                    }
                     open.page.retry();
                 } else {
                     self.open = Some(
@@ -443,6 +643,9 @@ impl RecentFeedsList {
             }
             RecentFeedsEvent::LoadMore => {
                 if let Some(open) = &mut self.open {
+                    if open.page.can_load_more() {
+                        open.extra_pages = 0;
+                    }
                     open.page.load_more();
                 }
             }
@@ -521,6 +724,39 @@ impl RecentFeedsList {
         })
     }
 
+    /// Gives a copy of the selected singles group
+    ///
+    /// The app can keep the result when the list reads more pages.
+    #[must_use]
+    pub fn singles_page(
+        &self,
+        group_id: &str,
+        all_count: Option<u32>,
+        language: Language,
+    ) -> Option<SinglesPage> {
+        let open = self.open.as_ref()?;
+        let group = open
+            .items(language)
+            .into_iter()
+            .find_map(|item| match item {
+                RecentFeedItem::Singles { group } if group.id == group_id => Some(group),
+                _ => None,
+            })?;
+        let rows = group
+            .rows
+            .iter()
+            .map(|&row| {
+                feed_row(
+                    open.rows[row as usize].clone(),
+                    open.query.group,
+                    language,
+                    open.show_explicit,
+                )
+            })
+            .collect();
+        Some(group.page(rows, all_count, language))
+    }
+
     /// Gives the rows and state of the list
     #[must_use]
     pub fn view(&self, language: Language) -> RecentFeedsView {
@@ -529,6 +765,9 @@ impl RecentFeedsList {
                 explicit_unknown: false,
                 filter: optional_params(self.filter.as_ref(), ListRoute::FeedsRecent, None).0,
                 rows: Vec::new(),
+                sections: Vec::new(),
+                release_filters: Vec::new(),
+                items: Vec::new(),
                 state: ListState::Idle,
                 has_more: false,
                 can_load_more: false,

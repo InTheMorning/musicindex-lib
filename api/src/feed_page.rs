@@ -34,6 +34,8 @@ use crate::page_header::{
     PageActions, PageFooter, PageMetadataLine, artist_metadata_line, page_actions, page_total_text,
     plain_description, playlist_metadata_line, release_metadata_line, withheld_actions,
 };
+use crate::recent_feeds::FeedRowKind;
+use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::station::index_item_media;
 use crate::url::{feed_path, in_group, is_private_key, track_path, url};
@@ -47,10 +49,11 @@ use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state}
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
-    RowDot, playlist_word, release_credit_line, release_type_word, track_credit_line,
-    track_not_indexed, work_type_word,
+    RowDot, TypeWord, playlist_word, release_credit_line, release_type_word, resolve_release_kind,
+    track_credit_line, track_not_indexed, work_type_word,
 };
 use musicindex_relay_client::track_display::SupportLink;
+use musicindex_search::kind::ReleaseKind;
 use std::collections::HashMap;
 
 /// A feed page that the model can open
@@ -108,6 +111,8 @@ pub struct PageWork {
     /// The `newest_item_at` of the work in Unix seconds. On a release it is the
     /// release date.
     pub newest_item_at: Option<i64>,
+    /// The release type.
+    pub kind: Option<ReleaseKind>,
     /// The link state (musicindex ADR 0143 R-LINKSTATE-1).
     pub state: LinkState,
     /// The row text of the role word and the state, for example "Artist",
@@ -133,6 +138,56 @@ pub struct PageWorks {
     pub listed: Vec<PageWork>,
     /// The works of the claims, in feed sequence, for a separate section.
     pub claims: Vec<PageWork>,
+    /// The release sections of an artist publisher page, with indexes in `listed`.
+    pub sections: Vec<ReleaseSection>,
+}
+
+fn page_work(
+    link: &PublisherResponse,
+    state: LinkState,
+    type_word: TypeWord,
+    flag: Option<bool>,
+    page_kind: FeedPageKind,
+) -> PageWork {
+    let guid = &link.music_feed_guid;
+    let title = link
+        .remote_feed_title
+        .clone()
+        .filter(|title| !title.is_empty());
+    let title_is_fallback = title.is_none();
+    let title = title.unwrap_or_else(|| guid.clone());
+    let medium = link.remote_feed_medium.as_deref();
+    let kind = if page_kind == FeedPageKind::ArtistPublisher
+        && FeedRowKind::of(medium) == FeedRowKind::MusicRelease
+    {
+        resolve_release_kind(medium, None, link.remote_episode_count)
+    } else {
+        None
+    };
+    PageWork {
+        is_explicit: is_explicit(flag, None),
+        feed_guid: guid.clone(),
+        title: title.clone(),
+        title_is_fallback,
+        image_url: link.remote_feed_image_url.clone(),
+        newest_item_at: link.newest_item_at,
+        kind,
+        state,
+        row_text: type_word.word.unwrap_or_default(),
+        dot: type_word.dot,
+        hollow: type_word.hollow,
+        target: if page_kind == FeedPageKind::Curator {
+            RowTarget::Playlist {
+                feed_guid: guid.clone(),
+                title,
+            }
+        } else {
+            RowTarget::Release {
+                feed_guid: guid.clone(),
+                title,
+            }
+        },
+    }
 }
 
 /// A playable track of the page
@@ -973,48 +1028,31 @@ impl OpenPage {
             ) {
                 return None;
             }
-            let title = link
-                .remote_feed_title
-                .clone()
-                .filter(|title| !title.is_empty());
-            let title_is_fallback = title.is_none();
-            let title = title.unwrap_or_else(|| guid.clone());
-            Some(PageWork {
-                is_explicit: is_explicit(flag, None),
-                feed_guid: guid.clone(),
-                title: title.clone(),
-                title_is_fallback,
-                image_url: link.remote_feed_image_url.clone(),
-                newest_item_at: link.newest_item_at,
-                state,
-                row_text: type_word.word.unwrap_or_default(),
-                dot: type_word.dot,
-                hollow: type_word.hollow,
-                target: if self.kind == FeedPageKind::Curator {
-                    RowTarget::Playlist {
-                        feed_guid: guid.clone(),
-                        title,
-                    }
-                } else {
-                    RowTarget::Release {
-                        feed_guid: guid.clone(),
-                        title,
-                    }
-                },
-            })
+            Some(page_work(link, state, type_word, flag, self.kind))
         };
         let works = entity_page_works(&rows);
+        let listed: Vec<_> = works
+            .listed
+            .iter()
+            .filter_map(|guid| work(guid, true))
+            .collect();
+        let sections = if self.kind == FeedPageKind::ArtistPublisher {
+            release_sections(
+                listed.iter().map(|row| (row.kind, row.newest_item_at)),
+                self.feed_page.ended() && !self.feed_page.has_more,
+                language,
+            )
+        } else {
+            Vec::new()
+        };
         Some(PageWorks {
-            listed: works
-                .listed
-                .iter()
-                .filter_map(|guid| work(guid, true))
-                .collect(),
+            listed,
             claims: works
                 .claims
                 .iter()
                 .filter_map(|guid| work(guid, false))
                 .collect(),
+            sections,
         })
     }
     fn response(

@@ -22,6 +22,15 @@ For a station list, the app keeps the store, network and player.
 The app sends `Close` when it leaves the list or ends the wait for a play.
 The app supplies the local day start for the Library New segment.
 
+## Singles groups
+
+musicindex ADR 0169 owns this area.
+A `RecentFeedsQuery` with `releases` gives the release filters and the items of Browse Releases.
+An item is one release or a group of singles. A query without `releases` gives rows only.
+The app gets a copy of the group page from `singles_page` when the page opens, and it keeps that copy.
+The app supplies the two local days and their texts for the date range.
+`ReleaseSection` gives the two sections of an artist page. The count is empty until the list is complete.
+
 ## Information sheet
 
 The sheet has Links, Payments and Credits. musicindex ADR 0167 owns the sheet.

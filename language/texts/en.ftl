@@ -463,6 +463,18 @@ scope-backstage = Backstage
 scope-podcasts = Podcasts
 
 kind-album = Album
+release-section-albums = Albums and EPs
+release-section-singles = Singles
+
+release-filter-all = All
+singles-count = { NUMBER($count) } Singles
+singles-open-count = { NUMBER($count) }+ Singles
+singles-play = Play { NUMBER($count) } Singles
+singles-all-count = All { NUMBER($count) } Singles
+singles-all = All Singles
+singles-span = { $from } to { $to }
+singles-group-label = { $artist }: { NUMBER($count) } singles, { $dates }
+singles-group-open-label = { $artist }: { NUMBER($count) } or more singles, { $dates }
 kind-ep = EP
 kind-single = Single
 link-label-confirmed = Confirmed

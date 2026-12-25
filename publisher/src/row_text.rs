@@ -317,6 +317,20 @@ fn feed_type_word(row: &SearchRow, language: Language) -> TypeWord {
     )
 }
 
+/// Gives the release type for a feed that uses music words.
+#[must_use]
+pub fn resolve_release_kind(
+    medium: Option<&str>,
+    release_kind: Option<&str>,
+    track_count: Option<i64>,
+) -> Option<ReleaseKind> {
+    if uses_music_words(medium) {
+        ReleaseKind::resolve_with_count(release_kind, track_count)
+    } else {
+        None
+    }
+}
+
 /// Gives the type word of a release: "Album", "EP" or "Single" (musicindex ADR
 /// 0122 R-CLIENT-2, ADR 0080 R-WORD-1). A search row, a release page and a
 /// Library release use it. `medium` is the medium of the feed. A feed that is not
@@ -333,10 +347,9 @@ pub fn release_type_word(
     track_count: Option<i64>,
     language: Language,
 ) -> Option<String> {
-    if !uses_music_words(medium) {
-        return Some(show_word(language));
-    }
-    ReleaseKind::resolve_with_count(release_kind, track_count).map(|kind| kind.label(language))
+    resolve_release_kind(medium, release_kind, track_count)
+        .map(|kind| kind.label(language))
+        .or_else(|| (!uses_music_words(medium)).then(|| show_word(language)))
 }
 
 /// Gives the label and dot of a publisher feed (musicindex ADR 0158 R-AGREED-2).

@@ -305,6 +305,7 @@ private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text(
         if (query.isNull("medium")) null else query.text("medium"),
         if (query.isNull("limit")) null else query.getInt("limit").toUInt(),
         if (query.isNull("group")) null else if (query.text("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,
+        if (query.isNull("releases")) null else ReleaseFilter.valueOf(query.text("releases").uppercase()),
     )) }
     "load_more" -> RecentFeedsEvent.LoadMore
     "response" -> RecentFeedsEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
@@ -397,15 +398,73 @@ private fun browseView(view: ArtistBrowseView) = obj(
     "shows_letter_rail" to view.showsLetterRail,
     "jump" to view.jump?.let { obj("number" to it.number.toLong(), "row_id" to it.rowId) },
 )
-private fun recentView(view: RecentFeedsView) = obj(
-    "rows" to JSONArray(view.rows.map { row -> obj(
+private fun sectionJSON(section: ReleaseSection) = obj(
+    "kind" to section.kind.name.lowercase(), "title" to section.title, "count" to section.count?.toLong(),
+    "rows" to JSONArray(section.rows.map { it.toLong() }),
+)
+private fun singlesTarget(target: SearchListRowTarget) = when (target) {
+    is SearchListRowTarget.ArtistPublisher -> obj("feed_guid" to target.feedGuid, "name" to target.name)
+    is SearchListRowTarget.ArtistName -> obj("artist_key" to target.artistKey, "name" to target.name)
+    is SearchListRowTarget.Search -> obj("query" to target.query)
+    else -> error("Expected an artist or search target.")
+}
+private fun recentItem(item: RecentFeedItem) = when (item) {
+    is RecentFeedItem.Release -> obj("row" to item.row.toLong())
+    is RecentFeedItem.Singles -> item.group.let { group -> obj(
+        "id" to group.id, "artist" to group.artist, "rows" to JSONArray(group.rows.map { it.toLong() }),
+        "newest_date" to group.newestDate, "oldest_date" to group.oldestDate, "open" to group.open,
+        "count_text" to group.countText, "cover_image_urls" to JSONArray(group.coverImageUrls),
+        "target" to singlesTarget(group.target),
+    ) }
+}
+private fun singlesPageJSON(page: SinglesPage) = obj(
+    "artist" to page.artist, "newest_date" to page.newestDate, "oldest_date" to page.oldestDate,
+    "rows" to JSONArray(page.rows.map { it.id }), "play_label" to page.playLabel, "all_label" to page.allLabel,
+    "all_target" to singlesTarget(page.allTarget),
+)
+private fun checkSingles(step: JSONObject, list: RecentFeedsList, view: RecentFeedsView,
+                         language: String, keptPage: SinglesPage?): SinglesPage? {
+    var kept = keptPage
+    for (item in step.optJSONArray("pages")?.objects().orEmpty()) {
+        val page = list.singlesPage(item.text("id"),
+            if (item.isNull("count")) null else item.getInt("count").toUInt(), language)
+        check(json(page?.let(::singlesPageJSON)) == json(item.get("expected"))) { "$item" }
+        if (item.optBoolean("keep")) kept = page
+    }
+    if (step.has("kept_page")) check(json(singlesPageJSON(kept!!)) == json(step.get("kept_page")))
+    for (item in step.optJSONArray("group_labels")?.objects().orEmpty()) {
+        val group = view.items.filterIsInstance<RecentFeedItem.Singles>().first { it.group.id == item.text("id") }.group
+        check(singlesGroupLabel(group, item.text("dates"), language) == item.text("expected"))
+    }
+    return kept
+}
+private fun spanDay(day: JSONObject) = SpanDay(
+    day.getInt("year"), day.getInt("month").toUInt(), day.getInt("day").toUInt(),
+    day.text("month_day_text"), day.text("date_text"),
+)
+private fun recentView(view: RecentFeedsView, expected: JSONObject?) = obj(
+    "rows" to JSONArray(view.rows.mapIndexed { index, row -> obj(
         "id" to row.id, "feed_guid" to row.feedGuid, "title" to row.title,
         "image_url" to row.imageUrl, "release_date" to row.releaseDate,
         "subtitle" to row.subtitle, "subtitle_is_fallback" to row.subtitleIsFallback,
         "confirmed_publisher" to link(row.confirmedPublisher), "unconfirmed_publisher" to link(row.unconfirmedPublisher),
         "type_word" to row.typeWord,
-    ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
+    ).apply {
+        val expectedRow = expected?.optJSONArray("rows")?.optJSONObject(index)
+        if (expectedRow?.has("newest_item_at") == true) put("newest_item_at", row.newestItemAt ?: JSONObject.NULL)
+        if (expectedRow?.has("kind") == true) put("kind", row.kind?.name?.lowercase() ?: JSONObject.NULL)
+    } }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
 ).apply {
+    if (expected?.has("row_ids") == true) {
+        remove("rows")
+        put("row_ids", JSONArray(view.rows.map { it.id }))
+    }
+    if (expected?.has("filter_no_row") == true) put("filter_no_row", view.filter == FilterState.NoRow)
+    if (expected?.has("items") == true) put("items", JSONArray(view.items.map(::recentItem)))
+    if (expected?.has("release_filters") == true) put("release_filters", JSONArray(view.releaseFilters.map {
+        obj("filter" to it.filter.name.lowercase(), "label" to it.label, "selected" to it.selected)
+    }))
+    if (expected?.has("sections") == true) put("sections", JSONArray(view.sections.map(::sectionJSON)))
     // A view with no note leaves out the key.
     view.note?.let { put("note", it) }
 }
@@ -433,6 +492,11 @@ private fun runListCases(path: String) {
     val base = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
     var count = 0
+    for (span in file.optJSONArray("span_cases")?.objects().orEmpty()) {
+        val oldest = spanDay(span.getJSONObject("oldest"))
+        val newest = spanDay(span.getJSONObject("newest"))
+        check(singlesSpanText(oldest, newest, span.text("language")) == span.text("expected"))
+    }
     for (c in cases) {
         if (path.contains("artist-browse")) {
             c.checkKeys("name", "owner", "source", "steps", "group", "artist_newest", "browse_agreed_role_other_than")
@@ -440,6 +504,7 @@ private fun runListCases(path: String) {
             c.checkKeys("name", "owner", "source", "steps")
         }
         val recent = RecentFeedsList(base)
+        var keptSinglesPage: SinglesPage? = null
         val names = when (c.optString("list", "artists")) {
             "artists" -> ArtistNamesList(base)
             "releases" -> ArtistNamesList.releases(base)
@@ -481,8 +546,10 @@ private fun runListCases(path: String) {
                 actual = tracksView(tracks.view(language = "en"))
             } else if (path.contains("recent-feeds")) {
                 effects = JSONArray(recent.update(recentEvent(event)).map { effect(it) })
-                val view = recent.view(language = "en")
-                actual = recentView(view)
+                val language = step.optString("language", "en")
+                val view = recent.view(language)
+                keptSinglesPage = checkSingles(step, recent, view, language, keptSinglesPage)
+                actual = recentView(view, expectedView)
                 if (expectedView?.has("marks") == true) actual.put("marks", JSONArray(view.rows.map { it.isExplicit }))
                 if (expectedView?.has("explicit_unknown") == true) actual.put("explicit_unknown", view.explicitUnknown)
             } else if (path.contains("live-tab")) {
@@ -824,6 +891,7 @@ private fun feedKindText(kind: FeedPageKind): String = when (kind) {
 }
 private fun workJSON(w: PageWork): JSONObject = obj(
     "feed_guid" to w.feedGuid, "title" to w.title, "title_is_fallback" to w.titleIsFallback, "image_url" to w.imageUrl,
+    "kind" to w.kind?.name?.lowercase(),
     "newest_item_at" to w.newestItemAt, "state" to w.state.name.lowercase(), "row_text" to w.rowText, "dot" to w.dot.name.lowercase(), "hollow" to w.hollow, "target" to feedTarget(w.target),
 )
 private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
@@ -841,7 +909,7 @@ private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
 }
 private fun feedView(view: FeedPageView): JSONObject = obj(
     "kind" to view.kind?.let { feedKindText(it) }, "state" to state(view.state), "can_play" to view.canPlay,
-    "works" to view.works?.let { w -> obj("listed" to JSONArray(w.listed.map { workJSON(it) }), "claims" to JSONArray(w.claims.map { workJSON(it) })) },
+    "works" to view.works?.let { w -> obj("listed" to JSONArray(w.listed.map { workJSON(it) }), "claims" to JSONArray(w.claims.map { workJSON(it) }), "sections" to JSONArray(w.sections.map(::sectionJSON))) },
     "can_add_release" to view.canAddRelease,
     "footer" to view.footer?.let { obj("date" to it.date, "total" to it.total) },
     "release" to view.release?.let { releaseJSON(it) },

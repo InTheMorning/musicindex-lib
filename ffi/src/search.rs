@@ -670,6 +670,16 @@ impl From<ReleaseKind> for CrateReleaseKind {
     }
 }
 
+impl From<CrateReleaseKind> for ReleaseKind {
+    fn from(kind: CrateReleaseKind) -> Self {
+        match kind {
+            CrateReleaseKind::Album => Self::Album,
+            CrateReleaseKind::Ep => Self::Ep,
+            CrateReleaseKind::Single => Self::Single,
+        }
+    }
+}
+
 /// One row for the window groups of singles
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct WindowGroupEntry {

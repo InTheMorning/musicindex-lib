@@ -21961,7 +21961,9 @@
                     "music_rel": "studio",
                     "remote_feed_title": "One",
                     "remote_feed_image_url": "https://img.example/r1",
-                    "newest_item_at": 1700000000
+                    "newest_item_at": 1700000000,
+                    "remote_feed_medium": "music",
+                    "remote_episode_count": 2
                   },
                   {
                     "direction": "publisher_to_music",
@@ -21979,7 +21981,9 @@
                     "music_rel": "studio",
                     "remote_feed_title": "One",
                     "remote_feed_image_url": "https://img.example/r1",
-                    "newest_item_at": 1700000000
+                    "newest_item_at": 1700000000,
+                    "remote_feed_medium": "music",
+                    "remote_episode_count": 2
                   },
                   {
                     "direction": "publisher_to_music",
@@ -22015,7 +22019,9 @@
                     "music_rel": "artist",
                     "remote_feed_title": "Three",
                     "remote_feed_image_url": null,
-                    "newest_item_at": 1600000000
+                    "newest_item_at": 1800000000,
+                    "remote_feed_medium": "music",
+                    "remote_episode_count": 2
                   },
                   {
                     "direction": "publisher_to_music",
@@ -22132,13 +22138,17 @@
             "rows": [],
             "state": "loading",
             "works": {
+              "sections": [
+                {"kind": "albums_and_eps", "title": "Albums and EPs", "count": null, "rows": [0, 1]}
+              ],
               "claims": [
                 {
                   "dot": "feed",
                   "feed_guid": "r3",
+                  "kind": "album",
                   "hollow": true,
                   "image_url": null,
-                  "newest_item_at": 1600000000,
+                  "newest_item_at": 1800000000,
                   "row_text": "Claim",
                   "state": "claim",
                   "target": {
@@ -22154,6 +22164,7 @@
                 {
                   "dot": "neutral",
                   "feed_guid": "r1",
+                  "kind": "album",
                   "hollow": false,
                   "image_url": "https://img.example/r1",
                   "newest_item_at": 1700000000,
@@ -22170,6 +22181,7 @@
                 {
                   "dot": "artist",
                   "feed_guid": "r2",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22235,7 +22247,9 @@
                     "music_rel": null,
                     "remote_feed_title": "Five",
                     "remote_feed_image_url": null,
-                    "newest_item_at": null
+                    "newest_item_at": null,
+                    "remote_feed_medium": "music",
+                    "remote_episode_count": 1
                   },
                   {
                     "direction": "publisher_to_music",
@@ -22253,7 +22267,9 @@
                     "music_rel": "artist",
                     "remote_feed_title": "Three",
                     "remote_feed_image_url": null,
-                    "newest_item_at": 1600000000
+                    "newest_item_at": 1800000000,
+                    "remote_feed_medium": "music",
+                    "remote_episode_count": 2
                   },
                   {
                     "direction": "publisher_to_music",
@@ -22328,10 +22344,15 @@
             "rows": [],
             "state": "idle",
             "works": {
+              "sections": [
+                {"kind": "albums_and_eps", "title": "Albums and EPs", "count": 3, "rows": [3, 0, 1]},
+                {"kind": "singles", "title": "Singles", "count": 1, "rows": [2]}
+              ],
               "claims": [
                 {
                   "dot": "feed",
                   "feed_guid": "r6",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22350,6 +22371,7 @@
                 {
                   "dot": "neutral",
                   "feed_guid": "r1",
+                  "kind": "album",
                   "hollow": false,
                   "image_url": "https://img.example/r1",
                   "newest_item_at": 1700000000,
@@ -22366,6 +22388,7 @@
                 {
                   "dot": "artist",
                   "feed_guid": "r2",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22382,6 +22405,7 @@
                 {
                   "dot": "artist",
                   "feed_guid": "r5",
+                  "kind": "single",
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22398,9 +22422,10 @@
                 {
                   "dot": "artist",
                   "feed_guid": "r3",
+                  "kind": "album",
                   "hollow": false,
                   "image_url": null,
-                  "newest_item_at": 1600000000,
+                  "newest_item_at": 1800000000,
                   "row_text": "Artist",
                   "state": "confirmed",
                   "target": {
@@ -22624,10 +22649,14 @@
             "rows": [],
             "state": "idle",
             "works": {
+              "sections": [
+                {"kind": "albums_and_eps", "title": "Albums and EPs", "count": 4, "rows": [0, 1, 2, 3]}
+              ],
               "claims": [
                 {
                   "dot": "feed",
                   "feed_guid": "w5",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22646,6 +22675,7 @@
                 {
                   "dot": "artist",
                   "feed_guid": "w1",
+                  "kind": null,
                   "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22662,6 +22692,7 @@
                 {
                   "dot": "artist",
                   "feed_guid": "w2",
+                  "kind": null,
                   "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22678,6 +22709,7 @@
                 {
                   "dot": "label",
                   "feed_guid": "w3",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22694,6 +22726,7 @@
                 {
                   "dot": "artist",
                   "feed_guid": "w4",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22884,10 +22917,14 @@
             "rows": [],
             "state": "idle",
             "works": {
+              "sections": [
+                {"kind": "albums_and_eps", "title": "Albums and EPs", "count": 2, "rows": [0, 1]}
+              ],
               "claims": [
                 {
                   "dot": "feed",
                   "feed_guid": "l3",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22906,6 +22943,7 @@
                 {
                   "dot": "artist",
                   "feed_guid": "l1",
+                  "kind": null,
                   "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
@@ -22922,6 +22960,7 @@
                 {
                   "dot": "label",
                   "feed_guid": "l2",
+                  "kind": null,
                   "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
@@ -23141,10 +23180,12 @@
             "rows": [],
             "state": "idle",
             "works": {
+              "sections": [],
               "claims": [
                 {
                   "dot": "feed",
                   "feed_guid": "p2",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -23163,6 +23204,7 @@
                 {
                   "dot": "curator",
                   "feed_guid": "p1",
+                  "kind": null,
                   "hollow": false,
                   "image_url": "https://img.example/p1",
                   "newest_item_at": 1700000000,
@@ -23179,6 +23221,7 @@
                 {
                   "dot": "curator",
                   "feed_guid": "p3",
+                  "kind": null,
                   "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
@@ -26535,6 +26578,8 @@
                     "remote_feed_title": "One",
                     "remote_feed_image_url": "https://img.example/r1",
                     "newest_item_at": 1700000000,
+                    "remote_feed_medium": "music",
+                    "remote_episode_count": 1,
                     "remote_explicit": true
                   },
                   {
@@ -26554,6 +26599,8 @@
                     "remote_feed_title": null,
                     "remote_feed_image_url": null,
                     "newest_item_at": null,
+                    "remote_feed_medium": "music",
+                    "remote_episode_count": 1,
                     "remote_explicit": false
                   },
                   {
@@ -26590,9 +26637,13 @@
           "effects": [],
           "expect": {
             "works": {
+              "sections": [
+                {"kind": "singles", "title": "Singles", "count": 1, "rows": [0]}
+              ],
               "listed": [
                 {
-                  "feed_guid": "r2"
+                  "feed_guid": "r2",
+                  "kind": "single"
                 }
               ],
               "claims": []

@@ -23,8 +23,8 @@ gives the API. The case files in `cases/` are the contract that each implementat
 `search/` gives the query text of the suite: the parser, the request plan, the field list and the notes. It also gives
 the saved filter, the Library match and the name order. HitIt, Studio and the phone apps use the crate
 `musicindex-search`, and the website keeps a copy of `web/query-text.mjs`. Studio keeps a copy of `web/name-keys.mjs`.
-It also groups the singles of one artist by a window of days, in a Rust form and in `web/window-groups.mjs`. No app uses
-these two forms at this time (musicindex ADR 0169).
+It also groups the singles of one artist by a window of days (musicindex ADR 0169). HitIt and `api/` use the Rust form,
+and the website keeps a copy of `web/window-groups.mjs`.
 Owners: musicindex ADR 0049, ADR 0112, ADR 0117, ADR 0118 and ADR 0128. The [search move
 plan](docs/plans/search-move-phase-plan.md) states the lowest Rust version.
 
@@ -81,6 +81,8 @@ and musicindex ADR 0165.
 
 `api/` is the client of the musicindex API in the view model form. It holds the shared logic of the two phone apps:
 search, browse, pages, the Information sheet, Library, player, boost and download.
+Browse Releases gives the choice of a release kind, the groups of singles and the group page. An artist page gives a
+section for the albums and EPs and a section for the singles (musicindex ADR 0169).
 The API gives the song list, its marks and texts, navigation and boost targets for an episode (Rainbrook ADR 0035 and
 ADR 0047).
 The player gives the Quality menu and keeps the selection for stations and live items.

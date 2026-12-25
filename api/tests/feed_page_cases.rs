@@ -149,7 +149,15 @@ fn target(value: &RowTarget) -> Value {
 }
 fn work(value: &PageWork) -> Value {
     json!({"feed_guid":value.feed_guid,"title":value.title,"title_is_fallback":value.title_is_fallback,
+        "kind":value.kind.map(|kind| kind.noun().to_ascii_lowercase()),
         "image_url":value.image_url,"newest_item_at":value.newest_item_at,"state":state_key(value.state),"row_text":value.row_text,"dot":value.dot.token(),"hollow":value.hollow,"target":target(&value.target)})
+}
+fn section(value: &musicindex_api::ReleaseSection) -> Value {
+    let kind = match value.kind {
+        musicindex_api::ReleaseSectionKind::AlbumsAndEps => "albums_and_eps",
+        musicindex_api::ReleaseSectionKind::Singles => "singles",
+    };
+    json!({"kind":kind,"title":value.title,"count":value.count,"rows":value.rows})
 }
 fn view(value: &FeedPageView) -> Value {
     let header = value.header.as_ref().map(|header| json!({
@@ -184,7 +192,7 @@ fn view(value: &FeedPageView) -> Value {
             "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"candidates":item.candidates,"duration_secs":item.duration_secs}))
     })).collect();
     json!({"footer":value.footer.as_ref().map(|footer| json!({"date":footer.date,"total":footer.total})),"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play,"can_add_release":value.can_add_release,
-        "works":value.works.as_ref().map(|works| json!({"listed":works.listed.iter().map(work).collect::<Vec<_>>(),"claims":works.claims.iter().map(work).collect::<Vec<_>>()}))})
+        "works":value.works.as_ref().map(|works| json!({"listed":works.listed.iter().map(work).collect::<Vec<_>>(),"claims":works.claims.iter().map(work).collect::<Vec<_>>(),"sections":works.sections.iter().map(section).collect::<Vec<_>>()}))})
 }
 #[test]
 fn podcast_page_gives_its_group_to_the_queue_and_library() {

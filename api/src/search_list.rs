@@ -272,11 +272,11 @@ pub enum RowTarget {
         track_guid: String,
         title: String,
     },
-    /// The releases of the artist name `artist_key`, which has no feed. Only
-    /// [`crate::ArtistBrowseList`] gives this target.
+    /// The releases of the artist name `artist_key`, which has no feed.
     ArtistName { artist_key: String, name: String },
-    /// A search for `query`. Only a release credit with no feed gives this
-    /// target (musicindex ADR 0143 R-LINKSTATE-2 item 4).
+    /// A search for `query`. A release credit with no feed gives this target
+    /// (musicindex ADR 0143 R-LINKSTATE-2 item 4). A group of singles with no
+    /// page also gives it.
     Search { query: String },
 }
 

@@ -8,7 +8,7 @@ use musicindex_api as api;
 
 use crate::download::LibraryItemState;
 use crate::publisher::{RowDotColor, SearchRowEntity};
-use crate::search::{SearchNote, SearchPlanOptions};
+use crate::search::{ReleaseKind, SearchNote, SearchPlanOptions};
 
 /// The artwork of an entity.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -280,8 +280,7 @@ pub enum SearchListRowTarget {
         track_guid: String,
         title: String,
     },
-    /// The releases of the artist name `artist_key`, which has no feed. Only
-    /// `ArtistBrowseList` gives this target.
+    /// The releases of the artist name `artist_key`, which has no feed.
     ArtistName { artist_key: String, name: String },
     /// A search for `query`. Only a release credit with no feed gives this
     /// target (musicindex ADR 0143 R-LINKSTATE-2 item 4).
@@ -733,6 +732,9 @@ pub struct RecentFeedsQuery {
     /// shows of the browse tab "Podcasts" (musicindex ADR 0149 R-PODSEARCH-4).
     #[uniffi(default = None)]
     pub group: Option<crate::station::MediumGroup>,
+    /// The release filter for Browse Releases, or `None` for other lists.
+    #[uniffi(default = None)]
+    pub releases: Option<ReleaseFilter>,
 }
 impl From<api::RecentFeedsQuery> for RecentFeedsQuery {
     fn from(value: api::RecentFeedsQuery) -> Self {
@@ -741,6 +743,7 @@ impl From<api::RecentFeedsQuery> for RecentFeedsQuery {
             medium: value.medium,
             limit: value.limit,
             group: Some(value.group.into()),
+            releases: value.releases.map(Into::into),
         }
     }
 }
@@ -751,6 +754,7 @@ impl From<RecentFeedsQuery> for api::RecentFeedsQuery {
             medium: value.medium,
             limit: value.limit,
             group: value.group.map(Into::into).unwrap_or_default(),
+            releases: value.releases.map(Into::into),
         }
     }
 }
@@ -781,6 +785,12 @@ pub struct RecentFeedRow {
     /// The type word of the release, for example "Album", or `None` (musicindex ADR 0122 R-CLIENT-2).
     #[uniffi(default = None)]
     pub type_word: Option<String>,
+    /// The time of the newest item from the node, in Unix seconds.
+    #[uniffi(default = None)]
+    pub newest_item_at: Option<i64>,
+    /// The release type.
+    #[uniffi(default = None)]
+    pub kind: Option<ReleaseKind>,
 }
 
 /// The binding form of `musicindex_api::PublisherLink`.
@@ -822,8 +832,222 @@ impl From<api::RecentFeedRow> for RecentFeedRow {
             confirmed_publisher: value.confirmed_publisher.map(PublisherLink::from),
             unconfirmed_publisher: value.unconfirmed_publisher.map(PublisherLink::from),
             type_word: value.type_word,
+            newest_item_at: value.newest_item_at,
+            kind: value.kind.map(Into::into),
         }
     }
+}
+
+/// The binding type for `musicindex_api::ReleaseFilter`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, uniffi::Enum)]
+pub enum ReleaseFilter {
+    /// All releases.
+    #[default]
+    All,
+    /// Albums and EPs.
+    AlbumsAndEps,
+    /// Singles.
+    Singles,
+}
+
+impl From<api::ReleaseFilter> for ReleaseFilter {
+    fn from(value: api::ReleaseFilter) -> Self {
+        match value {
+            api::ReleaseFilter::All => Self::All,
+            api::ReleaseFilter::AlbumsAndEps => Self::AlbumsAndEps,
+            api::ReleaseFilter::Singles => Self::Singles,
+        }
+    }
+}
+
+impl From<ReleaseFilter> for api::ReleaseFilter {
+    fn from(value: ReleaseFilter) -> Self {
+        match value {
+            ReleaseFilter::All => Self::All,
+            ReleaseFilter::AlbumsAndEps => Self::AlbumsAndEps,
+            ReleaseFilter::Singles => Self::Singles,
+        }
+    }
+}
+
+/// One choice in the kind row
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ReleaseFilterOption {
+    /// The release filter.
+    pub filter: ReleaseFilter,
+    /// The label in the selected language.
+    pub label: String,
+    /// The filter is selected.
+    pub selected: bool,
+}
+
+impl From<api::ReleaseFilterOption> for ReleaseFilterOption {
+    fn from(value: api::ReleaseFilterOption) -> Self {
+        Self {
+            filter: value.filter.into(),
+            label: value.label,
+            selected: value.selected,
+        }
+    }
+}
+
+/// The display state of a group of singles
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct SinglesGroup {
+    /// The group ID from the feed GUID of the anchor.
+    pub id: String,
+    /// The artist name to show.
+    pub artist: String,
+    /// The indexes in the list rows, with the newest single first.
+    pub rows: Vec<u32>,
+    /// The date of the newest single in Unix seconds.
+    pub newest_date: i64,
+    /// The date of the oldest single in Unix seconds.
+    pub oldest_date: i64,
+    /// This group can include more singles.
+    pub open: bool,
+    /// The count in the selected language.
+    pub count_text: String,
+    /// A maximum of four different cover URLs in the sequence of the singles.
+    pub cover_image_urls: Vec<String>,
+    /// The artist page or the search for the link to all singles.
+    pub target: SearchListRowTarget,
+}
+
+impl From<api::SinglesGroup> for SinglesGroup {
+    fn from(value: api::SinglesGroup) -> Self {
+        Self {
+            id: value.id,
+            artist: value.artist,
+            rows: value.rows,
+            newest_date: value.newest_date,
+            oldest_date: value.oldest_date,
+            open: value.open,
+            count_text: value.count_text,
+            cover_image_urls: value.cover_image_urls,
+            target: value.target.into(),
+        }
+    }
+}
+
+impl From<SinglesGroup> for api::SinglesGroup {
+    fn from(value: SinglesGroup) -> Self {
+        Self {
+            id: value.id,
+            artist: value.artist,
+            rows: value.rows,
+            newest_date: value.newest_date,
+            oldest_date: value.oldest_date,
+            open: value.open,
+            count_text: value.count_text,
+            cover_image_urls: value.cover_image_urls,
+            target: value.target.into(),
+        }
+    }
+}
+
+/// A copy of the group page at the time it opens
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct SinglesPage {
+    /// The artist name to show.
+    pub artist: String,
+    /// The date of the newest single in Unix seconds.
+    pub newest_date: i64,
+    /// The date of the oldest single in Unix seconds.
+    pub oldest_date: i64,
+    /// The singles of the group, with the newest first.
+    pub rows: Vec<RecentFeedRow>,
+    /// The label of the play button.
+    pub play_label: String,
+    /// The label of the link to all singles.
+    pub all_label: String,
+    /// The artist page or the search for the link to all singles.
+    pub all_target: SearchListRowTarget,
+}
+
+impl From<api::SinglesPage> for SinglesPage {
+    fn from(value: api::SinglesPage) -> Self {
+        Self {
+            artist: value.artist,
+            newest_date: value.newest_date,
+            oldest_date: value.oldest_date,
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            play_label: value.play_label,
+            all_label: value.all_label,
+            all_target: value.all_target.into(),
+        }
+    }
+}
+
+/// A local day and its date texts from the app
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct SpanDay {
+    /// The local year.
+    pub year: i32,
+    /// The local month.
+    pub month: u32,
+    /// The local day of the month.
+    pub day: u32,
+    /// The text with the month and day.
+    pub month_day_text: String,
+    /// The text with the year, month and day.
+    pub date_text: String,
+}
+
+impl From<SpanDay> for api::SpanDay {
+    fn from(value: SpanDay) -> Self {
+        Self {
+            year: value.year,
+            month: value.month,
+            day: value.day,
+            month_day_text: value.month_day_text,
+            date_text: value.date_text,
+        }
+    }
+}
+
+/// The binding type for `musicindex_api::RecentFeedItem`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The list API specifies a group value."
+)]
+pub enum RecentFeedItem {
+    /// One release by its index in the list rows.
+    Release { row: u32 },
+    /// Two or more singles of one artist in one window.
+    Singles { group: SinglesGroup },
+}
+
+impl From<api::RecentFeedItem> for RecentFeedItem {
+    fn from(value: api::RecentFeedItem) -> Self {
+        match value {
+            api::RecentFeedItem::Release { row } => Self::Release { row },
+            api::RecentFeedItem::Singles { group } => Self::Singles {
+                group: group.into(),
+            },
+        }
+    }
+}
+
+/// Gives the date range from two local days
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn singles_span_text(oldest: SpanDay, newest: SpanDay, language: String) -> String {
+    api::singles_span_text(
+        &oldest.into(),
+        &newest.into(),
+        Language::from_tag(&language),
+    )
+}
+
+/// Gives the group label for a screen reader
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn singles_group_label(group: SinglesGroup, dates: String, language: String) -> String {
+    api::singles_group_label(&group.into(), &dates, Language::from_tag(&language))
 }
 
 /// The binding form of `musicindex_api::RecentFeedsView`.
@@ -845,6 +1069,15 @@ pub struct RecentFeedsView {
     /// gives "This index has no podcasts." after a 404 answer.
     #[uniffi(default = None)]
     pub note: Option<String>,
+    /// The release sections of an artist name page, with indexes in `rows`.
+    #[uniffi(default = [])]
+    pub sections: Vec<ReleaseSection>,
+    /// The available release filters in Browse Releases.
+    #[uniffi(default = [])]
+    pub release_filters: Vec<ReleaseFilterOption>,
+    /// The releases and singles groups in Browse Releases.
+    #[uniffi(default = [])]
+    pub items: Vec<RecentFeedItem>,
 }
 impl RecentFeedsView {
     fn from_core(value: api::RecentFeedsView, language: Language) -> Self {
@@ -856,6 +1089,9 @@ impl RecentFeedsView {
             has_more: value.has_more,
             can_load_more: value.can_load_more,
             note: value.note,
+            sections: value.sections.into_iter().map(Into::into).collect(),
+            release_filters: value.release_filters.into_iter().map(Into::into).collect(),
+            items: value.items.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -950,6 +1186,20 @@ impl RecentFeedsList {
         let language = Language::from_tag(&language);
         RecentFeedsView::from_core(crate::lock(&self.list).view(language), language)
     }
+    /// Gives a copy of the selected singles group
+    #[must_use]
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn singles_page(
+        &self,
+        group_id: String,
+        all_count: Option<u32>,
+        language: String,
+    ) -> Option<SinglesPage> {
+        crate::lock(&self.list)
+            .singles_page(&group_id, all_count, Language::from_tag(&language))
+            .map(Into::into)
+    }
+
     /// Tells if the app sends `LoadMore` at the visible end of the list
     ///
     /// `last_row` is the ID of the last row when the app saw the end, or `None`
@@ -3100,6 +3350,9 @@ pub struct PageWork {
     pub hollow: bool,
     /// The page that a tap opens.
     pub target: SearchListRowTarget,
+    /// The release type.
+    #[uniffi(default = None)]
+    pub kind: Option<ReleaseKind>,
 }
 impl From<api::PageWork> for PageWork {
     fn from(value: api::PageWork) -> Self {
@@ -3115,6 +3368,7 @@ impl From<api::PageWork> for PageWork {
             dot: value.dot.into(),
             hollow: value.hollow,
             target: value.target.into(),
+            kind: value.kind.map(Into::into),
         }
     }
 }
@@ -3125,15 +3379,56 @@ pub struct PageWorks {
     pub listed: Vec<PageWork>,
     /// The claims, in feed sequence.
     pub claims: Vec<PageWork>,
+    /// The release sections of an artist publisher page, with indexes in `listed`.
+    #[uniffi(default = [])]
+    pub sections: Vec<ReleaseSection>,
 }
 impl From<api::PageWorks> for PageWorks {
     fn from(value: api::PageWorks) -> Self {
         Self {
             listed: value.listed.into_iter().map(Into::into).collect(),
             claims: value.claims.into_iter().map(Into::into).collect(),
+            sections: value.sections.into_iter().map(Into::into).collect(),
         }
     }
 }
+/// The binding type for `musicindex_api::ReleaseSectionKind`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ReleaseSectionKind {
+    /// Albums, EPs and releases with no known type.
+    AlbumsAndEps,
+    /// Singles.
+    Singles,
+}
+
+/// The binding type for `musicindex_api::ReleaseSection`.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ReleaseSection {
+    /// The section type.
+    pub kind: ReleaseSectionKind,
+    /// The title in the selected language.
+    pub title: String,
+    /// The count of rows that show when the list is complete.
+    #[uniffi(default = None)]
+    pub count: Option<u32>,
+    /// The indexes in the source list, with the newest row first.
+    pub rows: Vec<u32>,
+}
+
+impl From<api::ReleaseSection> for ReleaseSection {
+    fn from(value: api::ReleaseSection) -> Self {
+        Self {
+            kind: match value.kind {
+                api::ReleaseSectionKind::AlbumsAndEps => ReleaseSectionKind::AlbumsAndEps,
+                api::ReleaseSectionKind::Singles => ReleaseSectionKind::Singles,
+            },
+            title: value.title,
+            count: value.count,
+            rows: value.rows,
+        }
+    }
+}
+
 /// The binding type for `musicindex_api::FeedPageView`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 #[expect(
