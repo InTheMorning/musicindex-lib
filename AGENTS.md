@@ -77,9 +77,9 @@ Rainbrook ADRs that each module names.
 `nwc/` gives the Nostr Wallet Connect messages and the session. Owner: musicindex ADR 0123.
 
 `api/` is the client of the musicindex API in the view model form. It holds the shared logic of the two phone apps:
-search, browse, pages, Library, player, boost and download. `api-codegen/` writes its response types from the
-stophammer OpenAPI document. Some choices are open for the operator, and the README lists them. Owners: musicindex ADR
-0125 and the ADRs that each module names.
+search, browse, pages, the Information sheet, Library, player, boost and download. `api-codegen/` writes its response
+types from the stophammer OpenAPI document. Some choices are open for the operator, and the README lists them. Owners:
+musicindex ADR 0125, ADR 0167 and the ADRs that each module names.
 
 `ffi/` makes the Swift and Kotlin bindings for Rainbrook and Rainbrook for Android, and `wasm/` makes the JavaScript
 binding for a web player. A binding only changes types, and it has no rule of its own. No app uses `wasm/` at this
@@ -126,4 +126,6 @@ These rules are advisory. The `project-baseline` skill owns them.
 - A crate must build with the lowest Rust version of an app that uses it. Each crate declares
   `rust-version = "1.93"`, the Studio minimum of the [search move plan](docs/plans/search-move-phase-plan.md).
   `scripts/check-rust-version.sh` checks each crate with Rust 1.93.1, and the CI job `rust-version` runs it.
+- Run `scripts/check-library-size.sh` before a commit that changes the phone library. It has the baseline and the limit.
+  Give the size in the report of the commit.
 - Write prose in ASD-STE100 Simplified Technical English.

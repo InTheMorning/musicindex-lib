@@ -1184,6 +1184,40 @@
       ],
       "owner": "Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49",
       "source": "api task 060"
+    },
+    {
+      "name": "The podcast listing gives the group of the play",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "group": "podcast",
+            "song": null,
+            "track_title": "Episode",
+            "feed_guid": "show/1",
+            "feed": null,
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Now playing: Episode",
+                "entries": [
+                  {
+                    "label": "Listing on musicindex.org",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://musicindex.org/#feed=show%2F1&group=podcast"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

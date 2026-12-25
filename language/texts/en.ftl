@@ -318,6 +318,29 @@ report-feed-guid = Feed GUID: { $guid }
 report-track-guid = Track GUID: { $guid }
 report-app-version = App version: { $version }
 report-reason = Reason:
+information-fee-percentage = { $percent } fee
+information-fee-note = { PLURAL($count) ->
+    [one] Fee: { $fees }. The payment includes the fee.
+   *[other] Fees: { $fees }. The payment includes the fees.
+    }
+information-title = Information
+information-links = Links
+information-payments = Payments
+information-credits = Credits
+information-from-release = From the release
+information-publisher-note = These payments go to this feed. Each release has its own payments.
+information-empty = No information.
+information-no-recipient = No recipient listed.
+information-type-not-stated = Type not stated
+information-from-time = From { $time }
+information-end = end
+information-feed-not-indexed = Feed not indexed
+information-try-again = Try Again
+information-type = Type
+information-custom-key = Custom key
+information-custom-value = Custom value
+information-copy = Copy
+information-value-time-splits = Value Time Splits
 info-listing = Listing on musicindex.org
 info-rss = RSS feed
 info-open-release = Open Release

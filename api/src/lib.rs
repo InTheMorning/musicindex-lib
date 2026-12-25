@@ -32,6 +32,7 @@ pub mod artist_browse;
 pub mod artist_names;
 pub mod artwork;
 pub mod info_menu;
+pub mod information;
 pub mod node_options;
 pub mod play_feed;
 pub mod recent_feeds;

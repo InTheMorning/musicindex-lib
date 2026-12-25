@@ -83,7 +83,8 @@ private fun checkTrackActions(c: JSONObject) {
         state = state(input.getJSONObject("state")),
         selecting = input.getBoolean("selecting"),
         playable = input.getBoolean("playable"),
-        privateFeed = input.getBoolean("private_feed")
+        privateFeed = input.getBoolean("private_feed"),
+        hasGuids = input.optBoolean("has_guids")
     ), language = "en")
     checkValue(obj(
         "menu" to JSONArray(actions.menu.map(::trackItemJson)),

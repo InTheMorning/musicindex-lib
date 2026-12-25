@@ -860,7 +860,7 @@ pub(super) struct NewAdd {
 
 impl NewAdd {
     pub(super) fn new(base_url: &str) -> Self {
-        let mut page = FeedPage::new(base_url);
+        let mut page = FeedPage::without_information(base_url);
         page.update(FeedPageEvent::ExplicitItems {
             show: true,
             saved: crate::SavedItems::default(),

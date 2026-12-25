@@ -259,6 +259,12 @@ impl From<api::ListEffect> for ListEffect {
 pub enum SearchListRowTarget {
     /// The release `feed_guid`.
     Release { feed_guid: String, title: String },
+    /// The track of a music release.
+    Track {
+        feed_guid: String,
+        track_guid: String,
+        title: String,
+    },
     /// The playlist `feed_guid`.
     Playlist { feed_guid: String, title: String },
     /// The curator `feed_guid`.
@@ -294,6 +300,15 @@ impl From<SearchListRowTarget> for api::RowTarget {
                 Self::ArtistPublisher { feed_guid, name }
             }
             SearchListRowTarget::Show { feed_guid, title } => Self::Show { feed_guid, title },
+            SearchListRowTarget::Track {
+                feed_guid,
+                track_guid,
+                title,
+            } => Self::Track {
+                feed_guid,
+                track_guid,
+                title,
+            },
             SearchListRowTarget::Episode {
                 feed_guid,
                 track_guid,
@@ -347,6 +362,15 @@ impl From<api::RowTarget> for SearchListRowTarget {
                 Self::ArtistPublisher { feed_guid, name }
             }
             api::RowTarget::Show { feed_guid, title } => Self::Show { feed_guid, title },
+            api::RowTarget::Track {
+                feed_guid,
+                track_guid,
+                title,
+            } => Self::Track {
+                feed_guid,
+                track_guid,
+                title,
+            },
             api::RowTarget::Episode {
                 feed_guid,
                 track_guid,
@@ -1821,6 +1845,8 @@ pub struct InfoMenuStation {
 /// The inputs of the info menu.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct InfoMenuInput {
+    /// The medium group of the feed GUID.
+    pub group: crate::station::MediumGroup,
     /// The song that plays (`track_song_select`).
     pub song: Option<TrackSong>,
     /// The title of the track that plays. The group Now playing shows it.
@@ -1908,6 +1934,7 @@ impl From<api::InfoMenuAction> for InfoMenuAction {
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn info_menu_state(input: InfoMenuInput, language: String) -> InfoMenuState {
     let input = api::InfoMenuInput {
+        group: input.group.into(),
         song: input.song.map(Into::into),
         track_title: input.track_title,
         feed_guid: input.feed_guid,
@@ -2494,7 +2521,7 @@ impl From<PageKind> for api::PageKind {
         }
     }
 }
-/// The binding of `PagePlay` (musicindex ADR 0142 R-PAGEHEADER-3)
+/// The binding of `PagePlay` (musicindex ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum PagePlay {
     None,
@@ -2510,7 +2537,7 @@ impl From<api::PagePlay> for PagePlay {
         }
     }
 }
-/// The binding of `PageRightIcon` (musicindex ADR 0142 R-PAGEHEADER-3)
+/// The binding of `PageRightIcon` (musicindex ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum PageRightIcon {
     Library,
@@ -2524,7 +2551,7 @@ impl From<api::PageRightIcon> for PageRightIcon {
         }
     }
 }
-/// The binding of `PageMenuItem` (musicindex ADR 0142 R-PAGEHEADER-3)
+/// The binding of `PageMenuItem` (musicindex ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum PageMenuItem {
     PlayNext,
@@ -2558,9 +2585,11 @@ impl From<api::PageMenuItem> for PageMenuItem {
         }
     }
 }
-/// The binding of the actions (musicindex ADR 0142 R-PAGEHEADER-3)
+/// The binding of the actions (musicindex ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PageActions {
+    /// The top bar shows the Information button.
+    pub information: bool,
     /// The Play and Shuffle state.
     pub play: PagePlay,
     /// The right circular button.
@@ -2575,6 +2604,7 @@ pub struct PageActions {
 impl From<api::PageActions> for PageActions {
     fn from(value: api::PageActions) -> Self {
         Self {
+            information: value.information,
             play: value.play.into(),
             right: value.right.map(Into::into),
             menu: value.menu.into_iter().map(Into::into).collect(),
@@ -2583,7 +2613,7 @@ impl From<api::PageActions> for PageActions {
         }
     }
 }
-/// The binding of the footer (musicindex ADR 0142 R-PAGEHEADER-4)
+/// The binding of the footer (musicindex ADR 0166 R-PAGEHEADER-4)
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PageFooter {
     /// The release date in Unix seconds. The app formats it in the language
@@ -2608,7 +2638,7 @@ pub enum PageDatePart {
     /// The short month name and the year.
     MonthYear,
 }
-/// The binding of a metadata line date (musicindex ADR 0142 R-PAGEHEADER-5 item 4)
+/// The binding of a metadata line date (musicindex ADR 0166 R-PAGEHEADER-5 item 4)
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PageLineDate {
     /// The line shows the date of an update when this value is `true`.
@@ -2618,7 +2648,7 @@ pub struct PageLineDate {
     /// The part of the date that the app shows.
     pub part: PageDatePart,
 }
-/// The binding of a metadata line (musicindex ADR 0142 R-PAGEHEADER-2)
+/// The binding of a metadata line (musicindex ADR 0166 R-PAGEHEADER-2)
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PageMetadataLine {
     /// The words before the date.
@@ -2656,7 +2686,7 @@ impl From<PageMetadataLine> for api::PageMetadataLine {
         }
     }
 }
-/// The binding of an artist release (musicindex ADR 0142 Open Point 2)
+/// The binding of an artist release (musicindex ADR 0166 Open Point 2)
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct ArtistRelease {
     /// The date in Unix seconds.
@@ -2887,6 +2917,10 @@ pub struct FeedPageRow {
     pub is_explicit: bool,
     /// The entry index, from zero.
     pub id: u64,
+    /// The feed GUID of the entry.
+    pub feed_guid: Option<String>,
+    /// The track GUID of the entry.
+    pub track_guid: Option<String>,
     /// The track or entry title.
     pub title: String,
     /// `true` when the title is a fallback.
@@ -2911,6 +2945,8 @@ impl From<api::FeedPageRow> for FeedPageRow {
         Self {
             is_explicit: value.is_explicit,
             id: value.id,
+            feed_guid: value.feed_guid,
+            track_guid: value.track_guid,
             title: value.title,
             title_is_fallback: value.title_is_fallback,
             artist: value.artist,
@@ -2928,6 +2964,8 @@ impl From<FeedPageRow> for api::FeedPageRow {
         Self {
             is_explicit: value.is_explicit,
             id: value.id,
+            feed_guid: value.feed_guid,
+            track_guid: value.track_guid,
             title: value.title,
             title_is_fallback: value.title_is_fallback,
             artist: value.artist,
@@ -2995,6 +3033,8 @@ impl From<api::PageSubtitle> for PageSubtitle {
 /// The binding type for `musicindex_api::FeedPageHeader`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct FeedPageHeader {
+    /// The information sheet of the page subject.
+    pub information: Option<InformationSheet>,
     /// The item has the explicit mark.
     pub is_explicit: bool,
     /// The page kind.
@@ -3003,9 +3043,9 @@ pub struct FeedPageHeader {
     pub title: String,
     /// The release type word or playlist word.
     pub type_word: Option<String>,
-    /// The metadata line (musicindex ADR 0142 R-PAGEHEADER-2).
+    /// The metadata line (musicindex ADR 0166 R-PAGEHEADER-2).
     pub metadata_line: Option<PageMetadataLine>,
-    /// The plain description (musicindex ADR 0142 R-PAGEHEADER-6).
+    /// The plain description (musicindex ADR 0166 R-PAGEHEADER-6).
     pub description: Option<String>,
     /// The credit line or curator.
     pub subtitle: Option<PageSubtitle>,
@@ -3019,6 +3059,7 @@ pub struct FeedPageHeader {
 impl From<api::FeedPageHeader> for FeedPageHeader {
     fn from(value: api::FeedPageHeader) -> Self {
         Self {
+            information: value.information.map(Into::into),
             is_explicit: value.is_explicit,
             kind: value.kind.into(),
             title: value.title,
@@ -3116,7 +3157,7 @@ pub struct FeedPageView {
     pub state: ListState,
     /// The header after the first feed answer.
     pub header: Option<FeedPageHeader>,
-    /// The text below the list (musicindex ADR 0142 R-PAGEHEADER-4).
+    /// The text below the list (musicindex ADR 0166 R-PAGEHEADER-4).
     pub footer: Option<PageFooter>,
     /// The release values after the first feed answer.
     pub release: Option<FeedPageRelease>,
@@ -3262,6 +3303,453 @@ impl From<FeedPageEvent> for api::FeedPageEvent {
         }
     }
 }
+/// The sections of an information sheet
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InformationSheet {
+    pub title: String,
+    pub subject_title: String,
+    pub links: Option<InformationLinks>,
+    pub payments: Option<InformationPayments>,
+    pub credits: Option<InformationCredits>,
+}
+
+impl From<api::information::InformationSheet> for InformationSheet {
+    fn from(value: api::information::InformationSheet) -> Self {
+        Self {
+            title: value.title,
+            subject_title: value.subject_title,
+            links: value.links.map(Into::into),
+            payments: value.payments.map(Into::into),
+            credits: value.credits.map(Into::into),
+        }
+    }
+}
+
+/// The links of the subject
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InformationLinks {
+    pub title: String,
+    pub rows: Vec<InformationLink>,
+    pub support_title: Option<String>,
+    pub support_links: Vec<crate::relay::RelaySupportLink>,
+}
+
+impl From<api::information::InformationLinks> for InformationLinks {
+    fn from(value: api::information::InformationLinks) -> Self {
+        Self {
+            title: value.title,
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            support_title: value.support_title,
+            support_links: value.support_links.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// A link with its label and copy text
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InformationLink {
+    pub label: String,
+    pub url: String,
+    pub copy_text: String,
+}
+
+impl From<api::information::InformationLink> for InformationLink {
+    fn from(value: api::information::InformationLink) -> Self {
+        Self {
+            label: value.label,
+            url: value.url,
+            copy_text: value.copy_text,
+        }
+    }
+}
+
+/// The value blocks and time splits
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InformationPayments {
+    pub title: String,
+    pub note: Option<String>,
+    pub from_release: Option<String>,
+    pub blocks: Vec<InformationBlock>,
+    pub time_splits_title: Option<String>,
+    pub time_splits: Vec<InformationTimeSplit>,
+    pub copy_label: String,
+    pub type_label: String,
+    pub custom_key_label: String,
+    pub custom_value_label: String,
+}
+
+impl From<api::information::InformationPayments> for InformationPayments {
+    fn from(value: api::information::InformationPayments) -> Self {
+        Self {
+            title: value.title,
+            note: value.note,
+            from_release: value.from_release,
+            blocks: value.blocks.into_iter().map(Into::into).collect(),
+            time_splits_title: value.time_splits_title,
+            time_splits: value.time_splits.into_iter().map(Into::into).collect(),
+            copy_label: value.copy_label,
+            type_label: value.type_label,
+            custom_key_label: value.custom_key_label,
+            custom_value_label: value.custom_value_label,
+        }
+    }
+}
+
+/// A value block of the subject
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InformationBlock {
+    pub label: String,
+    pub routes: PaymentRoutes,
+    pub empty_text: Option<String>,
+}
+
+impl From<api::information::InformationBlock> for InformationBlock {
+    fn from(value: api::information::InformationBlock) -> Self {
+        Self {
+            label: value.label,
+            routes: value.routes.into(),
+            empty_text: value.empty_text,
+        }
+    }
+}
+
+/// The bar and groups of a read-only value block
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PaymentRoutes {
+    pub segments: Vec<PaymentRouteSegment>,
+    pub accessibility_name: String,
+    pub names_line: String,
+    pub groups: Vec<PaymentRouteGroup>,
+    pub fee_note: Option<String>,
+}
+
+impl From<api::information::PaymentRoutes> for PaymentRoutes {
+    fn from(value: api::information::PaymentRoutes) -> Self {
+        Self {
+            segments: value.segments.into_iter().map(Into::into).collect(),
+            accessibility_name: value.accessibility_name,
+            names_line: value.names_line,
+            groups: value.groups.into_iter().map(Into::into).collect(),
+            fee_note: value.fee_note,
+        }
+    }
+}
+
+/// One bar segment
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PaymentRouteSegment {
+    pub name: String,
+    pub rows: Vec<PaymentRoute>,
+    pub is_other: bool,
+    pub fraction: f64,
+    pub fee: bool,
+}
+
+impl From<api::boost::RouteSegment<api::information::PaymentRoute>> for PaymentRouteSegment {
+    fn from(value: api::boost::RouteSegment<api::information::PaymentRoute>) -> Self {
+        Self {
+            name: value.name,
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            is_other: value.is_other,
+            fraction: value.fraction,
+            fee: value.fee,
+        }
+    }
+}
+
+/// One route group with its empty text
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PaymentRouteGroup {
+    pub title: String,
+    pub rows: Vec<PaymentRoute>,
+    pub empty_text: String,
+}
+
+impl From<api::boost::RouteGroup<api::information::PaymentRoute>> for PaymentRouteGroup {
+    fn from(value: api::boost::RouteGroup<api::information::PaymentRoute>) -> Self {
+        Self {
+            title: value.title,
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            empty_text: value.empty_text,
+        }
+    }
+}
+
+/// A recipient with its address and share texts
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PaymentRoute {
+    pub name: String,
+    pub full_address: String,
+    pub short_address: String,
+    pub type_text: String,
+    pub shares_text: String,
+    pub percentage_text: String,
+    pub fee_percentage_text: Option<String>,
+    pub fraction: f64,
+    pub fee: bool,
+    pub custom_key: Option<String>,
+    pub custom_value: Option<String>,
+}
+
+impl From<api::information::PaymentRoute> for PaymentRoute {
+    fn from(value: api::information::PaymentRoute) -> Self {
+        Self {
+            name: value.name,
+            full_address: value.full_address,
+            short_address: value.short_address,
+            type_text: value.type_text,
+            shares_text: value.shares_text,
+            percentage_text: value.percentage_text,
+            fee_percentage_text: value.fee_percentage_text,
+            fraction: value.fraction,
+            fee: value.fee,
+            custom_key: value.custom_key,
+            custom_value: value.custom_value,
+        }
+    }
+}
+
+/// A time range and its recipients
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InformationTimeSplit {
+    pub start_time: f64,
+    pub range_text: String,
+    pub block_label: Option<String>,
+    pub recipients: InformationSplitRecipients,
+}
+
+impl From<api::information::InformationTimeSplit> for InformationTimeSplit {
+    fn from(value: api::information::InformationTimeSplit) -> Self {
+        Self {
+            start_time: value.start_time,
+            range_text: value.range_text,
+            block_label: value.block_label,
+            recipients: value.recipients.into(),
+        }
+    }
+}
+
+/// The recipients of a local or remote time split
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum InformationSplitRecipients {
+    Local {
+        routes: PaymentRoutes,
+    },
+    Remote {
+        title: String,
+        artist: Option<String>,
+        image_url: Option<String>,
+        percentage_text: String,
+        remote_start_time: Option<f64>,
+        remote_start_text: Option<String>,
+        status_text: Option<String>,
+        target: Option<SearchListRowTarget>,
+    },
+}
+impl From<api::information::InformationSplitRecipients> for InformationSplitRecipients {
+    fn from(value: api::information::InformationSplitRecipients) -> Self {
+        use api::information::InformationSplitRecipients as Core;
+        match value {
+            Core::Local { routes } => Self::Local {
+                routes: routes.into(),
+            },
+            Core::Remote {
+                title,
+                artist,
+                image_url,
+                percentage_text,
+                remote_start_time,
+                remote_start_text,
+                status_text,
+                target,
+            } => Self::Remote {
+                title,
+                artist,
+                image_url,
+                percentage_text,
+                remote_start_time,
+                remote_start_text,
+                status_text,
+                target: target.map(Into::into),
+            },
+        }
+    }
+}
+
+/// The credits in the sequence of the answer
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InformationCredits {
+    pub title: String,
+    pub rows: Vec<InformationCredit>,
+}
+
+impl From<api::information::InformationCredits> for InformationCredits {
+    fn from(value: api::information::InformationCredits) -> Self {
+        Self {
+            title: value.title,
+            rows: value.rows.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// One credit and the facts of its link
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InformationCredit {
+    pub name: String,
+    pub role_text: Option<String>,
+    pub image_url: Option<String>,
+    pub npub_url: Option<String>,
+    pub npub_label: Option<String>,
+    pub state: crate::publisher::LinkState,
+    pub marker: crate::publisher::LinkMarker,
+    pub label: String,
+    pub help_text: String,
+    pub target: Option<SearchListRowTarget>,
+}
+
+impl From<api::information::InformationCredit> for InformationCredit {
+    fn from(value: api::information::InformationCredit) -> Self {
+        Self {
+            name: value.name,
+            role_text: value.role_text,
+            image_url: value.image_url,
+            npub_url: value.npub_url,
+            npub_label: value.npub_label,
+            state: value.state.into(),
+            marker: value.marker.into(),
+            label: value.label,
+            help_text: value.help_text,
+            target: value.target.map(Into::into),
+        }
+    }
+}
+
+/// The sheet, request state and texts of the track row entry
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct TrackInformationView {
+    pub title: String,
+    pub state: ListState,
+    pub sheet: Option<InformationSheet>,
+    pub empty_text: Option<String>,
+    pub retry_text: Option<String>,
+}
+
+impl From<api::information::TrackInformationView> for TrackInformationView {
+    fn from(value: api::information::TrackInformationView) -> Self {
+        Self {
+            title: value.title,
+            state: value.state.into(),
+            sheet: value.sheet.map(Into::into),
+            empty_text: value.empty_text,
+            retry_text: value.retry_text,
+        }
+    }
+}
+
+/// An event of the information sheet of a track row
+#[derive(Clone, Debug, uniffi::Enum)]
+pub enum TrackInformationEvent {
+    NodeOptions {
+        options: NodeOptions,
+    },
+    Open {
+        feed_guid: String,
+        track_guid: String,
+        group: crate::station::MediumGroup,
+    },
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    NetworkFailed {
+        request: u64,
+    },
+    Clock {
+        now_ms: u64,
+    },
+    Closed,
+    AppPaused,
+    AppResumed {
+        now_ms: u64,
+    },
+}
+
+impl From<TrackInformationEvent> for api::information::TrackInformationEvent {
+    fn from(event: TrackInformationEvent) -> Self {
+        match event {
+            TrackInformationEvent::NodeOptions { options } => Self::NodeOptions {
+                options: options.into(),
+            },
+            TrackInformationEvent::Open {
+                feed_guid,
+                track_guid,
+                group,
+            } => Self::Open {
+                feed_guid,
+                track_guid,
+                group: group.into(),
+            },
+            TrackInformationEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            TrackInformationEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            TrackInformationEvent::Clock { now_ms } => Self::Clock { now_ms },
+            TrackInformationEvent::Closed => Self::Closed,
+            TrackInformationEvent::AppPaused => Self::AppPaused,
+            TrackInformationEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+        }
+    }
+}
+
+/// The request state of the information sheet of a track row
+#[derive(Debug, uniffi::Object)]
+pub struct TrackInformation {
+    model: Mutex<api::information::TrackInformation>,
+}
+
+#[uniffi::export]
+impl TrackInformation {
+    /// Makes a closed sheet
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            model: Mutex::new(api::information::TrackInformation::new(base_url)),
+        }
+    }
+
+    /// Applies an event and gives the effects for the app
+    pub fn update(&self, event: TrackInformationEvent) -> Vec<ListEffect> {
+        crate::lock(&self.model)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+
+    /// Gives the state and texts in the language of the app
+    #[must_use]
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> TrackInformationView {
+        crate::lock(&self.model)
+            .view(Language::from_tag(&language))
+            .into()
+    }
+}
+
 /// The binding of the feed page model
 #[derive(Debug, uniffi::Object)]
 pub struct FeedPage {
@@ -3319,10 +3807,16 @@ impl From<PageDownloads> for api::PageDownloads {
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+#[expect(
+    clippy::too_many_arguments,
+    clippy::fn_params_excessive_bools,
+    reason = "The binding gives each page fact separately"
+)]
 pub fn page_actions(
     kind: PageKind,
     can_play: bool,
     has_funding: bool,
+    has_information: bool,
     track_count: u32,
     downloads: Option<PageDownloads>,
     private_feed: bool,
@@ -3333,6 +3827,7 @@ pub fn page_actions(
         kind.into(),
         can_play,
         has_funding,
+        has_information,
         track_count,
         downloads.as_ref(),
         private_feed,
@@ -3677,7 +4172,7 @@ impl PillModel {
     }
 }
 
-/// The binding of `page_metadata_text` (musicindex ADR 0142 R-PAGEHEADER-5 item 4)
+/// The binding of `page_metadata_text` (musicindex ADR 0166 R-PAGEHEADER-5 item 4)
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
@@ -3693,7 +4188,7 @@ pub fn page_metadata_text(
     )
 }
 
-/// The binding of `release_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
+/// The binding of `release_metadata_line` (musicindex ADR 0166 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
@@ -3704,7 +4199,7 @@ pub fn release_metadata_line(
     api::release_metadata_line(type_word.as_deref(), release_date).map(Into::into)
 }
 
-/// The binding of `artist_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
+/// The binding of `artist_metadata_line` (musicindex ADR 0166 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
@@ -3712,7 +4207,7 @@ pub fn artist_metadata_line(releases: Option<i64>, language: String) -> PageMeta
     api::artist_metadata_line(releases, Language::from_tag(&language)).into()
 }
 
-/// The binding of `playlist_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
+/// The binding of `playlist_metadata_line` (musicindex ADR 0166 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
@@ -3720,7 +4215,7 @@ pub fn playlist_metadata_line(updated: Option<i64>, language: String) -> PageMet
     api::playlist_metadata_line(updated, Language::from_tag(&language)).into()
 }
 
-/// The binding of `page_total_text` (musicindex ADR 0142 R-PAGEHEADER-5). No
+/// The binding of `page_total_text` (musicindex ADR 0166 R-PAGEHEADER-5). No
 /// group is the group music (musicindex ADR 0149 R-PODSEARCH-1 item 6).
 #[uniffi::export(default(group = None))]
 #[must_use]
@@ -3737,7 +4232,7 @@ pub fn page_total_text(
     )
 }
 
-/// The binding of `plain_description` (musicindex ADR 0142 R-PAGEHEADER-5)
+/// The binding of `plain_description` (musicindex ADR 0166 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
@@ -3745,14 +4240,14 @@ pub fn plain_description(text: Option<String>) -> Option<String> {
     api::plain_description(text.as_deref())
 }
 
-/// The binding of `shuffle_order` (musicindex ADR 0142 R-PAGEHEADER-5)
+/// The binding of `shuffle_order` (musicindex ADR 0166 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
 pub fn shuffle_order(count: u32, seed: u64) -> Vec<u32> {
     api::shuffle_order(count, seed)
 }
 
-/// The binding of `artist_play_items` (musicindex ADR 0142 R-PAGEHEADER-5)
+/// The binding of `artist_play_items` (musicindex ADR 0166 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
 pub fn artist_play_items(releases: Vec<ArtistRelease>) -> Vec<FeedPageItem> {

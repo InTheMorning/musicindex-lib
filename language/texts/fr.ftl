@@ -319,6 +319,29 @@ report-feed-guid = GUID du flux : { $guid }
 report-track-guid = GUID de la piste : { $guid }
 report-app-version = Version de l’application : { $version }
 report-reason = Motif :
+information-fee-percentage = { $percent } de frais
+information-fee-note = { PLURAL($count) ->
+    [one] Frais : { $fees }. Le paiement comprend ces frais.
+   *[other] Frais : { $fees }. Le paiement comprend ces frais.
+    }
+information-title = Informations
+information-links = Liens
+information-payments = Paiements
+information-credits = Crédits
+information-from-release = De la sortie
+information-publisher-note = Ces paiements vont à ce flux. Chaque sortie a ses propres paiements.
+information-empty = Aucune information.
+information-no-recipient = Aucun destinataire indiqué.
+information-type-not-stated = Type non indiqué
+information-from-time = À partir de { $time }
+information-end = fin
+information-feed-not-indexed = Flux non indexé
+information-try-again = Réessayer
+information-type = Type
+information-custom-key = Clé personnalisée
+information-custom-value = Valeur personnalisée
+information-copy = Copier
+information-value-time-splits = Partages de valeur temporaires
 info-listing = Fiche sur musicindex.org
 info-rss = Flux RSS
 info-open-release = Ouvrir la sortie

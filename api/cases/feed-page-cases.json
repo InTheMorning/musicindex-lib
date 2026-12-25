@@ -16,7 +16,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -181,7 +181,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
@@ -304,7 +304,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
@@ -428,7 +428,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
@@ -511,7 +511,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -851,7 +851,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -1867,7 +1867,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -1970,7 +1970,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -2401,7 +2401,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -2447,7 +2447,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -2554,7 +2554,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -2612,7 +2612,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=next%20%2F%C3%A9"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=next%20%2F%C3%A9"
             }
           ],
           "view": {
@@ -3029,7 +3029,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -3296,7 +3296,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -3466,7 +3466,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3601,7 +3601,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3714,7 +3714,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3831,7 +3831,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3941,7 +3941,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4058,7 +4058,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4200,7 +4200,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4345,7 +4345,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4484,7 +4484,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -4579,7 +4579,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -4622,7 +4622,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -4675,7 +4675,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -4761,7 +4761,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -4868,7 +4868,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -4919,7 +4919,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=1"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=1"
             }
           ],
           "view": {
@@ -5000,7 +5000,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=2"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=2"
             }
           ],
           "view": {
@@ -5081,7 +5081,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=3"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=3"
             }
           ],
           "view": {
@@ -5162,7 +5162,7 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=4"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=4"
             }
           ],
           "view": {
@@ -5243,7 +5243,7 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=5"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=5"
             }
           ],
           "view": {
@@ -5324,7 +5324,7 @@
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=6"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=6"
             }
           ],
           "view": {
@@ -5405,7 +5405,7 @@
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=7"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=7"
             }
           ],
           "view": {
@@ -5486,7 +5486,7 @@
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=8"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=8"
             }
           ],
           "view": {
@@ -5567,7 +5567,7 @@
             {
               "type": "send",
               "request": 10,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=9"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=9"
             }
           ],
           "view": {
@@ -5704,7 +5704,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -5762,7 +5762,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=next"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=next"
             }
           ],
           "view": {
@@ -5894,7 +5894,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=next"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=next"
             }
           ],
           "view": {
@@ -6235,7 +6235,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -6342,7 +6342,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -6876,7 +6876,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f%20%2F%C3%A9?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f%20%2F%C3%A9?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -7096,7 +7096,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -7332,7 +7332,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -7535,7 +7535,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
@@ -7669,7 +7669,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
@@ -7804,7 +7804,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
@@ -7898,7 +7898,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -8052,7 +8052,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -8150,7 +8150,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/ep?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/ep?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -8266,7 +8266,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/single?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/single?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -8381,7 +8381,7 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/feeds/unknown?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/unknown?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -8536,7 +8536,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -8710,7 +8710,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/release?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/release?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -8893,7 +8893,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/release?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/release?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -9350,7 +9350,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -10167,7 +10167,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -10729,7 +10729,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -10912,7 +10912,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -10971,7 +10971,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "view": {
@@ -11137,7 +11137,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -11245,7 +11245,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -11304,7 +11304,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=next"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=next"
             }
           ],
           "view": {
@@ -11389,7 +11389,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/e?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/f/tracks/e?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "view": {
@@ -11555,7 +11555,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -11602,7 +11602,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -11661,7 +11661,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "view": {
@@ -11848,7 +11848,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -12024,7 +12024,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12168,7 +12168,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12273,7 +12273,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -12449,7 +12449,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12579,7 +12579,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12675,7 +12675,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -12851,7 +12851,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12943,7 +12943,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13051,7 +13051,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13194,7 +13194,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13299,7 +13299,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -13475,7 +13475,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13564,7 +13564,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13672,7 +13672,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13815,7 +13815,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13920,7 +13920,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -14096,7 +14096,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14188,7 +14188,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14296,7 +14296,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14439,7 +14439,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14544,7 +14544,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -14720,7 +14720,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14844,7 +14844,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14952,7 +14952,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15095,7 +15095,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15200,7 +15200,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -15376,7 +15376,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15519,7 +15519,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15627,7 +15627,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15770,7 +15770,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15875,7 +15875,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -16051,7 +16051,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16149,7 +16149,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16272,7 +16272,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16396,7 +16396,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16501,7 +16501,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -16677,7 +16677,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16775,7 +16775,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16898,7 +16898,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17022,7 +17022,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17127,7 +17127,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -17303,7 +17303,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17401,7 +17401,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17508,7 +17508,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17651,7 +17651,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17756,7 +17756,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -17932,7 +17932,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18079,7 +18079,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -18255,7 +18255,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18343,7 +18343,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -18402,7 +18402,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "view": {
@@ -18567,7 +18567,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -18731,7 +18731,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18824,7 +18824,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18955,7 +18955,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19086,7 +19086,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19438,7 +19438,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -19608,7 +19608,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19743,7 +19743,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19856,7 +19856,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19966,7 +19966,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20083,7 +20083,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20225,7 +20225,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20370,7 +20370,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20496,7 +20496,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -20682,7 +20682,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20792,7 +20792,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20927,7 +20927,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21040,7 +21040,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21157,7 +21157,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21299,7 +21299,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21444,7 +21444,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21549,7 +21549,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -21608,7 +21608,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "view": {
@@ -21733,7 +21733,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "view": {
@@ -21885,7 +21885,7 @@
     },
     {
       "name": "artist-publisher-works",
-      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2, musicindex ADR 0132 items 83 and 84, musicindex ADR 0142 R-PAGEHEADER-2, musicindex ADR 0158 R-AGREED-2",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2, musicindex ADR 0132 items 83 and 84, musicindex ADR 0166 R-PAGEHEADER-2, musicindex ADR 0158 R-AGREED-2",
       "source": "Rainbrook/BrowserPages.swift route .artistPublisher, orchestrator 2026-12-12",
       "steps": [
         {
@@ -21898,7 +21898,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -22087,7 +22087,7 @@
             {
               "request": 2,
               "type": "send",
-              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher&cursor=next"
+              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=next"
             }
           ],
           "view": {
@@ -22101,7 +22101,6 @@
                   "add_to_queue",
                   "download",
                   "remove_downloads",
-                  "support_links",
                   "share",
                   "report"
                 ],
@@ -22298,7 +22297,6 @@
                   "add_to_queue",
                   "download",
                   "remove_downloads",
-                  "support_links",
                   "share",
                   "report"
                 ],
@@ -22434,7 +22432,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -22595,7 +22593,6 @@
                   "add_to_queue",
                   "download",
                   "remove_downloads",
-                  "support_links",
                   "share",
                   "report"
                 ],
@@ -22731,7 +22728,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -22856,7 +22853,6 @@
                   "add_to_queue",
                   "download",
                   "remove_downloads",
-                  "support_links",
                   "share",
                   "report"
                 ],
@@ -22947,7 +22943,7 @@
     },
     {
       "name": "curator-works",
-      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2, musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2, musicindex ADR 0166 R-PAGEHEADER-3, musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "source": "Rainbrook/BrowserPages.swift route .curator, orchestrator 2026-12-12",
       "steps": [
         {
@@ -23217,7 +23213,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -23363,7 +23359,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -23509,7 +23505,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -23655,7 +23651,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -23801,7 +23797,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -23948,7 +23944,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -24211,7 +24207,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -24265,7 +24261,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/feeds/s/tracks/e?include=source_enclosures"
+              "url": "https://node.example/podcast/v1/feeds/s/tracks/e?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "view": {
@@ -24473,7 +24469,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "view": {
@@ -24734,7 +24730,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {
@@ -24840,7 +24836,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {
@@ -25065,7 +25061,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {}
@@ -25201,7 +25197,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {}
@@ -25384,7 +25380,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {}
@@ -25507,7 +25503,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {}
@@ -25699,7 +25695,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {}
@@ -25756,7 +25752,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "expect": {
@@ -25838,7 +25834,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {}
@@ -25957,7 +25953,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {}
@@ -26485,7 +26481,7 @@
             {
               "request": 1,
               "type": "send",
-              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "expect": {}

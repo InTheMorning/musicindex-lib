@@ -25,6 +25,9 @@ use crate::generated::{
     FeedDetailPage, FeedResponse, PublisherResponse, TrackBatchPage, TrackBatchPair,
     TrackBatchRequest, TrackDetailPage, TrackResponse,
 };
+use crate::information::{
+    InformationData, InformationSheet, TRACK_INFORMATION_INCLUDE, funding_links,
+};
 use crate::library::{SavedItems, can_add_release};
 use crate::list_filter::is_explicit;
 use crate::page_header::{
@@ -33,7 +36,7 @@ use crate::page_header::{
 };
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::station::index_item_media;
-use crate::url::{feed_path, in_group, track_path, url};
+use crate::url::{feed_path, in_group, is_private_key, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
 use musicindex_feed::{
     AlternateInput, MediaCandidate, PlayableTypes, alternate_sources, media_candidates,
@@ -47,7 +50,7 @@ use musicindex_publisher::row_text::{
     RowDot, playlist_word, release_credit_line, release_type_word, track_credit_line,
     track_not_indexed, work_type_word,
 };
-use musicindex_relay_client::track_display::{SupportLink, support_link};
+use musicindex_relay_client::track_display::SupportLink;
 use std::collections::HashMap;
 
 /// A feed page that the model can open
@@ -239,7 +242,7 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
 }
 
 /// One feed entry in feed sequence
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "The app reads each flag separately"
@@ -249,6 +252,10 @@ pub struct FeedPageRow {
     pub is_explicit: bool,
     /// The entry index, from zero.
     pub id: u64,
+    /// The feed GUID of the entry.
+    pub feed_guid: Option<String>,
+    /// The track GUID of the entry.
+    pub track_guid: Option<String>,
     /// The track or entry title.
     pub title: String,
     /// `true` when the title is a fallback.
@@ -320,8 +327,10 @@ pub struct PageSubtitle {
 }
 
 /// The values of a browser page header
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct FeedPageHeader {
+    /// The information sheet of the page subject.
+    pub information: Option<InformationSheet>,
     /// The item has the explicit mark.
     pub is_explicit: bool,
     /// The page kind.
@@ -330,9 +339,9 @@ pub struct FeedPageHeader {
     pub title: String,
     /// The release type word or playlist word.
     pub type_word: Option<String>,
-    /// The metadata line (musicindex ADR 0142 R-PAGEHEADER-2).
+    /// The metadata line (musicindex ADR 0166 R-PAGEHEADER-2).
     pub metadata_line: Option<PageMetadataLine>,
-    /// The plain description (musicindex ADR 0142 R-PAGEHEADER-6).
+    /// The plain description (musicindex ADR 0166 R-PAGEHEADER-6).
     pub description: Option<String>,
     /// The credit line or curator.
     pub subtitle: Option<PageSubtitle>,
@@ -345,7 +354,7 @@ pub struct FeedPageHeader {
 }
 
 /// The rows, header and request state of a feed page
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "The app reads each flag separately"
@@ -367,7 +376,7 @@ pub struct FeedPageView {
     pub state: ListState,
     /// The header after the first feed answer.
     pub header: Option<FeedPageHeader>,
-    /// The text below the list (musicindex ADR 0142 R-PAGEHEADER-4).
+    /// The text below the list (musicindex ADR 0166 R-PAGEHEADER-4).
     pub footer: Option<PageFooter>,
     /// The release values after the first feed answer.
     pub release: Option<FeedPageRelease>,
@@ -511,6 +520,16 @@ impl RowTarget {
             Self::Show { feed_guid, .. } => {
                 (FeedPageKind::Release, feed_guid, None, MediumGroup::Podcast)
             }
+            Self::Track {
+                feed_guid,
+                track_guid,
+                ..
+            } => (
+                FeedPageKind::Release,
+                feed_guid,
+                Some(track_guid.clone()),
+                MediumGroup::Music,
+            ),
             Self::Episode {
                 feed_guid,
                 track_guid,
@@ -550,7 +569,11 @@ struct OpenPage {
     guid: String,
     track_guid: Option<String>,
     route_group: MediumGroup,
+    read_information: bool,
     feed: Option<FeedResponse>,
+    funding_links: Vec<SupportLink>,
+    feed_information: Option<InformationData>,
+    track_information: Option<InformationData>,
     feed_page: PagedRequest,
     entries: Vec<Entry>,
     /// The publisher rows of each feed answer page of a publisher kind.
@@ -601,13 +624,18 @@ impl OpenPage {
         track_guid: Option<String>,
         group: MediumGroup,
         visibility: Visibility,
+        read_information: bool,
     ) -> Self {
         Self {
             kind,
             guid,
             track_guid,
             route_group: group,
+            read_information,
             feed: None,
+            funding_links: Vec::new(),
+            feed_information: None,
+            track_information: None,
             feed_page: PagedRequest::new(true),
             entries: Vec::new(),
             links: Vec::new(),
@@ -689,15 +717,21 @@ impl OpenPage {
                     );
                 } else {
                     let path = in_group(self.route_group, &track_path(feed, track));
+                    let include = if self.track_guid.is_some() && self.has_information_subject() {
+                        format!("source_enclosures,{TRACK_INFORMATION_INCLUDE}")
+                    } else {
+                        "source_enclosures".into()
+                    };
                     requests.send(
                         &mut self.track_page,
-                        |_| url(base, &path, &[("include", "source_enclosures".into())]),
+                        |_| url(base, &path, &[("include", include)]),
                         effects,
                     );
                 }
             }
         } else {
             let path = in_group(self.route_group, &feed_path(&self.guid));
+            let has_information = self.has_information_subject();
             requests.send(
                 &mut self.feed_page,
                 |cursor| {
@@ -708,7 +742,12 @@ impl OpenPage {
                             "source_links,publisher"
                         }
                     };
-                    let mut pairs = vec![("include", include.into())];
+                    let include = if has_information {
+                        format!("{include},source_ids,source_contributors,value_blocks")
+                    } else {
+                        include.into()
+                    };
+                    let mut pairs = vec![("include", include)];
                     if let Some(cursor) = cursor {
                         pairs.push(("cursor", cursor.into()));
                     }
@@ -718,6 +757,28 @@ impl OpenPage {
             );
         }
     }
+    fn has_information_subject(&self) -> bool {
+        self.read_information
+            && matches!(
+                self.kind,
+                FeedPageKind::Release | FeedPageKind::ArtistPublisher
+            )
+    }
+
+    fn information(&self, language: Language) -> Option<InformationSheet> {
+        if !self.feed_done() || !self.has_information_subject() {
+            return None;
+        }
+        let feed = self.feed_information.as_ref()?;
+        if self.track_guid.is_some() {
+            self.track_information
+                .as_ref()?
+                .view(Some(&feed.blocks), language)
+        } else {
+            feed.view(None, language)
+        }
+    }
+
     fn is_withheld(&self) -> bool {
         self.feed.as_ref().is_some_and(|feed| self.withholds(feed))
     }
@@ -929,12 +990,28 @@ impl OpenPage {
         ) {
             for mut feed in feeds {
                 if self.feed.is_none() && self.withholds(&feed) {
+                    feed.source_links = None;
+                    feed.source_ids = None;
+                    feed.source_contributors = None;
+                    feed.value_blocks = None;
                     self.feed = Some(feed);
                     self.feed_page = PagedRequest::new(false);
                     return;
                 }
                 self.append(&mut feed);
                 if self.feed.is_none() {
+                    if self.has_information_subject() {
+                        self.feed_information = Some(InformationData::feed(&feed));
+                    }
+                    self.funding_links = funding_links(
+                        feed.source_links.take().as_deref().unwrap_or_default(),
+                        "feed",
+                    )
+                    .take(3)
+                    .collect();
+                    feed.source_ids = None;
+                    feed.source_contributors = None;
+                    feed.value_blocks = None;
                     self.feed = Some(feed);
                 }
             }
@@ -994,7 +1071,25 @@ impl OpenPage {
             self.track_page = PagedRequest::new(self.tracks.len() < self.keys.len());
         }
     }
-    fn finish_track(&mut self, track: Option<TrackResponse>) {
+    fn finish_track(&mut self, mut track: Option<TrackResponse>) {
+        if self.track_guid.is_some()
+            && self.has_information_subject()
+            && let Some(answer) = &mut track
+        {
+            if self.selected_entries().next().is_some_and(|(_, entry)| {
+                let explicit = is_explicit(entry.explicit, Some(answer.explicit));
+                !self
+                    .visibility
+                    .hides(Some(explicit), self.entry_saved(entry))
+            }) {
+                self.track_information = Some(InformationData::track(answer, self.route_group));
+            }
+            answer.source_links = None;
+            answer.source_contributors = None;
+            answer.value_blocks = None;
+            answer.value_time_splits = None;
+            answer.local_value_time_splits = None;
+        }
         if let Some(key) = self.keys.get(self.tracks.len()) {
             self.tracks.insert(key.clone(), track);
         }
@@ -1091,6 +1186,8 @@ impl OpenPage {
                 Some(FeedPageRow {
                     is_explicit: explicit,
                     id: id as u64,
+                    feed_guid: entry.key.as_ref().map(|key| key.0.clone()),
+                    track_guid: entry.key.as_ref().map(|key| key.1.clone()),
                     title,
                     title_is_fallback,
                     artist,
@@ -1158,6 +1255,7 @@ impl OpenPage {
                 subtitle: None,
                 image_url: None,
                 funding_links: Vec::new(),
+                information: None,
                 actions: withheld_actions(kind),
             });
         }
@@ -1191,22 +1289,12 @@ impl OpenPage {
                             name: text.clone(),
                         }),
                 }),
-            // An artist page has no line here (musicindex ADR 0142 R-PAGEHEADER-2
+            // An artist page has no line here (musicindex ADR 0166 R-PAGEHEADER-2
             // item 1.3). A curator page has no curator line.
             FeedPageKind::ArtistPublisher | FeedPageKind::Curator => None,
         };
-        let mut links: Vec<_> = feed
-            .source_links
-            .iter()
-            .flatten()
-            .filter(|link| link.link_type == "funding")
-            .collect();
-        links.sort_by_key(|link| link.position);
-        let funding_links: Vec<_> = links
-            .into_iter()
-            .filter_map(|link| support_link(link.url.as_deref()?, link.label.as_deref()))
-            .take(3)
-            .collect();
+        let information = self.information(language);
+        let funding_links = self.funding_links.clone();
         Some(FeedPageHeader {
             is_explicit,
             kind,
@@ -1227,7 +1315,7 @@ impl OpenPage {
                 )),
                 FeedPageKind::Curator => None,
             },
-            // The artist data has no description (musicindex ADR 0142
+            // The artist data has no description (musicindex ADR 0166
             // R-PAGEHEADER-6 item 4).
             description: match self.kind {
                 FeedPageKind::Release | FeedPageKind::PublicPlaylist => {
@@ -1241,12 +1329,14 @@ impl OpenPage {
                 kind,
                 can_play,
                 !funding_links.is_empty(),
+                information.is_some(),
                 track_count,
                 None,
                 false,
                 language,
             ),
             funding_links,
+            information,
         })
     }
 }
@@ -1258,6 +1348,7 @@ pub struct FeedPage {
     requests: Requests,
     options: NodeOptions,
     visibility: Visibility,
+    read_information: bool,
 }
 impl FeedPage {
     pub(crate) fn requests_mut(&mut self) -> &mut Requests {
@@ -1273,12 +1364,21 @@ impl FeedPage {
     /// Makes a model with no open page
     #[must_use]
     pub fn new(base_url: &str) -> Self {
+        Self::with_information(base_url, true)
+    }
+
+    pub(crate) fn without_information(base_url: &str) -> Self {
+        Self::with_information(base_url, false)
+    }
+
+    fn with_information(base_url: &str, read_information: bool) -> Self {
         Self {
             base_url: base_url.into(),
             open: None,
             requests: Requests::default(),
             options: NodeOptions::default(),
             visibility: Visibility::default(),
+            read_information,
         }
     }
     /// Applies one event and gives the effects for the app
@@ -1299,26 +1399,7 @@ impl FeedPage {
                 feed_guid,
                 track_guid,
                 group,
-            } => {
-                if let Some(open) = self.open.as_mut().filter(|open| {
-                    open.kind == kind
-                        && open.guid == feed_guid
-                        && open.track_guid == track_guid
-                        && open.route_group == group
-                }) {
-                    open.feed_page.retry();
-                    open.track_page.retry();
-                } else {
-                    self.open = Some(OpenPage::new(
-                        kind,
-                        feed_guid,
-                        track_guid,
-                        group,
-                        self.visibility.clone(),
-                    ));
-                }
-                self.requests.wake(self.waiting(), &mut effects);
-            }
+            } => self.open_page(kind, feed_guid, track_guid, group, &mut effects),
             FeedPageEvent::Response {
                 request,
                 status,
@@ -1383,6 +1464,40 @@ impl FeedPage {
         }
         effects
     }
+
+    fn open_page(
+        &mut self,
+        kind: FeedPageKind,
+        feed_guid: String,
+        track_guid: Option<String>,
+        group: MediumGroup,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        if is_private_key(&feed_guid) || track_guid.as_deref().is_some_and(is_private_key) {
+            self.open = None;
+            return;
+        }
+        if let Some(open) = self.open.as_mut().filter(|open| {
+            open.kind == kind
+                && open.guid == feed_guid
+                && open.track_guid == track_guid
+                && open.route_group == group
+        }) {
+            open.feed_page.retry();
+            open.track_page.retry();
+        } else {
+            self.open = Some(OpenPage::new(
+                kind,
+                feed_guid,
+                track_guid,
+                group,
+                self.visibility.clone(),
+                self.read_information,
+            ));
+        }
+        self.requests.wake(self.waiting(), effects);
+    }
+
     fn reopen(&mut self, effects: &mut Vec<ListEffect>) {
         if let Some(open) = self.open.take() {
             self.open = Some(OpenPage::new(
@@ -1391,6 +1506,7 @@ impl FeedPage {
                 open.track_guid,
                 open.route_group,
                 self.visibility.clone(),
+                open.read_information,
             ));
             self.requests.wake(self.waiting(), effects);
         }
@@ -1453,7 +1569,7 @@ impl FeedPage {
             state,
             header: open.header(
                 if open.kind == FeedPageKind::ArtistPublisher {
-                    // An artist page plays its releases (musicindex ADR 0142
+                    // An artist page plays its releases (musicindex ADR 0166
                     // R-PAGEHEADER-5 item 2).
                     works.as_ref().is_some_and(|works| !works.listed.is_empty())
                 } else {

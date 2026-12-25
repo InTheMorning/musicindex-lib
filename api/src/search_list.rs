@@ -250,6 +250,12 @@ pub enum SearchListEvent {
 pub enum RowTarget {
     /// The release `feed_guid` with the title `title`.
     Release { feed_guid: String, title: String },
+    /// The track `track_guid` of a music release.
+    Track {
+        feed_guid: String,
+        track_guid: String,
+        title: String,
+    },
     /// The playlist `feed_guid`.
     Playlist { feed_guid: String, title: String },
     /// The curator `feed_guid`.

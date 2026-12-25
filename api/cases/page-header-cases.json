@@ -2,7 +2,7 @@
   "page_total_text": [
     {
       "name": "twelve",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         240,
@@ -22,7 +22,7 @@
     },
     {
       "name": "twenty-four",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         230,
@@ -54,7 +54,7 @@
     },
     {
       "name": "hours",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         7200
@@ -63,7 +63,7 @@
     },
     {
       "name": "one-unknown",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         60,
@@ -74,7 +74,7 @@
     },
     {
       "name": "unknown",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         null,
@@ -85,7 +85,7 @@
     },
     {
       "name": "short",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         20
@@ -94,7 +94,7 @@
     },
     {
       "name": "round-down",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         89
@@ -103,7 +103,7 @@
     },
     {
       "name": "round-up",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         90
@@ -112,14 +112,14 @@
     },
     {
       "name": "empty",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [],
       "expected": null
     },
     {
       "name": "zero",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         0
@@ -128,7 +128,7 @@
     },
     {
       "name": "negative",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         -1,
@@ -138,7 +138,7 @@
     },
     {
       "name": "large",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "durations": [
         9223372036854775807,
@@ -193,7 +193,7 @@
   "release_metadata_line": [
     {
       "name": "Album · 2025",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "type_word": "Album",
       "release_date": 1764892800,
@@ -208,7 +208,7 @@
     },
     {
       "name": "EP",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "type_word": "EP",
       "release_date": null,
@@ -219,7 +219,7 @@
     },
     {
       "name": "Single · 2025",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "type_word": "Single",
       "release_date": 1764892800,
@@ -234,7 +234,7 @@
     },
     {
       "name": "2025",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "type_word": null,
       "release_date": 1764892800,
@@ -249,7 +249,7 @@
     },
     {
       "name": "None",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "type_word": null,
       "release_date": null,
@@ -259,7 +259,7 @@
   "artist_metadata_line": [
     {
       "name": "14",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": 14,
       "expected": {
@@ -269,7 +269,7 @@
     },
     {
       "name": "1",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": 1,
       "expected": {
@@ -279,7 +279,7 @@
     },
     {
       "name": "0",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": 0,
       "expected": {
@@ -289,7 +289,7 @@
     },
     {
       "name": "-1",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": -1,
       "expected": {
@@ -299,7 +299,7 @@
     },
     {
       "name": "None",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": null,
       "expected": {
@@ -311,7 +311,7 @@
   "playlist_metadata_line": [
     {
       "name": "1764892800",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "updated": 1764892800,
       "expected": {
@@ -325,7 +325,7 @@
     },
     {
       "name": "None",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "updated": null,
       "expected": {
@@ -337,70 +337,70 @@
   "plain_description": [
     {
       "name": "paragraphs",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": "<p>One &amp; two</p><p>Three</p>",
       "expected": "One & two\nThree"
     },
     {
       "name": "break",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": " One<br/>Two&nbsp;three ",
       "expected": "One\nTwo three"
     },
     {
       "name": "plain",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": "Plain text",
       "expected": "Plain text"
     },
     {
       "name": "empty",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": "",
       "expected": null
     },
     {
       "name": "tags",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": " <p> </p> ",
       "expected": null
     },
     {
       "name": "null",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": null,
       "expected": null
     },
     {
       "name": "all-breaks",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": "<DIV>One</DIV><BR><br /><br/>Two</LI>Three</P>",
       "expected": "One\n\nTwo\nThree"
     },
     {
       "name": "unicode",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": " café&nbsp;🎵 <BR/> &lt;tag&gt; ",
       "expected": "café 🎵\n<tag>"
     },
     {
       "name": "less-than-before-break",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031 review",
       "text": "2 < 3<br>4",
       "expected": "2 < 3\n4"
     },
     {
       "name": "blank-lines",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "text": "\n\n One \n\n\n Two\n\n",
       "expected": "One\n\nTwo"
@@ -409,7 +409,7 @@
   "shuffle_order": [
     {
       "name": "0-0",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "count": 0,
       "seed": 0,
@@ -417,7 +417,7 @@
     },
     {
       "name": "1-1",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "count": 1,
       "seed": 1,
@@ -427,7 +427,7 @@
     },
     {
       "name": "10-42",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "count": 10,
       "seed": 42,
@@ -446,7 +446,7 @@
     },
     {
       "name": "10-123",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "count": 10,
       "seed": 123,
@@ -467,7 +467,7 @@
   "artist_play_items": [
     {
       "name": "newest",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": [
         {
@@ -541,7 +541,7 @@
     },
     {
       "name": "stable",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": [
         {
@@ -590,7 +590,7 @@
     },
     {
       "name": "empty",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": [],
       "expected": []
@@ -599,7 +599,7 @@
   "page_metadata_text": [
     {
       "name": "release-year",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5 item 4",
       "source": "api task 031, operator decision 2026-12-12",
       "line": {
         "words": "Album",
@@ -614,7 +614,7 @@
     },
     {
       "name": "release-no-date",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5 item 4",
       "source": "api task 031, operator decision 2026-12-12",
       "line": {
         "words": "EP",
@@ -625,7 +625,7 @@
     },
     {
       "name": "release-no-type-word",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5 item 4",
       "source": "api task 031, operator decision 2026-12-12",
       "line": {
         "words": "",
@@ -640,7 +640,7 @@
     },
     {
       "name": "playlist-updated",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5 item 4",
       "source": "api task 031, operator decision 2026-12-12",
       "line": {
         "words": "Playlist",
@@ -655,7 +655,7 @@
     },
     {
       "name": "playlist-no-date",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5 item 4",
       "source": "api task 031, operator decision 2026-12-12",
       "line": {
         "words": "Playlist",
@@ -666,7 +666,7 @@
     },
     {
       "name": "date-text-missing",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5 item 4",
       "source": "api task 031, operator decision 2026-12-12",
       "line": {
         "words": "Playlist",
@@ -681,7 +681,7 @@
     },
     {
       "name": "date-text-empty",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5 item 4",
       "source": "api task 031, operator decision 2026-12-12",
       "line": {
         "words": "Album",
@@ -696,7 +696,7 @@
     },
     {
       "name": "artist",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5 item 4",
       "source": "api task 031, operator decision 2026-12-12",
       "line": {
         "words": "Artist · 14 releases",

@@ -1,0 +1,1152 @@
+//! The information sheet and the track row request (musicindex ADR 0167).
+
+use crate::boost::record::nonblank;
+use crate::boost::routes::{RouteEntry, RouteGroup, RoutePresentation, RouteSegment, shares_text};
+use crate::generated::{
+    FeedDetailPage, FeedResponse, RouteResponse, SourceContributorClaimResponse,
+    SourceEntityLinkResponse, TrackDetailPage, TrackResponse, ValueBlockResponse,
+};
+use crate::request::{ListFailure, PagedRequest, Requests, Response};
+use crate::url::{feed_path, in_group, is_private_key, njump_url, track_path, url};
+use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
+use musicindex_language::{Language, Message, Value, number::percent};
+use musicindex_publisher::link_state::{LinkMarker, LinkState};
+use musicindex_relay_client::track_display::{SupportLink, support_link};
+use std::collections::HashSet;
+
+pub(crate) const TRACK_INFORMATION_INCLUDE: &str =
+    "source_links,source_contributors,value_blocks,value_time_splits,local_value_time_splits";
+
+/// The sections of an information sheet
+#[derive(Clone, Debug, PartialEq)]
+pub struct InformationSheet {
+    pub title: String,
+    pub subject_title: String,
+    pub links: Option<InformationLinks>,
+    pub payments: Option<InformationPayments>,
+    pub credits: Option<InformationCredits>,
+}
+
+/// A link with its label and copy text
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InformationLink {
+    pub label: String,
+    pub url: String,
+    pub copy_text: String,
+}
+
+/// The links of the subject in display sequence
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InformationLinks {
+    pub title: String,
+    pub rows: Vec<InformationLink>,
+    pub support_title: Option<String>,
+    pub support_links: Vec<SupportLink>,
+}
+
+/// A recipient with its address and share texts
+#[derive(Clone, Debug, PartialEq)]
+pub struct PaymentRoute {
+    pub name: String,
+    pub full_address: String,
+    pub short_address: String,
+    pub type_text: String,
+    pub shares_text: String,
+    pub percentage_text: String,
+    pub fee_percentage_text: Option<String>,
+    pub fraction: f64,
+    pub fee: bool,
+    pub custom_key: Option<String>,
+    pub custom_value: Option<String>,
+}
+
+/// The bar and groups of a read-only value block
+#[derive(Clone, Debug, PartialEq)]
+pub struct PaymentRoutes {
+    pub segments: Vec<RouteSegment<PaymentRoute>>,
+    pub accessibility_name: String,
+    pub names_line: String,
+    pub groups: Vec<RouteGroup<PaymentRoute>>,
+    pub fee_note: Option<String>,
+}
+
+/// One value block of the subject
+#[derive(Clone, Debug, PartialEq)]
+pub struct InformationBlock {
+    pub label: String,
+    pub routes: PaymentRoutes,
+    pub empty_text: Option<String>,
+}
+
+/// The recipients of a local or remote time split
+#[derive(Clone, Debug, PartialEq)]
+pub enum InformationSplitRecipients {
+    Local {
+        routes: PaymentRoutes,
+    },
+    Remote {
+        title: String,
+        artist: Option<String>,
+        image_url: Option<String>,
+        percentage_text: String,
+        remote_start_time: Option<f64>,
+        remote_start_text: Option<String>,
+        status_text: Option<String>,
+        target: Option<RowTarget>,
+    },
+}
+
+/// One time range and its recipients
+#[derive(Clone, Debug, PartialEq)]
+pub struct InformationTimeSplit {
+    pub start_time: f64,
+    pub range_text: String,
+    pub block_label: Option<String>,
+    pub recipients: InformationSplitRecipients,
+}
+
+/// The value blocks and time splits of the subject
+#[derive(Clone, Debug, PartialEq)]
+pub struct InformationPayments {
+    pub title: String,
+    pub note: Option<String>,
+    pub from_release: Option<String>,
+    pub blocks: Vec<InformationBlock>,
+    pub time_splits_title: Option<String>,
+    pub time_splits: Vec<InformationTimeSplit>,
+    pub copy_label: String,
+    pub type_label: String,
+    pub custom_key_label: String,
+    pub custom_value_label: String,
+}
+
+/// One credit and the facts of its link
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InformationCredit {
+    pub name: String,
+    pub role_text: Option<String>,
+    pub image_url: Option<String>,
+    pub npub_url: Option<String>,
+    pub npub_label: Option<String>,
+    pub state: LinkState,
+    pub marker: LinkMarker,
+    pub label: String,
+    pub help_text: String,
+    pub target: Option<RowTarget>,
+}
+
+/// The credits in the sequence of the answer
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InformationCredits {
+    pub title: String,
+    pub rows: Vec<InformationCredit>,
+}
+
+fn url_key(url: &str) -> Option<String> {
+    let parsed = ::url::Url::parse(url).ok()?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return None;
+    }
+    let host = parsed.host_str()?;
+    let mut key = host.strip_prefix("www.").unwrap_or(host).to_owned();
+    if let Some(port) = parsed.port() {
+        use std::fmt::Write;
+        let _ = write!(key, ":{port}");
+    }
+    key.push_str(parsed.path().strip_suffix('/').unwrap_or(parsed.path()));
+    if let Some(query) = parsed.query() {
+        key.push('?');
+        key.push_str(query);
+    }
+    Some(key.to_lowercase())
+}
+
+fn unique_url(seen: &mut HashSet<String>, url: &str) -> bool {
+    url_key(url).is_some_and(|key| seen.insert(key))
+}
+
+fn ordered_links<'a>(
+    links: &'a [SourceEntityLinkResponse],
+    entity_type: &str,
+    link_type: &str,
+) -> Vec<&'a SourceEntityLinkResponse> {
+    let mut ordered: Vec<_> = links
+        .iter()
+        .filter(|link| {
+            link.entity_type == entity_type
+                && (link.link_type == link_type
+                    || (link_type == "website"
+                        && entity_type == "track"
+                        && link.link_type == "web_page"))
+        })
+        .collect();
+    ordered.sort_by_key(|link| link.position);
+    ordered
+}
+
+pub(crate) fn funding_links(
+    links: &[SourceEntityLinkResponse],
+    entity_type: &str,
+) -> impl Iterator<Item = SupportLink> {
+    let mut seen = HashSet::new();
+    ordered_links(links, entity_type, "funding")
+        .into_iter()
+        .filter_map(move |link| {
+            let url = link.url.as_deref()?;
+            let link = support_link(url, link.label.as_deref())?;
+            unique_url(&mut seen, url).then_some(link)
+        })
+}
+
+#[derive(Debug, Default)]
+struct LinkFacts {
+    websites: Vec<SupportLink>,
+    npub_url: Option<String>,
+    rss: Option<String>,
+    support: Vec<SupportLink>,
+}
+
+impl LinkFacts {
+    fn new(links: &[SourceEntityLinkResponse], feed: Option<&FeedResponse>) -> Self {
+        let kind = if feed.is_some() { "feed" } else { "track" };
+        let mut seen = HashSet::new();
+        let websites = ordered_links(links, kind, "website")
+            .into_iter()
+            .filter_map(|link| {
+                let url = link.url.as_deref()?;
+                let link = support_link(url, None)?;
+                unique_url(&mut seen, url).then_some(link)
+            })
+            .collect();
+        let npub_url = feed
+            .and_then(|feed| {
+                feed.source_ids
+                    .iter()
+                    .flatten()
+                    .filter(|id| {
+                        id.entity_type == "feed"
+                            && id.scheme == "nostr_npub"
+                            && !id.value.trim().is_empty()
+                    })
+                    .min_by_key(|id| id.position)
+            })
+            .map(|id| njump_url(&id.value))
+            .filter(|url| unique_url(&mut seen, url));
+        let rss = feed
+            .map(|feed| feed.feed_url.as_str())
+            .filter(|url| unique_url(&mut seen, url))
+            .map(str::to_owned);
+        let support = funding_links(links, kind)
+            .filter(|link| unique_url(&mut seen, &link.url))
+            .collect();
+        Self {
+            websites,
+            npub_url,
+            rss,
+            support,
+        }
+    }
+
+    fn view(&self, language: Language) -> Option<InformationLinks> {
+        if self.websites.is_empty() && self.npub_url.is_none() && self.support.is_empty() {
+            return None;
+        }
+        let row = |label, url: &String| InformationLink {
+            label,
+            url: url.clone(),
+            copy_text: url.clone(),
+        };
+        let mut rows: Vec<_> = self
+            .websites
+            .iter()
+            .map(|link| {
+                row(
+                    language.text(
+                        Message::InfoWebsite,
+                        &[("name", Value::Text(&link.shown_text))],
+                    ),
+                    &link.url,
+                )
+            })
+            .collect();
+        if let Some(url) = &self.npub_url {
+            rows.push(row("Nostr".into(), url));
+        }
+        if let Some(url) = &self.rss {
+            rows.push(row(language.text(Message::InfoRss, &[]), url));
+        }
+        Some(InformationLinks {
+            title: language.text(Message::InformationLinks, &[]),
+            rows,
+            support_title: (!self.support.is_empty())
+                .then(|| language.text(Message::InfoSupportLinks, &[])),
+            support_links: self.support.clone(),
+        })
+    }
+}
+
+#[derive(Debug)]
+struct CreditFacts {
+    name: String,
+    role: Option<String>,
+    image_url: Option<String>,
+    npub_url: Option<String>,
+    state: LinkState,
+    target: Option<RowTarget>,
+}
+
+impl From<&SourceContributorClaimResponse> for CreditFacts {
+    fn from(credit: &SourceContributorClaimResponse) -> Self {
+        let state = match credit.link_state.as_deref() {
+            Some("confirmed") => LinkState::Confirmed,
+            Some("role_from_release") => LinkState::RoleFromRelease,
+            Some("claim") => LinkState::Claim,
+            _ => LinkState::Name,
+        };
+        let target = if state == LinkState::Name {
+            Some(RowTarget::Search {
+                query: credit.name.clone(),
+            })
+        } else if credit
+            .target_medium
+            .as_deref()
+            .is_some_and(|medium| medium.eq_ignore_ascii_case("publisher"))
+        {
+            credit
+                .resolved_feed_guid
+                .as_ref()
+                .map(|guid| RowTarget::ArtistPublisher {
+                    feed_guid: guid.clone(),
+                    name: credit.name.clone(),
+                })
+        } else {
+            None
+        };
+        Self {
+            name: credit.name.clone(),
+            role: credit.role.clone().filter(|role| !role.trim().is_empty()),
+            image_url: credit.img.clone().filter(|url| url_key(url).is_some()),
+            npub_url: credit
+                .npub
+                .as_deref()
+                .filter(|npub| !npub.trim().is_empty())
+                .map(njump_url),
+            state,
+            target,
+        }
+    }
+}
+
+impl CreditFacts {
+    fn view(&self, language: Language) -> InformationCredit {
+        let role_text = match self.state {
+            LinkState::Claim | LinkState::RoleFromRelease => Some(
+                self.state
+                    .row_text(self.role.as_deref().unwrap_or_default(), language),
+            ),
+            LinkState::Confirmed | LinkState::Name => self.role.clone(),
+        };
+        InformationCredit {
+            name: self.name.clone(),
+            role_text,
+            image_url: self.image_url.clone(),
+            npub_url: self.npub_url.clone(),
+            npub_label: self.npub_url.as_ref().map(|_| "Nostr".into()),
+            state: self.state,
+            marker: self.state.marker(),
+            label: self.state.label(language),
+            help_text: self.state.help_text(language),
+            target: self.target.clone(),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Recipient {
+    name: Option<String>,
+    address: String,
+    kind: String,
+    split: i64,
+    fee: bool,
+    custom_key: Option<String>,
+    custom_value: Option<String>,
+}
+
+impl From<&RouteResponse> for Recipient {
+    fn from(route: &RouteResponse) -> Self {
+        Self {
+            name: route.recipient_name.clone(),
+            address: route.address.clone(),
+            kind: route.route_type.clone(),
+            split: route.split,
+            fee: route.fee,
+            custom_key: route.custom_key.clone(),
+            custom_value: route.custom_value.clone(),
+        }
+    }
+}
+
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "The shares method uses floating-point values"
+)]
+fn payment_routes(recipients: &[Recipient], language: Language) -> PaymentRoutes {
+    let shares: Vec<_> = recipients
+        .iter()
+        .map(|route| Some(route.split as f64))
+        .collect();
+    let total = shares.iter().flatten().filter(|share| **share >= 0.0).sum();
+    let percentages = musicindex_value::percentages(&shares);
+    let entries: Vec<_> = recipients
+        .iter()
+        .zip(percentages)
+        .map(|(route, percentage)| {
+            let name = route
+                .name
+                .as_deref()
+                .and_then(nonblank)
+                .unwrap_or(&route.address)
+                .to_owned();
+            let type_text = match route.kind.as_str() {
+                "lnaddress" => language.text(Message::BoostRouteAddress, &[]),
+                "node" => language.text(Message::BoostRouteNode, &[]),
+                _ => route.kind.clone(),
+            };
+            let split = route.split as f64;
+            let percentage_text =
+                percentage.map_or_else(|| "—".into(), |value| percent(value, language));
+            let row = PaymentRoute {
+                name: name.clone(),
+                full_address: route.address.clone(),
+                short_address: if route.kind == "lnaddress" {
+                    route.address.clone()
+                } else {
+                    musicindex_value::short_address(&route.address)
+                },
+                type_text,
+                shares_text: shares_text(split, total, language),
+                percentage_text: percentage_text.clone(),
+                fee_percentage_text: (route.fee && percentage.is_some()).then(|| {
+                    language.text(
+                        Message::InformationFeePercentage,
+                        &[("percent", Value::Text(&percentage_text))],
+                    )
+                }),
+                fraction: percentage.unwrap_or_default() / 100.0,
+                fee: route.fee,
+                custom_key: route.custom_key.clone(),
+                custom_value: route.custom_value.clone(),
+            };
+            RouteEntry {
+                row,
+                name,
+                fee: route.fee,
+                split,
+                percent: percentage.unwrap_or_default(),
+                percentage_text,
+            }
+        })
+        .collect();
+    let RoutePresentation {
+        segments,
+        accessibility_name,
+        names_line,
+        groups,
+    } = RoutePresentation::from_entries(&entries, language);
+    let fees: Vec<_> = groups
+        .iter()
+        .flat_map(|group| &group.rows)
+        .filter(|row| row.fee)
+        .map(|row| {
+            language.text(
+                Message::BoostRouteName,
+                &[
+                    ("name", Value::Text(&row.name)),
+                    ("percent", Value::Text(&row.percentage_text)),
+                ],
+            )
+        })
+        .collect();
+    let fee_note = (!fees.is_empty()).then(|| {
+        language.text(
+            Message::InformationFeeNote,
+            &[
+                (
+                    "count",
+                    Value::Count(i64::try_from(fees.len()).unwrap_or(i64::MAX)),
+                ),
+                ("fees", Value::Text(&fees.join(", "))),
+            ],
+        )
+    });
+    PaymentRoutes {
+        segments,
+        accessibility_name,
+        names_line,
+        groups,
+        fee_note,
+    }
+}
+
+#[derive(Debug, Default, PartialEq)]
+pub(crate) struct Blocks(Vec<Block>);
+
+#[derive(Debug, PartialEq)]
+struct Block {
+    index: Option<i64>,
+    kind: Option<String>,
+    method: Option<String>,
+    recipients: Vec<Recipient>,
+}
+
+impl Blocks {
+    pub(crate) fn new(blocks: &[ValueBlockResponse]) -> Self {
+        let mut blocks: Vec<_> = blocks
+            .iter()
+            .map(|block| Block {
+                index: block.block_index,
+                kind: block.value_type.clone(),
+                method: block.value_method.clone(),
+                recipients: block.recipients.iter().map(Recipient::from).collect(),
+            })
+            .collect();
+        blocks.sort_by_key(|block| block.index);
+        Self(blocks)
+    }
+
+    fn has_recipient(&self) -> bool {
+        self.0.iter().any(|block| !block.recipients.is_empty())
+    }
+}
+
+fn block_label(
+    kind: Option<&str>,
+    method: Option<&str>,
+    index: Option<i64>,
+    language: Language,
+) -> String {
+    let kind = match kind {
+        Some("lightning") => "Lightning".into(),
+        Some("usdc") => "USDC".into(),
+        Some(kind) => kind.to_owned(),
+        None if index.is_none() => return "Lightning".into(),
+        None => language.text(Message::InformationTypeNotStated, &[]),
+    };
+    method
+        .filter(|method| !method.is_empty())
+        .map_or_else(|| kind.clone(), |method| format!("{kind} ({method})"))
+}
+
+#[derive(Debug)]
+struct RemoteSplit {
+    title: Option<String>,
+    title_message: Option<Message>,
+    artist: Option<String>,
+    image_url: Option<String>,
+    percentage: f64,
+    remote_start_time: Option<f64>,
+    status: Option<Message>,
+    target: Option<RowTarget>,
+}
+
+#[derive(Debug)]
+enum SplitRecipients {
+    Remote(RemoteSplit),
+    Local(Vec<Recipient>),
+}
+
+#[derive(Debug)]
+struct Split {
+    start_time: f64,
+    duration: Option<f64>,
+    kind: Option<String>,
+    method: Option<String>,
+    recipients: SplitRecipients,
+}
+
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "The API also gives seconds as floating-point values"
+)]
+fn track_splits(track: &TrackResponse, group: MediumGroup) -> Vec<Split> {
+    let mut splits: Vec<_> = track
+        .value_time_splits
+        .iter()
+        .flatten()
+        .map(|split| {
+            let feed_guid = split.remote_feed_guid.clone();
+            let title = split
+                .remote_track_title
+                .as_ref()
+                .or(split.remote_feed_title.as_ref())
+                .cloned();
+            let target = match (&split.remote_track_guid, &split.remote_feed_title, group) {
+                (Some(track_guid), _, MediumGroup::Music) => Some(RowTarget::Track {
+                    feed_guid,
+                    track_guid: track_guid.clone(),
+                    title: title.clone().unwrap_or_default(),
+                }),
+                (Some(track_guid), _, MediumGroup::Podcast) => Some(RowTarget::Episode {
+                    feed_guid,
+                    track_guid: track_guid.clone(),
+                    title: title.clone().unwrap_or_default(),
+                }),
+                (None, Some(title), MediumGroup::Music) => Some(RowTarget::Release {
+                    feed_guid,
+                    title: title.clone(),
+                }),
+                (None, Some(title), MediumGroup::Podcast) => Some(RowTarget::Show {
+                    feed_guid,
+                    title: title.clone(),
+                }),
+                (None, None, MediumGroup::Podcast) if !split.remote_item_guid.is_empty() => {
+                    Some(RowTarget::Track {
+                        feed_guid,
+                        track_guid: split.remote_item_guid.clone(),
+                        title: title.clone().unwrap_or_default(),
+                    })
+                }
+                (None, None, MediumGroup::Podcast) => Some(RowTarget::Release {
+                    feed_guid,
+                    title: title.clone().unwrap_or_default(),
+                }),
+                (None, None, MediumGroup::Music) => None,
+            };
+            let title_message = match (&target, group) {
+                (Some(RowTarget::Track { .. }), MediumGroup::Podcast) => Some(Message::RowTrack),
+                (Some(RowTarget::Release { .. }), MediumGroup::Podcast) => {
+                    Some(Message::RowRelease)
+                }
+                _ => None,
+            };
+            let status = if title_message.is_some() {
+                None
+            } else if split.remote_track_guid.is_none() && !split.remote_item_guid.is_empty() {
+                Some(Message::RowTrackNotIndexed)
+            } else if target.is_none() {
+                Some(Message::InformationFeedNotIndexed)
+            } else {
+                None
+            };
+            Split {
+                start_time: split.start_time,
+                duration: split
+                    .duration
+                    .or(split.duration_secs.map(|seconds| seconds as f64)),
+                kind: split.value_type.clone(),
+                method: split.value_method.clone(),
+                recipients: SplitRecipients::Remote(RemoteSplit {
+                    title,
+                    title_message,
+                    artist: split.remote_release_artist.clone(),
+                    image_url: split
+                        .remote_track_image_url
+                        .clone()
+                        .or_else(|| split.remote_feed_image_url.clone()),
+                    percentage: split.remote_percentage.unwrap_or(100.0),
+                    remote_start_time: split.remote_start_time,
+                    status,
+                    target,
+                }),
+            }
+        })
+        .collect();
+    splits.extend(
+        track
+            .local_value_time_splits
+            .iter()
+            .flatten()
+            .map(|split| Split {
+                start_time: split.start_time,
+                duration: split.duration,
+                kind: split.value_type.clone(),
+                method: split.value_method.clone(),
+                recipients: SplitRecipients::Local(
+                    split.recipients.iter().map(Recipient::from).collect(),
+                ),
+            }),
+    );
+    splits.sort_by(|a, b| a.start_time.total_cmp(&b.start_time));
+    splits
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "A time label uses whole, nonnegative seconds"
+)]
+fn time_text(seconds: f64) -> String {
+    let seconds = seconds.max(0.0).floor() as u64;
+    let hours = seconds / 3600;
+    let minutes = seconds % 3600 / 60;
+    let seconds = seconds % 60;
+    if hours == 0 {
+        format!("{minutes}:{seconds:02}")
+    } else {
+        format!("{hours}:{minutes:02}:{seconds:02}")
+    }
+}
+
+impl Split {
+    fn view(&self, track_duration: Option<f64>, language: Language) -> InformationTimeSplit {
+        let start = time_text(self.start_time);
+        let range_text = match self.duration {
+            None => language.text(
+                Message::InformationFromTime,
+                &[("time", Value::Text(&start))],
+            ),
+            Some(duration) => {
+                let end = self.start_time + duration;
+                let end = if track_duration.is_some_and(|total| total > 0.0 && end >= total) {
+                    language.text(Message::InformationEnd, &[])
+                } else {
+                    time_text(end)
+                };
+                format!("{start}–{end}")
+            }
+        };
+        let recipients = match &self.recipients {
+            SplitRecipients::Local(recipients) => InformationSplitRecipients::Local {
+                routes: payment_routes(recipients, language),
+            },
+            SplitRecipients::Remote(remote) => {
+                let status_text = remote.status.map(|status| language.text(status, &[]));
+                InformationSplitRecipients::Remote {
+                    title: remote
+                        .title_message
+                        .map(|message| language.text(message, &[]))
+                        .or_else(|| remote.title.clone())
+                        .or_else(|| status_text.clone())
+                        .unwrap_or_default(),
+                    artist: remote.artist.clone(),
+                    image_url: remote.image_url.clone(),
+                    percentage_text: percent(remote.percentage, language),
+                    remote_start_time: remote.remote_start_time,
+                    remote_start_text: remote.remote_start_time.map(time_text),
+                    status_text,
+                    target: remote.target.clone(),
+                }
+            }
+        };
+        InformationTimeSplit {
+            start_time: self.start_time,
+            range_text,
+            block_label: self
+                .kind
+                .as_deref()
+                .filter(|kind| *kind != "lightning")
+                .map(|kind| block_label(Some(kind), self.method.as_deref(), None, language)),
+            recipients,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct InformationData {
+    title: String,
+    links: LinkFacts,
+    credits: Vec<CreditFacts>,
+    pub(crate) blocks: Blocks,
+    splits: Vec<Split>,
+    duration: Option<f64>,
+    publisher: bool,
+}
+
+impl InformationData {
+    pub(crate) fn feed(feed: &FeedResponse) -> Self {
+        Self {
+            title: feed.title.clone(),
+            links: LinkFacts::new(feed.source_links.as_deref().unwrap_or_default(), Some(feed)),
+            credits: feed
+                .source_contributors
+                .iter()
+                .flatten()
+                .map(CreditFacts::from)
+                .collect(),
+            blocks: Blocks::new(feed.value_blocks.as_deref().unwrap_or_default()),
+            splits: Vec::new(),
+            duration: None,
+            publisher: feed
+                .raw_medium
+                .as_deref()
+                .is_some_and(|medium| medium.eq_ignore_ascii_case("publisher")),
+        }
+    }
+
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "The split range uses floating-point seconds"
+    )]
+    pub(crate) fn track(track: &TrackResponse, group: MediumGroup) -> Self {
+        Self {
+            title: track.title.clone(),
+            links: LinkFacts::new(track.source_links.as_deref().unwrap_or_default(), None),
+            credits: track
+                .source_contributors
+                .iter()
+                .flatten()
+                .map(CreditFacts::from)
+                .collect(),
+            blocks: Blocks::new(track.value_blocks.as_deref().unwrap_or_default()),
+            splits: track_splits(track, group),
+            duration: track.duration_secs.map(|seconds| seconds as f64),
+            publisher: false,
+        }
+    }
+
+    fn payments(
+        &self,
+        release_blocks: Option<&Blocks>,
+        language: Language,
+    ) -> Option<InformationPayments> {
+        let has_recipient = self.blocks.has_recipient();
+        if !has_recipient
+            && !self.splits.iter().any(|split| match &split.recipients {
+                SplitRecipients::Remote(_) => true,
+                SplitRecipients::Local(routes) => !routes.is_empty(),
+            })
+        {
+            return None;
+        }
+        let text = |message| language.text(message, &[]);
+        Some(InformationPayments {
+            title: text(Message::InformationPayments),
+            note: (self.publisher && !self.blocks.0.is_empty())
+                .then(|| text(Message::InformationPublisherNote)),
+            from_release: (has_recipient && release_blocks == Some(&self.blocks))
+                .then(|| text(Message::InformationFromRelease)),
+            blocks: self
+                .blocks
+                .0
+                .iter()
+                .map(|block| InformationBlock {
+                    label: block_label(
+                        block.kind.as_deref(),
+                        block.method.as_deref(),
+                        block.index,
+                        language,
+                    ),
+                    routes: payment_routes(&block.recipients, language),
+                    empty_text: block
+                        .recipients
+                        .is_empty()
+                        .then(|| text(Message::InformationNoRecipient)),
+                })
+                .collect(),
+            time_splits_title: (!self.splits.is_empty())
+                .then(|| text(Message::InformationValueTimeSplits)),
+            time_splits: self
+                .splits
+                .iter()
+                .map(|split| split.view(self.duration, language))
+                .collect(),
+            copy_label: text(Message::InformationCopy),
+            type_label: text(Message::InformationType),
+            custom_key_label: text(Message::InformationCustomKey),
+            custom_value_label: text(Message::InformationCustomValue),
+        })
+    }
+
+    pub(crate) fn view(
+        &self,
+        release_blocks: Option<&Blocks>,
+        language: Language,
+    ) -> Option<InformationSheet> {
+        let links = self.links.view(language);
+        let payments = self.payments(release_blocks, language);
+        let credits = (!self.credits.is_empty()).then(|| InformationCredits {
+            title: language.text(Message::InformationCredits, &[]),
+            rows: self
+                .credits
+                .iter()
+                .map(|credit| credit.view(language))
+                .collect(),
+        });
+        (links.is_some() || payments.is_some() || credits.is_some()).then(|| InformationSheet {
+            title: language.text(Message::InformationTitle, &[]),
+            subject_title: self.title.clone(),
+            links,
+            payments,
+            credits,
+        })
+    }
+}
+
+/// Gives the information sheet of a feed answer
+#[must_use]
+pub fn feed_information(feed: &FeedResponse, language: Language) -> Option<InformationSheet> {
+    InformationData::feed(feed).view(None, language)
+}
+
+/// Gives the information sheet of a track answer
+#[must_use]
+pub fn track_information(
+    track: &TrackResponse,
+    release: Option<&FeedResponse>,
+    group: MediumGroup,
+    language: Language,
+) -> Option<InformationSheet> {
+    let blocks = release.map(|feed| Blocks::new(feed.value_blocks.as_deref().unwrap_or_default()));
+    InformationData::track(track, group).view(blocks.as_ref(), language)
+}
+
+/// An event of the information sheet of a track row
+#[derive(Clone, Debug)]
+pub enum TrackInformationEvent {
+    NodeOptions {
+        options: NodeOptions,
+    },
+    Open {
+        feed_guid: String,
+        track_guid: String,
+        group: MediumGroup,
+    },
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    NetworkFailed {
+        request: u64,
+    },
+    Clock {
+        now_ms: u64,
+    },
+    Closed,
+    AppPaused,
+    AppResumed {
+        now_ms: u64,
+    },
+}
+
+/// The sheet, request state and texts of the track row entry
+#[derive(Clone, Debug, PartialEq)]
+pub struct TrackInformationView {
+    pub title: String,
+    pub state: ListState,
+    pub sheet: Option<InformationSheet>,
+    pub empty_text: Option<String>,
+    pub retry_text: Option<String>,
+}
+
+#[derive(Debug)]
+struct OpenTrack {
+    feed_guid: String,
+    track_guid: String,
+    group: MediumGroup,
+    request: PagedRequest,
+    data: Option<InformationData>,
+    release_blocks: Option<Blocks>,
+}
+
+impl OpenTrack {
+    fn send(&mut self, base_url: &str, requests: &mut Requests, effects: &mut Vec<ListEffect>) {
+        requests.send(
+            &mut self.request,
+            |_| {
+                let (path, include) = if self.data.is_some() {
+                    (feed_path(&self.feed_guid), "value_blocks")
+                } else {
+                    (
+                        track_path(&self.feed_guid, &self.track_guid),
+                        TRACK_INFORMATION_INCLUDE,
+                    )
+                };
+                url(
+                    base_url,
+                    &in_group(self.group, &path),
+                    &[("include", include.into())],
+                )
+            },
+            effects,
+        );
+    }
+
+    fn response(
+        &mut self,
+        requests: &mut Requests,
+        response: Response<'_>,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        if self.data.is_none() {
+            if let Some(track) = requests
+                .response::<TrackDetailPage>(
+                    &mut self.request,
+                    response,
+                    ListFailure::Unavailable,
+                    effects,
+                )
+                .and_then(|mut tracks| tracks.pop())
+            {
+                if track.feed_guid != self.feed_guid || track.track_guid != self.track_guid {
+                    self.request.fail(ListFailure::Unavailable);
+                    return;
+                }
+                let data = InformationData::track(&track, self.group);
+                self.request = PagedRequest::new(data.blocks.has_recipient());
+                self.data = Some(data);
+            }
+        } else if let Some(feed) = requests
+            .response::<FeedDetailPage>(
+                &mut self.request,
+                response,
+                ListFailure::Unavailable,
+                effects,
+            )
+            .and_then(|mut feeds| feeds.pop())
+        {
+            if feed.feed_guid != self.feed_guid {
+                self.request.fail(ListFailure::Unavailable);
+                return;
+            }
+            self.release_blocks = Some(Blocks::new(
+                feed.value_blocks.as_deref().unwrap_or_default(),
+            ));
+        }
+    }
+}
+
+/// The request state of the information sheet of a track row
+#[derive(Debug)]
+pub struct TrackInformation {
+    base_url: String,
+    requests: Requests,
+    open: Option<OpenTrack>,
+}
+
+impl TrackInformation {
+    /// Makes a closed sheet
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            base_url: base_url.into(),
+            requests: Requests::default(),
+            open: None,
+        }
+    }
+
+    /// Applies an event and gives the effects for the app
+    pub fn update(&mut self, event: TrackInformationEvent) -> Vec<ListEffect> {
+        let mut effects = Vec::new();
+        let waiting = self
+            .open
+            .as_ref()
+            .is_some_and(|open| open.request.waiting());
+        match event {
+            TrackInformationEvent::NodeOptions { .. } => {}
+            TrackInformationEvent::Open {
+                feed_guid,
+                track_guid,
+                group,
+            } => {
+                if feed_guid.trim().is_empty()
+                    || track_guid.trim().is_empty()
+                    || is_private_key(&feed_guid)
+                    || is_private_key(&track_guid)
+                {
+                    self.open = None;
+                } else if let Some(open) = self.open.as_mut().filter(|open| {
+                    open.feed_guid == feed_guid
+                        && open.track_guid == track_guid
+                        && open.group == group
+                }) {
+                    open.request.retry();
+                } else {
+                    self.open = Some(OpenTrack {
+                        feed_guid,
+                        track_guid,
+                        group,
+                        request: PagedRequest::new(true),
+                        data: None,
+                        release_blocks: None,
+                    });
+                }
+                self.requests.wake(
+                    self.open
+                        .as_ref()
+                        .is_some_and(|open| open.request.waiting()),
+                    &mut effects,
+                );
+            }
+            TrackInformationEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => {
+                let Some(open) = self
+                    .open
+                    .as_mut()
+                    .filter(|open| open.request.sending(request))
+                else {
+                    return effects;
+                };
+                let response = Response {
+                    status,
+                    retry_after: retry_after.as_deref(),
+                    body: &body,
+                    now_ms,
+                };
+                open.response(&mut self.requests, response, &mut effects);
+            }
+            TrackInformationEvent::NetworkFailed { request } => {
+                let Some(open) = self
+                    .open
+                    .as_mut()
+                    .filter(|open| open.request.sending(request))
+                else {
+                    return effects;
+                };
+                open.request.fail(ListFailure::Unavailable);
+            }
+            TrackInformationEvent::Clock { now_ms } => {
+                self.requests.clock(now_ms, waiting, &mut effects);
+            }
+            TrackInformationEvent::AppResumed { now_ms } => {
+                self.requests.resume(now_ms, waiting, &mut effects);
+            }
+            TrackInformationEvent::AppPaused => {
+                self.requests.pause_app();
+                return effects;
+            }
+            TrackInformationEvent::Closed => {
+                self.open = None;
+                return effects;
+            }
+        }
+        if let Some(open) = &mut self.open {
+            open.send(&self.base_url, &mut self.requests, &mut effects);
+        }
+        effects
+    }
+
+    /// Gives the state and texts in the language of the app
+    #[must_use]
+    pub fn view(&self, language: Language) -> TrackInformationView {
+        let state = self.open.as_ref().map_or(ListState::Idle, |open| {
+            self.requests.state(&open.request).view(language)
+        });
+        let data = self.open.as_ref().and_then(|open| {
+            open.data
+                .as_ref()
+                .map(|data| (data, open.release_blocks.as_ref()))
+        });
+        let sheet = if state == ListState::Idle {
+            data.and_then(|(data, blocks)| data.view(blocks, language))
+        } else {
+            None
+        };
+        TrackInformationView {
+            title: language.text(Message::InformationTitle, &[]),
+            empty_text: (state == ListState::Idle && data.is_some() && sheet.is_none())
+                .then(|| language.text(Message::InformationEmpty, &[])),
+            retry_text: matches!(state, ListState::Failed { .. })
+                .then(|| language.text(Message::InformationTryAgain, &[])),
+            state,
+            sheet,
+        }
+    }
+}

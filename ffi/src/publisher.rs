@@ -487,6 +487,17 @@ pub enum LinkMarker {
     None,
 }
 
+impl From<links::LinkMarker> for LinkMarker {
+    fn from(value: links::LinkMarker) -> Self {
+        match value {
+            links::LinkMarker::Filled => LinkMarker::Filled,
+            links::LinkMarker::Hollow => LinkMarker::Hollow,
+            links::LinkMarker::HollowWithClaim => LinkMarker::HollowWithClaim,
+            links::LinkMarker::None => LinkMarker::None,
+        }
+    }
+}
+
 /// The words and the marker of a link state (musicindex ADR 0143 R-LINKSTATE-2
 /// and R-LINKSTATE-3).
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -514,12 +525,7 @@ pub fn link_state_view(state: LinkState, language: String) -> LinkStateView {
     LinkStateView {
         label: state.label(language),
         help_text: state.help_text(language),
-        marker: match state.marker() {
-            links::LinkMarker::Filled => LinkMarker::Filled,
-            links::LinkMarker::Hollow => LinkMarker::Hollow,
-            links::LinkMarker::HollowWithClaim => LinkMarker::HollowWithClaim,
-            links::LinkMarker::None => LinkMarker::None,
-        },
+        marker: state.marker().into(),
         on_entity_page: state.on_entity_page(),
     }
 }

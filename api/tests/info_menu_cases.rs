@@ -82,6 +82,7 @@ fn action(action: InfoMenuAction) -> Value {
 
 fn menu(event: &Value) -> Value {
     let input = InfoMenuInput {
+        group: event.get("group").map_or(MediumGroup::Music, group),
         song: event["song"].as_object().map(|song| TrackSong {
             feed_guid: song["feed_guid"].as_str().expect("feed_guid").into(),
             item_guid: song["item_guid"].as_str().expect("item_guid").into(),

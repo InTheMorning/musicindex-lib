@@ -1,0 +1,3856 @@
+{
+  "owner": "musicindex ADR 0167",
+  "cases": [
+    {
+      "name": "Release links, payment blocks and credits",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://www.band.example/",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "http://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "javascript:bad",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip.example/x",
+                    "label": "Tip jar"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip1.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 6,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip2.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 7,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip3.example",
+                    "label": null
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "person",
+                    "target_medium": "person"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Third",
+                    "link_state": "claim",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fourth",
+                    "link_state": "name",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "npub": "npub123"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fifth",
+                    "link_state": "future",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "role": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Sixth",
+                    "link_state": null,
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "role": "Bass"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 1,
+                    "value_type": "usdc",
+                    "value_method": "eip3009",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Wallet",
+                        "route_type": "crypto",
+                        "split": 2
+                      },
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Other",
+                        "route_type": "other",
+                        "split": 3
+                      }
+                    ]
+                  },
+                  {
+                    "block_index": 2,
+                    "value_type": null,
+                    "value_method": null,
+                    "recipients": []
+                  },
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ],
+                "source_ids": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:txt",
+                    "observed_at": 0,
+                    "position": 0,
+                    "scheme": "nostr_npub",
+                    "source": "rss",
+                    "value": "npubfeed"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": true,
+            "sheet": {
+              "title": "Information",
+              "subject": "Release",
+              "links": {
+                "title": "Links",
+                "labels": [
+                  "Website: www.band.example",
+                  "Nostr",
+                  "RSS feed"
+                ],
+                "urls": [
+                  "https://www.band.example/",
+                  "https://njump.me/npubfeed",
+                  "https://rss.example/feed"
+                ],
+                "support": [
+                  "Tip jar",
+                  "tip1.example",
+                  "tip2.example",
+                  "tip3.example"
+                ]
+              },
+              "payments": {
+                "title": "Payments",
+                "blocks": [
+                  [
+                    "Lightning (keysend)",
+                    "Artist 75.0 % · Fee 25.0 %",
+                    "Artist 75.0 % · Fee 25.0 % fee",
+                    [
+                      "75.0 %",
+                      "25.0 %"
+                    ],
+                    null
+                  ],
+                  [
+                    "USDC (eip3009)",
+                    "Other 60.0 % · Wallet 40.0 %",
+                    "Other 60.0 % · Wallet 40.0 %",
+                    [
+                      "60.0 %",
+                      "40.0 %"
+                    ],
+                    null
+                  ],
+                  [
+                    "Type not stated",
+                    "",
+                    "",
+                    [],
+                    "No recipient listed."
+                  ]
+                ],
+                "splits": [],
+                "note": null,
+                "from_release": null
+              },
+              "credits": [
+                [
+                  "First",
+                  "Guitar",
+                  "Filled",
+                  {
+                    "kind": "artist_publisher",
+                    "feed_guid": "artist",
+                    "name": "First"
+                  },
+                  null
+                ],
+                [
+                  "Second",
+                  "Guitar · role from the release",
+                  "Hollow",
+                  null,
+                  null
+                ],
+                [
+                  "Third",
+                  "Guitar · claim",
+                  "HollowWithClaim",
+                  {
+                    "kind": "artist_publisher",
+                    "feed_guid": "artist",
+                    "name": "Third"
+                  },
+                  null
+                ],
+                [
+                  "Fourth",
+                  "Guitar",
+                  "None",
+                  {
+                    "kind": "search",
+                    "query": "Fourth"
+                  },
+                  "https://njump.me/npub123"
+                ],
+                [
+                  "Fifth",
+                  null,
+                  "None",
+                  {
+                    "kind": "search",
+                    "query": "Fifth"
+                  },
+                  null
+                ],
+                [
+                  "Sixth",
+                  "Bass",
+                  "None",
+                  {
+                    "kind": "search",
+                    "query": "Sixth"
+                  },
+                  null
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "RSS alone gives no button",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Credits alone give a French sheet",
+      "model": "page",
+      "language": "fr",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Sixth",
+                    "link_state": null,
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "role": "Bass"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": true,
+            "sheet": {
+              "title": "Informations",
+              "subject": "Release",
+              "credits": [
+                [
+                  "Sixth",
+                  "Bass",
+                  "None",
+                  {
+                    "kind": "search",
+                    "query": "Sixth"
+                  },
+                  null
+                ]
+              ],
+              "credits_title": "Crédits",
+              "links": null,
+              "payments": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The artist publisher gives the payment note",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "artist"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "raw_medium": "publisher",
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": true,
+            "sheet": {
+              "title": "Information",
+              "subject": "Release",
+              "payments": {
+                "title": "Payments",
+                "blocks": [
+                  [
+                    "Lightning (keysend)",
+                    "Artist 75.0 % · Fee 25.0 %",
+                    "Artist 75.0 % · Fee 25.0 % fee",
+                    [
+                      "75.0 %",
+                      "25.0 %"
+                    ],
+                    null
+                  ]
+                ],
+                "splits": [],
+                "note": "These payments go to this feed. Each release has its own payments.",
+                "from_release": null
+              },
+              "links": null,
+              "credits": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The podcast show uses the feed subject",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "podcast",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": true,
+            "sheet": {
+              "title": "Information",
+              "subject": "Release",
+              "credits": [
+                [
+                  "First",
+                  "Guitar",
+                  "Filled",
+                  {
+                    "kind": "artist_publisher",
+                    "feed_guid": "artist",
+                    "name": "First"
+                  },
+                  null
+                ]
+              ],
+              "links": null,
+              "payments": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The podcast episode uses the track subject",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "podcast",
+            "track_guid": "t",
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "t",
+                    "title": "Track",
+                    "explicit": false
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/f/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "state": "failed:musicindex is not available",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "podcast",
+            "track_guid": "t",
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/podcast/v1/feeds/f/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "duration_secs": 100,
+                "source_contributors": [
+                  {
+                    "entity_id": "t",
+                    "entity_type": "track",
+                    "extraction_path": "podcast:person",
+                    "name": "Episode guitarist",
+                    "link_state": "name",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "track-node",
+                        "fee": false,
+                        "recipient_name": "Track recipient",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ]
+                  }
+                ],
+                "local_value_time_splits": [
+                  {
+                    "start_time": 60,
+                    "duration": 30,
+                    "position": 0,
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Local",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ],
+                    "value_type": "usdc",
+                    "value_method": "eip3009"
+                  },
+                  {
+                    "start_time": 1,
+                    "duration": 86399,
+                    "position": 0,
+                    "recipients": [
+                      {
+                        "address": "local-node",
+                        "fee": false,
+                        "recipient_name": "\u200b",
+                        "route_type": "node",
+                        "split": 3
+                      },
+                      {
+                        "address": "other-node",
+                        "fee": false,
+                        "recipient_name": "Other",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ],
+                    "value_type": "usdc",
+                    "value_method": "eip3009"
+                  }
+                ],
+                "value_time_splits": [
+                  {
+                    "start_time": 60,
+                    "start_time_secs": 60,
+                    "remote_feed_guid": "remote",
+                    "remote_item_guid": "song",
+                    "remote_track_guid": "song",
+                    "remote_track_title": "Song",
+                    "remote_feed_title": "Named release",
+                    "remote_release_artist": "Band",
+                    "remote_track_image_url": "https://covers.example/song",
+                    "split": 100,
+                    "value_type": "lightning",
+                    "remote_start_time": 2.5
+                  },
+                  {
+                    "start_time": 75,
+                    "start_time_secs": 75,
+                    "remote_feed_guid": "music",
+                    "remote_item_guid": "song",
+                    "split": 100,
+                    "value_type": "lightning"
+                  },
+                  {
+                    "start_time": 90,
+                    "start_time_secs": 90,
+                    "remote_feed_guid": "music",
+                    "remote_item_guid": "",
+                    "split": 100,
+                    "value_type": "lightning"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": true,
+            "sheet": {
+              "title": "Information",
+              "subject": "Track",
+              "credits": [
+                [
+                  "Episode guitarist",
+                  "Guitar",
+                  "None",
+                  {
+                    "kind": "search",
+                    "query": "Episode guitarist"
+                  },
+                  null
+                ]
+              ],
+              "payments": {
+                "title": "Payments",
+                "blocks": [
+                  [
+                    "Lightning (keysend)",
+                    "Track recipient 100.0 %",
+                    "Track recipient 100.0 %",
+                    [
+                      "100.0 %"
+                    ],
+                    null
+                  ]
+                ],
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "0:01–end",
+                    "block_label": "USDC (eip3009)",
+                    "recipients": {
+                      "kind": "local",
+                      "rows": [
+                        {
+                          "name": "local-node",
+                          "address": "local-node",
+                          "percentage_text": "75.0 %",
+                          "shares_text": "Shares: 3 of 4"
+                        },
+                        {
+                          "name": "Other",
+                          "address": "other-node",
+                          "percentage_text": "25.0 %",
+                          "shares_text": "Shares: 1 of 4"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "start_time": 60.0,
+                    "range_text": "From 1:00",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Song",
+                      "artist": "Band",
+                      "image_url": "https://covers.example/song",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": 2.5,
+                      "remote_start_text": "0:02",
+                      "status_text": null,
+                      "target": {
+                        "kind": "episode",
+                        "feed_guid": "remote",
+                        "track_guid": "song",
+                        "title": "Song"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 60.0,
+                    "range_text": "1:00–1:30",
+                    "block_label": "USDC (eip3009)",
+                    "recipients": {
+                      "kind": "local",
+                      "rows": [
+                        {
+                          "name": "Local",
+                          "address": "address",
+                          "percentage_text": "100.0 %",
+                          "shares_text": "Shares: 1 of 1"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "start_time": 75.0,
+                    "range_text": "From 1:15",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "music",
+                        "title": "",
+                        "track_guid": "song"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 90.0,
+                    "range_text": "From 1:30",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Release",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "music",
+                        "title": ""
+                      }
+                    }
+                  }
+                ],
+                "from_release": null,
+                "note": null
+              },
+              "links": null
+            },
+            "rows": [
+              {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "playable": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Track reads can return the credits of the release",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t",
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "t",
+                    "title": "Track",
+                    "explicit": false
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": true,
+            "sheet": {
+              "title": "Information",
+              "subject": "Track",
+              "credits": [
+                [
+                  "First",
+                  "Guitar",
+                  "Filled",
+                  {
+                    "kind": "artist_publisher",
+                    "feed_guid": "artist",
+                    "name": "First"
+                  },
+                  null
+                ]
+              ],
+              "links": null,
+              "payments": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "An explicit feed hides the sheet",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": true,
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://www.band.example/",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "http://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "javascript:bad",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip.example/x",
+                    "label": "Tip jar"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip1.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 6,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip2.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 7,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip3.example",
+                    "label": null
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "person",
+                    "target_medium": "person"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Third",
+                    "link_state": "claim",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fourth",
+                    "link_state": "name",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "npub": "npub123"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fifth",
+                    "link_state": "future",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "role": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Sixth",
+                    "link_state": null,
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "role": "Bass"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 1,
+                    "value_type": "usdc",
+                    "value_method": "eip3009",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Wallet",
+                        "route_type": "crypto",
+                        "split": 2
+                      },
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Other",
+                        "route_type": "other",
+                        "split": 3
+                      }
+                    ]
+                  },
+                  {
+                    "block_index": 2,
+                    "value_type": null,
+                    "value_method": null,
+                    "recipients": []
+                  },
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ],
+                "source_ids": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:txt",
+                    "observed_at": 0,
+                    "position": 0,
+                    "scheme": "nostr_npub",
+                    "source": "rss",
+                    "value": "npubfeed"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "An explicit track hides the sheet",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t",
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "t",
+                    "title": "Track",
+                    "explicit": false
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": true,
+                "created_at": 0,
+                "updated_at": 0,
+                "duration_secs": 100,
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "person",
+                    "target_medium": "person"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ],
+                "local_value_time_splits": [
+                  {
+                    "start_time": 60,
+                    "duration": 30,
+                    "position": 0,
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Local",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ],
+                    "value_type": "usdc",
+                    "value_method": "eip3009"
+                  },
+                  {
+                    "start_time": 1,
+                    "duration": 86399,
+                    "position": 0,
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Local",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ],
+                    "value_type": "usdc",
+                    "value_method": "eip3009"
+                  }
+                ],
+                "value_time_splits": [
+                  {
+                    "start_time": 60,
+                    "start_time_secs": 60,
+                    "remote_feed_guid": "remote",
+                    "remote_item_guid": "song",
+                    "remote_track_guid": "song",
+                    "remote_track_title": "Song",
+                    "remote_feed_title": "Named release",
+                    "remote_release_artist": "Band",
+                    "remote_track_image_url": "https://covers.example/song",
+                    "split": 100,
+                    "value_type": "lightning"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "A playlist has no sheet",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "public_playlist"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://www.band.example/",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "http://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "javascript:bad",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip.example/x",
+                    "label": "Tip jar"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip1.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 6,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip2.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 7,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip3.example",
+                    "label": null
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "person",
+                    "target_medium": "person"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Third",
+                    "link_state": "claim",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fourth",
+                    "link_state": "name",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "npub": "npub123"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fifth",
+                    "link_state": "future",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "role": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Sixth",
+                    "link_state": null,
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "role": "Bass"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 1,
+                    "value_type": "usdc",
+                    "value_method": "eip3009",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Wallet",
+                        "route_type": "crypto",
+                        "split": 2
+                      },
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Other",
+                        "route_type": "other",
+                        "split": 3
+                      }
+                    ]
+                  },
+                  {
+                    "block_index": 2,
+                    "value_type": null,
+                    "value_method": null,
+                    "recipients": []
+                  },
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ],
+                "source_ids": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:txt",
+                    "observed_at": 0,
+                    "position": 0,
+                    "scheme": "nostr_npub",
+                    "source": "rss",
+                    "value": "npubfeed"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "A curator has no sheet",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "curator"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=source_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://www.band.example/",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "http://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "javascript:bad",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip.example/x",
+                    "label": "Tip jar"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip1.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 6,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip2.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 7,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip3.example",
+                    "label": null
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "person",
+                    "target_medium": "person"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Third",
+                    "link_state": "claim",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fourth",
+                    "link_state": "name",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "npub": "npub123"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fifth",
+                    "link_state": "future",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "role": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Sixth",
+                    "link_state": null,
+                    "observed_at": 0,
+                    "position": 5,
+                    "source": "rss",
+                    "role": "Bass"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 1,
+                    "value_type": "usdc",
+                    "value_method": "eip3009",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Wallet",
+                        "route_type": "crypto",
+                        "split": 2
+                      },
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Other",
+                        "route_type": "other",
+                        "split": 3
+                      }
+                    ]
+                  },
+                  {
+                    "block_index": 2,
+                    "value_type": null,
+                    "value_method": null,
+                    "recipients": []
+                  },
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ],
+                "source_ids": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:txt",
+                    "observed_at": 0,
+                    "position": 0,
+                    "scheme": "nostr_npub",
+                    "source": "rss",
+                    "value": "npubfeed"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Track failure, retry, rate limit and empty state",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "state": "failed:musicindex is not available",
+            "retry": "Try Again"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "body": {},
+            "status": 429,
+            "now_ms": 0,
+            "retry_after": "2"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2000
+            }
+          ],
+          "view": {
+            "state": "paused:2000"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "empty": "No information."
+          }
+        }
+      ]
+    },
+    {
+      "name": "The track row reads the release for matching payment blocks",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "podcast",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "duration_secs": 100,
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "person",
+                    "target_medium": "person"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ],
+                "local_value_time_splits": [
+                  {
+                    "start_time": 60,
+                    "duration": 30,
+                    "position": 0,
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Local",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ],
+                    "value_type": "usdc",
+                    "value_method": "eip3009"
+                  },
+                  {
+                    "start_time": 1,
+                    "duration": 86399,
+                    "position": 0,
+                    "recipients": [
+                      {
+                        "address": "local-node",
+                        "fee": false,
+                        "recipient_name": "\u200b",
+                        "route_type": "node",
+                        "split": 3
+                      },
+                      {
+                        "address": "other-node",
+                        "fee": false,
+                        "recipient_name": "Other",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ],
+                    "value_type": "usdc",
+                    "value_method": "eip3009"
+                  }
+                ],
+                "value_time_splits": [
+                  {
+                    "start_time": 60,
+                    "start_time_secs": 60,
+                    "remote_feed_guid": "remote",
+                    "remote_item_guid": "song",
+                    "remote_track_guid": "song",
+                    "remote_track_title": "Song",
+                    "remote_feed_title": "Named release",
+                    "remote_release_artist": "Band",
+                    "remote_track_image_url": "https://covers.example/song",
+                    "split": 100,
+                    "value_type": "lightning",
+                    "remote_start_time": 2.5
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/f?include=value_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "t",
+                    "title": "Track",
+                    "explicit": false
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "title": "Information",
+              "subject": "Track",
+              "credits": [
+                [
+                  "Second",
+                  "Guitar · role from the release",
+                  "Hollow",
+                  null,
+                  null
+                ]
+              ],
+              "payments": {
+                "title": "Payments",
+                "blocks": [
+                  [
+                    "Lightning (keysend)",
+                    "Artist 75.0 % · Fee 25.0 %",
+                    "Artist 75.0 % · Fee 25.0 % fee",
+                    [
+                      "75.0 %",
+                      "25.0 %"
+                    ],
+                    null
+                  ]
+                ],
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "0:01–end",
+                    "block_label": "USDC (eip3009)",
+                    "recipients": {
+                      "kind": "local",
+                      "rows": [
+                        {
+                          "name": "local-node",
+                          "address": "local-node",
+                          "percentage_text": "75.0 %",
+                          "shares_text": "Shares: 3 of 4"
+                        },
+                        {
+                          "name": "Other",
+                          "address": "other-node",
+                          "percentage_text": "25.0 %",
+                          "shares_text": "Shares: 1 of 4"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "start_time": 60.0,
+                    "range_text": "From 1:00",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Song",
+                      "artist": "Band",
+                      "image_url": "https://covers.example/song",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": 2.5,
+                      "remote_start_text": "0:02",
+                      "status_text": null,
+                      "target": {
+                        "kind": "episode",
+                        "feed_guid": "remote",
+                        "track_guid": "song",
+                        "title": "Song"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 60.0,
+                    "range_text": "1:00–1:30",
+                    "block_label": "USDC (eip3009)",
+                    "recipients": {
+                      "kind": "local",
+                      "rows": [
+                        {
+                          "name": "Local",
+                          "address": "address",
+                          "percentage_text": "100.0 %",
+                          "shares_text": "Shares: 1 of 1"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "from_release": "From the release",
+                "note": null
+              },
+              "links": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A remote split alone gives Payments",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "value_time_splits": [
+                  {
+                    "start_time": 60,
+                    "start_time_secs": 60,
+                    "remote_feed_guid": "remote",
+                    "remote_item_guid": "song",
+                    "remote_track_guid": "song",
+                    "remote_track_title": "Song",
+                    "remote_feed_title": "Named release",
+                    "remote_release_artist": "Band",
+                    "remote_track_image_url": "https://covers.example/song",
+                    "split": 100,
+                    "value_type": "lightning",
+                    "remote_start_time": 2.5
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "title": "Information",
+              "subject": "Track",
+              "payments": {
+                "title": "Payments",
+                "blocks": [],
+                "splits": [
+                  {
+                    "start_time": 60.0,
+                    "range_text": "From 1:00",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Song",
+                      "artist": "Band",
+                      "image_url": "https://covers.example/song",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": 2.5,
+                      "remote_start_text": "0:02",
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "remote",
+                        "track_guid": "song",
+                        "title": "Song"
+                      }
+                    }
+                  }
+                ],
+                "note": null,
+                "from_release": null
+              },
+              "links": null,
+              "credits": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Track websites and support links belong to the track",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "t",
+                    "entity_type": "track",
+                    "extraction_path": "entity.link",
+                    "link_type": "web_page",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://track.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "t",
+                    "entity_type": "track",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip.example",
+                    "label": null
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "title": "Information",
+              "subject": "Track",
+              "links": {
+                "title": "Links",
+                "labels": [
+                  "Website: track.example"
+                ],
+                "urls": [
+                  "https://track.example"
+                ],
+                "support": [
+                  "tip.example"
+                ]
+              },
+              "payments": null,
+              "credits": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private keys give no request",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "private:secret",
+            "group": "music",
+            "track_guid": "t"
+          },
+          "effects": [],
+          "view": {
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "private:secret"
+          },
+          "effects": [],
+          "view": {
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": ""
+          },
+          "effects": [],
+          "view": {
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "The track row has its own payment blocks",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "podcast",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "duration_secs": 100,
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "person",
+                    "target_medium": "person"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "track-node",
+                        "fee": false,
+                        "recipient_name": "Track recipient",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/f?include=value_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "t",
+                    "title": "Track",
+                    "explicit": false
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "title": "Information",
+              "subject": "Track",
+              "credits": [
+                [
+                  "Second",
+                  "Guitar · role from the release",
+                  "Hollow",
+                  null,
+                  null
+                ]
+              ],
+              "payments": {
+                "title": "Payments",
+                "blocks": [
+                  [
+                    "Lightning (keysend)",
+                    "Track recipient 100.0 %",
+                    "Track recipient 100.0 %",
+                    [
+                      "100.0 %"
+                    ],
+                    null
+                  ]
+                ],
+                "splits": [],
+                "from_release": null,
+                "note": null
+              },
+              "links": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid links do not hide valid links",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https:///band.example/",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "website",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://band.example",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https:///tip.example/",
+                    "label": null
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "entity.link",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://tip.example",
+                    "label": null
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": true,
+            "sheet": {
+              "links": {
+                "labels": [
+                  "Website: band.example",
+                  "RSS feed"
+                ],
+                "urls": [
+                  "https://band.example",
+                  "https://rss.example/feed"
+                ],
+                "support": [
+                  "tip.example"
+                ]
+              }
+            },
+            "funding_urls": [
+              "https://tip.example"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A private feed GUID closes the release page",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "private:secret",
+            "group": "music",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": false,
+            "rows": [],
+            "funding_urls": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A private track GUID closes the track page",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t",
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "private:secret",
+            "kind": "release"
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": false,
+            "rows": [],
+            "funding_urls": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Track information rejects a different feed guid",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "other",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "failed:musicindex is not available",
+            "retry": "Try Again"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Track information rejects a different track guid",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "other",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "failed:musicindex is not available",
+            "retry": "Try Again"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Track information rejects a different release GUID",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "podcast",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "duration_secs": 100,
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "person",
+                    "target_medium": "person"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "track-node",
+                        "fee": false,
+                        "recipient_name": "Track recipient",
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/f?include=value_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "body": {
+              "data": {
+                "feed_guid": "other",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "t",
+                    "title": "Track",
+                    "explicit": false
+                  }
+                ],
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "address",
+                        "fee": false,
+                        "recipient_name": "Artist",
+                        "route_type": "node",
+                        "split": 75
+                      },
+                      {
+                        "address": "address",
+                        "fee": true,
+                        "recipient_name": "Fee",
+                        "route_type": "node",
+                        "split": 25
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "failed:musicindex is not available",
+            "retry": "Try Again"
+          }
+        }
+      ]
+    }
+  ]
+}

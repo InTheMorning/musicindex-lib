@@ -13960,7 +13960,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -13985,7 +13985,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ]
         }
@@ -14065,7 +14065,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -14089,7 +14089,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ]
         }
@@ -14159,7 +14159,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -14269,7 +14269,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         }
@@ -14318,7 +14318,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -14340,7 +14340,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ]
         }
@@ -14398,7 +14398,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -14471,7 +14471,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/first?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/first?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         },
@@ -14503,7 +14503,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/second?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/second?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         }
@@ -14631,7 +14631,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/first?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/first?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         },
@@ -14641,7 +14641,7 @@
             {
               "status": 500,
               "body": {},
-              "url": "https://node.example/v1/feeds/second?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/second?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         }
@@ -14723,7 +14723,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/first?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/first?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         },
@@ -14755,7 +14755,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/second?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/second?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         }
@@ -14787,7 +14787,7 @@
           "responses": [
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher",
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks",
               "status": 500
             }
           ]
@@ -14808,7 +14808,7 @@
           "responses": [
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher",
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks",
               "status": 500
             }
           ]
@@ -14858,11 +14858,11 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures",
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits",
               "status": 500
             }
           ]
@@ -14912,7 +14912,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -14937,7 +14937,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ]
         }
@@ -15006,7 +15006,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15107,7 +15107,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/first?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/first?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         },
@@ -15139,7 +15139,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/second?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/second?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         }
@@ -15272,7 +15272,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15296,7 +15296,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ]
         }
@@ -15343,7 +15343,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15418,7 +15418,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15573,7 +15573,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15649,7 +15649,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15730,7 +15730,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15807,7 +15807,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15924,7 +15924,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -15948,7 +15948,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "track_guid": "t"
@@ -16001,7 +16001,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -16101,7 +16101,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -16203,11 +16203,11 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures",
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits",
               "status": 404
             }
           ]
@@ -16259,7 +16259,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -16329,7 +16329,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/m?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/m?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         },
@@ -16360,7 +16360,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/podcast/v1/feeds/p?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/podcast/v1/feeds/p?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "group": "podcast"
@@ -16464,7 +16464,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         },
@@ -16495,7 +16495,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
           "group": "podcast"
@@ -16598,7 +16598,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/p?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/p?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         }
@@ -16653,7 +16653,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/p?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/p?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         }
@@ -16704,7 +16704,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/podcast/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/podcast/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -16729,7 +16729,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/podcast/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/podcast/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "group": "podcast"
@@ -16805,7 +16805,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/podcast/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/podcast/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -16831,7 +16831,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/podcast/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/podcast/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
           "group": "podcast"
@@ -16899,7 +16899,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/p?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/p?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ]
         }
@@ -16946,7 +16946,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -16971,7 +16971,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ]
         }
@@ -17052,7 +17052,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -17077,7 +17077,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ]
         }
@@ -17135,7 +17135,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {
@@ -17160,7 +17160,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ]
         }
@@ -17246,7 +17246,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             },
             {
               "body": {

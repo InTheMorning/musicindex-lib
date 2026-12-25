@@ -1,7 +1,7 @@
-//! Page header actions and text (musicindex ADR 0142 R-PAGEHEADER-5)
+//! Page header actions and text (musicindex ADR 0166 R-PAGEHEADER-5)
 //!
 //! The app supplies dates, durations and shuffle seeds. This module reads no system state.
-//! A date is a time value: the app formats it (ADR 0142 R-PAGEHEADER-5 item 4).
+//! A date is a time value: the app formats it (ADR 0166 R-PAGEHEADER-5 item 4).
 //! Artist releases keep their track sequence.
 //!
 //! # Examples
@@ -9,7 +9,7 @@
 //! ```
 //! use musicindex_language::Language;
 //! use musicindex_api::{MediumGroup, PageKind, PagePlay, page_actions, page_total_text};
-//! assert_eq!(page_actions(PageKind::Artist, true, false, 0, None, false, Language::En).play, PagePlay::Available);
+//! assert_eq!(page_actions(PageKind::Artist, true, false, false, 0, None, false, Language::En).play, PagePlay::Available);
 //! assert_eq!(page_total_text(&[Some(20)], MediumGroup::Music, Language::En).as_deref(), Some("1 track, 1 min"));
 //! ```
 
@@ -17,7 +17,7 @@ use crate::download::LibraryItemState;
 use crate::{FeedPageItem, MediumGroup, PageKind};
 use musicindex_language::{Language, Message, Value};
 
-/// The Play and Shuffle state (ADR 0142 R-PAGEHEADER-3)
+/// The Play and Shuffle state (ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PagePlay {
     /// The page has no track controls.
@@ -28,7 +28,7 @@ pub enum PagePlay {
     Available,
 }
 
-/// The right circular button (ADR 0142 R-PAGEHEADER-3)
+/// The right circular button (ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PageRightIcon {
     /// Opens the Library controls.
@@ -37,7 +37,7 @@ pub enum PageRightIcon {
     Follow,
 }
 
-/// An item of the page menu (ADR 0142 R-PAGEHEADER-1)
+/// An item of the page menu (ADR 0166 R-PAGEHEADER-1)
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PageMenuItem {
     /// Plays the page next.
@@ -66,9 +66,11 @@ pub enum PageMenuItem {
     Report,
 }
 
-/// The action row and menu (ADR 0142 R-PAGEHEADER-3)
+/// The action row and menu (ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PageActions {
+    /// The top bar shows the Information button.
+    pub information: bool,
     /// The state of Play and Shuffle.
     pub play: PagePlay,
     /// The circular button at the right of Play.
@@ -87,6 +89,7 @@ pub(crate) fn withheld_actions(kind: PageKind) -> PageActions {
         menu.push(PageMenuItem::Report);
     }
     PageActions {
+        information: false,
         play: PagePlay::None,
         right: None,
         menu,
@@ -111,7 +114,7 @@ pub struct PageDownloads {
     pub states: Vec<Option<LibraryItemState>>,
 }
 
-/// Gives the action row and menu (ADR 0142 R-PAGEHEADER-3)
+/// Gives the action row and menu (ADR 0166 R-PAGEHEADER-3)
 ///
 /// `track_count` is the count of all tracks on the page. Reverse shows only when
 /// [`has_reverse`] is true.
@@ -130,15 +133,21 @@ pub struct PageDownloads {
 ///     complete: true,
 ///     states: vec![Some(LibraryItemState::Downloaded)],
 /// };
-/// let actions = page_actions(PageKind::Release, true, false, 1, Some(&downloads), false, Language::En);
+/// let actions = page_actions(PageKind::Release, true, false, false, 1, Some(&downloads), false, Language::En);
 /// assert_eq!(actions.download_word, None);
 /// assert_eq!(actions.remove_downloads_word.as_deref(), Some("Remove Download"));
 /// ```
 #[must_use]
+#[expect(
+    clippy::too_many_arguments,
+    clippy::fn_params_excessive_bools,
+    reason = "The binding gives each page fact separately"
+)]
 pub fn page_actions(
     kind: PageKind,
     can_play: bool,
     has_funding: bool,
+    has_information: bool,
     track_count: u32,
     downloads: Option<&PageDownloads>,
     private_feed: bool,
@@ -199,7 +208,8 @@ pub fn page_actions(
         menu.push(PageMenuItem::Follow);
         menu.push(PageMenuItem::AutoBoost);
     }
-    if has_funding && kind != PageKind::PersonalPlaylist {
+    if has_funding && (private_feed || matches!(kind, PageKind::PublicPlaylist | PageKind::Curator))
+    {
         menu.push(PageMenuItem::SupportLinks);
     }
     if can_play && track_list {
@@ -215,6 +225,9 @@ pub fn page_actions(
         menu.push(PageMenuItem::Report);
     }
     PageActions {
+        information: has_information
+            && !private_feed
+            && matches!(kind, PageKind::Release | PageKind::Artist),
         play,
         right,
         menu,
@@ -364,7 +377,7 @@ pub fn reverse_item(
     })
 }
 
-/// The part of a date that a metadata line shows (ADR 0142 R-PAGEHEADER-5 item 4)
+/// The part of a date that a metadata line shows (ADR 0166 R-PAGEHEADER-5 item 4)
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PageDatePart {
     /// The year only, for example "2025".
@@ -374,7 +387,7 @@ pub enum PageDatePart {
 }
 
 /// The date of a metadata line. The app formats it in the language and the
-/// time zone of the reader (ADR 0142 R-PAGEHEADER-5 item 4).
+/// time zone of the reader (ADR 0166 R-PAGEHEADER-5 item 4).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PageLineDate {
     /// The line shows the date of an update when this value is `true`.
@@ -385,7 +398,7 @@ pub struct PageLineDate {
     pub part: PageDatePart,
 }
 
-/// The metadata line of a page header (ADR 0142 R-PAGEHEADER-2)
+/// The metadata line of a page header (ADR 0166 R-PAGEHEADER-2)
 ///
 /// [`page_metadata_text`] makes the text from the line and the date text of the app.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -398,7 +411,7 @@ pub struct PageMetadataLine {
 }
 
 /// Gives the release metadata line: the type word and the year of the release
-/// date (ADR 0142 R-PAGEHEADER-2). With no type word and no date, `None`.
+/// date (ADR 0166 R-PAGEHEADER-2). With no type word and no date, `None`.
 ///
 /// # Examples
 ///
@@ -427,7 +440,7 @@ pub fn release_metadata_line(
 }
 
 /// Gives the artist metadata line, for example "Artist · 14 releases"
-/// (ADR 0142 R-PAGEHEADER-2, ADR 0085 R-WORD-9). It has no date.
+/// (ADR 0166 R-PAGEHEADER-2, ADR 0085 R-WORD-9). It has no date.
 ///
 /// # Examples
 ///
@@ -450,7 +463,7 @@ pub fn artist_metadata_line(releases: Option<i64>, language: Language) -> PageMe
 }
 
 /// Gives the playlist metadata line: "Playlist" and the month and the year of
-/// the last update (ADR 0142 R-PAGEHEADER-2).
+/// the last update (ADR 0166 R-PAGEHEADER-2).
 ///
 /// # Examples
 ///
@@ -472,7 +485,7 @@ pub fn playlist_metadata_line(updated: Option<i64>, language: Language) -> PageM
 
 /// Gives the text of a metadata line. `date_text` is the date of the line that
 /// the app formatted, for example "Dec 2025". With no date text, the line
-/// shows its words only (ADR 0142 R-PAGEHEADER-5 item 4).
+/// shows its words only (ADR 0166 R-PAGEHEADER-5 item 4).
 ///
 /// # Examples
 ///
@@ -508,7 +521,7 @@ pub fn page_metadata_text(
     }
 }
 
-/// Gives the count and known total time (ADR 0142 R-PAGEHEADER-4). A page of
+/// Gives the count and known total time (ADR 0166 R-PAGEHEADER-4). A page of
 /// the group podcast counts episodes (musicindex ADR 0149 R-PODSEARCH-1 item 6).
 ///
 /// # Examples
@@ -568,7 +581,7 @@ pub fn page_total_text(
     ))
 }
 
-/// Gives the plain description text (ADR 0142 R-PAGEHEADER-6)
+/// Gives the plain description text (ADR 0166 R-PAGEHEADER-6)
 ///
 /// # Examples
 ///
@@ -614,7 +627,7 @@ pub fn plain_description(text: Option<&str>) -> Option<String> {
     (!result.is_empty()).then_some(result)
 }
 
-/// Gives a seeded shuffle sequence (ADR 0142 Open Point 1)
+/// Gives a seeded shuffle sequence (ADR 0166 Open Point 1)
 ///
 /// # Examples
 ///
@@ -648,7 +661,7 @@ fn shuffle_index(bound: u64, seed: &mut u64) -> usize {
     }
 }
 
-/// One artist release for playback (ADR 0142 Open Point 2)
+/// One artist release for playback (ADR 0166 Open Point 2)
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistRelease {
     /// The release date in UTC Unix seconds.
@@ -657,7 +670,7 @@ pub struct ArtistRelease {
     pub items: Vec<FeedPageItem>,
 }
 
-/// Gives artist tracks with the newest release first (ADR 0142 Open Point 2)
+/// Gives artist tracks with the newest release first (ADR 0166 Open Point 2)
 ///
 /// # Examples
 ///
@@ -673,11 +686,11 @@ pub fn artist_play_items(mut releases: Vec<ArtistRelease>) -> Vec<FeedPageItem> 
         .collect()
 }
 
-/// The text below the list (ADR 0142 R-PAGEHEADER-4)
+/// The text below the list (ADR 0166 R-PAGEHEADER-4)
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PageFooter {
     /// The release date in Unix seconds. The app formats it in the language
-    /// and the time zone of the reader (ADR 0142 R-PAGEHEADER-5 item 4).
+    /// and the time zone of the reader (ADR 0166 R-PAGEHEADER-5 item 4).
     pub date: Option<i64>,
     /// The track count and known total time.
     pub total: String,

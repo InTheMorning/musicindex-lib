@@ -59,6 +59,9 @@ func equal(_ actual: Any, _ expected: Any) -> Bool {
     if let left = actual as? Int64, let right = expected as? NSNumber {
         return CFGetTypeID(right) != CFBooleanGetTypeID() && left == right.int64Value
     }
+    if let left = actual as? Double, let right = expected as? NSNumber {
+        return CFGetTypeID(right) != CFBooleanGetTypeID() && left == right.doubleValue
+    }
     if let left = actual as? String, let right = expected as? String { return left == right }
     return false
 }
@@ -126,6 +129,8 @@ func row(_ row: SearchListRow) -> Object {
         target = ["kind": "artist_publisher", "feed_guid": feedGuid, "name": name]
     case .artistName(let artistKey, let name): target = ["kind": "artist_name", "artist_key": artistKey, "name": name]
     case .show(let feedGuid, let title): target = ["kind": "show", "feed_guid": feedGuid, "title": title]
+    case .track(let feedGuid, let trackGuid, let title):
+        target = ["kind": "track", "feed_guid": feedGuid, "track_guid": trackGuid, "title": title]
     case .episode(let feedGuid, let trackGuid, let title):
         target = ["kind": "episode", "feed_guid": feedGuid, "track_guid": trackGuid, "title": title]
     case .search: fatalError("unexpected search target")
@@ -191,7 +196,7 @@ func expectedView(_ step: Object, podcasts: Bool) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 18, "Give the seventeen API case files.")
+precondition(CommandLine.arguments.count == 19, "Give the eighteen API case files.")
 precondition(scopes.map { searchScopeTitle(scope: $0.1, language: "en") } ==
     ["Releases", "Tracks", "Artists", "Backstage", "Podcasts"])
 let tabs = browseTabs()
@@ -427,6 +432,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
     if path.contains("pill-cases") { try runPillCases(path); continue }
     if path.contains("letter-rail") { try runRailCases(path); continue }
     if path.contains("page-header") { try runPageHeader(path); continue }
+    if path.contains("information-cases") { try runInformation(path); continue }
     if path.contains("page-actions") { try runPageActions(path); continue }
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
     let base = text(file, "base_url")
@@ -795,8 +801,10 @@ func runPageActions(_ path: String) throws {
             PageDownloads(complete: flag(downloads, "complete"), states: (downloads["states"] as! [Any]).map(pageDownloadState))
         }
         let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
+            hasInformation: c["has_information"] as? Bool ?? false,
             trackCount: UInt32(number(c, "track_count")), downloads: downloads, privateFeed: flag(c, "private_feed"), language: "en")
         let expected = Object(uniqueKeysWithValues: ["play", "right", "menu", "download_word", "remove_downloads_word"].map { ($0, c[$0]!) })
+        precondition(actual.information == (c["information"] as? Bool ?? false), "Information button: \(c)")
         precondition(equal(actionsJSON(actual), expected), "page actions: \(c)")
     }
     for c in file["follow_word_cases"] as! [Object] {
@@ -876,6 +884,11 @@ func workJSON(_ w: PageWork) -> Object {
 func feedTarget(_ value: SearchListRowTarget) -> Object {
     switch value {
     case .release(let feedGuid, let title): return ["kind":"release", "feed_guid":feedGuid, "title":title]
+    case .show(let feedGuid, let title): return ["kind":"show", "feed_guid":feedGuid, "title":title]
+    case .track(let feedGuid, let trackGuid, let title):
+        return ["kind":"track", "feed_guid":feedGuid, "track_guid":trackGuid, "title":title]
+    case .episode(let feedGuid, let trackGuid, let title):
+        return ["kind":"episode", "feed_guid":feedGuid, "track_guid":trackGuid, "title":title]
     case .playlist(let feedGuid, let title): return ["kind":"playlist", "feed_guid":feedGuid, "title":title]
     case .artistPublisher(let feedGuid, let name): return ["kind":"artist_publisher", "feed_guid":feedGuid, "name":name]
     case .curator(let feedGuid, let name): return ["kind":"curator", "feed_guid":feedGuid, "name":name]
@@ -1454,7 +1467,8 @@ func runPageHeader(_ path: String) throws {
                             artist: nil, imageUrl: nil, audioUrl: "https://example.org/audio.mp3",
                             candidates: [], versions: [], durationSecs: nil)
                     }
-                    return FeedPageRow(isExplicit: false, id: number(row, "id"), title: "", titleIsFallback: false,
+                    return FeedPageRow(isExplicit: false, id: number(row, "id"),
+                        feedGuid: item?.feedGuid, trackGuid: item?.trackGuid, title: "", titleIsFallback: false,
                         artist: nil, artistIsFallback: false, durationSecs: nil, imageUrl: nil,
                         pending: false, item: item, queueIndex: (row["queue_index"] as? NSNumber)?.uint64Value)
                 }
@@ -1664,7 +1678,7 @@ func runInfoMenu(_ url: URL) throws {
                                     streamUrl: $0["stream_url"] as? String)
                 }
                 let state = infoMenuState(input: InfoMenuInput(
-                    song: song, trackTitle: text(event, "track_title"), feedGuid: event["feed_guid"] as? String,
+                    group: group(event["group"] ?? "music"), song: song, trackTitle: text(event, "track_title"), feedGuid: event["feed_guid"] as? String,
                     feed: feed, supportLinks: links, station: station), language: "en")
                 actual = ["active": state.active, "groups": state.groups.map { group in
                     ["title": group.title, "entries": group.entries.map {
@@ -1710,4 +1724,119 @@ func runReportCases(_ path: URL) throws {
         precondition(equal(actual, c["expected"]!), "report message: \(text(c, "name"))")
     }
     print("Swift binding: report-cases.json passes.")
+}
+
+func informationJSON(_ sheet: InformationSheet) -> Object {
+    let links = sheet.links.map { links in
+        ["title": links.title, "labels": links.rows.map(\.label),
+         "urls": links.rows.map { row in
+             precondition(row.url == row.copyText)
+             return row.url
+         }, "support": links.supportLinks.map(\.shownText)] as Object
+    }
+    let payments = sheet.payments.map { payments in
+        let blocks: [[Any]] = payments.blocks.map { block in
+            [block.label, block.routes.namesLine, block.routes.accessibilityName,
+             block.routes.groups.flatMap(\.rows).map(\.percentageText), nullable(block.emptyText)]
+        }
+        let splits: [Object] = payments.timeSplits.map { split in
+            let recipients: Object
+            switch split.recipients {
+            case .local(let routes):
+                let rows: [Object] = routes.groups.flatMap(\.rows).map { row in
+                    ["name": row.name, "address": row.fullAddress,
+                     "percentage_text": row.percentageText, "shares_text": row.sharesText]
+                }
+                recipients = ["kind": "local", "rows": rows]
+            case .remote(let title, let artist, let imageUrl, let percent,
+                         let remoteStartTime, let remoteStartText, let statusText, let target):
+                recipients = ["kind": "remote", "title": title, "artist": nullable(artist),
+                              "image_url": nullable(imageUrl), "percentage_text": percent,
+                              "remote_start_time": nullable(remoteStartTime),
+                              "remote_start_text": nullable(remoteStartText),
+                              "status_text": nullable(statusText), "target": nullable(target.map(feedTarget))]
+            }
+            return ["start_time": split.startTime, "range_text": split.rangeText,
+                    "block_label": nullable(split.blockLabel), "recipients": recipients]
+        }
+        return ["title": payments.title, "note": nullable(payments.note),
+                "from_release": nullable(payments.fromRelease), "blocks": blocks, "splits": splits] as Object
+    }
+    let credits: [[Any]]? = sheet.credits?.rows.map { row in
+        let marker: String = switch row.marker {
+        case .filled: "Filled"
+        case .hollow: "Hollow"
+        case .hollowWithClaim: "HollowWithClaim"
+        case .none: "None"
+        }
+        return [row.name, nullable(row.roleText), marker,
+                nullable(row.target.map(feedTarget)), nullable(row.npubUrl)]
+    }
+    return ["title": sheet.title, "subject": sheet.subjectTitle, "links": nullable(links),
+            "payments": nullable(payments), "credits": nullable(credits), "credits_title": nullable(sheet.credits?.title)]
+}
+
+func trackInformationEvent(_ value: Object) -> TrackInformationEvent {
+    if text(value, "type") == "open" {
+        return .open(feedGuid: text(value, "feed_guid"), trackGuid: text(value, "track_guid"),
+                     group: text(value, "group") == "podcast" ? .podcast : .music)
+    }
+    switch feedEvent(value) {
+    case .nodeOptions(let options): return .nodeOptions(options: options)
+    case .response(let request, let status, let retryAfter, let body, let nowMs):
+        return .response(request: request, status: status, retryAfter: retryAfter, body: body, nowMs: nowMs)
+    case .networkFailed(let request): return .networkFailed(request: request)
+    case .clock(let nowMs): return .clock(nowMs: nowMs)
+    case .appResumed(let nowMs): return .appResumed(nowMs: nowMs)
+    case .appPaused: return .appPaused
+    case .closed: return .closed
+    default: fatalError("Unexpected track information event.")
+    }
+}
+
+func checkInformation(_ expected: Any, _ actual: Any, _ name: String) {
+    if let expected = expected as? Object {
+        guard let actual = actual as? Object else { preconditionFailure(name) }
+        for (key, value) in expected { checkInformation(value, actual[key] ?? null, name) }
+    } else {
+        precondition(equal(actual, expected), "\(name): \(actual) != \(expected)")
+    }
+}
+
+func runInformation(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let cases = file["cases"] as! [Object]
+    for c in cases {
+        let name = text(c, "name")
+        let language = text(c, "language")
+        let page = FeedPage(baseUrl: "https://node.example")
+        let track = TrackInformation(baseUrl: "https://node.example")
+        for step in c["steps"] as! [Object] {
+            let event = step["event"] as! Object
+            let effects: [ListEffect]
+            let actual: Object
+            if text(c, "model") == "page" {
+                effects = page.update(event: feedEvent(event))
+                let view = page.view(language: language)
+                let button = view.header?.actions.information ?? false
+                let sheet = view.header?.information
+                precondition(button == (sheet != nil), name)
+                let rows: [Object] = view.rows.map { row in
+                    ["feed_guid": nullable(row.feedGuid), "track_guid": nullable(row.trackGuid), "playable": row.item != nil]
+                }
+                actual = ["state": state(view.state), "button": button, "sheet": nullable(sheet.map(informationJSON)),
+                          "rows": rows, "funding_urls": nullable(view.header?.fundingLinks.map(\.url))]
+            } else {
+                effects = track.update(event: trackInformationEvent(event))
+                let view = track.view(language: language)
+                actual = ["state": state(view.state), "sheet": nullable(view.sheet.map(informationJSON)),
+                          "empty": nullable(view.emptyText), "retry": nullable(view.retryText)]
+            }
+            precondition(equal(effects.map(effect), step["effects"]!), name)
+            var expected = step["view"] as! Object
+            if expected["sheet"] == nil { expected["sheet"] = null }
+            checkInformation(expected, actual, name)
+        }
+    }
+    print("Swift binding: \(cases.count) information cases pass.")
 }

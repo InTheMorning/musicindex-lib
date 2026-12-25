@@ -65,9 +65,12 @@ pub fn is_private_key(key: &str) -> bool {
 
 /// Gives the page of a feed on the site, `https://musicindex.org/#feed=<guid>` (Rainbrook ADR 0048 item 49). The
 /// site reads the GUID with `URLSearchParams`, so the GUID is encoded as `encodeURIComponent` encodes it.
-pub(crate) fn site_feed_url(guid: &str) -> String {
+pub(crate) fn site_feed_url(guid: &str, group: crate::MediumGroup) -> String {
     let mut text = String::from("https://musicindex.org/#feed=");
     encode_into(&mut text, guid);
+    if group == crate::MediumGroup::Podcast {
+        text.push_str("&group=podcast");
+    }
     text
 }
 

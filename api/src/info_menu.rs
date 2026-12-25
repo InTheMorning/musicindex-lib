@@ -115,6 +115,8 @@ pub struct InfoMenuStation {
 /// The inputs of the info menu.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct InfoMenuInput {
+    /// The medium group of the feed GUID.
+    pub group: MediumGroup,
     /// The song that plays (`track_song_select`).
     pub song: Option<TrackSong>,
     /// The title of the track that plays. The group Now playing shows it.
@@ -194,7 +196,7 @@ fn now_playing(input: &InfoMenuInput, language: Language) -> Vec<InfoMenuEntry> 
     {
         entries.push(entry(
             language.text(Message::InfoListing, &[]),
-            open(site_feed_url(guid)),
+            open(site_feed_url(guid, input.group)),
         ));
     }
     let Some(feed) = &input.feed else {

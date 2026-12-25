@@ -127,9 +127,24 @@ fn target(value: &RowTarget) -> Value {
             json!({"kind":"playlist","feed_guid":feed_guid,"title":title})
         }
         RowTarget::Search { query } => json!({"kind":"search","query":query}),
-        RowTarget::ArtistName { .. } | RowTarget::Show { .. } | RowTarget::Episode { .. } => {
-            panic!("unexpected target")
+        RowTarget::Show { feed_guid, title } => {
+            json!({"kind":"show","feed_guid":feed_guid,"title":title})
         }
+        RowTarget::Episode {
+            feed_guid,
+            track_guid,
+            title,
+        } => {
+            json!({"kind":"episode","feed_guid":feed_guid,"track_guid":track_guid,"title":title})
+        }
+        RowTarget::Track {
+            feed_guid,
+            track_guid,
+            title,
+        } => {
+            json!({"kind":"track","feed_guid":feed_guid,"track_guid":track_guid,"title":title})
+        }
+        RowTarget::ArtistName { .. } => panic!("unexpected target"),
     }
 }
 fn work(value: &PageWork) -> Value {
@@ -336,7 +351,7 @@ fn another_track_opens_a_new_page_and_ignores_the_old_answer() {
         json!(effects),
         json!([{
             "type": "send", "request": 4,
-            "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures"
+            "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
         }])
     );
     assert_eq!(page.view(Language::En).rows.len(), 1);
@@ -357,10 +372,15 @@ fn page_action_cases() {
             kind(case["kind"].as_str().expect("kind")),
             case["can_play"].as_bool().expect("can_play"),
             case["has_funding"].as_bool().expect("has_funding"),
+            case["has_information"].as_bool().unwrap_or(false),
             u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
             downloads.as_ref(),
             case["private_feed"].as_bool().expect("private_feed"),
             Language::En,
+        );
+        assert_eq!(
+            actual.information,
+            case["information"].as_bool().unwrap_or_default()
         );
         assert_eq!(
             actions(&actual),
@@ -794,6 +814,8 @@ fn page_queue_json(c: &Value) -> Value {
         .map(|row| FeedPageRow {
             is_explicit: false,
             id: row["id"].as_u64().unwrap(),
+            feed_guid: row["track_guid"].as_str().map(|_| "feed".into()),
+            track_guid: row["track_guid"].as_str().map(str::to_owned),
             title: String::new(),
             title_is_fallback: false,
             artist: None,
@@ -932,5 +954,220 @@ fn row_target_page_open() {
     ];
     for (target, expected) in cases {
         assert_eq!(target.page_open(), expected, "{target:?}");
+    }
+}
+
+fn information_json(sheet: &musicindex_api::information::InformationSheet) -> Value {
+    use musicindex_api::information::InformationSplitRecipients;
+    let links = sheet.links.as_ref().map(|links| json!({
+        "title": links.title,
+        "labels": links.rows.iter().map(|r| &r.label).collect::<Vec<_>>(),
+        "urls": links.rows.iter().map(|r| { assert_eq!(r.url, r.copy_text); &r.url }).collect::<Vec<_>>(),
+        "support": links.support_links.iter().map(|r| &r.shown_text).collect::<Vec<_>>(),
+    }));
+    let payments = sheet.payments.as_ref().map(|payments| {
+        let blocks: Vec<_> = payments.blocks.iter().map(|block| {
+            let percentages: Vec<_> = block.routes.groups.iter().flat_map(|group| &group.rows)
+                .map(|row| &row.percentage_text).collect();
+            json!([block.label, block.routes.names_line, block.routes.accessibility_name, percentages, block.empty_text])
+        }).collect();
+        let splits: Vec<_> = payments.time_splits.iter().map(|split| {
+            let recipients = match &split.recipients {
+                InformationSplitRecipients::Local { routes } => {
+                    let rows: Vec<_> = routes.groups.iter().flat_map(|group| &group.rows)
+                        .map(|row| json!({
+                            "name": row.name, "address": row.full_address,
+                            "percentage_text": row.percentage_text, "shares_text": row.shares_text,
+                        }))
+                        .collect();
+                    json!({"kind": "local", "rows": rows})
+                }
+                InformationSplitRecipients::Remote {
+                    title, artist, image_url, percentage_text, remote_start_time,
+                    remote_start_text, status_text, target: remote_target,
+                } => json!({
+                    "kind": "remote", "title": title, "artist": artist, "image_url": image_url,
+                    "percentage_text": percentage_text, "remote_start_time": remote_start_time,
+                    "remote_start_text": remote_start_text, "status_text": status_text,
+                    "target": remote_target.as_ref().map(target),
+                }),
+            };
+            json!({
+                "start_time": split.start_time, "range_text": split.range_text,
+                "block_label": split.block_label, "recipients": recipients,
+            })
+        }).collect();
+        json!({"title": payments.title, "note": payments.note, "from_release": payments.from_release, "blocks": blocks, "splits": splits})
+    });
+    let credits = sheet.credits.as_ref().map(|credits| {
+        credits
+            .rows
+            .iter()
+            .map(|row| {
+                json!([
+                    row.name,
+                    row.role_text,
+                    format!("{:?}", row.marker),
+                    row.target.as_ref().map(target),
+                    row.npub_url
+                ])
+            })
+            .collect::<Vec<_>>()
+    });
+    json!({
+        "title": sheet.title, "subject": sheet.subject_title, "links": links, "payments": payments,
+        "credits": credits, "credits_title": sheet.credits.as_ref().map(|credits| &credits.title),
+    })
+}
+
+fn track_information_event(value: &Value) -> musicindex_api::information::TrackInformationEvent {
+    use musicindex_api::information::TrackInformationEvent as Track;
+    if value["type"] == "open" {
+        return Track::Open {
+            feed_guid: value["feed_guid"].as_str().unwrap().into(),
+            track_guid: value["track_guid"].as_str().unwrap().into(),
+            group: serde_json::from_value(value["group"].clone()).unwrap(),
+        };
+    }
+    match event(value) {
+        FeedPageEvent::NodeOptions { options } => Track::NodeOptions { options },
+        FeedPageEvent::Response {
+            request,
+            status,
+            retry_after,
+            body,
+            now_ms,
+        } => Track::Response {
+            request,
+            status,
+            retry_after,
+            body,
+            now_ms,
+        },
+        FeedPageEvent::NetworkFailed { request } => Track::NetworkFailed { request },
+        FeedPageEvent::Clock { now_ms } => Track::Clock { now_ms },
+        FeedPageEvent::AppResumed { now_ms } => Track::AppResumed { now_ms },
+        FeedPageEvent::AppPaused => Track::AppPaused,
+        FeedPageEvent::Closed => Track::Closed,
+        _ => panic!("Unexpected track information event."),
+    }
+}
+
+fn check_information(expected: &Value, actual: &Value, case: &Value) {
+    if let Some(expected) = expected.as_object() {
+        for (key, value) in expected {
+            check_information(value, &actual[key], case);
+        }
+    } else {
+        assert_eq!(expected, actual, "{}", case["name"]);
+    }
+}
+
+#[test]
+fn information_cases() {
+    use musicindex_api::information::TrackInformation;
+    let file = document("information");
+    for case in file["cases"].as_array().unwrap() {
+        let language = Language::from_tag(case["language"].as_str().unwrap());
+        let mut page = FeedPage::new("https://node.example");
+        let mut track = TrackInformation::new("https://node.example");
+        for step in case["steps"].as_array().unwrap() {
+            let (effects, actual) = if case["model"] == "page" {
+                let effects = page.update(event(&step["event"]));
+                let view = page.view(language);
+                let button = view.header.as_ref().is_some_and(|h| h.actions.information);
+                let sheet = view.header.as_ref().and_then(|h| h.information.as_ref());
+                assert_eq!(button, sheet.is_some());
+                (
+                    effects,
+                    json!({
+                        "state": state(&view.state), "button": button, "sheet": sheet.map(information_json),
+                        "rows": view.rows.iter().map(|row| json!({
+                            "feed_guid": row.feed_guid, "track_guid": row.track_guid,
+                            "playable": row.item.is_some(),
+                        })).collect::<Vec<_>>(),
+                        "funding_urls": view.header.as_ref().map(|header| {
+                            header.funding_links.iter().map(|link| &link.url).collect::<Vec<_>>()
+                        }),
+                    }),
+                )
+            } else {
+                let effects = track.update(track_information_event(&step["event"]));
+                let view = track.view(language);
+                (
+                    effects,
+                    json!({
+                        "state": state(&view.state), "sheet": view.sheet.as_ref().map(information_json),
+                        "empty": view.empty_text, "retry": view.retry_text,
+                    }),
+                )
+            };
+            assert_eq!(
+                step["effects"],
+                json!(effects.iter().map(effect).collect::<Vec<_>>()),
+                "{}",
+                case["name"]
+            );
+            let mut expected = step["view"].clone();
+            if expected.get("sheet").is_none() {
+                expected["sheet"] = Value::Null;
+            }
+            check_information(&expected, &actual, case);
+        }
+    }
+}
+
+#[test]
+fn information_payment_routes_match_boost_routes() {
+    use musicindex_api::boost::{BoostRoutes, BoostShare};
+    use musicindex_api::information::feed_information;
+    use musicindex_relay_client::live_value::{DestinationKind, LiveValueDestination};
+
+    let file = document("information");
+    let feed =
+        serde_json::from_value(file["cases"][0]["steps"][1]["event"]["body"]["data"].clone())
+            .expect("A feed with value blocks.");
+    let sheet = feed_information(&feed, Language::En).expect("An information sheet.");
+    let payments = sheet.payments.expect("A payments section.");
+    let routes = &payments.blocks[0].routes;
+    let shares =
+        [("Artist", 75.0, false), ("Fee", 25.0, true)].map(|(name, split, fee)| BoostShare {
+            destination: LiveValueDestination {
+                kind: DestinationKind::Node {
+                    pubkey: "address".into(),
+                },
+                name: Some(name.into()),
+                split,
+                fee,
+                custom_key: None,
+                custom_value: None,
+            },
+            percent: split,
+            msat: 1000,
+        });
+    let boost = BoostRoutes::new(&shares, Language::En);
+    assert_eq!(routes.accessibility_name, boost.accessibility_name);
+    assert_eq!(routes.names_line, boost.names_line);
+    assert_eq!(
+        routes.fee_note.as_deref(),
+        Some("Fee: Fee 25.0\u{a0}%. The payment includes the fee.")
+    );
+    assert_eq!(routes.segments.len(), boost.segments.len());
+    for (segment, boost_segment) in routes.segments.iter().zip(&boost.segments) {
+        assert_eq!(segment.name, boost_segment.name);
+        assert_eq!(segment.fraction.to_bits(), boost_segment.fraction.to_bits());
+        assert_eq!(segment.fee, boost_segment.fee);
+        assert_eq!(segment.is_other, boost_segment.is_other);
+    }
+    assert_eq!(routes.groups.len(), boost.groups.len());
+    for (group, boost_group) in routes.groups.iter().zip(&boost.groups) {
+        assert_eq!(group.title, boost_group.title);
+        assert_eq!(group.empty_text, boost_group.empty_text);
+        assert_eq!(group.rows.len(), boost_group.rows.len());
+        for (row, boost_row) in group.rows.iter().zip(&boost_group.rows) {
+            assert_eq!(row.name, boost_row.name);
+            assert_eq!(row.percentage_text, boost_row.percentage_text);
+            assert_eq!(row.shares_text, boost_row.shares_text);
+        }
     }
 }

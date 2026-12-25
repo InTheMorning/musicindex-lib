@@ -22,6 +22,21 @@ For a station list, the app keeps the store, network and player.
 The app sends `Close` when it leaves the list or ends the wait for a play.
 The app supplies the local day start for the Library New segment.
 
+## Information sheet
+
+The sheet has Links, Payments and Credits. musicindex ADR 0167 owns the sheet.
+musicindex ADR 0166 owns the Information button and the page menu.
+
+`FeedPage` gives the Information button and the sheet from the interactive page reads.
+The background Library read skips the sheet data.
+Each row with a track key gives the feed GUID and the track GUID, also when the row has no playable item.
+`TrackInformation` reads the track when the person selects Information in a track menu.
+`FeedPage` and `TrackInformation` close the view when `Open` gives a private GUID.
+
+For a track with recipients, the model compares its value blocks with those of its release.
+Equal blocks give “From the release”, because the node gives no source flag.
+A row for a remote song with only GUIDs opens a music page from the Information sheet of an episode.
+
 ## Player and boosts
 
 The app supplies identities and times. It keeps the files, settings store, audio player and clock.

@@ -19,12 +19,18 @@ pub enum TrackRowPlace {
 
 /// The input for the actions of a track row.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The app supplies each row fact separately"
+)]
 pub struct TrackRowInput {
     pub place: TrackRowPlace,
     pub state: LibraryItemState,
     pub selecting: bool,
     pub playable: bool,
     pub private_feed: bool,
+    #[serde(default)]
+    pub has_guids: bool,
 }
 
 /// An operation that the app can do for a track row.
@@ -42,6 +48,7 @@ pub enum TrackRowAction {
     RemoveFromPlaylist,
     RemoveFromUpNext,
     MarkHeard,
+    Information,
     Report,
 }
 
@@ -79,6 +86,7 @@ impl TrackRowAction {
             Self::RemoveFromPlaylist => language.text(Message::ActionRemoveFromPlaylist, &[]),
             Self::RemoveFromUpNext => language.text(Message::ActionRemoveFromUpNext, &[]),
             Self::MarkHeard => language.text(Message::ActionMarkHeard, &[]),
+            Self::Information => language.text(Message::InformationTitle, &[]),
             Self::Report => crate::report_label(language),
         };
         TrackRowItem {
@@ -159,6 +167,9 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
     };
 
     if !input.private_feed {
+        if input.has_guids {
+            menu.push(TrackRowAction::Information.item(language));
+        }
         menu.push(TrackRowAction::Report.item(language));
     }
 

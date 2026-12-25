@@ -143,12 +143,17 @@ impl From<TrackRowPlace> for core::TrackRowPlace {
 
 /// The binding type for `TrackRowInput`.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The app supplies each row fact separately"
+)]
 pub struct TrackRowInput {
     pub place: TrackRowPlace,
     pub state: LibraryItemState,
     pub selecting: bool,
     pub playable: bool,
     pub private_feed: bool,
+    pub has_guids: bool,
 }
 
 /// The binding type for `TrackRowAction`.
@@ -165,6 +170,7 @@ pub enum TrackRowAction {
     RemoveFromPlaylist,
     RemoveFromUpNext,
     MarkHeard,
+    Information,
     Report,
 }
 
@@ -182,6 +188,7 @@ impl From<core::TrackRowAction> for TrackRowAction {
             core::TrackRowAction::RemoveFromPlaylist => Self::RemoveFromPlaylist,
             core::TrackRowAction::RemoveFromUpNext => Self::RemoveFromUpNext,
             core::TrackRowAction::MarkHeard => Self::MarkHeard,
+            core::TrackRowAction::Information => Self::Information,
             core::TrackRowAction::Report => Self::Report,
         }
     }
@@ -226,6 +233,7 @@ pub fn track_row_actions(input: TrackRowInput, language: String) -> TrackRowActi
             selecting: input.selecting,
             playable: input.playable,
             private_feed: input.private_feed,
+            has_guids: input.has_guids,
         },
         Language::from_tag(&language),
     );

@@ -41,7 +41,7 @@
     },
     {
       "name": "release-false-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "release",
       "can_play": false,
@@ -61,7 +61,7 @@
     },
     {
       "name": "release-false-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "release",
       "can_play": false,
@@ -73,7 +73,6 @@
       "menu": [
         "follow",
         "auto_boost",
-        "support_links",
         "share",
         "report"
       ],
@@ -82,7 +81,7 @@
     },
     {
       "name": "release-true-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "release",
       "can_play": true,
@@ -109,7 +108,7 @@
     },
     {
       "name": "release-true-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "release",
       "can_play": true,
@@ -126,7 +125,6 @@
         "add_to_playlist",
         "follow",
         "auto_boost",
-        "support_links",
         "select",
         "reverse_order",
         "share",
@@ -137,7 +135,7 @@
     },
     {
       "name": "artist-false-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "artist",
       "can_play": false,
@@ -155,7 +153,7 @@
     },
     {
       "name": "artist-false-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "artist",
       "can_play": false,
@@ -165,7 +163,6 @@
       "play": "not_available",
       "right": "follow",
       "menu": [
-        "support_links",
         "share",
         "report"
       ],
@@ -174,7 +171,7 @@
     },
     {
       "name": "artist-true-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "artist",
       "can_play": true,
@@ -196,7 +193,7 @@
     },
     {
       "name": "artist-true-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "artist",
       "can_play": true,
@@ -210,7 +207,6 @@
         "add_to_queue",
         "download",
         "remove_downloads",
-        "support_links",
         "share",
         "report"
       ],
@@ -219,7 +215,7 @@
     },
     {
       "name": "public_playlist-false-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "public_playlist",
       "can_play": false,
@@ -237,7 +233,7 @@
     },
     {
       "name": "public_playlist-false-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "public_playlist",
       "can_play": false,
@@ -256,7 +252,7 @@
     },
     {
       "name": "public_playlist-true-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "public_playlist",
       "can_play": true,
@@ -281,7 +277,7 @@
     },
     {
       "name": "public_playlist-true-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "public_playlist",
       "can_play": true,
@@ -307,7 +303,7 @@
     },
     {
       "name": "personal_playlist-false-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
       "source": "api task 031, api task 048",
       "kind": "personal_playlist",
       "can_play": false,
@@ -322,7 +318,7 @@
     },
     {
       "name": "personal_playlist-false-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
       "source": "api task 031, api task 048",
       "kind": "personal_playlist",
       "can_play": false,
@@ -337,7 +333,7 @@
     },
     {
       "name": "personal_playlist-true-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
       "source": "api task 031, api task 048",
       "kind": "personal_playlist",
       "can_play": true,
@@ -359,7 +355,7 @@
     },
     {
       "name": "personal_playlist-true-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
       "source": "api task 031, api task 048",
       "kind": "personal_playlist",
       "can_play": true,
@@ -381,7 +377,7 @@
     },
     {
       "name": "curator-false-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "curator",
       "can_play": false,
@@ -398,7 +394,7 @@
     },
     {
       "name": "curator-false-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "curator",
       "can_play": false,
@@ -416,7 +412,7 @@
     },
     {
       "name": "curator-true-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "curator",
       "can_play": true,
@@ -433,7 +429,7 @@
     },
     {
       "name": "curator-true-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-3",
       "source": "api task 031",
       "kind": "curator",
       "can_play": true,
@@ -1373,6 +1369,128 @@
       ],
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "information-release",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-1",
+      "source": "Page Info Task 001",
+      "kind": "release",
+      "can_play": false,
+      "has_funding": true,
+      "private_feed": false,
+      "track_count": 0,
+      "play": "not_available",
+      "right": "library",
+      "menu": [
+        "follow",
+        "auto_boost",
+        "share",
+        "report"
+      ],
+      "download_word": null,
+      "remove_downloads_word": null,
+      "has_information": true,
+      "information": true
+    },
+    {
+      "name": "information-artist",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-1",
+      "source": "Page Info Task 001",
+      "kind": "artist",
+      "can_play": false,
+      "has_funding": true,
+      "private_feed": false,
+      "track_count": 8,
+      "play": "not_available",
+      "right": "follow",
+      "menu": [
+        "share",
+        "report"
+      ],
+      "download_word": null,
+      "remove_downloads_word": null,
+      "has_information": true,
+      "information": true
+    },
+    {
+      "name": "information-public_playlist",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-1",
+      "source": "Page Info Task 001",
+      "kind": "public_playlist",
+      "can_play": false,
+      "has_funding": true,
+      "private_feed": false,
+      "track_count": 8,
+      "play": "not_available",
+      "right": "follow",
+      "menu": [
+        "support_links",
+        "share",
+        "report"
+      ],
+      "download_word": null,
+      "remove_downloads_word": null,
+      "has_information": true,
+      "information": false
+    },
+    {
+      "name": "information-personal_playlist",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-1",
+      "source": "Page Info Task 001",
+      "kind": "personal_playlist",
+      "can_play": false,
+      "has_funding": true,
+      "private_feed": false,
+      "track_count": 8,
+      "play": "not_available",
+      "right": null,
+      "menu": [],
+      "download_word": null,
+      "remove_downloads_word": null,
+      "has_information": true,
+      "information": false
+    },
+    {
+      "name": "information-curator",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-1",
+      "source": "Page Info Task 001",
+      "kind": "curator",
+      "can_play": false,
+      "has_funding": true,
+      "private_feed": false,
+      "track_count": 8,
+      "play": "none",
+      "right": "follow",
+      "menu": [
+        "support_links",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": null,
+      "has_information": true,
+      "information": false
+    },
+    {
+      "name": "information-private_feed",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-1",
+      "source": "Page Info Task 001",
+      "kind": "release",
+      "can_play": false,
+      "has_funding": true,
+      "private_feed": true,
+      "track_count": 0,
+      "play": "not_available",
+      "right": "library",
+      "menu": [
+        "follow",
+        "auto_boost",
+        "support_links",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": null,
+      "has_information": true,
+      "information": false
     }
   ],
   "follow_word_cases": [

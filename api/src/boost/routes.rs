@@ -42,25 +42,13 @@ impl RouteRow {
             .unwrap_or(&full_address)
             .into();
         let percentage_text = percent(share.percent, language);
-        let share_count = |value| Value::Decimal {
-            value,
-            minimum: 0,
-            maximum: 2,
-            rounding: Rounding::HalfEven,
-        };
         Self {
             share: share.clone(),
             name,
             full_address,
             short_address,
             type_text: language.text(type_text, &[]),
-            shares_text: language.text(
-                Message::BoostRouteShares,
-                &[
-                    ("shares", share_count(share.destination.split)),
-                    ("total", share_count(total)),
-                ],
-            ),
+            shares_text: shares_text(share.destination.split, total, language),
             fee: share.destination.fee,
             fraction: share.percent / 100.0,
             fee_text: share.destination.fee.then(|| {
@@ -76,30 +64,38 @@ impl RouteRow {
 }
 /// One bar segment with its route rows
 #[derive(Clone, Debug, PartialEq)]
-pub struct RouteSegment {
+pub struct RouteSegment<R = RouteRow> {
     pub name: String,
-    pub rows: Vec<RouteRow>,
+    pub rows: Vec<R>,
     pub is_other: bool,
     pub fraction: f64,
     pub fee: bool,
 }
-impl RouteSegment {
-    fn new(name: String, rows: Vec<RouteRow>, is_other: bool) -> Self {
+impl<R: Clone> RouteSegment<R> {
+    fn new(name: String, entries: &[&RouteEntry<R>], is_other: bool) -> Self {
         Self {
             name,
-            fraction: rows.iter().fold(0.0, |sum, row| sum + row.fraction),
-            fee: !is_other && rows.first().is_some_and(|r| r.fee),
-            rows,
+            fraction: entries
+                .iter()
+                .fold(0.0, |sum, row| sum + row.percent / 100.0),
+            fee: !is_other && entries.first().is_some_and(|r| r.fee),
+            rows: entries.iter().map(|entry| entry.row.clone()).collect(),
             is_other,
         }
     }
 }
 /// One route group with its empty text
 #[derive(Clone, Debug, PartialEq)]
-pub struct RouteGroup {
+pub struct RouteGroup<R = RouteRow> {
     pub title: String,
-    pub rows: Vec<RouteRow>,
+    pub rows: Vec<R>,
     pub empty_text: String,
+}
+pub(crate) struct RoutePresentation<R> {
+    pub segments: Vec<RouteSegment<R>>,
+    pub accessibility_name: String,
+    pub names_line: String,
+    pub groups: Vec<RouteGroup<R>>,
 }
 /// The route model of one boost sheet
 #[derive(Clone, Debug, PartialEq)]
@@ -109,6 +105,29 @@ pub struct BoostRoutes {
     pub names_line: String,
     pub groups: Vec<RouteGroup>,
 }
+
+pub(crate) struct RouteEntry<R> {
+    pub(crate) row: R,
+    pub(crate) name: String,
+    pub(crate) fee: bool,
+    pub(crate) split: f64,
+    pub(crate) percent: f64,
+    pub(crate) percentage_text: String,
+}
+
+pub(crate) fn shares_text(shares: f64, total: f64, language: Language) -> String {
+    let count = |value| Value::Decimal {
+        value,
+        minimum: 0,
+        maximum: 2,
+        rounding: Rounding::HalfEven,
+    };
+    language.text(
+        Message::BoostRouteShares,
+        &[("shares", count(shares)), ("total", count(total))],
+    )
+}
+
 impl BoostRoutes {
     /// Makes the route model from the initial shares
     ///
@@ -125,10 +144,37 @@ impl BoostRoutes {
         let total = shares.iter().fold(0.0, |sum, s| sum + s.destination.split);
         let rows: Vec<_> = shares
             .iter()
-            .map(|s| RouteRow::new(s, total, language))
+            .map(|share| {
+                let row = RouteRow::new(share, total, language);
+                RouteEntry {
+                    name: row.name.clone(),
+                    fee: row.fee,
+                    split: share.destination.split,
+                    percent: share.percent,
+                    percentage_text: row.percentage_text.clone(),
+                    row,
+                }
+            })
             .collect();
+        let RoutePresentation {
+            segments,
+            accessibility_name,
+            names_line,
+            groups,
+        } = RoutePresentation::from_entries(&rows, language);
+        Self {
+            segments,
+            accessibility_name,
+            names_line,
+            groups,
+        }
+    }
+}
+
+impl<R: Clone> RoutePresentation<R> {
+    pub(crate) fn from_entries(rows: &[RouteEntry<R>], language: Language) -> Self {
         let mut by_share: Vec<_> = rows.iter().collect();
-        by_share.sort_by(|a, b| larger_first(a.share.destination.split, b.share.destination.split));
+        by_share.sort_by(|a, b| larger_first(a.split, b.split));
         let groups = [
             (
                 Message::BoostRouteRecipients,
@@ -143,7 +189,7 @@ impl BoostRoutes {
             rows: by_share
                 .iter()
                 .filter(|r| r.fee == fee)
-                .map(|r| (*r).clone())
+                .map(|r| r.row.clone())
                 .collect(),
             empty_text: language.text(empty, &[]),
         })
@@ -151,11 +197,11 @@ impl BoostRoutes {
         let positive: Vec<_> = rows
             .iter()
             .enumerate()
-            .filter(|(_, r)| r.share.percent > 0.0)
+            .filter(|(_, r)| r.percent > 0.0)
             .map(|(i, _)| i)
             .collect();
         let mut largest = positive.clone();
-        largest.sort_by(|a, b| larger_first(rows[*a].share.percent, rows[*b].share.percent));
+        largest.sort_by(|a, b| larger_first(rows[*a].percent, rows[*b].percent));
         let ordered: Vec<_> = largest
             .iter()
             .filter(|i| !rows[**i].fee)
@@ -163,15 +209,13 @@ impl BoostRoutes {
             .copied()
             .collect();
         let mut named = Vec::new();
-        let mut rest = positive
-            .iter()
-            .fold(0.0, |sum, i| sum + rows[*i].share.percent);
+        let mut rest = positive.iter().fold(0.0, |sum, i| sum + rows[*i].percent);
         for i in &largest {
-            if named.len() == 20 || (rest <= 10.0 && rows[*i].share.percent < 5.0) {
+            if named.len() == 20 || (rest <= 10.0 && rows[*i].percent < 5.0) {
                 break;
             }
             named.push(*i);
-            rest -= rows[*i].share.percent;
+            rest -= rows[*i].percent;
         }
         if positive.len() - named.len() == 1 {
             named.clone_from(&positive);
@@ -179,17 +223,17 @@ impl BoostRoutes {
         let mut segments: Vec<_> = ordered
             .iter()
             .filter(|i| named.contains(i))
-            .map(|i| RouteSegment::new(rows[*i].name.clone(), vec![rows[*i].clone()], false))
+            .map(|i| RouteSegment::new(rows[*i].name.clone(), &[&rows[*i]], false))
             .collect();
         let other: Vec<_> = ordered
             .iter()
             .filter(|i| !named.contains(i))
-            .map(|i| rows[*i].clone())
+            .map(|i| &rows[*i])
             .collect();
         if !other.is_empty() {
             segments.push(RouteSegment::new(
                 language.text(Message::BoostRouteOther, &[]),
-                other,
+                &other,
                 true,
             ));
         }
@@ -212,7 +256,7 @@ impl BoostRoutes {
             })
             .collect::<Vec<_>>()
             .join(" · ");
-        let names_line = names_line(&rows, &largest, &named, &ordered, language);
+        let names_line = names_line(rows, &largest, &named, &ordered, language);
         Self {
             segments,
             accessibility_name,
@@ -234,8 +278,8 @@ fn larger_first(left: f64, right: f64) -> Ordering {
     }
 }
 
-fn names_line(
-    rows: &[RouteRow],
+fn names_line<R>(
+    rows: &[RouteEntry<R>],
     largest: &[usize],
     named: &[usize],
     ordered: &[usize],
@@ -269,9 +313,7 @@ fn names_line(
         .filter(|i| !line_indices.contains(i))
         .collect();
     if !remaining.is_empty() {
-        let total_percent = remaining
-            .iter()
-            .fold(0.0, |sum, i| sum + rows[**i].share.percent);
+        let total_percent = remaining.iter().fold(0.0, |sum, i| sum + rows[**i].percent);
         line.push(language.text(
             Message::BoostRouteMore,
             &[

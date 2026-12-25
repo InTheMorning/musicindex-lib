@@ -124,6 +124,7 @@ private fun row(row: SearchListRow): JSONObject {
             obj("kind" to "artist_publisher", "feed_guid" to t.feedGuid, "name" to t.name)
         is SearchListRowTarget.ArtistName -> obj("kind" to "artist_name", "artist_key" to t.artistKey, "name" to t.name)
         is SearchListRowTarget.Show -> obj("kind" to "show", "feed_guid" to t.feedGuid, "title" to t.title)
+        is SearchListRowTarget.Track -> obj("kind" to "track", "feed_guid" to t.feedGuid, "track_guid" to t.trackGuid, "title" to t.title)
         is SearchListRowTarget.Episode ->
             obj("kind" to "episode", "feed_guid" to t.feedGuid, "track_guid" to t.trackGuid, "title" to t.title)
         is SearchListRowTarget.Search -> error("unexpected search target")
@@ -197,7 +198,7 @@ private fun expectedView(step: JSONObject, podcasts: Boolean): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 17) { "Give the seventeen API case files." }
+    check(args.size == 18) { "Give the eighteen API case files." }
     check(scopes.map { searchScopeTitle(it.second, language = "en") } ==
         listOf("Releases", "Tracks", "Artists", "Backstage", "Podcasts"))
     val tabs = browseTabs()
@@ -426,6 +427,7 @@ private fun runListCases(path: String) {
     if (path.contains("letter-rail")) { runRailCases(path); return }
     if (path.contains("station-cases")) { runStationCases(path); return }
     if (path.contains("page-header")) { runPageHeader(path); return }
+    if (path.contains("information-cases")) { runInformation(path); return }
     if (path.contains("page-actions")) { runPageActions(path); return }
     val file = JSONObject(File(path).readText())
     val base = file.text("base_url")
@@ -756,10 +758,11 @@ private fun runPageActions(path: String) {
                 if (states.isNull(index)) null else pageDownloadState(states.getJSONObject(index))
             })
         }
-        val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"),
+        val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"), c.optBoolean("has_information"),
             c.getLong("track_count").toUInt(), downloads, c.getBoolean("private_feed"), language = "en")
         val expected = obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu"),
             "download_word" to c.get("download_word"), "remove_downloads_word" to c.get("remove_downloads_word"))
+        check(actual.information == c.optBoolean("information")) { "Information button: $c" }
         check(json(actionsJSON(actual)) == json(expected)) { "page actions: $c" }
     }
     for (c in file.getJSONArray("follow_word_cases").objects()) {
@@ -825,6 +828,11 @@ private fun workJSON(w: PageWork): JSONObject = obj(
 )
 private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
     is SearchListRowTarget.Release -> obj("kind" to "release", "feed_guid" to value.feedGuid, "title" to value.title)
+    is SearchListRowTarget.Show -> obj("kind" to "show", "feed_guid" to value.feedGuid, "title" to value.title)
+    is SearchListRowTarget.Track -> obj("kind" to "track", "feed_guid" to value.feedGuid,
+        "track_guid" to value.trackGuid, "title" to value.title)
+    is SearchListRowTarget.Episode -> obj("kind" to "episode", "feed_guid" to value.feedGuid,
+        "track_guid" to value.trackGuid, "title" to value.title)
     is SearchListRowTarget.Playlist -> obj("kind" to "playlist", "feed_guid" to value.feedGuid, "title" to value.title)
     is SearchListRowTarget.ArtistPublisher -> obj("kind" to "artist_publisher", "feed_guid" to value.feedGuid, "name" to value.name)
     is SearchListRowTarget.Curator -> obj("kind" to "curator", "feed_guid" to value.feedGuid, "name" to value.name)
@@ -1353,7 +1361,8 @@ private fun runPageHeader(path: String) {
                             FeedPageItem(false, MediumGroup.MUSIC, "feed", guid, guid, null, null,
                                 "https://example.org/audio.mp3", emptyList(), emptyList(), null)
                         }
-                        FeedPageRow(false, row.getLong("id").toULong(), "", false, null, false, null,
+                        FeedPageRow(false, row.getLong("id").toULong(), item?.feedGuid, item?.trackGuid,
+                            "", false, null, false, null,
                             null, false, item, if (row.isNull("queue_index")) null else row.getLong("queue_index").toULong())
                     }
                     pageQueue(rows, integer("row_id")?.toULong())?.let { queue ->
@@ -1544,7 +1553,7 @@ private fun runInfoMenu(file: File) {
                             else StationKind.Feed(MediumGroup.MUSIC, "station-feed"),
                             it.optional("stream_url"))
                     }
-                    val state = infoMenuState(InfoMenuInput(song, event.text("track_title"),
+                    val state = infoMenuState(InfoMenuInput(group(event.optString("group", "music")), song, event.text("track_title"),
                         event.optional("feed_guid"), feed, links, station), language = "en")
                     obj("active" to state.active, "groups" to state.groups.map { group ->
                         obj("title" to group.title, "entries" to group.entries.map {
@@ -1590,4 +1599,113 @@ private fun runReportCases(path: File) {
         check(json(actual) == json(c.get("expected"))) { "report message: ${c.text("name")}" }
     }
     println("Kotlin binding: report-cases.json passes.")
+}
+
+private fun informationJson(sheet: InformationSheet): JSONObject {
+    val links = sheet.links?.let { links ->
+        obj("title" to links.title, "labels" to links.rows.map { it.label },
+            "urls" to links.rows.map { check(it.url == it.copyText); it.url },
+            "support" to links.supportLinks.map { it.shownText })
+    }
+    val payments = sheet.payments?.let { payments ->
+        val blocks = payments.blocks.map { block ->
+            listOf(block.label, block.routes.namesLine, block.routes.accessibilityName,
+                block.routes.groups.flatMap { it.rows }.map { it.percentageText }, block.emptyText)
+        }
+        val splits = payments.timeSplits.map { split ->
+            val recipients = when (val value = split.recipients) {
+                is InformationSplitRecipients.Local -> obj("kind" to "local",
+                    "rows" to value.routes.groups.flatMap { it.rows }.map { row ->
+                        obj("name" to row.name, "address" to row.fullAddress,
+                            "percentage_text" to row.percentageText, "shares_text" to row.sharesText)
+                    })
+                is InformationSplitRecipients.Remote -> obj("kind" to "remote", "title" to value.title,
+                    "artist" to value.artist, "image_url" to value.imageUrl, "percentage_text" to value.percentageText,
+                    "remote_start_time" to value.remoteStartTime, "remote_start_text" to value.remoteStartText,
+                    "status_text" to value.statusText, "target" to value.target?.let(::feedTarget))
+            }
+            obj("start_time" to split.startTime, "range_text" to split.rangeText,
+                "block_label" to split.blockLabel, "recipients" to recipients)
+        }
+        obj("title" to payments.title, "note" to payments.note, "from_release" to payments.fromRelease,
+            "blocks" to blocks, "splits" to splits)
+    }
+    val credits = sheet.credits?.rows?.map { row ->
+        val marker = when (row.marker) {
+            LinkMarker.FILLED -> "Filled"
+            LinkMarker.HOLLOW -> "Hollow"
+            LinkMarker.HOLLOW_WITH_CLAIM -> "HollowWithClaim"
+            LinkMarker.NONE -> "None"
+        }
+        listOf(row.name, row.roleText, marker, row.target?.let(::feedTarget), row.npubUrl)
+    }
+    return obj("title" to sheet.title, "subject" to sheet.subjectTitle, "links" to links,
+        "payments" to payments, "credits" to credits, "credits_title" to sheet.credits?.title)
+}
+
+private fun trackInformationEvent(value: JSONObject): TrackInformationEvent {
+    if (value.text("type") == "open") {
+        val group = if (value.text("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC
+        return TrackInformationEvent.Open(value.text("feed_guid"), value.text("track_guid"), group)
+    }
+    return when (val event = feedEvent(value)) {
+        is FeedPageEvent.NodeOptions -> TrackInformationEvent.NodeOptions(event.options)
+        is FeedPageEvent.Response -> TrackInformationEvent.Response(event.request, event.status,
+            event.retryAfter, event.body, event.nowMs)
+        is FeedPageEvent.NetworkFailed -> TrackInformationEvent.NetworkFailed(event.request)
+        is FeedPageEvent.Clock -> TrackInformationEvent.Clock(event.nowMs)
+        is FeedPageEvent.AppResumed -> TrackInformationEvent.AppResumed(event.nowMs)
+        is FeedPageEvent.AppPaused -> TrackInformationEvent.AppPaused
+        is FeedPageEvent.Closed -> TrackInformationEvent.Closed
+        else -> error("Unexpected track information event.")
+    }
+}
+
+private fun checkInformation(expected: Any?, actual: Any?, name: String) {
+    if (expected is JSONObject) {
+        check(actual is JSONObject) { name }
+        for (key in expected.keySet()) checkInformation(expected.get(key), actual.opt(key), name)
+    } else {
+        check(json(expected) == json(actual)) { "$name: $expected != $actual" }
+    }
+}
+
+private fun runInformation(path: String) {
+    val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
+    for (c in cases) {
+        val name = c.text("name")
+        val language = c.text("language")
+        FeedPage("https://node.example").use { page ->
+            TrackInformation("https://node.example").use { track ->
+                for (step in c.getJSONArray("steps").objects()) {
+                    val event = step.getJSONObject("event")
+                    val effects: List<ListEffect>
+                    val actual: JSONObject
+                    if (c.text("model") == "page") {
+                        effects = page.update(feedEvent(event))
+                        val view = page.view(language)
+                        val button = view.header?.actions?.information ?: false
+                        val sheet = view.header?.information
+                        check(button == (sheet != null)) { name }
+                        val rows = view.rows.map { row ->
+                            obj("feed_guid" to row.feedGuid, "track_guid" to row.trackGuid, "playable" to (row.item != null))
+                        }
+                        actual = obj("state" to state(view.state), "button" to button,
+                            "sheet" to sheet?.let(::informationJson), "rows" to rows,
+                            "funding_urls" to view.header?.fundingLinks?.map { it.url })
+                    } else {
+                        effects = track.update(trackInformationEvent(event))
+                        val view = track.view(language)
+                        actual = obj("state" to state(view.state), "sheet" to view.sheet?.let(::informationJson),
+                            "empty" to view.emptyText, "retry" to view.retryText)
+                    }
+                    check(json(JSONArray(effects.map(::effect))) == json(step.getJSONArray("effects"))) { name }
+                    val expected = step.getJSONObject("view")
+                    if (!expected.has("sheet")) expected.put("sheet", JSONObject.NULL)
+                    checkInformation(expected, actual, name)
+                }
+            }
+        }
+    }
+    println("Kotlin binding: ${cases.size} information cases pass.")
 }

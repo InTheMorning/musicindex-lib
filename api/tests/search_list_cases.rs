@@ -146,7 +146,7 @@ fn row(row: &SearchListRow) -> Value {
         } => {
             json!({ "kind": "episode", "feed_guid": feed_guid, "track_guid": track_guid, "title": title })
         }
-        RowTarget::Search { .. } => panic!("unexpected target"),
+        RowTarget::Search { .. } | RowTarget::Track { .. } => panic!("unexpected target"),
     };
     let entity = match row.entity {
         SearchEntity::Feed => "feed",

@@ -78,6 +78,7 @@ func trackActionName(_ action: TrackRowAction) -> String {
     case .removeFromPlaylist: "remove_from_playlist"
     case .removeFromUpNext: "remove_from_up_next"
     case .markHeard: "mark_heard"
+    case .information: "information"
     case .report: "report"
     }
 }
@@ -99,7 +100,8 @@ func checkTrackActions(_ c: Object) {
         state: state(input["state"] as! Object),
         selecting: flag(input, "selecting"),
         playable: flag(input, "playable"),
-        privateFeed: flag(input, "private_feed")
+        privateFeed: flag(input, "private_feed"),
+        hasGuids: input["has_guids"] as? Bool ?? false
     ), language: "en")
     check([
         "menu": actions.menu.map(trackItemJSON),
