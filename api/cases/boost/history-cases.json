@@ -3987,6 +3987,56 @@
               "msat": 1000,
               "result": "failed",
               "failure": {
+                "type": "wallet_error",
+                "code": "INSUFFICIENT_BALANCE",
+                "message": "No route"
+              },
+              "retry": null,
+              "attempts": 1,
+              "path": "keysend"
+            }
+          },
+          "expected": {
+            "mark": "✕",
+            "label": "Failed",
+            "path": "Keysend",
+            "reason": "The wallet balance is too low for this payment and its fee reserve."
+          }
+        },
+        {
+          "event": {
+            "op": "part_texts",
+            "part": {
+              "name": null,
+              "kind": "keysend",
+              "msat": 1000,
+              "result": "failed",
+              "failure": {
+                "type": "wallet_error",
+                "code": "QUOTA_EXCEEDED",
+                "message": "No route"
+              },
+              "retry": null,
+              "attempts": 1,
+              "path": "keysend"
+            }
+          },
+          "expected": {
+            "mark": "✕",
+            "label": "Failed",
+            "path": "Keysend",
+            "reason": "This payment is above the budget of the wallet connection."
+          }
+        },
+        {
+          "event": {
+            "op": "part_texts",
+            "part": {
+              "name": null,
+              "kind": "keysend",
+              "msat": 1000,
+              "result": "failed",
+              "failure": {
                 "type": "unsupported"
               },
               "retry": null,

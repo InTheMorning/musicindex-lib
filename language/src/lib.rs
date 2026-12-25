@@ -207,6 +207,8 @@ messages! {
     BoostHistoryPathAddressKeysend => "boost-history-path-address-keysend",
     BoostHistoryPathAddressInvoice => "boost-history-path-address-invoice",
     BoostHistoryWalletError => "boost-history-wallet-error",
+    BoostHistoryWalletBalance => "boost-history-wallet-balance",
+    BoostHistoryWalletBudget => "boost-history-wallet-budget",
     BoostHistoryUnsupported => "boost-history-unsupported",
     BoostHistoryInvalidResponse => "boost-history-invalid-response",
     BoostHistoryNotSent => "boost-history-not-sent",

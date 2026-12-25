@@ -666,6 +666,12 @@ pub fn path_text(part: &BoostPartResult, language: Language) -> String {
 #[must_use]
 pub fn reason_text(part: &BoostPartResult, language: Language) -> Option<String> {
     let message = match part.failure.as_ref()? {
+        BoostFailure::WalletError { code, .. } if code == "INSUFFICIENT_BALANCE" => {
+            Message::BoostHistoryWalletBalance
+        }
+        BoostFailure::WalletError { code, .. } if code == "QUOTA_EXCEEDED" => {
+            Message::BoostHistoryWalletBudget
+        }
         BoostFailure::WalletError { code, message } => {
             return Some(language.text(
                 Message::BoostHistoryWalletError,
@@ -698,6 +704,39 @@ mod tests {
             message: None,
             parts: vec![part; 1001],
         }
+    }
+
+    #[test]
+    fn wallet_error_texts_use_french_messages_and_fallback() {
+        let failed = |code: &str| {
+            BoostPartResult::new(
+                None,
+                BoostPartKind::Keysend,
+                1000,
+                BoostPaymentResult::Failed,
+                Some(BoostFailure::WalletError {
+                    code: code.into(),
+                    message: "detail".into(),
+                }),
+                None,
+                1,
+                None,
+            )
+        };
+        assert_eq!(
+            reason_text(&failed("INSUFFICIENT_BALANCE"), Language::Fr).as_deref(),
+            Some(
+                "Le solde du portefeuille est insuffisant pour ce paiement et sa réserve de frais."
+            )
+        );
+        assert_eq!(
+            reason_text(&failed("QUOTA_EXCEEDED"), Language::Fr).as_deref(),
+            Some("Ce paiement dépasse le budget de la connexion au portefeuille.")
+        );
+        assert_eq!(
+            reason_text(&failed("OTHER"), Language::Fr).as_deref(),
+            Some("Erreur du portefeuille OTHER : detail")
+        );
     }
 
     #[test]
