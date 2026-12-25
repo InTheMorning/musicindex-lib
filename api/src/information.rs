@@ -722,7 +722,12 @@ impl Split {
                     image_url: remote.image_url.clone(),
                     percentage_text: percent(remote.percentage, language),
                     remote_start_time: remote.remote_start_time,
-                    remote_start_text: remote.remote_start_time.map(time_text),
+                    remote_start_text: remote.remote_start_time.map(|start| {
+                        language.text(
+                            Message::InformationRemoteStart,
+                            &[("time", Value::Text(&time_text(start)))],
+                        )
+                    }),
                     status_text,
                     target: remote.target.clone(),
                 }

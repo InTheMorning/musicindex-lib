@@ -335,6 +335,7 @@ messages! {
     InformationNoRecipient => "information-no-recipient",
     InformationTypeNotStated => "information-type-not-stated",
     InformationFromTime => "information-from-time",
+    InformationRemoteStart => "information-remote-start",
     InformationEnd => "information-end",
     InformationFeedNotIndexed => "information-feed-not-indexed",
     InformationTryAgain => "information-try-again",

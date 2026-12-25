@@ -1091,7 +1091,7 @@
                       "image_url": "https://covers.example/song",
                       "percentage_text": "100.0 %",
                       "remote_start_time": 2.5,
-                      "remote_start_text": "0:02",
+                      "remote_start_text": "Starts at 0:02",
                       "status_text": null,
                       "target": {
                         "kind": "episode",
@@ -2864,7 +2864,7 @@
                       "image_url": "https://covers.example/song",
                       "percentage_text": "100.0 %",
                       "remote_start_time": 2.5,
-                      "remote_start_text": "0:02",
+                      "remote_start_text": "Starts at 0:02",
                       "status_text": null,
                       "target": {
                         "kind": "episode",
@@ -2895,6 +2895,112 @@
                 "note": null
               },
               "links": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A remote split gives its start time in French",
+      "model": "track",
+      "language": "fr",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": "t"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "t",
+                "title": "Track",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "value_time_splits": [
+                  {
+                    "start_time": 60,
+                    "start_time_secs": 60,
+                    "remote_feed_guid": "remote",
+                    "remote_item_guid": "song",
+                    "remote_track_guid": "song",
+                    "remote_track_title": "Song",
+                    "remote_feed_title": "Named release",
+                    "remote_release_artist": "Band",
+                    "remote_track_image_url": "https://covers.example/song",
+                    "split": 100,
+                    "value_type": "lightning",
+                    "remote_start_time": 2.5
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "title": "Informations",
+              "subject": "Track",
+              "payments": {
+                "title": "Paiements",
+                "blocks": [],
+                "splits": [
+                  {
+                    "start_time": 60.0,
+                    "range_text": "À partir de 1:00",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Song",
+                      "artist": "Band",
+                      "image_url": "https://covers.example/song",
+                      "percentage_text": "100,0 %",
+                      "remote_start_time": 2.5,
+                      "remote_start_text": "Début à 0:02",
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "remote",
+                        "track_guid": "song",
+                        "title": "Song"
+                      }
+                    }
+                  }
+                ],
+                "note": null,
+                "from_release": null
+              },
+              "links": null,
+              "credits": null
             }
           }
         }
@@ -2985,7 +3091,7 @@
                       "image_url": "https://covers.example/song",
                       "percentage_text": "100.0 %",
                       "remote_start_time": 2.5,
-                      "remote_start_text": "0:02",
+                      "remote_start_text": "Starts at 0:02",
                       "status_text": null,
                       "target": {
                         "kind": "track",

@@ -336,6 +336,7 @@ information-empty = Aucune information.
 information-no-recipient = Aucun destinataire indiqué.
 information-type-not-stated = Type non indiqué
 information-from-time = À partir de { $time }
+information-remote-start = Début à { $time }
 information-end = fin
 information-feed-not-indexed = Flux non indexé
 information-try-again = Réessayer
