@@ -1057,14 +1057,20 @@ private fun stationView(value: StationListView) = obj(
             StationKind.Typed -> obj("type" to "typed")
             is StationKind.Feed -> obj("type" to "feed", "group" to if (k.group == MediumGroup.MUSIC) "music" else "podcast", "feed_guid" to k.feedGuid)
         }, "name" to r.name, "image_url" to r.imageUrl, "state" to stationState(r.state), "candidates" to candidatesJson(r.candidates),
-        "live_values" to stationValues(r.liveValues), "track_info" to r.trackInfo, "can_play" to r.canPlay, "shows_live_dot" to r.showsLiveDot,
+        "live_values" to stationValues(r.liveValues), "stream" to r.stream, "alternate_stream" to r.alternateStream,
+        "track_info" to r.trackInfo, "can_play" to r.canPlay, "shows_live_dot" to r.showsLiveDot,
     ) }),
 )
 private fun storedStation(value: Station): JSONObject {
     val result = obj("id" to value.id)
     when (val s = value.source) {
         is StationSource.Feed -> { result.put("kind","feed").put("feedGuid",s.feedGuid).put("group",if(s.group == MediumGroup.MUSIC) "music" else "podcast").put("liveItemGuid",s.liveItemGuid).put("title",s.title); s.imageUrl?.let { result.put("imageUrl",it) } }
-        is StationSource.Typed -> { result.put("name",s.name).put("stream",s.stream); s.alternateStream?.let { result.put("alternateStream",it) }; s.trackInfo?.let { result.put("trackInfo",it) } }
+        is StationSource.Typed -> {
+            result.put("name", s.name).put("stream", s.stream)
+            s.alternateStream?.let { result.put("alternateStream", it) }
+            s.trackInfo?.let { result.put("trackInfo", it) }
+            s.selectedStream?.let { result.put("selectedStream", it.name.lowercase()) }
+        }
     }
     return result
 }
@@ -1082,6 +1088,8 @@ private fun stationEvent(v: JSONObject, deletion: StationDeletion?): StationEven
         "add_typed" -> StationEvent.AddTyped(id,t("name"),t("stream"),t("alternate_stream"),t("track_info"))
         "update_typed" -> StationEvent.UpdateTyped(id,t("name"),t("stream"),t("alternate_stream"),t("track_info"))
         "delete" -> StationEvent.Delete(id); "select" -> StationEvent.Select(id); "restore" -> StationEvent.Restore(deletion!!)
+        "select_stream" -> StationEvent.SelectStream(id,
+            readCandidates(obj("candidates" to JSONArray().put(v.getJSONObject("candidate"))), "").single())
         "open" -> StationEvent.Open(now); "play" -> StationEvent.Play(id,now); "clock" -> StationEvent.Clock(now); "close" -> StationEvent.Close
         "network_failed" -> StationEvent.NetworkFailed(v.getLong("request").toULong())
         "response" -> StationEvent.Response(v.getLong("request").toULong(),v.getInt("status").toUShort(),if(v.isNull("retry_after")) null else t("retry_after"),body(v),now)
@@ -1092,12 +1100,15 @@ private fun runStationCases(path: String) {
     val file=JSONObject(File(path).readText());val cases=file.getJSONArray("cases").objects()
     for (c in cases) {
         val stored=if(c.has("json")) c.getString("json") else (c.optJSONArray("stored") ?: JSONArray()).toString()
-        val list=try { StationList.read(file.text("base_url"),stored,if(c.isNull("selected")) null else c.text("selected"), language = "en") }
+        var list=try { StationList.read(file.text("base_url"),stored,if(c.isNull("selected")) null else c.text("selected"), language = "en") }
         catch(e: StationReadException) { check(c.flag("read_error")) { "${c.text("name")}: $e" };continue }
         check(!c.flag("read_error"))
         if(c.has("view")) checkSubset(stationView(list.view(language = "en")),c.get("view"),c.text("name"))
         var deletion: StationDeletion?=null;val deletions=mutableMapOf<String,StationDeletion>()
         for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
+            if (step.flag("reload")) {
+                list = StationList.read(file.text("base_url"), list.toJson(), list.view("en").selected, "en")
+            }
             val event=step.getJSONObject("event");val used=deletions[event.optString("deletion")] ?: deletion
             if (step.has("feed_station_check")) {
                 val feed = event.getJSONObject("body").getJSONObject("data")

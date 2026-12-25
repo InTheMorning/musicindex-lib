@@ -1,9 +1,114 @@
 {
-  "owner": "musicindex ADR 0165 R-SELECT-1 to R-SELECT-3",
-  "source": "media source task 001",
+  "owner": "musicindex ADR 0165 R-SELECT-1 to R-SELECT-3 and R-SELECT-6",
+  "source": "media source tasks 001 and 003",
   "formats_title": "Formats",
   "versions_title": "Versions",
   "cases": [
+    {
+      "name": "The first stream plays with no stored selection.",
+      "item": "typedStation",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]},
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}
+      ],
+      "versions": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/other.mp3"]}
+      ],
+      "playable_types": null,
+      "current_url": "https://media.example/stream.mp3",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Stream", "is_current": true},
+        {"group": "format", "kind": "audio", "label": "Alternate stream", "is_current": false}
+      ]
+    },
+    {
+      "name": "The menu keeps its sequence when playback starts with the second stream.",
+      "item": "typedStation",
+      "candidates": [
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]},
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": "https://media.example/alternate.mp3",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Stream", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Alternate stream", "is_current": true}
+      ]
+    },
+    {
+      "name": "The mark follows the first stream after fallback.",
+      "item": "typedStation",
+      "candidates": [
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]},
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": "https://media.example/stream.mp3",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Stream", "is_current": true},
+        {"group": "format", "kind": "audio", "label": "Alternate stream", "is_current": false}
+      ]
+    },
+    {
+      "name": "One stream gives one entry.",
+      "item": "typedStation",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": "https://media.example/stream.mp3",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Stream", "is_current": true}
+      ]
+    },
+    {
+      "name": "Candidates without `CandidateKind::Alternate` give the labels in their sequence.",
+      "item": "typedStation",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]},
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": "https://media.example/alternate.mp3",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Stream", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Alternate stream", "is_current": true}
+      ]
+    },
+    {
+      "name": "The playable filter keeps the label of the second stream.",
+      "item": "typedStation",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": "audio/aac", "sources": ["https://media.example/stream.mp3"]},
+        {"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/alternate.mp3"]}
+      ],
+      "versions": [],
+      "playable_types": ["audio/mpeg"],
+      "current_url": "https://media.example/alternate.mp3",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Alternate stream", "is_current": true}
+      ]
+    },
+    {
+      "name": "The French menu gives two stream labels.",
+      "item": "typedStation",
+      "candidates": [
+        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]},
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}
+      ],
+      "versions": [],
+      "playable_types": null,
+      "current_url": "https://media.example/alternate.mp3",
+      "language": "fr",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Flux audio", "is_current": false},
+        {"group": "format", "kind": "audio", "label": "Autre flux audio", "is_current": true}
+      ]
+    },
     {
       "name": "One entry keeps the mark and hides the source line.",
       "item": "track",
@@ -16,18 +121,6 @@
       "entries": [
         {"group": "format", "kind": "audio", "label": "Audio · MP3", "is_current": true}
       ]
-    },
-    {
-      "name": "A typed station has no entry.",
-      "item": "typedStation",
-      "candidates": [
-        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/a.mp3"]},
-        {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/b.mp3"]}
-      ],
-      "versions": [],
-      "playable_types": null,
-      "current_url": null,
-      "entries": []
     },
     {
       "name": "Each media kind fact applies in order.",
@@ -189,7 +282,8 @@
     {"name": "A format after a version starts at the main position.", "item": "track", "steps": [{"group": "version", "position": 48.5, "expected_start": 0, "expected_kept": 48.5}, {"group": "format", "position": 12, "expected_start": 48.5, "expected_kept": null}]},
     {"name": "A second version keeps the main position.", "item": "track", "steps": [{"group": "version", "position": 48.5, "expected_start": 0, "expected_kept": 48.5}, {"group": "version", "position": 12, "expected_start": 0, "expected_kept": 48.5}, {"group": "format", "position": 7, "expected_start": 48.5, "expected_kept": null}]},
     {"name": "A format after that format uses the play position.", "item": "track", "steps": [{"group": "version", "position": 48.5, "expected_start": 0, "expected_kept": 48.5}, {"group": "format", "position": 12, "expected_start": 48.5, "expected_kept": null}, {"group": "format", "position": 60, "expected_start": 60, "expected_kept": null}]},
-    {"name": "A live item gives no start position.", "item": "liveItem", "steps": [{"group": "version", "position": 48.5, "expected_start": null, "expected_kept": null}, {"group": "format", "position": 12, "expected_start": null, "expected_kept": null}]}
+    {"name": "A live item gives no start position.", "item": "liveItem", "steps": [{"group": "version", "position": 48.5, "expected_start": null, "expected_kept": null}, {"group": "format", "position": 12, "expected_start": null, "expected_kept": null}]},
+    {"name": "A typed station gives no start position.", "item": "typedStation", "steps": [{"group": "format", "position": 48.5, "expected_start": null, "expected_kept": null}]}
   ],
   "media": {
     "response": {

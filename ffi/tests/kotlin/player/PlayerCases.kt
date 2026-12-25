@@ -340,7 +340,7 @@ private fun sourceSelectionCases(root: String) {
         val selection = sourceSelection(
             selectionItem(c.getString("item")), readCandidates(c, ""),
             readCandidates(obj("candidates" to c.getJSONArray("versions")), ""),
-            types, c.optionalString("current_url"), "en",
+            types, c.optionalString("current_url"), c.optString("language", "en"),
         )
         val expected = c.getJSONArray("entries").objects()
         val entries = selection.entries.map {

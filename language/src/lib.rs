@@ -260,6 +260,8 @@ messages! {
     QueueEndPlayStation => "queue-end-play-station",
     QueueEndRepeatContext => "queue-end-repeat-context",
     PlayerSourceFormats => "player-source-formats",
+    PlayerSourceStream => "player-source-stream",
+    PlayerSourceAlternateStream => "player-source-alternate-stream",
     PlayerSourceVersions => "player-source-versions",
     PlayerSourceAudio => "player-source-audio",
     PlayerSourceVideo => "player-source-video",

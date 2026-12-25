@@ -29,8 +29,8 @@ use std::collections::HashMap;
 use std::fmt;
 
 use musicindex_feed::{
-    AlternateInput, EnclosureInput, ItemMedia, MediaCandidate, PlayableTypes, alternate_sources,
-    media_candidates, media_versions,
+    AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, PlayableTypes,
+    alternate_sources, media_candidates, media_versions, selected_candidates,
 };
 use musicindex_relay_client::{event::parse_relay_event, live_item::LiveValueTag};
 use serde::{Deserialize, Serialize};
@@ -92,6 +92,14 @@ impl MediumGroup {
     }
 }
 
+/// The selected field of a typed station
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum TypedStream {
+    Stream,
+    Alternate,
+}
+
 /// The stored source of a station
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum StationSource {
@@ -108,6 +116,7 @@ pub enum StationSource {
         name: String,
         stream: String,
         alternate_stream: Option<String>,
+        selected_stream: Option<TypedStream>,
         track_info: Option<String>,
     },
 }
@@ -307,6 +316,7 @@ fn typed(
         name,
         stream,
         alternate_stream,
+        selected_stream: None,
         track_info,
     })
 }
@@ -490,6 +500,10 @@ pub enum StationEvent {
     Select {
         id: String,
     },
+    SelectStream {
+        id: String,
+        candidate: MediaCandidate,
+    },
     Open {
         now_ms: u64,
     },
@@ -545,6 +559,12 @@ pub struct StationRow {
     /// The versions in feed sequence.
     pub versions: Vec<MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
+    /// The first field of the station editor. `candidates` has the selected
+    /// stream first, so the editor must not read its fields from `candidates`.
+    /// `None` for a station from a feed.
+    pub stream: Option<String>,
+    /// The second field of the station editor.
+    pub alternate_stream: Option<String>,
     pub track_info: Option<String>,
     pub can_play: bool,
     pub shows_live_dot: bool,
@@ -605,9 +625,28 @@ struct Stored {
     stream: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     alternate_stream: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "read_selected_stream",
+        skip_serializing_if = "Option::is_none"
+    )]
+    selected_stream: Option<TypedStream>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     track_info: Option<String>,
 }
+
+fn read_selected_stream<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<TypedStream>, D::Error> {
+    // The raw text also accepts a number that is out of range.
+    let value = Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
+    let text = value.get();
+    Ok(text
+        .starts_with('"')
+        .then(|| serde_json::from_str(text).ok())
+        .flatten())
+}
+
 impl StationList {
     /// Makes an empty station list
     #[must_use]
@@ -647,6 +686,7 @@ impl StationList {
                             name: s.name?,
                             stream: s.stream?,
                             alternate_stream: s.alternate_stream,
+                            selected_stream: s.selected_stream,
                             track_info: s.track_info,
                         },
                         Some(_) => return None,
@@ -683,6 +723,7 @@ impl StationList {
                     name: None,
                     stream: None,
                     alternate_stream: None,
+                    selected_stream: None,
                     track_info: None,
                 };
                 match &s.source {
@@ -704,11 +745,13 @@ impl StationList {
                         name,
                         stream,
                         alternate_stream,
+                        selected_stream,
                         track_info,
                     } => {
                         row.name = Some(name.clone());
                         row.stream = Some(stream.clone());
                         row.alternate_stream.clone_from(alternate_stream);
+                        row.selected_stream = *selected_stream;
                         row.track_info.clone_from(track_info);
                     }
                 }
@@ -774,10 +817,12 @@ impl StationList {
                     result.error = Some(StationError::ListFull);
                 } else if updating || position.is_none() {
                     match typed(&name, &stream, &alternate_stream, &track_info) {
-                        Ok(source) => {
+                        Ok(mut source) => {
                             if let Some(i) = position {
-                                result.changed = self.stations[i].source != source;
-                                self.stations[i].source = source;
+                                let stored = &mut self.stations[i].source;
+                                keep_selected_stream(stored, &mut source);
+                                result.changed = *stored != source;
+                                *stored = source;
                             } else {
                                 self.add(Station { id, source }, &mut result);
                             }
@@ -796,6 +841,9 @@ impl StationList {
                     self.selected = Some(id);
                     result.changed = true;
                 }
+            }
+            StationEvent::SelectStream { id, candidate } => {
+                result.changed = self.select_stream(&id, &candidate);
             }
             StationEvent::Open { now_ms } => {
                 for station in &self.stations {
@@ -989,18 +1037,50 @@ impl StationList {
             is_full: self.stations.len() >= MAXIMUM_STATION_COUNT,
         }
     }
+    fn select_stream(&mut self, id: &str, candidate: &MediaCandidate) -> bool {
+        let Some(StationSource::Typed {
+            stream,
+            alternate_stream: Some(alternate),
+            selected_stream,
+            ..
+        }) = self
+            .stations
+            .iter_mut()
+            .find(|s| s.id == id)
+            .map(|s| &mut s.source)
+        else {
+            return false;
+        };
+        // The menu gives these candidates, so a stored URL with spaces also agrees.
+        let streams = typed_candidates(stream, Some(alternate), None);
+        if streams.len() < 2 {
+            return false;
+        }
+        let Some(selected) = streams
+            .iter()
+            .find(|s| s.sources.iter().any(|url| candidate.sources.contains(url)))
+        else {
+            return false;
+        };
+        let selection = if selected.kind == CandidateKind::Alternate {
+            TypedStream::Alternate
+        } else {
+            TypedStream::Stream
+        };
+        selected_stream.replace(selection) != Some(selection)
+    }
+
     fn row(&self, station: &Station, language: Option<Language>) -> StationRow {
-        let (kind, name, image_url, data, track_info) = match &station.source {
+        let (kind, name, image_url, data, stream_urls, track_info) = match &station.source {
             StationSource::Typed {
                 name,
                 stream,
                 alternate_stream,
+                selected_stream,
                 track_info,
             } => {
-                let candidates: Vec<_> = std::iter::once(stream.as_str())
-                    .chain(alternate_stream.as_deref())
-                    .filter_map(MediaCandidate::from_url)
-                    .collect();
+                let candidates =
+                    typed_candidates(stream, alternate_stream.as_deref(), *selected_stream);
                 let state = if candidates.is_empty() {
                     StationState::OffAir
                 } else {
@@ -1020,6 +1100,7 @@ impl StationList {
                     name.clone(),
                     None,
                     data,
+                    (Some(stream.clone()), alternate_stream.clone()),
                     track_info.clone(),
                 )
             }
@@ -1052,10 +1133,12 @@ impl StationList {
                     title.clone(),
                     image_url.clone(),
                     data,
+                    (None, None),
                     None,
                 )
             }
         };
+        let (stream, alternate_stream) = stream_urls;
         StationRow {
             id: station.id.clone(),
             kind,
@@ -1067,10 +1150,60 @@ impl StationList {
             candidates: data.candidates,
             versions: data.versions,
             live_values: data.live_values,
+            stream,
+            alternate_stream,
             track_info,
         }
     }
 }
+
+fn keep_selected_stream(stored: &StationSource, updated: &mut StationSource) {
+    if let (
+        StationSource::Typed {
+            stream,
+            alternate_stream,
+            selected_stream,
+            ..
+        },
+        StationSource::Typed {
+            stream: updated_stream,
+            alternate_stream: updated_alternate,
+            selected_stream: updated_selection,
+            ..
+        },
+    ) = (stored, updated)
+        && stream == updated_stream
+        && alternate_stream == updated_alternate
+    {
+        *updated_selection = *selected_stream;
+    }
+}
+
+fn typed_candidates(
+    stream: &str,
+    alternate_stream: Option<&str>,
+    selected_stream: Option<TypedStream>,
+) -> Vec<MediaCandidate> {
+    let alternate = alternate_stream
+        .and_then(MediaCandidate::from_url)
+        .map(|mut candidate| {
+            candidate.kind = CandidateKind::Alternate;
+            candidate
+        });
+    let candidates: Vec<_> = MediaCandidate::from_url(stream)
+        .into_iter()
+        .chain(alternate)
+        .collect();
+    if selected_stream == Some(TypedStream::Alternate)
+        && let Some(selected) = candidates
+            .iter()
+            .find(|c| c.kind == CandidateKind::Alternate)
+    {
+        return selected_candidates(&candidates, selected);
+    }
+    candidates
+}
+
 fn play(row: StationRow) -> StationPlay {
     StationPlay {
         id: row.id,

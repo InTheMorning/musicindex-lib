@@ -47,6 +47,10 @@ fn event(v: &Value, deletion: Option<&StationDeletion>) -> StationEvent {
         },
         "delete" => StationEvent::Delete { id },
         "select" => StationEvent::Select { id },
+        "select_stream" => StationEvent::SelectStream {
+            id,
+            candidate: serde_json::from_value(v["candidate"].clone()).expect("candidate"),
+        },
         "restore" => StationEvent::Restore {
             deletion: deletion.cloned().expect("deletion"),
         },
@@ -89,7 +93,7 @@ fn state(v: &StationState) -> Value {
 fn view(v: &StationListView) -> Value {
     json!({"selected":v.selected,"feed_guids":v.feed_guids,"is_full":v.is_full,"rows":v.rows.iter().map(|r| {
         let kind = match &r.kind { StationKind::Typed => json!({"type":"typed"}), StationKind::Feed { group, feed_guid } => json!({"type":"feed","group":group,"feed_guid":feed_guid}) };
-        json!({"id":r.id,"kind":kind,"name":r.name,"image_url":r.image_url,"state":state(&r.state),"candidates":r.candidates,"live_values":values(&r.live_values),"track_info":r.track_info,"can_play":r.can_play,"shows_live_dot":r.shows_live_dot})
+        json!({"id":r.id,"kind":kind,"name":r.name,"image_url":r.image_url,"state":state(&r.state),"candidates":r.candidates,"live_values":values(&r.live_values),"stream":r.stream,"alternate_stream":r.alternate_stream,"track_info":r.track_info,"can_play":r.can_play,"shows_live_dot":r.shows_live_dot})
     }).collect::<Vec<_>>()})
 }
 fn station(s: &Station) -> Value {
@@ -153,6 +157,10 @@ fn cases() {
             );
         }
         for (i, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
+            if step["reload"] == true {
+                list = StationList::read(base, &list.to_json(), list.view(Language::En).selected)
+                    .expect("saved list");
+            }
             let used = step["event"]["deletion"]
                 .as_str()
                 .and_then(|key| deletions.get(key))

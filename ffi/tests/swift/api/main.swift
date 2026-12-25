@@ -1134,7 +1134,7 @@ func stationView(_ view: StationListView) -> Object {
         case .typed: kind = ["type":"typed"]
         case .feed(let group, let guid): kind = ["type":"feed","group":group == .music ? "music" : "podcast","feed_guid":guid]
         }
-        return ["id":row.id,"kind":kind,"name":row.name,"image_url":nullable(row.imageUrl),"state":stationState(row.state),"candidates":row.candidates.map(candidateJSON),"live_values":stationValues(row.liveValues),"track_info":nullable(row.trackInfo),"can_play":row.canPlay,"shows_live_dot":row.showsLiveDot]
+        return ["id":row.id,"kind":kind,"name":row.name,"image_url":nullable(row.imageUrl),"state":stationState(row.state),"candidates":row.candidates.map(candidateJSON),"live_values":stationValues(row.liveValues),"stream":nullable(row.stream),"alternate_stream":nullable(row.alternateStream),"track_info":nullable(row.trackInfo),"can_play":row.canPlay,"shows_live_dot":row.showsLiveDot]
     }
     return ["rows":rows,"selected":nullable(view.selected),"feed_guids":view.feedGuids,"is_full":view.isFull]
 }
@@ -1144,9 +1144,10 @@ func storedStation(_ station: Station) -> Object {
     case .feed(let guid, let group, let live, let title, let image):
         result["kind"]="feed"; result["feedGuid"]=guid; result["group"]=group == .music ? "music" : "podcast"; result["liveItemGuid"]=live; result["title"]=title
         if let image { result["imageUrl"]=image }
-    case .typed(let name, let stream, let alternate, let track):
+    case .typed(let name, let stream, let alternate, let selectedStream, let track):
         result["name"]=name; result["stream"]=stream
         if let alternate { result["alternateStream"]=alternate }; if let track { result["trackInfo"]=track }
+        if let selectedStream { result["selectedStream"] = selectedStream == .stream ? "stream" : "alternate" }
     }
     return result
 }
@@ -1164,6 +1165,8 @@ func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
     case "update_typed": return .updateTyped(id:id,name:t("name"),stream:t("stream"),alternateStream:t("alternate_stream"),trackInfo:t("track_info"))
     case "delete": return .delete(id:id)
     case "select": return .select(id:id)
+    case "select_stream":
+        return .selectStream(id: id, candidate: readCandidates(["candidates": [v["candidate"]!]], url: "")[0])
     case "restore": return .restore(deletion:deletion!)
     case "open": return .open(nowMs:now)
     case "play": return .play(id:id,nowMs:now)
@@ -1179,13 +1182,17 @@ func runStationCases(_ path: String) throws {
     let cases = file["cases"] as! [Object]
     for c in cases {
         let stored = try c["json"] as? String ?? String(data:JSONSerialization.data(withJSONObject:c["stored"] ?? []),encoding:.utf8)!
-        let list: StationList
+        var list: StationList
         do { list = try StationList.read(baseUrl:text(file,"base_url"),json:stored,selected:c["selected"] as? String, language: "en") }
         catch { precondition(flag(c,"read_error"), "\(text(c,"name")): \(error)"); continue }
         precondition(!flag(c,"read_error"),"expected read error")
         if let view = c["view"] { checkSubset(stationView(list.view(language: "en")),view,text(c,"name")) }
         var deletion: StationDeletion?, deletions: [String:StationDeletion] = [:]
         for (i, step) in (c["steps"] as! [Object]).enumerated() {
+            if flag(step, "reload") {
+                list = try StationList.read(baseUrl: text(file, "base_url"), json: list.toJson(),
+                                            selected: list.view(language: "en").selected, language: "en")
+            }
             let event = step["event"] as! Object
             let used = (event["deletion"] as? String).flatMap { deletions[$0] } ?? deletion
             if let guid = step["feed_station_check"] as? String {

@@ -1,6 +1,6 @@
 //! The source selection of the player (musicindex ADR 0165 R-SELECT-2).
 
-use musicindex_feed::{MediaCandidate, MediaKind, PlayableTypes, filter_candidates};
+use musicindex_feed::{CandidateKind, MediaCandidate, MediaKind, PlayableTypes, filter_candidates};
 use musicindex_language::{Language, Message, Value};
 use std::collections::{HashMap, HashSet};
 
@@ -48,7 +48,7 @@ pub struct SelectionStart {
     pub kept_position: Option<f64>,
 }
 
-/// Gives the source menu for a track or a live item
+/// Gives the source menu for a track, a live item or a typed station
 #[must_use]
 pub fn source_selection(
     item: SelectionItem,
@@ -58,14 +58,15 @@ pub fn source_selection(
     current_url: Option<&str>,
     language: Language,
 ) -> SourceSelection {
-    let mut entries = Vec::new();
-    if item != SelectionItem::TypedStation {
+    let entries = if item == SelectionItem::TypedStation {
+        typed_entries(candidates, playable, current_url, language)
+    } else {
         let mut formats = group_entries(
             SourceGroup::Format,
-            candidates,
+            candidates.to_vec(),
             playable,
             current_url,
-            language,
+            |candidate, kind| format_label(candidate, kind, language),
         );
         append_to_equal_labels(&mut formats, |entry| {
             bitrate_label(&entry.candidate, language)
@@ -77,10 +78,10 @@ pub fn source_selection(
 
         let mut versions = group_entries(
             SourceGroup::Version,
-            versions,
+            versions.to_vec(),
             playable,
             current_url,
-            language,
+            |candidate, _| version_label(candidate),
         );
         append_to_equal_labels(&mut versions, |entry| {
             Some(format_label(&entry.candidate, entry.kind, language))
@@ -90,9 +91,9 @@ pub fn source_selection(
         });
         number_equal_labels(&mut versions);
 
-        entries = formats;
-        entries.extend(versions);
-    }
+        formats.extend(versions);
+        formats
+    };
     let shows_control = entries.len() >= 2;
     let current_label = entries
         .iter()
@@ -138,21 +139,54 @@ pub fn selection_start(
     }
 }
 
-fn group_entries(
-    group: SourceGroup,
+fn typed_entries(
     candidates: &[MediaCandidate],
     playable: &PlayableTypes,
     current_url: Option<&str>,
     language: Language,
 ) -> Vec<SourceEntry> {
-    filter_candidates(candidates.to_vec(), playable)
+    let has_alternate = candidates
+        .iter()
+        .any(|c| c.kind == CandidateKind::Alternate);
+    let (alternate, primary): (Vec<_>, Vec<_>) =
+        candidates
+            .iter()
+            .enumerate()
+            .partition(|(index, candidate)| {
+                candidate.kind == CandidateKind::Alternate || (!has_alternate && *index == 1)
+            });
+    [
+        (primary, Message::PlayerSourceStream),
+        (alternate, Message::PlayerSourceAlternateStream),
+    ]
+    .into_iter()
+    .flat_map(|(group, message)| {
+        group_entries(
+            SourceGroup::Format,
+            group
+                .into_iter()
+                .map(|(_, candidate)| candidate.clone())
+                .collect(),
+            playable,
+            current_url,
+            |_, _| language.text(message, &[]),
+        )
+    })
+    .collect()
+}
+
+fn group_entries(
+    group: SourceGroup,
+    candidates: Vec<MediaCandidate>,
+    playable: &PlayableTypes,
+    current_url: Option<&str>,
+    label: impl Fn(&MediaCandidate, MediaKind) -> String,
+) -> Vec<SourceEntry> {
+    filter_candidates(candidates, playable)
         .into_iter()
         .map(|candidate| {
             let kind = candidate.media_kind();
-            let label = match group {
-                SourceGroup::Format => format_label(&candidate, kind, language),
-                SourceGroup::Version => version_label(&candidate),
-            };
+            let label = label(&candidate, kind);
             let is_current =
                 current_url.is_some_and(|url| candidate.sources.iter().any(|source| source == url));
             SourceEntry {

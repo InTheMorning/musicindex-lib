@@ -4,6 +4,282 @@
   "format": "The runner checks the named fields of each expect object. It compares each row of an array. Stored arrays require all keys.",
   "cases": [
     {
+      "name": "The station saves the stream selection and keeps the editor field sequence.",
+      "owner": "musicindex ADR 0165 R-SELECT-6 and ADR 0140 R-STATION-3 item 4",
+      "stored": [
+        {"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}
+      ],
+      "steps": [
+        {
+          "event": {"type": "play", "id": "s"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}, {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}]}, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}]
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "s", "candidate": {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}},
+          "expect": {
+            "result": {"changed": true, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate"}],
+            "view": {"rows": [{"stream": "https://media.example/stream.mp3", "alternate_stream": "https://media.example/alternate.mp3", "candidates": [{"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}]}]}
+          }
+        },
+        {
+          "event": {"type": "play", "id": "s"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}]}, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate"}]
+          }
+        },
+        {
+          "event": {"type": "play", "id": "s"},
+          "reload": true,
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}]}, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate"}]
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "s", "candidate": {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}},
+          "expect": {
+            "result": {"changed": false, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate"}]
+          }
+        },
+        {
+          "event": {"type": "update_typed", "id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternate_stream": "https://media.example/alternate.mp3", "track_info": ""},
+          "expect": {
+            "result": {"changed": false},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate"}]
+          }
+        },
+        {
+          "event": {"type": "update_typed", "id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternate_stream": "https://media.example/alternate.mp3", "track_info": ""},
+          "expect": {
+            "result": {"changed": true},
+            "stored": [{"id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate"}]
+          }
+        },
+        {
+          "event": {"type": "update_typed", "id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternate_stream": "https://media.example/alternate.mp3", "track_info": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"},
+          "expect": {
+            "result": {"changed": true},
+            "stored": [{"id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate", "trackInfo": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"}]
+          }
+        },
+        {
+          "event": {"type": "delete", "id": "s"},
+          "expect": {
+            "result": {"changed": true, "deletion": {"station": {"id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate", "trackInfo": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"}}},
+            "stored": []
+          }
+        },
+        {
+          "event": {"type": "restore", "id": "s"},
+          "expect": {
+            "result": {"changed": true},
+            "stored": [{"id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate", "trackInfo": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"}]
+          }
+        },
+        {
+          "event": {"type": "play", "id": "s"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}]}, "effects": []},
+            "stored": [{"id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate", "trackInfo": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"}]
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "s", "candidate": {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}},
+          "expect": {
+            "result": {"changed": true, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "stream", "trackInfo": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"}]
+          }
+        },
+        {
+          "event": {"type": "play", "id": "s"},
+          "reload": true,
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}, {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}]}, "effects": []},
+            "stored": [{"id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "stream", "trackInfo": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"}]
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "s", "candidate": {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}},
+          "expect": {
+            "result": {"changed": false, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio 2", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "stream", "trackInfo": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown or invalid stored values give the first stream.",
+      "owner": "musicindex ADR 0165 R-SELECT-6 and ADR 0140 R-STATION-3 item 4",
+      "stored": [
+        {"id": "unknown", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "next"},
+        {"id": "object", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": {"alternate": null}},
+        {"id": "number", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": 2}
+      ],
+      "steps": [
+        {
+          "event": {"type": "play", "id": "unknown"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}, {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}]}, "effects": []},
+            "stored": [{"id": "unknown", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "object", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "number", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}]
+          }
+        },
+        {
+          "event": {"type": "play", "id": "object"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}, {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}]}, "effects": []},
+            "stored": [{"id": "unknown", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "object", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "number", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}]
+          }
+        },
+        {
+          "event": {"type": "play", "id": "number"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}, {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}]}, "effects": []},
+            "stored": [{"id": "unknown", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "object", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "number", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A change to a stream URL clears the selection.",
+      "owner": "musicindex ADR 0165 R-SELECT-6 and ADR 0140 R-STATION-3 item 4",
+      "stored": [
+        {"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate"}
+      ],
+      "steps": [
+        {
+          "event": {"type": "update_typed", "id": "s", "name": "Radio", "stream": "https://media.example/other.mp3", "alternate_stream": "https://media.example/alternate.mp3", "track_info": ""},
+          "expect": {
+            "result": {"changed": true},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/other.mp3", "alternateStream": "https://media.example/alternate.mp3"}]
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "s", "candidate": {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}},
+          "expect": {
+            "result": {"changed": true, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/other.mp3", "alternateStream": "https://media.example/alternate.mp3", "selectedStream": "alternate"}]
+          }
+        },
+        {
+          "event": {"type": "update_typed", "id": "s", "name": "Radio", "stream": "https://media.example/other.mp3", "alternate_stream": "https://media.example/stream.mp3", "track_info": ""},
+          "expect": {
+            "result": {"changed": true},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/other.mp3", "alternateStream": "https://media.example/stream.mp3"}]
+          }
+        },
+        {
+          "event": {"type": "play", "id": "s"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/other.mp3"]}, {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}]}, "effects": []}
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "s", "candidate": {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}},
+          "expect": {
+            "result": {"changed": true, "play": null, "effects": []}
+          }
+        },
+        {
+          "event": {"type": "update_typed", "id": "s", "name": "Radio", "stream": "https://media.example/other.mp3", "alternate_stream": "", "track_info": ""},
+          "expect": {
+            "result": {"changed": true},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/other.mp3"}]
+          }
+        },
+        {
+          "event": {"type": "play", "id": "s"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/other.mp3"]}]}, "effects": []}
+          }
+        }
+      ]
+    },
+    {
+      "name": "A stream selection can change only a typed station with two streams.",
+      "owner": "musicindex ADR 0165 R-SELECT-6 and ADR 0140 R-STATION-3 item 4",
+      "stored": [
+        {"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"},
+        {"id": "one", "name": "One stream", "stream": "https://media.example/stream.mp3"},
+        {"id": "feed", "kind": "feed", "feedGuid": "feed-guid", "group": "music", "liveItemGuid": "live-guid", "title": "Feed"}
+      ],
+      "steps": [
+        {
+          "event": {"type": "select_stream", "id": "s", "candidate": {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/other.mp3"]}},
+          "expect": {
+            "result": {"changed": false, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "one", "name": "One stream", "stream": "https://media.example/stream.mp3"}, {"id": "feed", "kind": "feed", "feedGuid": "feed-guid", "group": "music", "liveItemGuid": "live-guid", "title": "Feed"}]
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "one", "candidate": {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}},
+          "expect": {
+            "result": {"changed": false, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "one", "name": "One stream", "stream": "https://media.example/stream.mp3"}, {"id": "feed", "kind": "feed", "feedGuid": "feed-guid", "group": "music", "liveItemGuid": "live-guid", "title": "Feed"}]
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "feed", "candidate": {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}},
+          "expect": {
+            "result": {"changed": false, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "one", "name": "One stream", "stream": "https://media.example/stream.mp3"}, {"id": "feed", "kind": "feed", "feedGuid": "feed-guid", "group": "music", "liveItemGuid": "live-guid", "title": "Feed"}]
+          }
+        },
+        {
+          "event": {"type": "select_stream", "id": "missing", "candidate": {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}},
+          "expect": {
+            "result": {"changed": false, "play": null, "effects": []},
+            "stored": [{"id": "s", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": "https://media.example/alternate.mp3"}, {"id": "one", "name": "One stream", "stream": "https://media.example/stream.mp3"}, {"id": "feed", "kind": "feed", "feedGuid": "feed-guid", "group": "music", "liveItemGuid": "live-guid", "title": "Feed"}]
+          }
+        },
+        {
+          "event": {"type": "play", "id": "one"},
+          "expect": {
+            "result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}]}, "effects": []},
+            "view": {"rows": [{"stream": "https://media.example/stream.mp3", "alternate_stream": "https://media.example/alternate.mp3"}, {"stream": "https://media.example/stream.mp3", "alternate_stream": null}, {"stream": null, "alternate_stream": null}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "An invalid stored selection keeps the list and reads as no selection.",
+      "owner": "musicindex ADR 0165 R-SELECT-6",
+      "json": "[{\"id\":\"typed\",\"name\":\"Radio\",\"stream\":\"https://media.example/stream.mp3\",\"alternateStream\":\"https://media.example/alternate.mp3\",\"selectedStream\":1e400}]",
+      "steps": [
+        {
+          "event": {"type": "play", "id": "typed"},
+          "expect": {"result": {"play": {"candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}, {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}]}, "effects": []}}
+        }
+      ]
+    },
+    {
+      "name": "A stored stream with spaces or with no text follows the candidates of the menu.",
+      "owner": "musicindex ADR 0165 R-SELECT-6 and ADR 0140 R-STATION-3 item 4",
+      "stored": [
+        {"id": "spaces", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": " https://media.example/alternate.mp3 "},
+        {"id": "empty", "name": "Radio", "stream": "https://media.example/stream.mp3", "alternateStream": ""}
+      ],
+      "steps": [
+        {
+          "event": {"type": "select_stream", "id": "spaces", "candidate": {"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}},
+          "expect": {"result": {"changed": true, "play": null, "effects": []}}
+        },
+        {
+          "event": {"type": "play", "id": "spaces"},
+          "expect": {"result": {"play": {"candidates": [{"kind": "alternate", "mimeType": null, "sources": ["https://media.example/alternate.mp3"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}]}, "effects": []}}
+        },
+        {
+          "event": {"type": "select_stream", "id": "empty", "candidate": {"kind": "enclosure", "mimeType": null, "sources": ["https://media.example/stream.mp3"]}},
+          "expect": {"result": {"changed": false, "play": null, "effects": []}}
+        }
+      ]
+    },
+    {
       "name": "No stored list gives empty rows and no selection",
       "owner": "musicindex ADR 0140 and Rainbrook ADR 0017, ADR 0048 item 10",
       "steps": [],
@@ -222,7 +498,7 @@
                 {
                   "candidates": [
                     {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
-                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
+                    {"kind": "alternate", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
                   ]
                 }
               ]
@@ -314,7 +590,7 @@
                   "name": "Name",
                   "candidates": [
                     {"kind": "enclosure", "mimeType": null, "sources": ["HTTPS://LOCALHOST:443"]},
-                    {"kind": "enclosure", "mimeType": null, "sources": ["http://127.0.0.1:80/a"]}
+                    {"kind": "alternate", "mimeType": null, "sources": ["http://127.0.0.1:80/a"]}
                   ],
                   "track_info": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"
                 }
@@ -3397,7 +3673,7 @@
                 "id": "a",
                 "candidates": [
                   {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
-                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
                 ],
                 "live_values": [],
                 "track_info": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"
@@ -5345,7 +5621,7 @@
                 {
                   "candidates": [
                     {"kind": "enclosure", "mimeType": null, "sources": ["https://example.org"]},
-                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
+                    {"kind": "alternate", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
                   ],
                   "track_info": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"
                 }

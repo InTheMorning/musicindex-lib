@@ -47,7 +47,7 @@ fn source_selection_cases() {
             &candidates(&case["versions"]),
             &playable,
             case["current_url"].as_str(),
-            Language::En,
+            Language::from_tag(case["language"].as_str().unwrap_or("en")),
         );
         let entries: Vec<_> = selection.entries.iter().map(|entry| json!({
             "group": match entry.group { SourceGroup::Format => "format", SourceGroup::Version => "version" },

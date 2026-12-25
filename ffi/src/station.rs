@@ -1,5 +1,6 @@
 //! Station bindings. The crate owns the rules (musicindex ADR 0140).
 use crate::api::ListEffect;
+use crate::feed::MediaCandidate;
 use crate::relay::LiveValueTag;
 use musicindex_api::station as api;
 use musicindex_language::Language;
@@ -27,6 +28,28 @@ impl From<MediumGroup> for api::MediumGroup {
         }
     }
 }
+/// The binding of `TypedStream`
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum TypedStream {
+    Stream,
+    Alternate,
+}
+impl From<api::TypedStream> for TypedStream {
+    fn from(value: api::TypedStream) -> Self {
+        match value {
+            api::TypedStream::Stream => Self::Stream,
+            api::TypedStream::Alternate => Self::Alternate,
+        }
+    }
+}
+impl From<TypedStream> for api::TypedStream {
+    fn from(value: TypedStream) -> Self {
+        match value {
+            TypedStream::Stream => Self::Stream,
+            TypedStream::Alternate => Self::Alternate,
+        }
+    }
+}
 /// The binding of `StationSource`
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum StationSource {
@@ -41,6 +64,7 @@ pub enum StationSource {
         name: String,
         stream: String,
         alternate_stream: Option<String>,
+        selected_stream: Option<TypedStream>,
         track_info: Option<String>,
     },
 }
@@ -64,11 +88,13 @@ impl From<api::StationSource> for StationSource {
                 name,
                 stream,
                 alternate_stream,
+                selected_stream,
                 track_info,
             } => StationSource::Typed {
                 name,
                 stream,
                 alternate_stream,
+                selected_stream: selected_stream.map(Into::into),
                 track_info,
             },
         }
@@ -94,11 +120,13 @@ impl From<StationSource> for api::StationSource {
                 name,
                 stream,
                 alternate_stream,
+                selected_stream,
                 track_info,
             } => api::StationSource::Typed {
                 name,
                 stream,
                 alternate_stream,
+                selected_stream: selected_stream.map(Into::into),
                 track_info,
             },
         }
@@ -335,6 +363,10 @@ pub enum StationEvent {
     Select {
         id: String,
     },
+    SelectStream {
+        id: String,
+        candidate: MediaCandidate,
+    },
     Open {
         now_ms: u64,
     },
@@ -407,6 +439,10 @@ impl From<api::StationEvent> for StationEvent {
                 deletion: deletion.into(),
             },
             api::StationEvent::Select { id } => StationEvent::Select { id },
+            api::StationEvent::SelectStream { id, candidate } => StationEvent::SelectStream {
+                id,
+                candidate: candidate.into(),
+            },
             api::StationEvent::Open { now_ms } => StationEvent::Open { now_ms },
             api::StationEvent::Play { id, now_ms } => StationEvent::Play { id, now_ms },
             api::StationEvent::Response {
@@ -477,6 +513,10 @@ impl From<StationEvent> for api::StationEvent {
                 deletion: deletion.into(),
             },
             StationEvent::Select { id } => api::StationEvent::Select { id },
+            StationEvent::SelectStream { id, candidate } => api::StationEvent::SelectStream {
+                id,
+                candidate: candidate.into(),
+            },
             StationEvent::Open { now_ms } => api::StationEvent::Open { now_ms },
             StationEvent::Play { id, now_ms } => api::StationEvent::Play { id, now_ms },
             StationEvent::Response {
@@ -550,6 +590,8 @@ pub struct StationRow {
     pub candidates: Vec<crate::feed::MediaCandidate>,
     pub versions: Vec<crate::feed::MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
+    pub stream: Option<String>,
+    pub alternate_stream: Option<String>,
     pub track_info: Option<String>,
     pub can_play: bool,
     pub shows_live_dot: bool,
@@ -572,6 +614,8 @@ impl From<api::StationRow> for StationRow {
                     protocol: v.protocol,
                 })
                 .collect(),
+            stream: value.stream,
+            alternate_stream: value.alternate_stream,
             track_info: value.track_info,
             can_play: value.can_play,
             shows_live_dot: value.shows_live_dot,

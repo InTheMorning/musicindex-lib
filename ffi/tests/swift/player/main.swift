@@ -354,7 +354,7 @@ func sourceSelectionCases(_ root: String) throws {
             versions: readCandidates(["candidates": c["versions"]!], url: ""),
             playableTypes: c["playable_types"] as? [String],
             currentUrl: c["current_url"] as? String,
-            language: "en"
+            language: c["language"] as? String ?? "en"
         )
         let expected = c["entries"] as! [Object]
         let entries: [Object] = selection.entries.map { entry in
