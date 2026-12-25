@@ -286,6 +286,95 @@
       ]
     },
     {
+      "name": "The sixth 429 fails the song read and the queue waits",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Retry-After Task 001",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "First", "start_time": 1, "duration": 6, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Second", "start_time": 10, "duration": 3, "remote_percentage": null}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 429, "retry_after": "0", "now_ms": 0},
+          "expected": [{"wake_at": 1000}]
+        },
+        {
+          "event": {"op": "clock", "now_ms": 1000},
+          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 429, "retry_after": "0", "now_ms": 1000},
+          "expected": [{"wake_at": 2000}]
+        },
+        {
+          "event": {"op": "clock", "now_ms": 2000},
+          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 3, "status": 429, "retry_after": "0", "now_ms": 2000},
+          "expected": [{"wake_at": 3000}]
+        },
+        {
+          "event": {"op": "clock", "now_ms": 3000},
+          "expected": [{"request": 4, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 4, "status": 429, "retry_after": "0", "now_ms": 3000},
+          "expected": [{"wake_at": 4000}]
+        },
+        {
+          "event": {"op": "clock", "now_ms": 4000},
+          "expected": [{"request": 5, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 5, "status": 429, "retry_after": "0", "now_ms": 4000},
+          "expected": [{"wake_at": 5000}]
+        },
+        {
+          "event": {"op": "clock", "now_ms": 5000},
+          "expected": [{"request": 6, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 6, "status": 429, "retry_after": "0", "now_ms": 5000},
+          "expected": [{"wake_at": 6000}]
+        },
+        {
+          "event": {"op": "song_payment", "split": 0},
+          "expected": "failed"
+        },
+        {
+          "event": {"op": "clock", "now_ms": 5999},
+          "expected": [{"wake_at": 6000}]
+        },
+        {
+          "event": {"op": "clock", "now_ms": 6000},
+          "expected": [{"request": 7, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 7, "status": 404, "now_ms": 6000},
+          "expected": []
+        },
+        {
+          "event": {"op": "song_payment", "split": 1},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
       "name": "A 429 pauses reads and a refused batch falls back to single reads",
       "owner": "Rainbrook ADR 0035 and ADR 0047",
       "source": "Episode Songs Task 001, Part 1",

@@ -6,6 +6,8 @@ use musicindex_language::{Language, Message};
 use serde::de::DeserializeOwned;
 use std::collections::HashSet;
 
+const MAX_RATE_LIMIT_REPEATS: u8 = 5;
+
 /// Gives the text of an unavailable list
 #[must_use]
 pub fn unavailable_text(language: Language) -> String {
@@ -146,6 +148,7 @@ pub(crate) fn at_edge(row: Option<&str>, seen: Option<&str>) -> bool {
 #[derive(Debug)]
 pub(crate) struct PagedRequest {
     load: Load,
+    rate_limit_repeats: u8,
     pages: u32,
     /// The maximum count of pages, or `None` for a list that the person scrolls.
     page_limit: Option<u32>,
@@ -162,6 +165,7 @@ impl PagedRequest {
             } else {
                 Load::Idle
             },
+            rate_limit_repeats: 0,
             pages: 0,
             page_limit: Some(PAGE_LIMIT),
             has_more: false,
@@ -212,6 +216,7 @@ impl PagedRequest {
     }
     pub(crate) fn retry(&mut self) {
         if let Load::Failed { cursor, .. } = &self.load {
+            self.rate_limit_repeats = 0;
             self.load = Load::Waiting {
                 cursor: cursor.clone(),
             };
@@ -241,6 +246,7 @@ impl PagedRequest {
         };
     }
     fn page(&mut self, pagination: Pagination) {
+        self.rate_limit_repeats = 0;
         self.read_cursors.insert(self.cursor());
         self.pages += 1;
         self.has_more = pagination.has_more;
@@ -352,9 +358,14 @@ impl Requests {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
-        page.load = Load::Waiting {
-            cursor: page.cursor(),
-        };
+        if page.rate_limit_repeats == MAX_RATE_LIMIT_REPEATS {
+            page.fail(ListFailure::Unavailable);
+        } else {
+            page.rate_limit_repeats += 1;
+            page.load = Load::Waiting {
+                cursor: page.cursor(),
+            };
+        }
         let until = response
             .now_ms
             .saturating_add(retry_after_secs(response.retry_after).saturating_mul(1000));

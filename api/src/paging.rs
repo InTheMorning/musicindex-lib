@@ -15,16 +15,16 @@ pub const PAGE_LIMIT: u32 = 10;
 /// The pause after a `429` with no `Retry-After` value that the crate can read.
 pub const DEFAULT_RETRY_AFTER_SECS: u64 = 30;
 
-/// Gives the seconds of the `Retry-After` value `header`.
+/// Gives the pause in seconds from the `Retry-After` header
 ///
 /// The clock of the crate is monotonic, so the crate cannot use an HTTP date.
 /// A date, a missing value or an invalid value gives
-/// [`DEFAULT_RETRY_AFTER_SECS`]. A negative integer gives 0, as in the source.
+/// [`DEFAULT_RETRY_AFTER_SECS`]. Zero and negative integers give one second.
 #[must_use]
 pub fn retry_after_secs(header: Option<&str>) -> u64 {
     match header.and_then(RetryAfter::parse) {
-        Some(RetryAfter::After(delay)) => delay.as_secs(),
-        None if header.is_some_and(is_negative) => 0,
+        Some(RetryAfter::After(delay)) => delay.as_secs().max(1),
+        None if header.is_some_and(is_negative) => 1,
         Some(RetryAfter::At(_)) | None => DEFAULT_RETRY_AFTER_SECS,
     }
 }
@@ -41,7 +41,8 @@ mod tests {
     #[test]
     fn retry_after_reads_an_integer_and_gives_30_for_other_text() {
         assert_eq!(retry_after_secs(Some(" 12 ")), 12);
-        assert_eq!(retry_after_secs(Some("-4")), 0);
+        assert_eq!(retry_after_secs(Some("0")), 1);
+        assert_eq!(retry_after_secs(Some("-4")), 1);
         assert_eq!(retry_after_secs(Some("+4")), 30);
         assert_eq!(retry_after_secs(Some("Sun, 06 Nov 1994 08:49:37 GMT")), 30);
         assert_eq!(retry_after_secs(Some("soon")), 30);

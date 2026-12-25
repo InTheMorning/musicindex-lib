@@ -616,7 +616,11 @@ impl EpisodeSongs {
         if response.status == 429 {
             self.requests
                 .rate_limited(&mut active.page, response, effects);
-            self.active = Some(active);
+            if active.page.waiting() {
+                self.active = Some(active);
+            } else {
+                self.fail(active.keys);
+            }
         } else if active.batch {
             if track_batch_refused(response.status) {
                 self.batch_refused = true;

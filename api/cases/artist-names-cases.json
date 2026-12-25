@@ -1006,12 +1006,12 @@
           "effects": [
             {
               "type": "wake_at",
-              "at_ms": 100
+              "at_ms": 1100
             }
           ],
           "view": {
             "rows": [],
-            "state": "paused:100"
+            "state": "paused:1100"
           }
         },
         {
@@ -1022,34 +1022,34 @@
           "effects": [
             {
               "type": "wake_at",
-              "at_ms": 100
+              "at_ms": 1100
             }
           ],
           "view": {
             "rows": [],
-            "state": "paused:100"
+            "state": "paused:1100"
           }
         },
         {
           "event": {
             "type": "clock",
-            "now_ms": 99
+            "now_ms": 1099
           },
           "effects": [
             {
               "type": "wake_at",
-              "at_ms": 100
+              "at_ms": 1100
             }
           ],
           "view": {
             "rows": [],
-            "state": "paused:100"
+            "state": "paused:1100"
           }
         },
         {
           "event": {
             "type": "clock",
-            "now_ms": 100
+            "now_ms": 1100
           },
           "effects": [
             {

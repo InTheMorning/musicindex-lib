@@ -1633,6 +1633,38 @@
         },
         "effects": [
           {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 2000
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "wake",
+          "now_ms": 2000
+        },
+        "effects": [
+          {
             "type": "start_download",
             "job": {
               "feedGuid": "a",
@@ -1722,6 +1754,38 @@
           "type": "recovered",
           "tasks": [],
           "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 2000
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "wake",
+          "now_ms": 2000
         },
         "effects": [
           {

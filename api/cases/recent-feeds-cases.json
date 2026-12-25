@@ -2043,12 +2043,12 @@
           "effects": [
             {
               "type": "wake_at",
-              "at_ms": 100
+              "at_ms": 1100
             }
           ],
           "view": {
             "rows": [],
-            "state": "paused:100",
+            "state": "paused:1100",
             "has_more": false,
             "can_load_more": false
           }
@@ -2061,12 +2061,12 @@
           "effects": [
             {
               "type": "wake_at",
-              "at_ms": 100
+              "at_ms": 1100
             }
           ],
           "view": {
             "rows": [],
-            "state": "paused:100",
+            "state": "paused:1100",
             "has_more": false,
             "can_load_more": false
           }
@@ -2074,17 +2074,17 @@
         {
           "event": {
             "type": "clock",
-            "now_ms": 99
+            "now_ms": 1099
           },
           "effects": [
             {
               "type": "wake_at",
-              "at_ms": 100
+              "at_ms": 1100
             }
           ],
           "view": {
             "rows": [],
-            "state": "paused:100",
+            "state": "paused:1100",
             "has_more": false,
             "can_load_more": false
           }
@@ -2092,7 +2092,7 @@
         {
           "event": {
             "type": "clock",
-            "now_ms": 100
+            "now_ms": 1100
           },
           "effects": [
             {
@@ -2135,6 +2135,180 @@
             "has_more": false,
             "can_load_more": false
           }
+        }
+      ]
+    },
+    {
+      "name": "The sixth 429 fails and a retry waits for the pause",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Retry-After Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "query": {}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 429, "retry_after": "0", "body": {}, "now_ms": 100},
+          "effects": [{"type": "wake_at", "at_ms": 1100}],
+          "view": {"rows": [], "state": "paused:1100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 1100},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 429, "retry_after": "0", "body": {}, "now_ms": 1100},
+          "effects": [{"type": "wake_at", "at_ms": 2100}],
+          "view": {"rows": [], "state": "paused:2100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2100},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 429, "retry_after": "0", "body": {}, "now_ms": 2100},
+          "effects": [{"type": "wake_at", "at_ms": 3100}],
+          "view": {"rows": [], "state": "paused:3100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 3100},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 429, "retry_after": "0", "body": {}, "now_ms": 3100},
+          "effects": [{"type": "wake_at", "at_ms": 4100}],
+          "view": {"rows": [], "state": "paused:4100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 4100},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 429, "retry_after": "0", "body": {}, "now_ms": 4100},
+          "effects": [{"type": "wake_at", "at_ms": 5100}],
+          "view": {"rows": [], "state": "paused:5100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 5100},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 6, "status": 429, "retry_after": "0", "body": {}, "now_ms": 5100},
+          "effects": [{"type": "wake_at", "at_ms": 6100}],
+          "view": {"rows": [], "state": "failed:musicindex is not available", "has_more": false, "can_load_more": true}
+        },
+        {
+          "event": {"type": "open", "query": {}},
+          "effects": [{"type": "wake_at", "at_ms": 6100}],
+          "view": {"rows": [], "state": "paused:6100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 6099},
+          "effects": [{"type": "wake_at", "at_ms": 6100}],
+          "view": {"rows": [], "state": "paused:6100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 6100},
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 7, "status": 429, "retry_after": "0", "body": {}, "now_ms": 6100},
+          "effects": [{"type": "wake_at", "at_ms": 7100}],
+          "view": {"rows": [], "state": "paused:7100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 7100},
+          "effects": [{"type": "send", "request": 8, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "A correct page sets the repeat count to 0",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Retry-After Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "query": {}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 429, "retry_after": "0", "body": {}, "now_ms": 100},
+          "effects": [{"type": "wake_at", "at_ms": 1100}],
+          "view": {"rows": [], "state": "paused:1100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 1100},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 429, "retry_after": "0", "body": {}, "now_ms": 1100},
+          "effects": [{"type": "wake_at", "at_ms": 2100}],
+          "view": {"rows": [], "state": "paused:2100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2100},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 429, "retry_after": "0", "body": {}, "now_ms": 2100},
+          "effects": [{"type": "wake_at", "at_ms": 3100}],
+          "view": {"rows": [], "state": "paused:3100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 3100},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 429, "retry_after": "0", "body": {}, "now_ms": 3100},
+          "effects": [{"type": "wake_at", "at_ms": 4100}],
+          "view": {"rows": [], "state": "paused:4100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 4100},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 429, "retry_after": "0", "body": {}, "now_ms": 4100},
+          "effects": [{"type": "wake_at", "at_ms": 5100}],
+          "view": {"rows": [], "state": "paused:5100", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 5100},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 6, "status": 200, "retry_after": null, "now_ms": 5100, "body": {"data": [], "pagination": {"has_more": true, "cursor": "next", "limit": 100}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+          "effects": [],
+          "view": {"rows": [], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/old/v1/feeds/recent?cursor=next"}],
+          "view": {"rows": [], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 7, "status": 429, "retry_after": "0", "body": {}, "now_ms": 5100},
+          "effects": [{"type": "wake_at", "at_ms": 6100}],
+          "view": {"rows": [], "state": "paused:6100", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 6100},
+          "effects": [{"type": "send", "request": 8, "url": "https://node.example/old/v1/feeds/recent?cursor=next"}],
+          "view": {"rows": [], "state": "loading", "has_more": true, "can_load_more": false}
         }
       ]
     },

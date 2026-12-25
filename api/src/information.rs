@@ -943,7 +943,7 @@ impl SplitReads {
                 self.tracks.iter().map(|(key, _)| key),
                 effects,
             );
-            if response.status == 429 {
+            if self.request.waiting() {
                 return;
             }
             let tracks = std::mem::take(&mut self.tracks);
@@ -959,7 +959,7 @@ impl SplitReads {
                 ListFailure::Unavailable,
                 effects,
             );
-            if response.status == 429 {
+            if self.request.waiting() {
                 return;
             }
             if let Some(((feed, track), rows)) = self.tracks.pop_front()
@@ -980,7 +980,7 @@ impl SplitReads {
                 ListFailure::Unavailable,
                 effects,
             );
-            if response.status == 429 {
+            if self.request.waiting() {
                 return;
             }
             if let Some((feed, rows)) = self.releases.pop_front() {

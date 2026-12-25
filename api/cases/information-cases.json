@@ -5390,6 +5390,142 @@
       ]
     },
     {
+      "name": "The sheet reads the next track after the sixth 429",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 3.0,
+                    "start_time_secs": 3,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "three",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 429, "body_text": "", "now_ms": 0, "retry_after": "0"},
+          "effects": [{"type": "wake_at", "at_ms": 1000}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 1000},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 429, "body_text": "", "now_ms": 1000, "retry_after": "0"},
+          "effects": [{"type": "wake_at", "at_ms": 2000}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2000},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 429, "body_text": "", "now_ms": 2000, "retry_after": "0"},
+          "effects": [{"type": "wake_at", "at_ms": 3000}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 3000},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 429, "body_text": "", "now_ms": 3000, "retry_after": "0"},
+          "effects": [{"type": "wake_at", "at_ms": 4000}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 4000},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 6, "status": 429, "body_text": "", "now_ms": 4000, "retry_after": "0"},
+          "effects": [{"type": "wake_at", "at_ms": 5000}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 5000},
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 7, "status": 429, "body_text": "", "now_ms": 5000, "retry_after": "0"},
+          "effects": [{"type": "wake_at", "at_ms": 6000}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 5999},
+          "effects": [{"type": "wake_at", "at_ms": 6000}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 6000},
+          "effects": [{"type": "send", "request": 8, "url": "https://node.example/v1/feeds/album/tracks/two"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 8, "status": 503, "body_text": "", "now_ms": 6000},
+          "effects": [{"type": "send", "request": 9, "url": "https://node.example/v1/feeds/album/tracks/three"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        }
+      ]
+    },
+    {
       "name": "A split read retries after 429 and keeps its row after failure or different GUIDs",
       "model": "track",
       "language": "en",
