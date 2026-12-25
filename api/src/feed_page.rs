@@ -31,8 +31,8 @@ use crate::information::{
 use crate::library::{SavedItems, can_add_release};
 use crate::list_filter::is_explicit;
 use crate::page_header::{
-    PageActions, PageFooter, PageMetadataLine, artist_metadata_line, page_actions, page_total_text,
-    plain_description, playlist_metadata_line, release_metadata_line, withheld_actions,
+    PageActions, PageFooter, PageMetadataLine, page_actions, page_total_text, plain_description,
+    playlist_metadata_line, publisher_metadata_line, release_metadata_line, withheld_actions,
 };
 use crate::recent_feeds::FeedRowKind;
 use crate::release_sections::{ReleaseSection, release_sections};
@@ -49,8 +49,8 @@ use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state}
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
-    RowDot, TypeWord, playlist_word, release_credit_line, release_type_word, resolve_release_kind,
-    track_credit_line, track_not_indexed, work_type_word,
+    RowDot, TypeWord, playlist_word, publisher_page_word, release_credit_line, release_type_word,
+    resolve_release_kind, track_credit_line, track_not_indexed, work_type_word,
 };
 use musicindex_relay_client::track_display::SupportLink;
 use musicindex_search::kind::ReleaseKind;
@@ -392,7 +392,7 @@ pub struct FeedPageHeader {
     pub kind: PageKind,
     /// The feed title.
     pub title: String,
-    /// The release type word or playlist word.
+    /// The type word of the page.
     pub type_word: Option<String>,
     /// The metadata line (musicindex ADR 0166 R-PAGEHEADER-2).
     pub metadata_line: Option<PageMetadataLine>,
@@ -970,6 +970,22 @@ impl OpenPage {
             }
         }
     }
+    /// Gives the link facts that the publisher rules read.
+    fn publisher_rows(links: &[&PublisherResponse]) -> Vec<ReleasePublisherRow> {
+        links
+            .iter()
+            .map(|link| ReleasePublisherRow {
+                feed_guid: link.music_feed_guid.clone(),
+                remote_feed_title: link.remote_feed_title.clone(),
+                remote_release_artist: None,
+                remote_release_artist_source: None,
+                two_way_validated: link.two_way_validated,
+                role_agreement: link.role_agreement.clone(),
+                publisher_rel: link.publisher_rel.clone(),
+                music_rel: link.music_rel.clone(),
+            })
+            .collect()
+    }
     /// Gives the works of a publisher kind. The rule of each list is
     /// `entity_page_works` (musicindex ADR 0143 R-LINKSTATE-1 item 2). A link
     /// with no state is in no list (musicindex ADR 0132 item 84).
@@ -985,19 +1001,7 @@ impl OpenPage {
             .iter()
             .filter(|link| link.direction == direction && !link.music_feed_guid.is_empty())
             .collect();
-        let rows: Vec<_> = links
-            .iter()
-            .map(|link| ReleasePublisherRow {
-                feed_guid: link.music_feed_guid.clone(),
-                remote_feed_title: link.remote_feed_title.clone(),
-                remote_release_artist: None,
-                remote_release_artist_source: None,
-                two_way_validated: link.two_way_validated,
-                role_agreement: link.role_agreement.clone(),
-                publisher_rel: link.publisher_rel.clone(),
-                music_rel: link.music_rel.clone(),
-            })
-            .collect();
+        let rows = Self::publisher_rows(&links);
         let page_role = if self.kind == FeedPageKind::Curator {
             KnownRole::Curator
         } else {
@@ -1298,7 +1302,20 @@ impl OpenPage {
                 language,
             ),
             FeedPageKind::PublicPlaylist => Some(playlist_word(language)),
-            FeedPageKind::ArtistPublisher => Some(KnownRole::Artist.screen_word(language)),
+            FeedPageKind::ArtistPublisher => {
+                let links: Vec<_> = self
+                    .links
+                    .iter()
+                    .filter(|link| {
+                        link.direction == "publisher_to_music" && !link.music_feed_guid.is_empty()
+                    })
+                    .collect();
+                Some(publisher_page_word(
+                    &Self::publisher_rows(&links),
+                    KnownRole::Artist,
+                    language,
+                ))
+            }
             FeedPageKind::Curator => Some(KnownRole::Curator.screen_word(language)),
         }
     }
@@ -1396,7 +1413,10 @@ impl OpenPage {
                     feed.last_build_date.or(feed.newest_item_at),
                     language,
                 )),
-                FeedPageKind::ArtistPublisher => Some(artist_metadata_line(
+                FeedPageKind::ArtistPublisher => Some(publisher_metadata_line(
+                    self.type_word(feed, language)
+                        .as_deref()
+                        .unwrap_or_default(),
                     works.map(|works| i64::try_from(works.listed.len()).unwrap_or(i64::MAX)),
                     language,
                 )),

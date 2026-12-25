@@ -16,6 +16,7 @@
 use crate::download::LibraryItemState;
 use crate::{FeedPageItem, MediumGroup, PageKind};
 use musicindex_language::{Language, Message, Value};
+use musicindex_publisher::{roles::KnownRole, row_text::artist_row_line};
 
 /// The Play and Shuffle state (ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -450,14 +451,18 @@ pub fn release_metadata_line(
 /// ```
 #[must_use]
 pub fn artist_metadata_line(releases: Option<i64>, language: Language) -> PageMetadataLine {
+    publisher_metadata_line(&KnownRole::Artist.screen_word(language), releases, language)
+}
+
+/// Gives the metadata line of a publisher page from its role words, for example
+/// "Label · 4 releases" (ADR 0166 R-PAGEHEADER-2, ADR 0158 R-AGREED-2).
+pub(crate) fn publisher_metadata_line(
+    word: &str,
+    releases: Option<i64>,
+    language: Language,
+) -> PageMetadataLine {
     PageMetadataLine {
-        words: match releases.filter(|count| *count > 0) {
-            Some(count) => language.text(
-                Message::PageArtistReleases,
-                &[("count", Value::Count(count))],
-            ),
-            None => language.text(Message::PageArtist, &[]),
-        },
+        words: artist_row_line(word, releases, language),
         date: None,
     }
 }

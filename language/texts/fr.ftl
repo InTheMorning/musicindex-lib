@@ -382,10 +382,6 @@ page-playlist-order-reversed = Inverser, actuellement Ordre de la playlist, Inve
 page-track-order = Inverser, actuellement Ordre des pistes
 page-track-order-reversed = Inverser, actuellement Ordre des pistes, Inversé
 page-reverse = Inverser
-page-artist-releases = Artiste · { PLURAL($count) ->
-    [one] { NUMBER($count) } sortie
-   *[other] { NUMBER($count) } sorties
-    }
 page-artist = Artiste
 page-playlist = Playlist
 page-updated-date = mise à jour en { $date }

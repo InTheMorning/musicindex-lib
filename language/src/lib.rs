@@ -381,7 +381,6 @@ messages! {
     PageTrackOrder => "page-track-order",
     PageTrackOrderReversed => "page-track-order-reversed",
     PageReverse => "page-reverse",
-    PageArtistReleases => "page-artist-releases",
     PageArtist => "page-artist",
     PagePlaylist => "page-playlist",
     PageUpdatedDate => "page-updated-date",

@@ -383,6 +383,36 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool, language: Lan
     TypeWord::linked(&label.text, label.dot, state, language)
 }
 
+/// Gives the agreed role words of a publisher page (musicindex ADR 0158 R-AGREED-2)
+///
+/// With no agreed role on a confirmed link, the page uses `page_role`.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_language::Language;
+/// use musicindex_publisher::roles::KnownRole;
+/// use musicindex_publisher::row_text::publisher_page_word;
+/// assert_eq!(publisher_page_word(&[], KnownRole::Artist, Language::En), "Artist");
+/// ```
+#[must_use]
+pub fn publisher_page_word(
+    rows: &[ReleasePublisherRow],
+    page_role: KnownRole,
+    language: Language,
+) -> String {
+    let roles: Vec<_> = rows
+        .iter()
+        .filter(|row| row.link_state() == Some(LinkState::Confirmed))
+        .flat_map(ReleasePublisherRow::agreed_roles)
+        .collect();
+    if roles.is_empty() {
+        page_role.screen_word(language)
+    } else {
+        agreed_values_label(&roles, language).text
+    }
+}
+
 /// Gives the type word and dot of a work on an entity page.
 /// A confirmed link uses its agreed roles (musicindex ADR 0158 R-AGREED-2).
 /// A link with the role from the release uses the known roles of the release.
@@ -479,6 +509,41 @@ pub fn track_row_line(track_artist: Option<&str>, language: Language) -> CreditL
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn publisher_page_uses_only_confirmed_agreed_roles() {
+        fn row(publisher: &str, music: &str, validated: bool) -> ReleasePublisherRow {
+            ReleasePublisherRow {
+                feed_guid: "g".to_owned(),
+                two_way_validated: validated,
+                publisher_rel: Some(publisher.to_owned()),
+                music_rel: Some(music.to_owned()),
+                ..ReleasePublisherRow::default()
+            }
+        }
+        let cases = [
+            (vec![row("label", "label", true)], "Label"),
+            (
+                vec![row("label, artist", "label, artist", true)],
+                "Artist · Label",
+            ),
+            (
+                vec![row("label", "label", true), row("artist", "artist", true)],
+                "Artist · Label",
+            ),
+            (vec![row("studio", "studio", true)], "Studio"),
+            (vec![row("label", "", true)], "Artist"),
+            (vec![row("label", "artist", true)], "Artist"),
+            (vec![row("label", "label", false)], "Artist"),
+            (vec![], "Artist"),
+        ];
+        for (rows, expected) in cases {
+            assert_eq!(
+                publisher_page_word(&rows, KnownRole::Artist, Language::En),
+                expected
+            );
+        }
+    }
 
     #[test]
     fn a_confirmed_work_keeps_a_role_with_two_words() {
