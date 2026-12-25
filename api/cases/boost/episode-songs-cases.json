@@ -789,6 +789,52 @@
       ]
     },
     {
+      "name": "A failed song at the position is read before the songs of a refused batch",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "First", "start_time": 0, "duration": 10, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Second", "start_time": 10, "duration": 10, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Third", "start_time": 20, "duration": 10, "remote_percentage": null}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "options", "track_batch": true},
+          "expected": []
+        },
+        {
+          "event": {"op": "network_failed", "request": 1},
+          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "Second"}, {"feed_guid": "album", "track_guid": "Third"}]}}]
+        },
+        {
+          "event": {"op": "sheet", "position": 5},
+          "expected": []
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 400},
+          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 3},
+          "expected": [{"request": 4, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+        }
+      ]
+    },
+    {
       "name": "A placeholder title gets no payment for the song",
       "owner": "Rainbrook ADR 0035 and ADR 0047",
       "source": "Episode Songs Task 001, Part 1",

@@ -233,6 +233,8 @@ pub struct EpisodeSongs {
     keys: Vec<Option<TrackKey>>,
     reads: HashMap<TrackKey, ReadResult>,
     queue: VecDeque<TrackKey>,
+    /// The song that the model reads before the other songs of the queue.
+    first: Option<TrackKey>,
     active: Option<TrackRequest>,
     requests: Requests,
     options: NodeOptions,
@@ -284,6 +286,7 @@ impl EpisodeSongs {
             keys,
             reads: HashMap::new(),
             queue: VecDeque::new(),
+            first: None,
             active: None,
             requests: Requests::default(),
             options: NodeOptions::default(),
@@ -543,10 +546,9 @@ impl EpisodeSongs {
             {
                 self.reads.insert(key.clone(), ReadResult::Reading);
                 if i == first {
-                    self.queue.push_front(key);
-                } else {
-                    self.queue.push_back(key);
+                    self.first = Some(key.clone());
                 }
+                self.queue.push_back(key);
             }
         }
     }
@@ -568,6 +570,12 @@ impl EpisodeSongs {
             return;
         }
         if self.active.is_none() && !self.queue.is_empty() {
+            if let Some(first) = self.first.take()
+                && let Some(index) = self.queue.iter().position(|key| *key == first)
+            {
+                self.queue.remove(index);
+                self.queue.push_front(first);
+            }
             let batch = self.options.track_batch && !self.batch_refused;
             let count = if batch { TRACK_BATCH_LIMIT } else { 1 }.min(self.queue.len());
             self.active = Some(TrackRequest {

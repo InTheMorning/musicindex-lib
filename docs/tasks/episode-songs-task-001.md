@@ -132,7 +132,8 @@ the targets of **Previous** and **Next**. The app makes the requests and the pay
    pause also gives it. `Leave` gives `SongLeft` first and `Left` second. A song with no counted audio gives none.
    A seek in the same song, a pause and a resume give none, and the count continues.
 5. A `Played` position less than 1 s before the last position does not change the song, because a player can report a
-   position just before the target of a seek.
+   position just before the target of a seek. The same applies to a resume with `Start`. The app sends `Seek` for a seek
+   in a pause.
 6. `moment.play_id` is `{play_id}:{split}:{visit}`. The visit starts at 1 for each play and increases at each entry into a
    song. Thus a return to a song has a new count and a new block GUID. `moment.duration_seconds` is the length of the payable
    range. The duration of the item limits the end when it is after the start. With no end, it is none.
@@ -152,6 +153,14 @@ the targets of **Previous** and **Next**. The app makes the requests and the pay
 3. A split with an empty item GUID is an unknown song. The app does not pay the recipients of its release.
 4. The reads of the songs have no limit of 60. That limit of ADR 0106 R-PODCAST-3 is for the page of an episode.
 5. Only the splits of the first Lightning block apply. A feed with two Lightning blocks can give each split two times.
+
+## Known Limits
+
+1. Stophammer removes an invalid remote split and keeps the number of each other split. If a local split and a remote split
+   then have an equal start, their sequence can be incorrect, because the answer has no position for a remote split. The
+   library uses the position when the answer gives it.
+2. The count of the episode includes the audio that plays again after a small step back. This is the earlier behavior of
+   the counter. The count of a song does not include it.
 
 ## Acceptance criteria (mechanical)
 

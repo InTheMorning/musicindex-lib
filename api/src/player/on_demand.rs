@@ -153,7 +153,10 @@ pub struct OnDemandPlays {
     last_position: Option<f64>,
     is_playing: bool,
     ranges: Option<Vec<EpisodeSongRange>>,
+    /// The end of the counted audio.
     song_position: Option<f64>,
+    /// The last position that the app gave. It can be before `song_position`.
+    reported_position: Option<f64>,
     continuous_start: Option<f64>,
     song: Option<CurrentSong>,
     song_visit: usize,
@@ -198,12 +201,14 @@ impl OnDemandPlays {
                 if position.is_finite() {
                     self.last_position = Some(position);
                     self.is_playing = true;
-                    // A resume just before the last position is not a seek.
-                    let is_same_place = self.song_position.is_some_and(|last| {
-                        let step = position - last;
-                        step <= 0.0 && step > -MAX_BACK_STEP_SECONDS
-                    });
-                    if !is_same_place {
+                    // A resume near the last report is not a seek.
+                    let is_same_place = self
+                        .reported_position
+                        .is_some_and(|last| (position - last).abs() < MAX_BACK_STEP_SECONDS)
+                        && self.song_position.is_some_and(|last| position <= last);
+                    if is_same_place {
+                        self.reported_position = Some(position);
+                    } else {
                         self.move_song(position, &mut results);
                     }
                 }
@@ -330,6 +335,7 @@ impl OnDemandPlays {
             }
         }
         self.song_position = Some(position);
+        self.reported_position = Some(position);
         self.continuous_start = Some(position);
     }
 
@@ -338,12 +344,12 @@ impl OnDemandPlays {
             self.move_song(position, results);
             return;
         };
-        // The last report can be before the last counted position.
-        let step = position - self.last_position.unwrap_or(last);
-        if step <= -MAX_BACK_STEP_SECONDS || step > 5.0 {
+        let back_step = self.reported_position.unwrap_or(last) - position;
+        if back_step >= MAX_BACK_STEP_SECONDS || position - last > 5.0 {
             self.move_song(position, results);
             return;
         }
+        self.reported_position = Some(position);
         if position <= last {
             return;
         }
@@ -390,6 +396,7 @@ impl OnDemandPlays {
         self.last_position = None;
         self.ranges = None;
         self.song_position = None;
+        self.reported_position = None;
         self.continuous_start = None;
         self.song_visit = 0;
         if let Some(v) = self.current.take() {

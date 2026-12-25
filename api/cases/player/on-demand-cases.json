@@ -6572,6 +6572,364 @@
           }
         }
       ]
+    },
+    {
+      "name": "A pause after small steps back counts the audio of a song one time",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 16,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 10,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "episode",
+            "ranges": [
+              {
+                "end": 10,
+                "split": 0,
+                "start": 0
+              },
+              {
+                "end": null,
+                "split": 1,
+                "start": 10
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 0,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 12,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 2,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11.25,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 2,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10.5,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 2,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "pause"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 2,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 16,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 10.5,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 2,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 12,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 3.5
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 2,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": false,
+            "type": "leave"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 6,
+                "item_id": "episode",
+                "play_id": "play:1:1",
+                "played_seconds": 2
+              },
+              "split": 1,
+              "type": "song_left"
+            },
+            {
+              "moment": {
+                "duration_seconds": 16,
+                "item_id": "episode",
+                "play_id": "play",
+                "played_seconds": 3.5
+              },
+              "type": "left"
+            }
+          ],
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A small step back before the end keeps the last audio of a song",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 16,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 10,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "episode",
+            "ranges": [
+              {
+                "end": 10,
+                "split": 0,
+                "start": 0
+              },
+              {
+                "end": null,
+                "split": 1,
+                "start": 10
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 0,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 1
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 1,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10.5,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 16,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 1
+            },
+            "current_song": {
+              "duration_seconds": 6,
+              "play_id": "play:1:1",
+              "played_seconds": 1,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": true,
+            "type": "leave"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 6,
+                "item_id": "episode",
+                "play_id": "play:1:1",
+                "played_seconds": 6
+              },
+              "split": 1,
+              "type": "song_left"
+            },
+            {
+              "moment": {
+                "duration_seconds": 16,
+                "item_id": "episode",
+                "play_id": "play",
+                "played_seconds": 1
+              },
+              "type": "left"
+            }
+          ],
+          "view": {
+            "current": null
+          }
+        }
+      ]
     }
   ]
 }
