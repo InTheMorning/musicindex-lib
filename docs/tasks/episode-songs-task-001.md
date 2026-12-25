@@ -157,8 +157,8 @@ the targets of **Previous** and **Next**. The app makes the requests and the pay
 ## Known Limits
 
 1. Stophammer removes an invalid remote split and keeps the number of each other split. If a local split and a remote split
-   then have an equal start, their sequence can be incorrect, because the answer has no position for a remote split. The
-   library uses the position when the answer gives it.
+   then have an equal start, their sequence can be incorrect on a node that gives no `position` for a remote split. A node
+   with Stophammer `eb824e8` or later gives it (Stophammer ADR 0073 §4), and the library uses it.
 2. The count of the episode includes the audio that plays again after a small step back. This is the earlier behavior of
    the counter. The count of a song does not include it.
 

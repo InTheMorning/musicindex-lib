@@ -110,6 +110,7 @@ fn allow_older_responses(definitions: &mut BTreeMap<String, Value>) {
         ("TrackResponse", &["declared_explicit"]),
         ("TrackSummary", &["explicit"]),
         ("UnconfirmedPublisher", &["explicit"]),
+        ("VtsResponse", &["position"]),
         (
             "LiveItemAlternateEnclosureResponse",
             &["is_default", "sources"],

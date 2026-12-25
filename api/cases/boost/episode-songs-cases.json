@@ -707,6 +707,45 @@
       ]
     },
     {
+      "name": "The position of a remote split gives the sequence after a dropped split",
+      "owner": "Rainbrook ADR 0035 and ADR 0047; Stophammer ADR 0073 §4",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Song", "start_time": 10, "duration": 5, "remote_percentage": null, "position": 2},
+          {"remote_feed_guid": "album", "remote_item_guid": "Next", "start_time": 20, "duration": 5, "remote_percentage": null, "position": 3}
+        ],
+        "local_value_time_splits": [
+          {"position": 1, "start_time": 10, "duration": 5, "recipients": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Local", "split": 100, "fee": false}]}
+        ]
+      },
+      "steps": [
+        {
+          "event": {"op": "ranges"},
+          "expected": [{"split": 1, "start": 10.0, "end": 15.0}, {"split": 2, "start": 20.0, "end": 25.0}]
+        },
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/Song?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "track": {"feed_guid": "album", "track_guid": "Song", "title": "Song", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/Next?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "boost", "position": 11},
+          "expected": {"title": "Song", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["Song on Homegrown Hits", "Song Album", "album", "Song"]}
+        }
+      ]
+    },
+    {
       "name": "A local split after a remote split with an equal start pays its recipients",
       "owner": "Rainbrook ADR 0035 and ADR 0047",
       "source": "Episode Songs Task 001, Part 1",

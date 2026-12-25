@@ -211,8 +211,9 @@ pub(super) fn song_destinations(routes: &[RouteResponse]) -> Vec<LiveValueDestin
 }
 
 fn episode_splits(data: &Map<String, Value>) -> Vec<EpisodeSplit> {
-    // `position` is the index in the list of all splits. The node gives it only
-    // for a local split, so the remote splits have the other numbers in sequence.
+    // `position` is the number of the split in the feed. An older node gives it
+    // only for a local split, so the remote splits then have the other numbers
+    // in sequence (Stophammer ADR 0073 §4).
     let used: Vec<i64> = data
         .get("local_value_time_splits")
         .and_then(Value::as_array)
