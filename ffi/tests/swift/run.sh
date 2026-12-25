@@ -5,7 +5,7 @@
 # value/cases/percentages-cases.json and value/tests/short_address.json.
 # search/main.swift runs
 # search/cases/query-text-cases.json, search/cases/order-key-vectors.json and
-# search/cases/library-match-cases.json.
+# search/cases/library-match-cases.json. It also runs the saved filter and window group cases.
 # publisher/main.swift runs publisher/cases/publisher-cases.json.
 # relay/main.swift runs the ten case files of relay-client/cases that the binding
 # exposes. The SSE and Engine.IO case files run only in the Rust test.
@@ -44,7 +44,7 @@ for subject in value search publisher relay stream nwc feed node api library pla
 done
 "$out/value-cases" value/cases/amounts.json value/tests/short_address.json value/cases/percentages-cases.json
 "$out/search-cases" search/cases/query-text-cases.json search/cases/order-key-vectors.json \
-    search/cases/library-match-cases.json search/cases/saved-filter-cases.json
+    search/cases/library-match-cases.json search/cases/saved-filter-cases.json search/cases/window-groups-cases.json
 "$out/publisher-cases" publisher/cases/publisher-cases.json
 "$out/relay-cases" relay-client/cases
 "$out/stream-cases" stream/cases

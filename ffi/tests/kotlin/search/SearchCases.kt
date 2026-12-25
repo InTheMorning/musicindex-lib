@@ -17,6 +17,7 @@ import uniffi.musicindex_ffi.*
 private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 private fun JSONArray.strings() = (0 until length()).map { getString(it) }
 private fun JSONObject.stringOrNull(key: String) = if (isNull(key)) null else getString(key)
+private fun JSONObject.longOrNull(key: String) = if (isNull(key)) null else getLong(key)
 private fun options(json: JSONObject?) = SearchPlanOptions(
     sendExclusionsOnly = json?.optBoolean("send_exclusions_only", false) ?: false,
     searchMedium = json?.optBoolean("search_medium", false) ?: false,
@@ -80,6 +81,38 @@ private fun note(value: SearchNote?) = value?.let { NoteJSON(it.title, it.text) 
 private fun units(text: String, start: UInt, end: UInt): String =
     if (start > end || end.toLong() > text.length.toLong()) "<range $start..<$end is not in the text>"
     else text.substring(start.toInt(), end.toInt())
+
+private fun windowEntry(json: JSONObject): WindowGroupEntry = WindowGroupEntry(
+    groupKey = json.stringOrNull("group_key"),
+    kind = when (val kind = json.stringOrNull("kind")) {
+        "album" -> ReleaseKind.ALBUM
+        "ep" -> ReleaseKind.EP
+        "single" -> ReleaseKind.SINGLE
+        null -> null
+        else -> error("Unknown release kind $kind.")
+    },
+    date = json.longOrNull("date"),
+    orderDate = json.longOrNull("order_date"),
+)
+
+private fun windowList(json: JSONObject): WindowGroupList = WindowGroupList(
+    items = json.getJSONArray("items").objects().map { item ->
+        val group = item.optJSONObject("group")
+        if (group == null) {
+            WindowGroupItem.Plain(position = item.getInt("position").toUInt())
+        } else {
+            val members = group.getJSONArray("members")
+            WindowGroupItem.Group(group = SinglesWindowGroup(
+                members = List(members.length()) { members.getInt(it).toUInt() },
+                anchorDate = group.getLong("anchor_date"),
+                oldestDate = group.getLong("oldest_date"),
+                windowStart = group.getLong("window_start"),
+                open = group.getBoolean("open"),
+            ))
+        }
+    },
+    anyOpen = json.getBoolean("any_open"),
+)
 
 fun main(args: Array<String>) {
     val file = JSONObject(File(args[0]).readText())
@@ -202,8 +235,25 @@ fun main(args: Array<String>) {
         }
     }
     check(savedChecks.isNotEmpty())
+    val windowFile = JSONObject(File(args[4]).readText())
+    check(windowExtraPageCap() == windowFile.getInt("extra_page_cap").toUInt())
+    val windowCases = windowFile.getJSONArray("cases").objects()
+    for (item in windowCases) {
+        val given = item.getJSONObject("options")
+        val options = WindowGroupOptions(
+            days = given.longOrNull("days")?.toUInt(),
+            newestFirst = given.getBoolean("newest_first"),
+            listEnd = given.getBoolean("list_end"),
+        )
+        val result = windowGroups(item.getJSONArray("entries").objects().map(::windowEntry), options)
+        val expected = item.optJSONObject("expected")?.let(::windowList)
+        if (result != expected) {
+            differences += "Window case ${item.getString("name")} gives $result."
+        }
+    }
     val sections = listOf(
         cases.size, cursors.size, applies.size, notes.size, scopes.size, examples.size, vectors.size, matches.size,
+        windowCases.size,
     )
     val total = sections.sum() + savedChecks.size
     if (sections.contains(0) || differences.isNotEmpty()) {
@@ -211,5 +261,5 @@ fun main(args: Array<String>) {
         println(differences.joinToString("\n"))
         exitProcess(1)
     }
-    println("Kotlin binding: $total cases of query-text-cases.json, order-key-vectors.json and library-match-cases.json pass.")
+    println("$total search cases pass in the Kotlin binding.")
 }

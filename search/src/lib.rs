@@ -16,3 +16,4 @@ pub mod query;
 pub mod request;
 
 pub mod saved_filter;
+pub mod window_groups;

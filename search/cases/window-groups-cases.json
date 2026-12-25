@@ -1,0 +1,417 @@
+{
+  "extra_page_cap": 5,
+  "cases": [
+    {
+      "name": "default_window",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1296000, "order_date": 1296000},
+        {"group_key": "a", "kind": "single", "date": 691200, "order_date": 691200},
+        {"group_key": "a", "kind": "single", "date": 86400, "order_date": 86400}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1, 2], "anchor_date": 1728000, "oldest_date": 691200, "window_start": 518400, "open": false}},
+          {"position": 3}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "inclusive_start",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 518400, "order_date": 518400},
+        {"group_key": "a", "kind": "single", "date": 518399, "order_date": 518399}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 1728000, "oldest_date": 518400, "window_start": 518400, "open": false}},
+          {"position": 2}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "anchor_after_other_members",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 691200, "order_date": 691200},
+        {"group_key": "a", "kind": "single", "date": 86400, "order_date": 86400},
+        {"group_key": "a", "kind": "single", "date": 1296000, "order_date": 1296000},
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"position": 1},
+          {"group": {"members": [3, 2, 0], "anchor_date": 1728000, "oldest_date": 691200, "window_start": 518400, "open": false}}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "ascending_dates_outside_window",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 5184000, "order_date": 5184000},
+        {"group_key": "a", "kind": "single", "date": 8640000, "order_date": 8640000}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"position": 0},
+          {"position": 1}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "equal_dates_keep_list_order",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "album", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 2, 3], "anchor_date": 1728000, "oldest_date": 1728000, "window_start": 518400, "open": true}},
+          {"position": 1}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "ineligible_rows_stay_plain",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "album", "date": 1641600, "order_date": 1641600},
+        {"group_key": "a", "kind": "ep", "date": 1555200, "order_date": 1555200},
+        {"group_key": "a", "kind": null, "date": 1468800, "order_date": 1468800},
+        {"group_key": null, "kind": "single", "date": 1382400, "order_date": 1382400},
+        {"group_key": "a", "kind": "single", "date": null, "order_date": 1296000},
+        {"group_key": "a", "kind": "single", "date": 1209600, "order_date": 1209600}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 6], "anchor_date": 1728000, "oldest_date": 1209600, "window_start": 518400, "open": true}},
+          {"position": 1},
+          {"position": 2},
+          {"position": 3},
+          {"position": 4},
+          {"position": 5}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "keys_stay_separate_and_one_key_has_two_windows",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 5184000, "order_date": 5184000},
+        {"group_key": "b", "kind": "single", "date": 5097600, "order_date": 5097600},
+        {"group_key": "a", "kind": "single", "date": 5011200, "order_date": 5011200},
+        {"group_key": "b", "kind": "single", "date": 4924800, "order_date": 4924800},
+        {"group_key": "a", "kind": "single", "date": 2592000, "order_date": 2592000},
+        {"group_key": "a", "kind": "single", "date": 2419200, "order_date": 2419200}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 2], "anchor_date": 5184000, "oldest_date": 5011200, "window_start": 3974400, "open": false}},
+          {"group": {"members": [1, 3], "anchor_date": 5097600, "oldest_date": 4924800, "window_start": 3888000, "open": false}},
+          {"group": {"members": [4, 5], "anchor_date": 2592000, "oldest_date": 2419200, "window_start": 1382400, "open": true}}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "old_order_date_first",
+      "entries": [
+        {"group_key": "a", "kind": "album", "date": 1555200, "order_date": 432000},
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 1641600}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"position": 0},
+          {"group": {"members": [1, 2], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 518400, "open": false}}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "old_order_date_middle",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "album", "date": 1555200, "order_date": 432000},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 1641600}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 2], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 518400, "open": false}},
+          {"position": 1}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "old_order_date_last",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 1641600},
+        {"group_key": "a", "kind": "album", "date": 1555200, "order_date": 432000}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 518400, "open": false}},
+          {"position": 2}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "no_order_date_first",
+      "entries": [
+        {"group_key": "a", "kind": "album", "date": 1555200, "order_date": null},
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 1641600}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"position": 0},
+          {"group": {"members": [1, 2], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 518400, "open": false}}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "no_order_date_middle",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "album", "date": 1555200, "order_date": null},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 1641600}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 2], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 518400, "open": false}},
+          {"position": 1}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "no_order_date_last",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 1641600},
+        {"group_key": "a", "kind": "album", "date": 1555200, "order_date": null}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 518400, "open": false}},
+          {"position": 2}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "order_date_at_window_start",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 1641600},
+        {"group_key": "a", "kind": "ep", "date": 518400, "order_date": 518400}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 518400, "open": true}},
+          {"position": 2}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "order_date_closes_and_date_groups",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 432000}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 518400, "open": false}}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "relevance_order_leaves_window_open",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1296000, "order_date": 1296000},
+        {"group_key": "a", "kind": "single", "date": 691200, "order_date": 691200},
+        {"group_key": "a", "kind": "single", "date": 86400, "order_date": 86400}
+      ],
+      "options": {"newest_first": false, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1, 2], "anchor_date": 1728000, "oldest_date": 691200, "window_start": 518400, "open": true}},
+          {"position": 3}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "list_end_closes_in_relevance_order",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1296000, "order_date": 1296000},
+        {"group_key": "a", "kind": "single", "date": 691200, "order_date": 691200},
+        {"group_key": "a", "kind": "single", "date": 86400, "order_date": 86400}
+      ],
+      "options": {"newest_first": false, "list_end": true},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1, 2], "anchor_date": 1728000, "oldest_date": 691200, "window_start": 518400, "open": false}},
+          {"position": 3}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "list_end_closes_in_newest_order",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1296000, "order_date": 1296000},
+        {"group_key": "a", "kind": "single", "date": 691200, "order_date": 691200}
+      ],
+      "options": {"newest_first": true, "list_end": true},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1, 2], "anchor_date": 1728000, "oldest_date": 691200, "window_start": 518400, "open": false}}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "one_single_has_no_open_window",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000}
+      ],
+      "options": {"newest_first": false, "list_end": false},
+      "expected": {
+        "items": [
+          {"position": 0}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "one_open_and_one_closed_window",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 5184000, "order_date": 5184000},
+        {"group_key": "a", "kind": "single", "date": 5011200, "order_date": 5011200},
+        {"group_key": "b", "kind": "single", "date": 2592000, "order_date": 2592000},
+        {"group_key": "b", "kind": "single", "date": 2419200, "order_date": 2419200}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 5184000, "oldest_date": 5011200, "window_start": 3974400, "open": false}},
+          {"group": {"members": [2, 3], "anchor_date": 2592000, "oldest_date": 2419200, "window_start": 1382400, "open": true}}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "zero_dates_and_empty_key",
+      "entries": [
+        {"group_key": "", "kind": "single", "date": 1209600, "order_date": 1209600},
+        {"group_key": "", "kind": "single", "date": 0, "order_date": 0}
+      ],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 1209600, "oldest_date": 0, "window_start": 0, "open": true}}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "empty_list",
+      "entries": [],
+      "options": {"newest_first": true, "list_end": false},
+      "expected": {"items": [], "any_open": false}
+    },
+    {
+      "name": "seven_day_window",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1296000, "order_date": 1296000},
+        {"group_key": "a", "kind": "single", "date": 691200, "order_date": 691200},
+        {"group_key": "a", "kind": "single", "date": 86400, "order_date": 86400}
+      ],
+      "options": {"newest_first": true, "list_end": false, "days": 7},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 1728000, "oldest_date": 1296000, "window_start": 1123200, "open": false}},
+          {"group": {"members": [2, 3], "anchor_date": 691200, "oldest_date": 86400, "window_start": 86400, "open": true}}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "sixty_day_window",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1296000, "order_date": 1296000},
+        {"group_key": "a", "kind": "single", "date": 691200, "order_date": 691200},
+        {"group_key": "a", "kind": "single", "date": 86400, "order_date": 86400}
+      ],
+      "options": {"newest_first": true, "list_end": false, "days": 60},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1, 2, 3], "anchor_date": 1728000, "oldest_date": 86400, "window_start": -3456000, "open": true}}
+        ],
+        "any_open": true
+      }
+    },
+    {
+      "name": "one_day_window",
+      "entries": [
+        {"group_key": "a", "kind": "single", "date": 1728000, "order_date": 1728000},
+        {"group_key": "a", "kind": "single", "date": 1641600, "order_date": 1641600},
+        {"group_key": "a", "kind": "single", "date": 1555200, "order_date": 1555200}
+      ],
+      "options": {"newest_first": true, "list_end": false, "days": 1},
+      "expected": {
+        "items": [
+          {"group": {"members": [0, 1], "anchor_date": 1728000, "oldest_date": 1641600, "window_start": 1641600, "open": false}},
+          {"position": 2}
+        ],
+        "any_open": false
+      }
+    },
+    {
+      "name": "days_below_range",
+      "entries": [],
+      "options": {"newest_first": true, "list_end": false, "days": 0},
+      "expected": null
+    },
+    {
+      "name": "days_above_range",
+      "entries": [],
+      "options": {"newest_first": true, "list_end": false, "days": 61},
+      "expected": null
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 use musicindex_language::Language;
 use musicindex_search::examples;
 use musicindex_search::field_list::{self, FieldListChoice, FieldListRow, Library};
+use musicindex_search::kind::ReleaseKind as CrateReleaseKind;
 use musicindex_search::library_match::{self, LibraryItem};
 use musicindex_search::name_order;
 use musicindex_search::note::{self, SearchNote as CrateNote};
@@ -19,6 +20,9 @@ use musicindex_search::query::{
     FieldValueKind, FixedValueInfo, QUERY_FIELDS, QueryFieldInfo, SearchQuery,
 };
 use musicindex_search::request::index_filter_pairs;
+use musicindex_search::window_groups::{
+    self, WindowEntry, WindowItem, WindowLength, WindowOptions,
+};
 
 /// The options of a plan. The crate does not read the node, so the app gives
 /// each capability of the node here (musicindex ADR 0112 R-QUERY-18).
@@ -646,4 +650,136 @@ pub fn saved_filter_check(text: &str, language: String) -> SavedFilterCheck {
             warnings: Vec::new(),
         },
     }
+}
+
+/// The resolved kind of a release
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ReleaseKind {
+    Album,
+    Ep,
+    Single,
+}
+
+impl From<ReleaseKind> for CrateReleaseKind {
+    fn from(kind: ReleaseKind) -> Self {
+        match kind {
+            ReleaseKind::Album => Self::Album,
+            ReleaseKind::Ep => Self::Ep,
+            ReleaseKind::Single => Self::Single,
+        }
+    }
+}
+
+/// One row for the window groups of singles
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct WindowGroupEntry {
+    pub group_key: Option<String>,
+    pub kind: Option<ReleaseKind>,
+    /// The date of the group rule in Unix seconds. For an index release it is `newest_item_at`, not `release_date`
+    /// (musicindex ADR 0169 R-SINGLES-1 item 5).
+    pub date: Option<i64>,
+    /// The date that sets the list sequence, in Unix seconds.
+    pub order_date: Option<i64>,
+}
+
+/// The window length and list options
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct WindowGroupOptions {
+    /// The window length in days. `None` gives the default.
+    pub days: Option<u32>,
+    pub newest_first: bool,
+    pub list_end: bool,
+}
+
+/// Two or more singles of one key in one window
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct SinglesWindowGroup {
+    pub members: Vec<u32>,
+    pub anchor_date: i64,
+    pub oldest_date: i64,
+    pub window_start: i64,
+    pub open: bool,
+}
+
+/// One item in the list after grouping
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum WindowGroupItem {
+    Plain { position: u32 },
+    Group { group: SinglesWindowGroup },
+}
+
+/// The list after grouping
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct WindowGroupList {
+    pub items: Vec<WindowGroupItem>,
+    pub any_open: bool,
+}
+
+/// Groups singles by date (musicindex ADR 0169 R-SINGLES-1)
+///
+/// Returns `None` if the window length is invalid or an output position exceeds `u32::MAX`.
+#[uniffi::export]
+#[must_use]
+pub fn window_groups(
+    entries: Vec<WindowGroupEntry>,
+    options: WindowGroupOptions,
+) -> Option<WindowGroupList> {
+    let length = match options.days {
+        Some(days) => WindowLength::from_days(days)?,
+        None => WindowLength::default(),
+    };
+    let entries: Vec<_> = entries
+        .into_iter()
+        .map(|entry| WindowEntry {
+            group_key: entry.group_key,
+            kind: entry.kind.map(Into::into),
+            date: entry.date,
+            order_date: entry.order_date,
+        })
+        .collect();
+    let result = window_groups::window_groups(
+        &entries,
+        WindowOptions {
+            length,
+            newest_first: options.newest_first,
+            list_end: options.list_end,
+        },
+    );
+    let items = result
+        .items
+        .into_iter()
+        .map(|item| match item {
+            WindowItem::Plain(position) => Some(WindowGroupItem::Plain {
+                position: u32::try_from(position).ok()?,
+            }),
+            WindowItem::Group(group) => Some(WindowGroupItem::Group {
+                group: SinglesWindowGroup {
+                    members: group
+                        .members
+                        .into_iter()
+                        .map(|position| u32::try_from(position).ok())
+                        .collect::<Option<_>>()?,
+                    anchor_date: group.anchor_date,
+                    oldest_date: group.oldest_date,
+                    window_start: group.window_start,
+                    open: group.open,
+                },
+            }),
+        })
+        .collect::<Option<_>>()?;
+    Some(WindowGroupList {
+        items,
+        any_open: result.any_open,
+    })
+}
+
+/// Gives the maximum number of extra pages for one page request
+///
+/// # Panics
+///
+/// Panics if the crate sets a page cap above `u32::MAX`.
+#[uniffi::export]
+#[must_use]
+pub fn window_extra_page_cap() -> u32 {
+    u32::try_from(window_groups::EXTRA_PAGE_CAP).expect("the page cap fits in u32")
 }

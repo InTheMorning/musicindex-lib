@@ -23,6 +23,8 @@ gives the API. The case files in `cases/` are the contract that each implementat
 `search/` gives the query text of the suite: the parser, the request plan, the field list and the notes. It also gives
 the saved filter, the Library match and the name order. HitIt, Studio and the phone apps use the crate
 `musicindex-search`, and the website keeps a copy of `web/query-text.mjs`. Studio keeps a copy of `web/name-keys.mjs`.
+It also groups the singles of one artist by a window of days, in a Rust form and in `web/window-groups.mjs`. No app uses
+these two forms at this time (musicindex ADR 0169).
 Owners: musicindex ADR 0049, ADR 0112, ADR 0117, ADR 0118 and ADR 0128. The [search move
 plan](docs/plans/search-move-phase-plan.md) states the lowest Rust version.
 

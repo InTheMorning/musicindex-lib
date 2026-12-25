@@ -18,6 +18,12 @@ The module holds a copy of the texts, because it has no import. Do not edit the 
 After a change to a `search-` or `kind-` text, run `deno run -A search/scripts/write-module-texts.mjs`.
 `createQueryText({ language })` gives `fieldTable` and `kindLabel` in that language.
 
+## Window groups
+
+`src/window_groups.rs` and `web/window-groups.mjs` put the singles of one artist in groups by a window of days.
+Each form runs `cases/window-groups-cases.json`. musicindex ADR 0169 owns the rule.
+The app gives the group key, the resolved kind and the dates of each row. It also gives the texts and loads the pages.
+
 ## Copies and open work
 
 Stophammer keeps its own name order functions and owns the order key vectors.
@@ -28,5 +34,6 @@ Studio keeps a copy of `web/name-keys.mjs`.
 
 Run `cargo test -p musicindex-search` from the repository root.
 Run `node --test search/tests/query_text_module.test.mjs search/tests/name_keys_module.test.mjs`.
+Run `node --test search/tests/window_groups_module.test.mjs`.
 After a change to the examples, run `deno run --allow-net search/scripts/examples-give-rows.mjs`.
 The last command checks the examples against the live node.

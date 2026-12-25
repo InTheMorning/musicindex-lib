@@ -322,13 +322,92 @@ for item in savedFile.check_cases {
 }
 precondition(!savedFile.check_cases.isEmpty)
 
+struct WindowEntryJSON: Decodable {
+    let group_key: String?
+    let kind: String?
+    let date: Int64?
+    let order_date: Int64?
+
+    var entry: WindowGroupEntry {
+        let releaseKind: ReleaseKind?
+        switch kind {
+        case "album": releaseKind = .album
+        case "ep": releaseKind = .ep
+        case "single": releaseKind = .single
+        case nil: releaseKind = nil
+        default: preconditionFailure("Unknown release kind \(kind ?? "").")
+        }
+        return WindowGroupEntry(groupKey: group_key, kind: releaseKind, date: date, orderDate: order_date)
+    }
+}
+
+struct WindowOptionsJSON: Decodable {
+    let days: UInt32?
+    let newest_first: Bool
+    let list_end: Bool
+}
+
+struct SinglesWindowJSON: Decodable {
+    let members: [UInt32]
+    let anchor_date: Int64
+    let oldest_date: Int64
+    let window_start: Int64
+    let open: Bool
+}
+
+struct WindowItemJSON: Decodable {
+    let position: UInt32?
+    let group: SinglesWindowJSON?
+
+    var item: WindowGroupItem {
+        if let group {
+            return .group(group: SinglesWindowGroup(
+                members: group.members, anchorDate: group.anchor_date, oldestDate: group.oldest_date,
+                windowStart: group.window_start, open: group.open))
+        }
+        guard let position else { preconditionFailure("A plain row needs a position.") }
+        return .plain(position: position)
+    }
+}
+
+struct WindowListJSON: Decodable {
+    let items: [WindowItemJSON]
+    let any_open: Bool
+}
+
+struct WindowCase: Decodable {
+    let name: String
+    let entries: [WindowEntryJSON]
+    let options: WindowOptionsJSON
+    let expected: WindowListJSON?
+}
+
+struct WindowFile: Decodable {
+    let extra_page_cap: UInt32
+    let cases: [WindowCase]
+}
+
+let windowFile = try JSONDecoder().decode(WindowFile.self,
+    from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[5])))
+precondition(windowExtraPageCap() == windowFile.extra_page_cap)
+for item in windowFile.cases {
+    let options = WindowGroupOptions(
+        days: item.options.days, newestFirst: item.options.newest_first, listEnd: item.options.list_end)
+    let result = windowGroups(entries: item.entries.map(\.entry), options: options)
+    let expected = item.expected.map { WindowGroupList(items: $0.items.map(\.item), anyOpen: $0.any_open) }
+    if result != expected {
+        differences.append("Window case \(item.name) gives \(String(describing: result)).")
+    }
+}
+
 let total = file.cases.count + file.cursor_cases.count + file.apply_cases.count + file.note_cases.count + file.scope_note_cases.count
     + file.example_cases.count + vectorFile.vectors.count + matchFile.cases.count + savedFile.check_cases.count
+    + windowFile.cases.count
 let sections = [file.cases.count, file.cursor_cases.count, file.apply_cases.count, file.note_cases.count, file.scope_note_cases.count,
-                file.example_cases.count, vectorFile.vectors.count, matchFile.cases.count]
+                file.example_cases.count, vectorFile.vectors.count, matchFile.cases.count, windowFile.cases.count]
 if sections.contains(0) || !differences.isEmpty {
     print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(total) search cases differ in Swift.")
     print(differences.joined(separator: "\n"))
     exit(1)
 }
-print("Swift binding: \(total) cases of query-text-cases.json, order-key-vectors.json and library-match-cases.json pass.")
+print("\(total) search cases pass in the Swift binding.")

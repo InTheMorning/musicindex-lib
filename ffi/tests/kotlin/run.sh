@@ -7,7 +7,7 @@
 # value/cases/percentages-cases.json and value/tests/short_address.json.
 # search/SearchCases.kt runs
 # search/cases/query-text-cases.json, search/cases/order-key-vectors.json and
-# search/cases/library-match-cases.json.
+# search/cases/library-match-cases.json. It also runs the saved filter and window group cases.
 # publisher/PublisherCases.kt runs publisher/cases/publisher-cases.json.
 # relay/RelayCases.kt runs the relay case files of relay/main.swift.
 # stream/StreamCases.kt runs the five case files of stream/cases.
@@ -95,7 +95,7 @@ run() {
 run musicindex.ffi.kotlin.value.ValueCasesKt value/cases/amounts.json value/tests/short_address.json \
     value/cases/percentages-cases.json
 run musicindex.ffi.kotlin.search.SearchCasesKt search/cases/query-text-cases.json search/cases/order-key-vectors.json \
-    search/cases/library-match-cases.json search/cases/saved-filter-cases.json
+    search/cases/library-match-cases.json search/cases/saved-filter-cases.json search/cases/window-groups-cases.json
 run musicindex.ffi.kotlin.publisher.PublisherCasesKt publisher/cases/publisher-cases.json
 run musicindex.ffi.kotlin.relay.RelayCasesKt relay-client/cases
 run musicindex.ffi.kotlin.stream.StreamCasesKt stream/cases
