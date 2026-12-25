@@ -133,11 +133,18 @@ private fun apply(file: String, section: String, c: JSONObject): Any? = when {
     section == "keys" -> track(c.get("track"))!!.let { obj("key" to icyStateKey(it), "identity" to icyStateIdentity(it)) }
     section == "normalize" -> icyNormalize(c.text("text"))
     section == "capacity" -> icySyncCapacity().toLong()
-    section == "variants" -> JSONArray(hlsMasterVariants(c.text("text"), c.text("base_url")).map { obj("bandwidth" to it.bandwidth, "url" to it.url) })
+    section == "variants" -> JSONArray(hlsMasterVariants(c.text("text"), c.text("base_url")).map { obj(
+        "bandwidth" to it.bandwidth, "url" to it.url, "average_bandwidth" to it.averageBandwidth,
+        "height" to it.height, "codecs" to it.codecs, "separate_audio" to it.separateAudio,
+    ) })
     section == "select" -> {
-        val variants = c.getJSONArray("variants").objects().map { HlsVariant(it.getLong("bandwidth"), it.text("url")) }
+        val variants = c.getJSONArray("variants").objects().map { HlsVariant(it.getLong("bandwidth"), it.text("url"), null, null, null, false) }
         val maximum = if (c.isNull("maximum_bandwidth")) null else c.getLong("maximum_bandwidth")
-        hlsSelectVariant(maximum, variants)?.bandwidth
+        hlsSelectVariant(maximum, variants)?.let { selected ->
+            val playback = hlsPlayback("https://media.example/master.m3u8", selected)
+            check(playback.url == selected.url && playback.variant == selected && playback.maximumBitrate == null)
+            selected.bandwidth
+        }
     }
     section == "target_durations" -> hlsTargetDuration(c.text("text"))
     section == "windows" -> try {

@@ -65,6 +65,7 @@ pub enum StationSource {
         stream: String,
         alternate_stream: Option<String>,
         selected_stream: Option<TypedStream>,
+        selected_bandwidth: Option<i64>,
         track_info: Option<String>,
     },
 }
@@ -89,12 +90,14 @@ impl From<api::StationSource> for StationSource {
                 stream,
                 alternate_stream,
                 selected_stream,
+                selected_bandwidth,
                 track_info,
             } => StationSource::Typed {
                 name,
                 stream,
                 alternate_stream,
                 selected_stream: selected_stream.map(Into::into),
+                selected_bandwidth,
                 track_info,
             },
         }
@@ -121,12 +124,14 @@ impl From<StationSource> for api::StationSource {
                 stream,
                 alternate_stream,
                 selected_stream,
+                selected_bandwidth,
                 track_info,
             } => api::StationSource::Typed {
                 name,
                 stream,
                 alternate_stream,
                 selected_stream: selected_stream.map(Into::into),
+                selected_bandwidth,
                 track_info,
             },
         }
@@ -310,6 +315,7 @@ pub struct StationPlay {
     pub versions: Vec<crate::feed::MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
+    pub selected_bandwidth: Option<i64>,
 }
 impl From<api::StationPlay> for StationPlay {
     fn from(value: api::StationPlay) -> Self {
@@ -326,6 +332,7 @@ impl From<api::StationPlay> for StationPlay {
                 })
                 .collect(),
             track_info: value.track_info,
+            selected_bandwidth: value.selected_bandwidth,
         }
     }
 }
@@ -366,6 +373,10 @@ pub enum StationEvent {
     SelectStream {
         id: String,
         candidate: MediaCandidate,
+    },
+    SelectQuality {
+        id: String,
+        bandwidth: Option<i64>,
     },
     Open {
         now_ms: u64,
@@ -443,6 +454,9 @@ impl From<api::StationEvent> for StationEvent {
                 id,
                 candidate: candidate.into(),
             },
+            api::StationEvent::SelectQuality { id, bandwidth } => {
+                StationEvent::SelectQuality { id, bandwidth }
+            }
             api::StationEvent::Open { now_ms } => StationEvent::Open { now_ms },
             api::StationEvent::Play { id, now_ms } => StationEvent::Play { id, now_ms },
             api::StationEvent::Response {
@@ -517,6 +531,9 @@ impl From<StationEvent> for api::StationEvent {
                 id,
                 candidate: candidate.into(),
             },
+            StationEvent::SelectQuality { id, bandwidth } => {
+                api::StationEvent::SelectQuality { id, bandwidth }
+            }
             StationEvent::Open { now_ms } => api::StationEvent::Open { now_ms },
             StationEvent::Play { id, now_ms } => api::StationEvent::Play { id, now_ms },
             StationEvent::Response {

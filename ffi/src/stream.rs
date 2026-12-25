@@ -175,18 +175,26 @@ impl From<HeldValueEnd> for icy_sync::HeldValueEnd {
 }
 
 /// The binding type for `hls_master_playlist::HlsVariant`
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct HlsVariant {
     /// The `BANDWIDTH` attribute.
     pub bandwidth: i64,
     /// The variant URL.
     pub url: String,
+    pub average_bandwidth: Option<i64>,
+    pub height: Option<i64>,
+    pub codecs: Option<String>,
+    pub separate_audio: bool,
 }
 impl From<hls_master_playlist::HlsVariant> for HlsVariant {
     fn from(value: hls_master_playlist::HlsVariant) -> Self {
         Self {
             bandwidth: value.bandwidth,
             url: value.url,
+            average_bandwidth: value.average_bandwidth,
+            height: value.height,
+            codecs: value.codecs,
+            separate_audio: value.separate_audio,
         }
     }
 }
@@ -195,8 +203,37 @@ impl From<HlsVariant> for hls_master_playlist::HlsVariant {
         Self {
             bandwidth: value.bandwidth,
             url: value.url,
+            average_bandwidth: value.average_bandwidth,
+            height: value.height,
+            codecs: value.codecs,
+            separate_audio: value.separate_audio,
         }
     }
+}
+
+/// The player URL and the selected variant
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct HlsPlayback {
+    pub url: String,
+    pub variant: HlsVariant,
+    pub maximum_bitrate: Option<i64>,
+}
+
+impl From<hls_master_playlist::HlsPlayback> for HlsPlayback {
+    fn from(value: hls_master_playlist::HlsPlayback) -> Self {
+        Self {
+            url: value.url,
+            variant: value.variant.into(),
+            maximum_bitrate: value.maximum_bitrate,
+        }
+    }
+}
+
+/// Gives the player URL and bitrate limit for a variant
+#[uniffi::export]
+#[must_use]
+pub fn hls_playback(master_url: &str, variant: HlsVariant) -> HlsPlayback {
+    hls_master_playlist::playback(master_url, &variant.into()).into()
 }
 
 /// An invalid base URL or HLS window

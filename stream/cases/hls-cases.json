@@ -9,15 +9,27 @@
       "expected": [
         {
           "bandwidth": 140800,
-          "url": "https://bastone.heycitizen.xyz/hls/aac.m3u8"
+          "url": "https://bastone.heycitizen.xyz/hls/aac.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": "mp4a.40.2",
+          "separate_audio": false
         },
         {
           "bandwidth": 52800,
-          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": "mp4a.40.2",
+          "separate_audio": false
         },
         {
           "bandwidth": 105600,
-          "url": "https://bastone.heycitizen.xyz/hls/aac_mid.m3u8"
+          "url": "https://bastone.heycitizen.xyz/hls/aac_mid.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": "mp4a.40.2",
+          "separate_audio": false
         }
       ]
     },
@@ -30,7 +42,11 @@
       "expected": [
         {
           "bandwidth": 52800,
-          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": null,
+          "separate_audio": false
         }
       ]
     },
@@ -51,7 +67,137 @@
       "expected": [
         {
           "bandwidth": 52800,
-          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8",
+          "average_bandwidth": 50000,
+          "height": null,
+          "codecs": "mp4a.40.2,avc1.4d401f",
+          "separate_audio": false
+        }
+      ]
+    },
+    {
+      "name": "The audio group comes before its variants",
+      "owner": "musicindex ADR 0165 R-SELECT-7",
+      "source": "media source task 004",
+      "text": "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\",URI=\"audio.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n",
+      "base_url": "https://media.example/master.m3u8",
+      "expected": [
+        {
+          "bandwidth": 64000,
+          "url": "https://media.example/low.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": "mp4a.40.5",
+          "separate_audio": false
+        },
+        {
+          "bandwidth": 140800,
+          "url": "https://media.example/high.m3u8",
+          "average_bandwidth": 128000,
+          "height": 720,
+          "codecs": "mp4a.40.2,avc1.4d401f",
+          "separate_audio": true
+        }
+      ]
+    },
+    {
+      "name": "The audio group comes after its variants",
+      "owner": "musicindex ADR 0165 R-SELECT-7",
+      "source": "media source task 004",
+      "text": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\",URI=\"audio.m3u8\"\n",
+      "base_url": "https://media.example/master.m3u8",
+      "expected": [
+        {
+          "bandwidth": 64000,
+          "url": "https://media.example/low.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": "mp4a.40.5",
+          "separate_audio": false
+        },
+        {
+          "bandwidth": 140800,
+          "url": "https://media.example/high.m3u8",
+          "average_bandwidth": 128000,
+          "height": 720,
+          "codecs": "mp4a.40.2,avc1.4d401f",
+          "separate_audio": true
+        }
+      ]
+    },
+    {
+      "name": "An audio rendition without a URI keeps playback in the variant",
+      "owner": "musicindex ADR 0165 R-SELECT-7",
+      "source": "media source task 004",
+      "text": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\",URI=\"audio.m3u8\"\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"French\"\n",
+      "base_url": "https://media.example/master.m3u8",
+      "expected": [
+        {
+          "bandwidth": 64000,
+          "url": "https://media.example/low.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": "mp4a.40.5",
+          "separate_audio": false
+        },
+        {
+          "bandwidth": 140800,
+          "url": "https://media.example/high.m3u8",
+          "average_bandwidth": 128000,
+          "height": 720,
+          "codecs": "mp4a.40.2,avc1.4d401f",
+          "separate_audio": false
+        }
+      ]
+    },
+    {
+      "name": "A comma in a quoted value with a space before it does not end the attribute",
+      "owner": "musicindex ADR 0165 R-SELECT-7",
+      "source": "media source task 004",
+      "text": "#EXTM3U\n#EXT-X-STREAM-INF:X-NAME= \"abc,BANDWIDTH=1,xyz\",BANDWIDTH=64000\nhigh.m3u8\n",
+      "base_url": "https://media.example/master.m3u8",
+      "expected": [
+        {
+          "bandwidth": 64000,
+          "url": "https://media.example/high.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": null,
+          "separate_audio": false
+        }
+      ]
+    },
+    {
+      "name": "An optional number with a sign gives no value",
+      "owner": "musicindex ADR 0165 R-SELECT-7",
+      "source": "media source task 004",
+      "text": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,AVERAGE-BANDWIDTH=+1000,RESOLUTION=100x+720\nlow.m3u8\n",
+      "base_url": "https://media.example/master.m3u8",
+      "expected": [
+        {
+          "bandwidth": 64000,
+          "url": "https://media.example/low.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": null,
+          "separate_audio": false
+        }
+      ]
+    },
+    {
+      "name": "Invalid optional attributes do not remove the variant",
+      "owner": "musicindex ADR 0165 R-SELECT-7",
+      "source": "media source task 004",
+      "text": "#EXTM3U\n#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=bad,RESOLUTION=badx720,AUDIO=\"missing\",CODECS=\"bad,BANDWIDTH=100\nvariant.m3u8",
+      "base_url": "https://media.example/master.m3u8",
+      "expected": [
+        {
+          "bandwidth": 100,
+          "url": "https://media.example/variant.m3u8",
+          "average_bandwidth": null,
+          "height": null,
+          "codecs": null,
+          "separate_audio": false
         }
       ]
     }

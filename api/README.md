@@ -42,6 +42,16 @@ A row for a remote song with only GUIDs opens a music page from the Information 
 The app supplies identities and times. It keeps the files, settings store, audio player and clock.
 The app runs the timer to each playback limit deadline and applies the resulting actions.
 
+musicindex ADR 0165 R-SELECT-7 owns the Quality group for stations and live items.
+Make one `Quality` object for each play. Give it the app maximum and the bandwidth from `StationPlay`.
+Call `Quality::playback` for each source. Give it an empty variant list when the source has no variants.
+Use the trial URL as the current source URL for the menu.
+
+Send `SelectQuality` to the station list when the listener selects a quality for a typed station.
+Use the bandwidth of the selected variant. For **Usual quality**, send no bandwidth.
+Send `TrySameSource` to the trial after a quality selection or when `Quality::failed` gives `true`.
+Use `Quality::source_changed` when the listener selects a different format.
+
 No code gives the song list of an episode. Rainbrook ADR 0035 owns the episode controls.
 No app uses `boost::overrides::on_demand_permitted` at this time. Rainbrook ADR 0047 owns its rule.
 

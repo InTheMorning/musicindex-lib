@@ -1,9 +1,324 @@
 {
-  "owner": "musicindex ADR 0165 R-SELECT-1 to R-SELECT-3 and R-SELECT-6",
+  "owner": "musicindex ADR 0165 R-SELECT-1 to R-SELECT-3, R-SELECT-6 and R-SELECT-7",
   "source": "media source tasks 001 and 003",
   "formats_title": "Formats",
   "versions_title": "Versions",
   "cases": [
+    {
+      "name": "One stream shows the Quality group.",
+      "item": "typedStation",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mimeType": null,
+          "sources": [
+            "https://media.example/master.m3u8"
+          ]
+        }
+      ],
+      "versions": [],
+      "current_url": "https://media.example/master.m3u8",
+      "playlist": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n",
+      "entries": [
+        {
+          "group": "format",
+          "kind": "audio",
+          "label": "Stream",
+          "is_current": true
+        }
+      ],
+      "quality_entries": [
+        {
+          "label": "Usual quality",
+          "variant": null,
+          "is_current": true
+        },
+        {
+          "label": "720p",
+          "variant": "https://media.example/high.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "64 kbps",
+          "variant": "https://media.example/low.m3u8",
+          "is_current": false
+        }
+      ]
+    },
+    {
+      "name": "One variant gives no Quality group.",
+      "item": "typedStation",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mimeType": null,
+          "sources": [
+            "https://media.example/master.m3u8"
+          ]
+        }
+      ],
+      "versions": [],
+      "current_url": "https://media.example/master.m3u8",
+      "playlist": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n",
+      "entries": [
+        {
+          "group": "format",
+          "kind": "audio",
+          "label": "Stream",
+          "is_current": true
+        }
+      ],
+      "quality_entries": []
+    },
+    {
+      "name": "Two variants with the same quality give no group.",
+      "item": "typedStation",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mimeType": null,
+          "sources": [
+            "https://media.example/master.m3u8"
+          ]
+        }
+      ],
+      "versions": [],
+      "current_url": "https://media.example/master.m3u8",
+      "playlist": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\ncopy.m3u8\n",
+      "entries": [
+        {
+          "group": "format",
+          "kind": "audio",
+          "label": "Stream",
+          "is_current": true
+        }
+      ],
+      "quality_entries": []
+    },
+    {
+      "name": "A track has no quality group.",
+      "item": "track",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mimeType": null,
+          "sources": [
+            "https://media.example/master.m3u8"
+          ]
+        }
+      ],
+      "versions": [],
+      "current_url": "https://media.example/master.m3u8",
+      "playlist": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n",
+      "entries": [
+        {
+          "group": "format",
+          "kind": "audio",
+          "label": "Audio · HLS",
+          "is_current": true
+        }
+      ],
+      "quality_entries": []
+    },
+    {
+      "name": "A stored value marks the nearest lower variant.",
+      "item": "typedStation",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mimeType": null,
+          "sources": [
+            "https://media.example/master.m3u8"
+          ]
+        }
+      ],
+      "versions": [],
+      "current_url": "https://media.example/master.m3u8",
+      "playlist": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n",
+      "entries": [
+        {
+          "group": "format",
+          "kind": "audio",
+          "label": "Stream",
+          "is_current": true
+        }
+      ],
+      "quality_entries": [
+        {
+          "label": "Usual quality",
+          "variant": null,
+          "is_current": false
+        },
+        {
+          "label": "720p",
+          "variant": "https://media.example/high.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "64 kbps",
+          "variant": "https://media.example/low.m3u8",
+          "is_current": true
+        }
+      ],
+      "stored_bandwidth": 120000
+    },
+    {
+      "name": "Equal bandwidths show codecs and equal labels get numbers.",
+      "item": "typedStation",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mimeType": null,
+          "sources": [
+            "https://media.example/master.m3u8"
+          ]
+        }
+      ],
+      "versions": [],
+      "current_url": "https://media.example/master.m3u8",
+      "playlist": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,CODECS=\"mp4a.40.2\"\naac.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,CODECS=\"mp4a.40.29\"\nhe.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,CODECS=\"mp4a.40.5\"\nhe2.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,CODECS=\"mp4a.40.5\"\nduplicate.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,CODECS=\"new.1\"\nnew.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=141100,CODECS=\"mp4a.40.34\"\nround.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=141200,CODECS=\"mp4a.40.34\"\nround2.m3u8\n",
+      "entries": [
+        {
+          "group": "format",
+          "kind": "audio",
+          "label": "Stream",
+          "is_current": true
+        }
+      ],
+      "quality_entries": [
+        {
+          "label": "Usual quality",
+          "variant": null,
+          "is_current": false
+        },
+        {
+          "label": "141 kbps",
+          "variant": "https://media.example/round2.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "141 kbps (2)",
+          "variant": "https://media.example/round.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "141 kbps · AAC",
+          "variant": "https://media.example/aac.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "141 kbps · HE-AAC",
+          "variant": "https://media.example/he.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "141 kbps · HE-AAC (2)",
+          "variant": "https://media.example/he2.m3u8",
+          "is_current": true
+        },
+        {
+          "label": "141 kbps · new",
+          "variant": "https://media.example/new.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "64 kbps",
+          "variant": "https://media.example/low.m3u8",
+          "is_current": false
+        }
+      ],
+      "selected": 3
+    },
+    {
+      "name": "Equal heights with different bandwidths show rounded bitrates.",
+      "item": "typedStation",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mimeType": null,
+          "sources": [
+            "https://media.example/master.m3u8"
+          ]
+        }
+      ],
+      "versions": [],
+      "current_url": "https://media.example/master.m3u8",
+      "playlist": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=150000,AVERAGE-BANDWIDTH=142500,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc3.1\"\nv1.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=150000,AVERAGE-BANDWIDTH=142500,RESOLUTION=1280x720,CODECS=\"mp4a.40.5,hvc1.1\"\nv2.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,RESOLUTION=1280x720,CODECS=\"av01.1,opus\"\nv3.m3u8\n",
+      "entries": [
+        {
+          "group": "format",
+          "kind": "audio",
+          "label": "Stream",
+          "is_current": true
+        }
+      ],
+      "quality_entries": [
+        {
+          "label": "Usual quality",
+          "variant": null,
+          "is_current": true
+        },
+        {
+          "label": "720p · 143 kbps · H.264",
+          "variant": "https://media.example/v1.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "720p · 143 kbps · HEVC",
+          "variant": "https://media.example/v2.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "720p · 141 kbps",
+          "variant": "https://media.example/v3.m3u8",
+          "is_current": false
+        }
+      ]
+    },
+    {
+      "name": "French gives both quality texts.",
+      "item": "typedStation",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mimeType": null,
+          "sources": [
+            "https://media.example/master.m3u8"
+          ]
+        }
+      ],
+      "versions": [],
+      "current_url": "https://media.example/master.m3u8",
+      "playlist": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n",
+      "entries": [
+        {
+          "group": "format",
+          "kind": "audio",
+          "label": "Flux audio",
+          "is_current": true
+        }
+      ],
+      "quality_entries": [
+        {
+          "label": "Qualité habituelle",
+          "variant": null,
+          "is_current": true
+        },
+        {
+          "label": "720p",
+          "variant": "https://media.example/high.m3u8",
+          "is_current": false
+        },
+        {
+          "label": "64 kbit/s",
+          "variant": "https://media.example/low.m3u8",
+          "is_current": false
+        }
+      ],
+      "language": "fr",
+      "quality_title": "Qualité",
+      "current_label": "Flux audio"
+    },
     {
       "name": "The first stream plays with no stored selection.",
       "item": "typedStation",
@@ -104,6 +419,7 @@
       "playable_types": null,
       "current_url": "https://media.example/alternate.mp3",
       "language": "fr",
+      "quality_title": "Qualité",
       "entries": [
         {"group": "format", "kind": "audio", "label": "Flux audio", "is_current": false},
         {"group": "format", "kind": "audio", "label": "Autre flux audio", "is_current": true}

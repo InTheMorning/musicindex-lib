@@ -416,6 +416,8 @@ pub enum SourceInput {
     AudioStarted,
     /// The recovery of the player ended with no playback after the first audio.
     RecoveryEnded,
+    /// Starts the current source again and waits for audio.
+    TrySameSource,
 }
 
 /// The result for the app after one input.
@@ -470,6 +472,10 @@ impl SourceTrial {
     pub fn step(&mut self, input: SourceInput) -> SourceAction {
         match (self.phase, input) {
             (Phase::Initial, SourceInput::Start) => self.try_source(0, 0, None),
+            (
+                Phase::Waiting { candidate, source } | Phase::Playing { candidate, source },
+                SourceInput::TrySameSource,
+            ) => self.try_source(candidate, source, None),
             (Phase::Waiting { candidate, source }, SourceInput::Failed(failure)) => {
                 self.try_source(candidate, source + 1, Some(failure))
             }

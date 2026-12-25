@@ -221,6 +221,134 @@
   ],
   "trials": [
     {
+      "name": "Retry starts the current source before or after audio.",
+      "owner": "musicindex ADR 0165 R-SELECT-7",
+      "source": "media source task 004",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": null,
+          "sources": [
+            "https://media.example/master.m3u8",
+            "https://media.example/fallback.m3u8"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "input": {
+            "kind": "try_same_source"
+          },
+          "expected": {
+            "kind": "keep"
+          }
+        },
+        {
+          "input": {
+            "kind": "start"
+          },
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/master.m3u8",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {
+            "kind": "try_same_source"
+          },
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/master.m3u8",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {
+            "kind": "audio_started"
+          },
+          "expected": {
+            "kind": "keep"
+          }
+        },
+        {
+          "input": {
+            "kind": "try_same_source"
+          },
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 0,
+            "url": "https://media.example/master.m3u8",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {
+            "kind": "failed",
+            "failure": {
+              "kind": "no_audio"
+            }
+          },
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 1,
+            "url": "https://media.example/fallback.m3u8",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {
+            "kind": "try_same_source"
+          },
+          "expected": {
+            "kind": "try",
+            "candidate": 0,
+            "source": 1,
+            "url": "https://media.example/fallback.m3u8",
+            "mime_type": null,
+            "no_audio_seconds": 15,
+            "media_kind": "audio"
+          }
+        },
+        {
+          "input": {
+            "kind": "failed",
+            "failure": {
+              "kind": "no_audio"
+            }
+          },
+          "expected": {
+            "kind": "load_error",
+            "last": {
+              "kind": "no_audio"
+            }
+          }
+        },
+        {
+          "input": {
+            "kind": "try_same_source"
+          },
+          "expected": {
+            "kind": "keep"
+          }
+        }
+      ]
+    },
+    {
       "name": "The selected format plays first and each other format follows.",
       "owner": "musicindex ADR 0165 R-SELECT-3",
       "source": "media source task 001",

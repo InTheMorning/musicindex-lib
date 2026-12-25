@@ -48,6 +48,7 @@ private fun obj(vararg pairs: Pair<String, Any?>) = JSONObject().apply {
 }
 private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 private fun JSONObject.optionalString(key: String) = if (isNull(key)) null else getString(key)
+private fun JSONObject.optionalLong(key: String) = if (isNull(key)) null else getLong(key)
 private fun JSONObject.optionalDouble(key: String) = if (isNull(key)) null else getDouble(key)
 private fun json(value: Any?): Any? = when (value) {
     is JSONObject -> value.keySet().associateWith { json(value.get(it)) }
@@ -157,6 +158,7 @@ private fun launchShownValue(v: LaunchShown) = when (v) {
 fun main(args: Array<String>) {
     val root = args[0]
     sourceSelectionCases(root)
+    qualityCases(root)
     screenCases(root)
     limitsCases(root)
     var count = 0
@@ -327,6 +329,7 @@ private fun selectionItem(value: String) = when (value) {
     "track" -> SelectionItem.TRACK
     "liveItem" -> SelectionItem.LIVE_ITEM
     "typedStation" -> SelectionItem.TYPED_STATION
+    "feedStation" -> SelectionItem.FEED_STATION
     else -> error(value)
 }
 
@@ -337,11 +340,23 @@ private fun sourceSelectionCases(root: String) {
         val types = c.optJSONArray("playable_types")?.let { values ->
             (0 until values.length()).map { values.getString(it) }
         }
-        val selection = sourceSelection(
-            selectionItem(c.getString("item")), readCandidates(c, ""),
-            readCandidates(obj("candidates" to c.getJSONArray("versions")), ""),
-            types, c.optionalString("current_url"), c.optString("language", "en"),
-        )
+        val item = selectionItem(c.getString("item"))
+        val quality = c.optionalString("playlist")?.let { playlist ->
+            newQuality(item, c.optionalLong("stored_bandwidth"), null)?.let { state ->
+                val variants = hlsMasterVariants(playlist, c.getString("current_url"))
+                c.optionalLong("selected")?.let { state.select(variants[it.toInt()]) }
+                QualityMenu(state, variants)
+            }
+        }
+        val selection = try {
+            sourceSelection(
+                item, readCandidates(c, ""),
+                readCandidates(obj("candidates" to c.getJSONArray("versions")), ""),
+                types, c.optionalString("current_url"), c.optString("language", "en"), quality,
+            )
+        } finally {
+            quality?.state?.close()
+        }
         val expected = c.getJSONArray("entries").objects()
         val entries = selection.entries.map {
             check(candidateMediaKind(it.candidate) == it.kind)
@@ -349,8 +364,14 @@ private fun sourceSelectionCases(root: String) {
                 "label" to it.label, "is_current" to it.isCurrent)
         }
         check(entries, expected, label)
-        check(selection.showsControl, expected.size >= 2, label)
-        val currentLabel = expected.firstOrNull { expected.size >= 2 && it.getBoolean("is_current") }?.getString("label")
+        val qualityEntries = selection.qualityEntries.map {
+            obj("label" to it.label, "is_current" to it.isCurrent, "variant" to it.variant?.url)
+        }
+        check(qualityEntries, c.optJSONArray("quality_entries") ?: JSONArray(), label)
+        check(selection.qualityTitle, c.optString("quality_title", "Quality"), label)
+        val showsControl = expected.size >= 2 || qualityEntries.isNotEmpty()
+        check(selection.showsControl, showsControl, label)
+        val currentLabel = expected.firstOrNull { showsControl && it.getBoolean("is_current") }?.getString("label")
         check(selection.currentLabel, currentLabel, label)
         check(selection.formatsTitle, document.getString("formats_title"), label)
         check(selection.versionsTitle, document.getString("versions_title"), label)
@@ -402,4 +423,57 @@ private fun sourceSelectionCases(root: String) {
         .filterIsInstance<LibraryEffect.SaveLibrary>().single()
     check(JSONObject(String(saved.json)).getJSONArray("singleTracks"),
         listOf(libraryJSON.getJSONArray("singleTracks").getJSONObject(0)), "Stored Library track")
+}
+
+private fun qualityCases(root: String) {
+    val document = JSONObject(File(root, "quality-cases.json").readText())
+    val playlists = document.getJSONObject("playlists")
+    val urls = document.getJSONArray("sources")
+    val sources = (0 until urls.length()).map { urls.getString(it) }
+    for (c in document.getJSONArray("cases").objects()) {
+        val item = selectionItem(c.getString("item"))
+        val quality = newQuality(item, c.optionalLong("stored_bandwidth"), c.optionalLong("usual_maximum"))
+        check((quality == null) == (item == SelectionItem.TRACK))
+        if (quality == null) continue
+        quality.use {
+            SourceTrial(sources.flatMap { readCandidates(JSONObject(), it) }).use { trial ->
+                for (step in c.getJSONArray("steps").objects()) {
+                    val master = step.optionalString("master") ?: sources.first()
+                    val variants = step.optionalString("playlist")?.let {
+                        hlsMasterVariants(playlists.getString(it), master)
+                    } ?: emptyList()
+                    val actual = when (step.getString("op")) {
+                        "playback" -> quality.playback(master, variants)?.let {
+                            obj("url" to it.url, "variant" to it.variant.url, "maximum_bitrate" to it.maximumBitrate)
+                        }
+                        "select" -> {
+                            quality.select(step.optionalLong("variant")?.let { variants[it.toInt()] })
+                            continue
+                        }
+                        "failed" -> quality.failed()
+                        "source_changed" -> {
+                            quality.sourceChanged()
+                            continue
+                        }
+                        "trial" -> {
+                            val input = when (step.getString("input")) {
+                                "start" -> SourceInput.Start
+                                "try_same_source" -> SourceInput.TrySameSource
+                                "audio_started" -> SourceInput.AudioStarted
+                                "failed" -> SourceInput.Failed(SourceFailure.NoAudio)
+                                else -> error("Unknown trial input.")
+                            }
+                            when (val action = trial.step(input)) {
+                                is SourceAction.Try -> action.url
+                                SourceAction.Keep -> null
+                                is SourceAction.LoadError -> error("Unexpected trial load error.")
+                            }
+                        }
+                        else -> error("Unknown quality input.")
+                    }
+                    check(actual, step.get("expected"), c.getString("name"))
+                }
+            }
+        }
+    }
 }

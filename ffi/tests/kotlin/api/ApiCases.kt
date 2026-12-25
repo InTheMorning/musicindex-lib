@@ -1077,6 +1077,7 @@ private fun storedStation(value: Station): JSONObject {
             result.put("name", s.name).put("stream", s.stream)
             s.alternateStream?.let { result.put("alternateStream", it) }
             s.trackInfo?.let { result.put("trackInfo", it) }
+            s.selectedBandwidth?.let { result.put("selectedBandwidth", it) }
             s.selectedStream?.let { result.put("selectedStream", it.name.lowercase()) }
         }
     }
@@ -1085,7 +1086,7 @@ private fun storedStation(value: Station): JSONObject {
 private fun stationResult(value: StationResult) = obj(
     "changed" to value.changed, "error" to value.error?.let { stationErrorText(it, language = "en") },
     "deletion" to value.deletion?.let { obj("station" to storedStation(it.station),"index" to it.index.toLong(),"was_selected" to it.wasSelected) },
-    "play" to value.play?.let { obj("id" to it.id,"candidates" to candidatesJson(it.candidates),"live_values" to stationValues(it.liveValues),"track_info" to it.trackInfo) },
+    "play" to value.play?.let { obj("id" to it.id,"candidates" to candidatesJson(it.candidates),"live_values" to stationValues(it.liveValues),"track_info" to it.trackInfo,"selected_bandwidth" to it.selectedBandwidth) },
     "effects" to JSONArray(value.effects.map { effect(it) }),
 )
 private fun stationEvent(v: JSONObject, deletion: StationDeletion?): StationEvent {
@@ -1096,6 +1097,7 @@ private fun stationEvent(v: JSONObject, deletion: StationDeletion?): StationEven
         "add_typed" -> StationEvent.AddTyped(id,t("name"),t("stream"),t("alternate_stream"),t("track_info"))
         "update_typed" -> StationEvent.UpdateTyped(id,t("name"),t("stream"),t("alternate_stream"),t("track_info"))
         "delete" -> StationEvent.Delete(id); "select" -> StationEvent.Select(id); "restore" -> StationEvent.Restore(deletion!!)
+        "select_quality" -> StationEvent.SelectQuality(id, if (v.isNull("bandwidth")) null else v.getLong("bandwidth"))
         "select_stream" -> StationEvent.SelectStream(id,
             readCandidates(obj("candidates" to JSONArray().put(v.getJSONObject("candidate"))), "").single())
         "open" -> StationEvent.Open(now); "play" -> StationEvent.Play(id,now); "clock" -> StationEvent.Clock(now); "close" -> StationEvent.Close

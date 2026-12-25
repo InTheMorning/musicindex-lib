@@ -141,6 +141,7 @@ func readInput(_ value: Object) -> SourceInput {
     case "start": return .start
     case "failed": return .failed(failure: readFailure(value["failure"] as! Object))
     case "audio_started": return .audioStarted
+    case "try_same_source": return .trySameSource
     case "recovery_ended": return .recoveryEnded
     default: preconditionFailure("Unknown `SourceInput` type.")
     }

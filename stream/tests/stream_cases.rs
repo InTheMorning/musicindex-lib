@@ -161,10 +161,15 @@ fn read_variant(v: &Value) -> HlsVariant {
     HlsVariant {
         bandwidth: v["bandwidth"].as_i64().expect("bandwidth"),
         url: s(v, "url").into(),
+        average_bandwidth: v["average_bandwidth"].as_i64(),
+        height: v["height"].as_i64(),
+        codecs: os(&v["codecs"]).map(str::to_owned),
+        separate_audio: v["separate_audio"].as_bool().unwrap_or(false),
     }
 }
 fn write_variant(v: &HlsVariant) -> Value {
-    json!({"bandwidth": v.bandwidth, "url": v.url})
+    json!({"bandwidth": v.bandwidth, "url": v.url, "average_bandwidth": v.average_bandwidth,
+        "height": v.height, "codecs": v.codecs, "separate_audio": v.separate_audio})
 }
 
 #[test]
@@ -358,8 +363,17 @@ fn hls_cases() {
                 .iter()
                 .map(read_variant)
                 .collect();
-            hls_master_playlist::select(c["maximum_bandwidth"].as_i64(), &variants)
-                .map_or(Value::Null, |v| json!(v.bandwidth))
+            hls_master_playlist::select(c["maximum_bandwidth"].as_i64(), &variants).map_or(
+                Value::Null,
+                |variant| {
+                    let playback =
+                        hls_master_playlist::playback("https://media.example/master.m3u8", variant);
+                    assert_eq!(playback.url, variant.url);
+                    assert_eq!(playback.variant, *variant);
+                    assert_eq!(playback.maximum_bitrate, None);
+                    json!(variant.bandwidth)
+                },
+            )
         }
         "target_durations" => json!(hls_media_playlist::target_duration(s(c, "text"))),
         "windows" => {

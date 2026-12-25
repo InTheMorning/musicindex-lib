@@ -1,0 +1,534 @@
+{
+  "owner": "musicindex ADR 0165 R-SELECT-7",
+  "sources": [
+    "https://media.example/master.m3u8",
+    "https://media.example/fallback.m3u8"
+  ],
+  "playlists": {
+    "three": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=48000\nv48.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=96000\nv96.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=150000\nv150.m3u8\n",
+    "separate_two": "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"English\",URI=\"audio.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=500000,RESOLUTION=640x360,AUDIO=\"a\"\nv360.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=1280x720,AUDIO=\"a\"\nv720.m3u8\n",
+    "simple": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n",
+    "separate": "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\",URI=\"audio.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n",
+    "after": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\",URI=\"audio.m3u8\"\n",
+    "mixed": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\",URI=\"audio.m3u8\"\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"French\"\n",
+    "equal": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.5,hvc1.1\",AUDIO=\"audio\"\nhevc.m3u8\n",
+    "moved": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=140800,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.5,hvc1.1\",AUDIO=\"audio\"\nmoved.m3u8\n",
+    "fallback_high": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000,CODECS=\"mp4a.40.5\"\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=240000,AVERAGE-BANDWIDTH=128000,RESOLUTION=1280x720,CODECS=\"mp4a.40.2,avc1.4d401f\",AUDIO=\"audio\"\nhigh.m3u8\n"
+  },
+  "cases": [
+    {
+      "name": "Usual quality and a selection both use the master for separate audio.",
+      "item": "typedStation",
+      "stored_bandwidth": null,
+      "usual_maximum": null,
+      "steps": [
+        {
+          "op": "playback",
+          "playlist": "separate",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/master.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": 140800
+          }
+        },
+        {
+          "op": "select",
+          "variant": 1,
+          "playlist": "after"
+        },
+        {
+          "op": "playback",
+          "playlist": "after",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/master.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": 140800
+          }
+        },
+        {
+          "op": "playback",
+          "playlist": "mixed",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A selected variant failure before audio tries usual quality and then the next source.",
+      "item": "liveItem",
+      "stored_bandwidth": null,
+      "usual_maximum": 64000,
+      "steps": [
+        {
+          "op": "trial",
+          "input": "start",
+          "expected": "https://media.example/master.m3u8"
+        },
+        {
+          "op": "select",
+          "variant": 1,
+          "playlist": "simple"
+        },
+        {
+          "op": "trial",
+          "input": "try_same_source",
+          "expected": "https://media.example/master.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "failed",
+          "expected": true
+        },
+        {
+          "op": "trial",
+          "input": "try_same_source",
+          "expected": "https://media.example/master.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "failed",
+          "expected": false
+        },
+        {
+          "op": "trial",
+          "input": "failed",
+          "expected": "https://media.example/fallback.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/fallback.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A stored variant failure after audio tries usual quality and then the next source.",
+      "item": "typedStation",
+      "stored_bandwidth": 140800,
+      "usual_maximum": 64000,
+      "steps": [
+        {
+          "op": "trial",
+          "input": "start",
+          "expected": "https://media.example/master.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "trial",
+          "input": "audio_started",
+          "expected": null
+        },
+        {
+          "op": "failed",
+          "expected": true
+        },
+        {
+          "op": "trial",
+          "input": "try_same_source",
+          "expected": "https://media.example/master.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "failed",
+          "expected": false
+        },
+        {
+          "op": "trial",
+          "input": "failed",
+          "expected": "https://media.example/fallback.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/fallback.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A failure of the usual variant goes to the next source with usual quality.",
+      "item": "typedStation",
+      "stored_bandwidth": 140800,
+      "usual_maximum": null,
+      "steps": [
+        {
+          "op": "trial",
+          "input": "start",
+          "expected": "https://media.example/master.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "failed",
+          "expected": false
+        },
+        {
+          "op": "trial",
+          "input": "failed",
+          "expected": "https://media.example/fallback.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "fallback_high",
+          "master": "https://media.example/fallback.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A stored value with no equal variant gives the nearest lower variant.",
+      "item": "typedStation",
+      "stored_bandwidth": 120000,
+      "usual_maximum": null,
+      "steps": [
+        {
+          "op": "playback",
+          "playlist": "three",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/v96.m3u8",
+            "variant": "https://media.example/v96.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A selection with separate audio changes the maximum bitrate.",
+      "item": "liveItem",
+      "stored_bandwidth": null,
+      "usual_maximum": null,
+      "steps": [
+        {
+          "op": "playback",
+          "playlist": "separate_two",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/master.m3u8",
+            "variant": "https://media.example/v720.m3u8",
+            "maximum_bitrate": 900000
+          }
+        },
+        {
+          "op": "select",
+          "variant": 0,
+          "playlist": "separate_two"
+        },
+        {
+          "op": "playback",
+          "playlist": "separate_two",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/master.m3u8",
+            "variant": "https://media.example/v360.m3u8",
+            "maximum_bitrate": 500000
+          }
+        },
+        {
+          "op": "select",
+          "variant": null,
+          "playlist": "separate_two"
+        },
+        {
+          "op": "playback",
+          "playlist": "separate_two",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/master.m3u8",
+            "variant": "https://media.example/v720.m3u8",
+            "maximum_bitrate": 900000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A source without variants keeps the stored maximum for the next source.",
+      "item": "typedStation",
+      "stored_bandwidth": 120000,
+      "usual_maximum": null,
+      "steps": [
+        {
+          "op": "trial",
+          "input": "start",
+          "expected": "https://media.example/master.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": null,
+          "master": "https://media.example/master.m3u8",
+          "expected": null
+        },
+        {
+          "op": "failed",
+          "expected": false
+        },
+        {
+          "op": "trial",
+          "input": "failed",
+          "expected": "https://media.example/fallback.m3u8"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/fallback.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A stored maximum below every bandwidth gives the lowest variant.",
+      "item": "typedStation",
+      "stored_bandwidth": 1000,
+      "usual_maximum": null,
+      "steps": [
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "select",
+          "variant": null,
+          "playlist": "simple"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A typed station keeps its selection by attributes and then by maximum.",
+      "item": "typedStation",
+      "stored_bandwidth": 140800,
+      "usual_maximum": 64000,
+      "steps": [
+        {
+          "op": "playback",
+          "playlist": "equal",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "select",
+          "variant": 2,
+          "playlist": "equal"
+        },
+        {
+          "op": "playback",
+          "playlist": "equal",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/hevc.m3u8",
+            "variant": "https://media.example/hevc.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "source_changed"
+        },
+        {
+          "op": "playback",
+          "playlist": "moved",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/moved.m3u8",
+            "variant": "https://media.example/moved.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A format selection restores usual quality for liveItem.",
+      "item": "liveItem",
+      "stored_bandwidth": 140800,
+      "usual_maximum": 64000,
+      "steps": [
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "select",
+          "variant": 1,
+          "playlist": "simple"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "source_changed"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A format selection restores usual quality for feedStation.",
+      "item": "feedStation",
+      "stored_bandwidth": 140800,
+      "usual_maximum": 64000,
+      "steps": [
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "select",
+          "variant": 1,
+          "playlist": "simple"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/high.m3u8",
+            "variant": "https://media.example/high.m3u8",
+            "maximum_bitrate": null
+          }
+        },
+        {
+          "op": "source_changed"
+        },
+        {
+          "op": "playback",
+          "playlist": "simple",
+          "master": "https://media.example/master.m3u8",
+          "expected": {
+            "url": "https://media.example/low.m3u8",
+            "variant": "https://media.example/low.m3u8",
+            "maximum_bitrate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A track has no quality state.",
+      "item": "track",
+      "stored_bandwidth": 140800,
+      "usual_maximum": 64000,
+      "steps": []
+    }
+  ]
+}

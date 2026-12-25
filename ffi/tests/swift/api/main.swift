@@ -1157,16 +1157,17 @@ func storedStation(_ station: Station) -> Object {
     case .feed(let guid, let group, let live, let title, let image):
         result["kind"]="feed"; result["feedGuid"]=guid; result["group"]=group == .music ? "music" : "podcast"; result["liveItemGuid"]=live; result["title"]=title
         if let image { result["imageUrl"]=image }
-    case .typed(let name, let stream, let alternate, let selectedStream, let track):
+    case .typed(let name, let stream, let alternate, let selectedStream, let selectedBandwidth, let track):
         result["name"]=name; result["stream"]=stream
         if let alternate { result["alternateStream"]=alternate }; if let track { result["trackInfo"]=track }
+        if let selectedBandwidth { result["selectedBandwidth"] = selectedBandwidth }
         if let selectedStream { result["selectedStream"] = selectedStream == .stream ? "stream" : "alternate" }
     }
     return result
 }
 func stationResult(_ result: StationResult) -> Object {
     let deletion: Any = result.deletion.map { ["station":storedStation($0.station),"index":Int64($0.index),"was_selected":$0.wasSelected] as Object } ?? NSNull()
-    let play: Any = result.play.map { ["id":$0.id,"candidates":$0.candidates.map(candidateJSON),"live_values":stationValues($0.liveValues),"track_info":nullable($0.trackInfo)] as Object } ?? NSNull()
+    let play: Any = result.play.map { ["id":$0.id,"candidates":$0.candidates.map(candidateJSON),"live_values":stationValues($0.liveValues),"track_info":nullable($0.trackInfo),"selected_bandwidth":nullable($0.selectedBandwidth)] as Object } ?? NSNull()
     return ["changed":result.changed,"error":result.error.map { stationErrorText(error:$0, language: "en") } ?? (NSNull() as Any),"deletion":deletion,"play":play,"effects":result.effects.map(effect)]
 }
 func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
@@ -1178,6 +1179,7 @@ func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
     case "update_typed": return .updateTyped(id:id,name:t("name"),stream:t("stream"),alternateStream:t("alternate_stream"),trackInfo:t("track_info"))
     case "delete": return .delete(id:id)
     case "select": return .select(id:id)
+    case "select_quality": return .selectQuality(id: id, bandwidth: (v["bandwidth"] as? NSNumber)?.int64Value)
     case "select_stream":
         return .selectStream(id: id, candidate: readCandidates(["candidates": [v["candidate"]!]], url: "")[0])
     case "restore": return .restore(deletion:deletion!)

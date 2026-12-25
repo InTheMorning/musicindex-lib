@@ -263,6 +263,8 @@ messages! {
     PlayerSourceStream => "player-source-stream",
     PlayerSourceAlternateStream => "player-source-alternate-stream",
     PlayerSourceVersions => "player-source-versions",
+    PlayerSourceQuality => "player-source-quality",
+    PlayerSourceUsualQuality => "player-source-usual-quality",
     PlayerSourceAudio => "player-source-audio",
     PlayerSourceVideo => "player-source-video",
     PlayerSourceHeight => "player-source-height",

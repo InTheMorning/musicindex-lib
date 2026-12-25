@@ -1,7 +1,8 @@
 //! Playback binding types. The crate owns the rules (musicindex ADR 0117).
+use crate::stream::{HlsPlayback, HlsVariant};
 use musicindex_api::player as api;
 use musicindex_language::Language;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 /// The app uses this `QueueItem` value
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -1631,6 +1632,7 @@ pub enum SelectionItem {
     Track,
     LiveItem,
     TypedStation,
+    FeedStation,
 }
 
 impl From<SelectionItem> for api::SelectionItem {
@@ -1639,6 +1641,7 @@ impl From<SelectionItem> for api::SelectionItem {
             SelectionItem::Track => Self::Track,
             SelectionItem::LiveItem => Self::LiveItem,
             SelectionItem::TypedStation => Self::TypedStation,
+            SelectionItem::FeedStation => Self::FeedStation,
         }
     }
 }
@@ -1678,6 +1681,68 @@ pub struct SourceEntry {
     pub candidate: crate::feed::MediaCandidate,
 }
 
+/// The binding of the quality state for one play
+#[derive(Debug, uniffi::Object)]
+pub struct Quality {
+    inner: Mutex<api::Quality>,
+}
+
+/// Starts the quality state for a station or live item
+#[uniffi::export]
+#[must_use]
+pub fn new_quality(
+    item: SelectionItem,
+    stored_bandwidth: Option<i64>,
+    usual_maximum: Option<i64>,
+) -> Option<Arc<Quality>> {
+    api::Quality::new(item.into(), stored_bandwidth, usual_maximum).map(|quality| {
+        Arc::new(Quality {
+            inner: Mutex::new(quality),
+        })
+    })
+}
+
+#[uniffi::export]
+impl Quality {
+    /// Gives the playback for the current source
+    pub fn playback(&self, master_url: &str, variants: Vec<HlsVariant>) -> Option<HlsPlayback> {
+        let variants: Vec<_> = variants.into_iter().map(Into::into).collect();
+        crate::lock(&self.inner)
+            .playback(master_url, &variants)
+            .map(Into::into)
+    }
+
+    /// Selects a variant or restores the usual quality
+    pub fn select(&self, variant: Option<HlsVariant>) {
+        crate::lock(&self.inner).select(variant.map(Into::into));
+    }
+
+    /// Gives whether to try usual quality on the same source
+    pub fn failed(&self) -> bool {
+        crate::lock(&self.inner).failed()
+    }
+
+    /// Applies a format selection by the listener
+    pub fn source_changed(&self) {
+        crate::lock(&self.inner).source_changed();
+    }
+}
+
+/// The quality state and variants for the source menu
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct QualityMenu {
+    pub state: Arc<Quality>,
+    pub variants: Vec<HlsVariant>,
+}
+
+/// A quality entry in the player menu
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct QualityEntry {
+    pub label: String,
+    pub is_current: bool,
+    pub variant: Option<HlsVariant>,
+}
+
 /// The source menu and source line of the player.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SourceSelection {
@@ -1686,6 +1751,8 @@ pub struct SourceSelection {
     pub current_label: Option<String>,
     pub formats_title: String,
     pub versions_title: String,
+    pub quality_title: String,
+    pub quality_entries: Vec<QualityEntry>,
 }
 
 /// The start and kept positions for a selected source.
@@ -1698,7 +1765,7 @@ pub struct SelectionStart {
 }
 
 /// Gives the source menu for a track or a live item.
-#[uniffi::export]
+#[uniffi::export(default(quality = None))]
 #[must_use]
 #[expect(
     clippy::needless_pass_by_value,
@@ -1711,6 +1778,7 @@ pub fn source_selection(
     playable_types: Option<Vec<String>>,
     current_url: Option<String>,
     language: String,
+    quality: Option<QualityMenu>,
 ) -> SourceSelection {
     let candidates: Vec<_> = candidates.into_iter().map(Into::into).collect();
     let versions: Vec<_> = versions.into_iter().map(Into::into).collect();
@@ -1718,6 +1786,13 @@ pub fn source_selection(
         musicindex_feed::PlayableTypes::Any,
         musicindex_feed::PlayableTypes::Only,
     );
+    let quality = quality.map(|menu| {
+        let variants: Vec<_> = menu.variants.into_iter().map(Into::into).collect();
+        (menu.state, variants)
+    });
+    let quality = quality
+        .as_ref()
+        .map(|(state, variants)| (crate::lock(&state.inner), variants.as_slice()));
     let selection = api::source_selection(
         item.into(),
         &candidates,
@@ -1725,6 +1800,9 @@ pub fn source_selection(
         &playable,
         current_url.as_deref(),
         Language::from_tag(&language),
+        quality
+            .as_ref()
+            .map(|(state, variants)| (&**state, *variants)),
     );
     SourceSelection {
         entries: selection
@@ -1742,6 +1820,16 @@ pub fn source_selection(
         current_label: selection.current_label,
         formats_title: selection.formats_title,
         versions_title: selection.versions_title,
+        quality_title: selection.quality_title,
+        quality_entries: selection
+            .quality_entries
+            .into_iter()
+            .map(|entry| QualityEntry {
+                label: entry.label,
+                is_current: entry.is_current,
+                variant: entry.variant.map(Into::into),
+            })
+            .collect(),
     }
 }
 

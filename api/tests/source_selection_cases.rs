@@ -3,11 +3,13 @@
 use musicindex_api::boost::track_value::{read_track_media, read_track_value};
 use musicindex_api::library::LibraryContents;
 use musicindex_api::player::{
-    PlaybackQueue, SelectionItem, SourceGroup, selection_start, source_selection,
+    PlaybackQueue, Quality, SelectionItem, SourceGroup, selection_start, source_selection,
 };
 use musicindex_feed::{MediaCandidate, MediaKind, PlayableTypes};
 use musicindex_language::Language;
+use musicindex_stream::hls_master_playlist;
 use serde_json::{Value, json};
+use url::Url;
 
 fn fixture() -> Value {
     serde_json::from_str(include_str!("../cases/player/source-selection-cases.json")).unwrap()
@@ -18,6 +20,7 @@ fn item(value: &Value) -> SelectionItem {
         "track" => SelectionItem::Track,
         "liveItem" => SelectionItem::LiveItem,
         "typedStation" => SelectionItem::TypedStation,
+        "feedStation" => SelectionItem::FeedStation,
         other => panic!("Unknown selection item {other}."),
     }
 }
@@ -41,13 +44,25 @@ fn source_selection_cases() {
         let playable_types =
             serde_json::from_value::<Option<Vec<String>>>(case["playable_types"].clone()).unwrap();
         let playable = playable_types.map_or(PlayableTypes::Any, PlayableTypes::Only);
+        let item = item(&case["item"]);
+        let current_url = case["current_url"].as_str();
+        let variants = case["playlist"].as_str().map(|playlist| {
+            hls_master_playlist::variants(playlist, &Url::parse(current_url.unwrap()).unwrap())
+        });
+        let mut quality = Quality::new(item, case["stored_bandwidth"].as_i64(), None);
+        if let Some(index) = case["selected"].as_u64() {
+            quality.as_mut().unwrap().select(Some(
+                variants.as_ref().unwrap()[usize::try_from(index).unwrap()].clone(),
+            ));
+        }
         let selection = source_selection(
-            item(&case["item"]),
+            item,
             &candidates(&case["candidates"]),
             &candidates(&case["versions"]),
             &playable,
-            case["current_url"].as_str(),
+            current_url,
             Language::from_tag(case["language"].as_str().unwrap_or("en")),
+            quality.as_ref().zip(variants.as_deref()),
         );
         let entries: Vec<_> = selection.entries.iter().map(|entry| json!({
             "group": match entry.group { SourceGroup::Format => "format", SourceGroup::Version => "version" },
@@ -57,15 +72,34 @@ fn source_selection_cases() {
         })).collect();
         let expected = case["entries"].as_array().unwrap();
         assert_eq!(&entries, expected, "{}", case["name"]);
+        let quality_entries: Vec<_> = selection
+            .quality_entries
+            .iter()
+            .map(|entry| {
+                json!({
+                    "label": entry.label,
+                    "is_current": entry.is_current,
+                    "variant": entry.variant.as_ref().map(|variant| &variant.url),
+                })
+            })
+            .collect();
         assert_eq!(
-            selection.shows_control,
-            expected.len() >= 2,
+            json!(quality_entries),
+            case.get("quality_entries")
+                .cloned()
+                .unwrap_or_else(|| json!([])),
             "{}",
             case["name"]
         );
+        assert_eq!(
+            selection.quality_title,
+            case["quality_title"].as_str().unwrap_or("Quality")
+        );
+        let shows_control = expected.len() >= 2 || !quality_entries.is_empty();
+        assert_eq!(selection.shows_control, shows_control, "{}", case["name"]);
         let current_label = expected
             .iter()
-            .find(|entry| expected.len() >= 2 && entry["is_current"] == true)
+            .find(|entry| shows_control && entry["is_current"] == true)
             .and_then(|entry| entry["label"].as_str());
         assert_eq!(
             selection.current_label.as_deref(),
@@ -120,6 +154,7 @@ fn track_play_media_cases() {
         &PlayableTypes::Any,
         current_url,
         Language::En,
+        None,
     );
     assert_eq!(
         selection.current_label.as_deref(),
@@ -164,4 +199,73 @@ fn stored_source_records_without_versions() {
         serde_json::from_slice::<Value>(&queue.to_json()).unwrap()["context"],
         case["queue"]["context"]
     );
+}
+
+#[test]
+fn quality_cases() {
+    use musicindex_feed::{SourceAction, SourceFailure, SourceInput, SourceTrial};
+
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/player/quality-cases.json")).unwrap();
+    for case in file["cases"].as_array().unwrap() {
+        let item = item(&case["item"]);
+        let quality = Quality::new(
+            item,
+            case["stored_bandwidth"].as_i64(),
+            case["usual_maximum"].as_i64(),
+        );
+        assert_eq!(quality.is_none(), item == SelectionItem::Track);
+        let Some(mut quality) = quality else {
+            continue;
+        };
+        let mut trial = SourceTrial::new(
+            file["sources"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|url| MediaCandidate::from_url(url.as_str().unwrap()).unwrap())
+                .collect(),
+        );
+        for step in case["steps"].as_array().unwrap() {
+            let master = step["master"]
+                .as_str()
+                .unwrap_or_else(|| file["sources"][0].as_str().unwrap());
+            let variants = step["playlist"].as_str().map_or_else(Vec::new, |playlist| {
+                hls_master_playlist::variants(
+                    file["playlists"][playlist].as_str().unwrap(),
+                    &Url::parse(master).unwrap(),
+                )
+            });
+            let actual = match step["op"].as_str().unwrap() {
+                "playback" => quality.playback(master, &variants).map_or(Value::Null, |playback| json!({
+                    "url": playback.url, "variant": playback.variant.url, "maximum_bitrate": playback.maximum_bitrate,
+                })),
+                "select" => {
+                    quality.select(step["variant"].as_u64().map(|index| variants[usize::try_from(index).unwrap()].clone()));
+                    continue;
+                }
+                "failed" => json!(quality.failed()),
+                "source_changed" => {
+                    quality.source_changed();
+                    continue;
+                }
+                "trial" => {
+                    let input = match step["input"].as_str().unwrap() {
+                        "start" => SourceInput::Start,
+                        "try_same_source" => SourceInput::TrySameSource,
+                        "audio_started" => SourceInput::AudioStarted,
+                        "failed" => SourceInput::Failed(SourceFailure::NoAudio),
+                        other => panic!("Unknown trial input {other}."),
+                    };
+                    match trial.step(input) {
+                        SourceAction::Try { url, .. } => json!(url),
+                        SourceAction::Keep => Value::Null,
+                        other @ SourceAction::LoadError { .. } => panic!("Unexpected action {other:?}."),
+                    }
+                }
+                other => panic!("Unknown quality input {other}."),
+            };
+            assert_eq!(actual, step["expected"], "{}: {step}", case["name"]);
+        }
+    }
 }

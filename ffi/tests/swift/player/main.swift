@@ -339,6 +339,7 @@ func selectionItem(_ value: String) -> SelectionItem {
     case "track": return .track
     case "liveItem": return .liveItem
     case "typedStation": return .typedStation
+    case "feedStation": return .feedStation
     default: fatalError(value)
     }
 }
@@ -348,13 +349,26 @@ func sourceSelectionCases(_ root: String) throws {
     let document = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! Object
     for c in document["cases"] as! [Object] {
         let label = text(c, "name")
+        let item = selectionItem(text(c, "item"))
+        let quality: QualityMenu?
+        if let playlist = c["playlist"] as? String,
+           let state = newQuality(item: item, storedBandwidth: (c["stored_bandwidth"] as? NSNumber)?.int64Value, usualMaximum: nil) {
+            let variants = try hlsMasterVariants(text: playlist, baseUrl: text(c, "current_url"))
+            if let index = c["selected"] as? Int {
+                state.select(variant: variants[index])
+            }
+            quality = QualityMenu(state: state, variants: variants)
+        } else {
+            quality = nil
+        }
         let selection = sourceSelection(
-            item: selectionItem(text(c, "item")),
+            item: item,
             candidates: readCandidates(c, url: ""),
             versions: readCandidates(["candidates": c["versions"]!], url: ""),
             playableTypes: c["playable_types"] as? [String],
             currentUrl: c["current_url"] as? String,
-            language: c["language"] as? String ?? "en"
+            language: c["language"] as? String ?? "en",
+            quality: quality
         )
         let expected = c["entries"] as! [Object]
         let entries: [Object] = selection.entries.map { entry in
@@ -364,8 +378,14 @@ func sourceSelectionCases(_ root: String) throws {
                     "label": entry.label, "is_current": entry.isCurrent]
         }
         check(entries, expected, label)
-        check(selection.showsControl, expected.count >= 2, label)
-        let currentLabel = expected.first { expected.count >= 2 && $0["is_current"] as? Bool == true }?["label"]
+        let qualityEntries: [Object] = selection.qualityEntries.map {
+            ["label": $0.label, "is_current": $0.isCurrent, "variant": nullable($0.variant?.url)]
+        }
+        check(qualityEntries, c["quality_entries"] ?? [], label)
+        check(selection.qualityTitle, c["quality_title"] ?? "Quality", label)
+        let showsControl = expected.count >= 2 || !qualityEntries.isEmpty
+        check(selection.showsControl, showsControl, label)
+        let currentLabel = expected.first { showsControl && $0["is_current"] as? Bool == true }?["label"]
         check(nullable(selection.currentLabel), currentLabel ?? null, label)
         check(selection.formatsTitle, document["formats_title"]!, label)
         check(selection.versionsTitle, document["versions_title"]!, label)
@@ -427,3 +447,54 @@ func sourceSelectionCases(_ root: String) throws {
 }
 
 try sourceSelectionCases(root)
+
+func qualityCases(_ root: String) throws {
+    let file = URL(fileURLWithPath: root).appendingPathComponent("quality-cases.json")
+    let document = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! Object
+    let playlists = document["playlists"] as! [String: String]
+    let sources = document["sources"] as! [String]
+    for c in document["cases"] as! [Object] {
+        let item = selectionItem(text(c, "item"))
+        let quality = newQuality(item: item, storedBandwidth: (c["stored_bandwidth"] as? NSNumber)?.int64Value,
+                                 usualMaximum: (c["usual_maximum"] as? NSNumber)?.int64Value)
+        precondition((quality == nil) == (item == .track))
+        guard let quality else { continue }
+        let trial = SourceTrial(candidates: sources.flatMap { readCandidates([:], url: $0) })
+        for step in c["steps"] as! [Object] {
+            let master = step["master"] as? String ?? sources[0]
+            let variants = try (step["playlist"] as? String).map { try hlsMasterVariants(text: playlists[$0]!, baseUrl: master) } ?? []
+            let actual: Any
+            switch text(step, "op") {
+            case "playback":
+                actual = quality.playback(masterUrl: master, variants: variants).map {
+                    ["url": $0.url, "variant": $0.variant.url, "maximum_bitrate": nullable($0.maximumBitrate)] as Object
+                } ?? (null as Any)
+            case "select":
+                quality.select(variant: (step["variant"] as? Int).map { variants[$0] })
+                continue
+            case "failed": actual = quality.failed()
+            case "source_changed":
+                quality.sourceChanged()
+                continue
+            case "trial":
+                let input: SourceInput
+                switch text(step, "input") {
+                case "start": input = .start
+                case "try_same_source": input = .trySameSource
+                case "audio_started": input = .audioStarted
+                case "failed": input = .failed(failure: .noAudio)
+                default: preconditionFailure("Unknown trial input.")
+                }
+                switch trial.step(input: input) {
+                case .try(_, _, let url, _, _, _): actual = url
+                case .keep: actual = null
+                case .loadError: preconditionFailure("Unexpected trial load error.")
+                }
+            default: preconditionFailure("Unknown quality input.")
+            }
+            check(actual, step["expected"]!, text(c, "name"))
+        }
+    }
+}
+
+try qualityCases(root)

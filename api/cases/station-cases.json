@@ -4,6 +4,428 @@
   "format": "The runner checks the named fields of each expect object. It compares each row of an array. Stored arrays require all keys.",
   "cases": [
     {
+      "name": "A typed station stores one bandwidth for both streams.",
+      "owner": "musicindex ADR 0140 R-STATION-3 item 5",
+      "stored": [
+        {
+          "id": "s",
+          "name": "Radio",
+          "stream": "https://media.example/master.m3u8",
+          "alternateStream": "https://media.example/fallback.m3u8"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "play": {
+                "id": "s",
+                "selected_bandwidth": null
+              },
+              "effects": []
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "select_quality",
+            "id": "s",
+            "bandwidth": 140800
+          },
+          "expect": {
+            "result": {
+              "changed": true
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio",
+                "stream": "https://media.example/master.m3u8",
+                "alternateStream": "https://media.example/fallback.m3u8",
+                "selectedBandwidth": 140800
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "play": {
+                "id": "s",
+                "selected_bandwidth": 140800
+              },
+              "effects": []
+            }
+          },
+          "reload": true
+        },
+        {
+          "event": {
+            "type": "select_stream",
+            "id": "s",
+            "candidate": {
+              "kind": "alternate",
+              "mimeType": null,
+              "sources": [
+                "https://media.example/fallback.m3u8"
+              ]
+            }
+          },
+          "expect": {
+            "result": {
+              "changed": true
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio",
+                "stream": "https://media.example/master.m3u8",
+                "alternateStream": "https://media.example/fallback.m3u8",
+                "selectedBandwidth": 140800,
+                "selectedStream": "alternate"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "play": {
+                "id": "s",
+                "selected_bandwidth": 140800
+              },
+              "effects": []
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "update_typed",
+            "id": "s",
+            "name": "Radio 2",
+            "stream": "https://media.example/master.m3u8",
+            "alternate_stream": "https://media.example/fallback.m3u8"
+          },
+          "expect": {
+            "result": {
+              "changed": true
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio 2",
+                "stream": "https://media.example/master.m3u8",
+                "alternateStream": "https://media.example/fallback.m3u8",
+                "selectedBandwidth": 140800,
+                "selectedStream": "alternate"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "select_quality",
+            "id": "s",
+            "bandwidth": null
+          },
+          "expect": {
+            "result": {
+              "changed": true
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio 2",
+                "stream": "https://media.example/master.m3u8",
+                "alternateStream": "https://media.example/fallback.m3u8",
+                "selectedStream": "alternate"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "play": {
+                "id": "s",
+                "selected_bandwidth": null
+              },
+              "effects": []
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "select_quality",
+            "id": "s",
+            "bandwidth": 140800
+          },
+          "expect": {
+            "result": {
+              "changed": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "update_typed",
+            "id": "s",
+            "name": "Radio 2",
+            "stream": "https://media.example/master.m3u8",
+            "alternate_stream": "https://media.example/new.m3u8"
+          },
+          "expect": {
+            "result": {
+              "changed": true
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio 2",
+                "stream": "https://media.example/master.m3u8",
+                "alternateStream": "https://media.example/new.m3u8"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "play": {
+                "id": "s",
+                "selected_bandwidth": null
+              },
+              "effects": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The station list accepts an invalid bandwidth of 1e400.",
+      "owner": "musicindex ADR 0140 R-STATION-3 item 5",
+      "json": "[{\"id\": \"s\", \"name\": \"Radio\", \"stream\": \"https://media.example/master.m3u8\", \"alternateStream\": \"https://media.example/fallback.m3u8\",\"selectedBandwidth\":1e400}]",
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "play": {
+                "id": "s",
+                "selected_bandwidth": null
+              }
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio",
+                "stream": "https://media.example/master.m3u8",
+                "alternateStream": "https://media.example/fallback.m3u8"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The station list accepts an invalid bandwidth of \"140800\".",
+      "owner": "musicindex ADR 0140 R-STATION-3 item 5",
+      "json": "[{\"id\": \"s\", \"name\": \"Radio\", \"stream\": \"https://media.example/master.m3u8\", \"alternateStream\": \"https://media.example/fallback.m3u8\",\"selectedBandwidth\":\"140800\"}]",
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "play": {
+                "id": "s",
+                "selected_bandwidth": null
+              }
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio",
+                "stream": "https://media.example/master.m3u8",
+                "alternateStream": "https://media.example/fallback.m3u8"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The station list accepts an invalid bandwidth of -1.",
+      "owner": "musicindex ADR 0140 R-STATION-3 item 5",
+      "json": "[{\"id\": \"s\", \"name\": \"Radio\", \"stream\": \"https://media.example/master.m3u8\", \"alternateStream\": \"https://media.example/fallback.m3u8\",\"selectedBandwidth\":-1}]",
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "play": {
+                "id": "s",
+                "selected_bandwidth": null
+              }
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio",
+                "stream": "https://media.example/master.m3u8",
+                "alternateStream": "https://media.example/fallback.m3u8"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A new name keeps the selection of a station with an empty alternate stream.",
+      "owner": "musicindex ADR 0140 R-STATION-3 item 5",
+      "stored": [
+        {
+          "id": "s",
+          "name": "Radio",
+          "stream": "https://media.example/master.m3u8",
+          "alternateStream": "",
+          "selectedStream": "stream",
+          "selectedBandwidth": 140800
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "update_typed",
+            "id": "s",
+            "name": "Radio 2",
+            "stream": "https://media.example/master.m3u8",
+            "alternate_stream": ""
+          },
+          "expect": {
+            "result": {
+              "changed": true
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio 2",
+                "stream": "https://media.example/master.m3u8",
+                "selectedStream": "stream",
+                "selectedBandwidth": 140800
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A new name keeps the selection of a station with spaces around an address.",
+      "owner": "musicindex ADR 0140 R-STATION-3 item 5",
+      "stored": [
+        {
+          "id": "s",
+          "name": "Radio",
+          "stream": "https://media.example/master.m3u8",
+          "alternateStream": " https://media.example/fallback.m3u8 ",
+          "selectedStream": "stream",
+          "selectedBandwidth": 140800
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "update_typed",
+            "id": "s",
+            "name": "Radio 2",
+            "stream": "https://media.example/master.m3u8",
+            "alternate_stream": "https://media.example/fallback.m3u8"
+          },
+          "expect": {
+            "result": {
+              "changed": true
+            },
+            "stored": [
+              {
+                "id": "s",
+                "name": "Radio 2",
+                "stream": "https://media.example/master.m3u8",
+                "selectedStream": "stream",
+                "selectedBandwidth": 140800,
+                "alternateStream": "https://media.example/fallback.m3u8"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A station from a feed stores no quality.",
+      "owner": "musicindex ADR 0140 R-STATION-3 item 5",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "feed-guid",
+          "group": "music",
+          "liveItemGuid": "live-guid",
+          "title": "Feed"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "select_quality",
+            "id": "s",
+            "bandwidth": 140800
+          },
+          "expect": {
+            "result": {
+              "changed": false
+            },
+            "stored": [
+              {
+                "id": "s",
+                "kind": "feed",
+                "feedGuid": "feed-guid",
+                "group": "music",
+                "liveItemGuid": "live-guid",
+                "title": "Feed"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "The station saves the stream selection and keeps the editor field sequence.",
       "owner": "musicindex ADR 0165 R-SELECT-6 and ADR 0140 R-STATION-3 item 4",
       "stored": [

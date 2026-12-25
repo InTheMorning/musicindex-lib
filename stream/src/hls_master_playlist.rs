@@ -5,6 +5,7 @@
 //! of the app.
 
 use crate::text::{self, playlist_lines};
+use std::collections::HashMap;
 use unicode_segmentation::UnicodeSegmentation;
 use url::Url;
 
@@ -17,45 +18,108 @@ pub struct HlsVariant {
     pub bandwidth: i64,
     /// The absolute URL of the variant
     pub url: String,
+    /// The `AVERAGE-BANDWIDTH` value in bits each second
+    pub average_bandwidth: Option<i64>,
+    /// The height from `RESOLUTION`
+    pub height: Option<i64>,
+    /// The `CODECS` text
+    pub codecs: Option<String>,
+    /// True when each audio rendition of the variant has its own playlist
+    pub separate_audio: bool,
 }
 
-/// The variants of a master playlist, in file order
+impl HlsVariant {
+    /// Gives the attributes that identify a quality
+    #[must_use]
+    pub fn quality_key(&self) -> (i64, Option<i64>, Option<&str>) {
+        (self.bandwidth, self.height, self.codecs.as_deref())
+    }
+}
+
+/// The player URL and the variant that gives the target duration
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct HlsPlayback {
+    /// The URL that the player gets
+    pub url: String,
+    /// The variant that gives the target duration
+    pub variant: HlsVariant,
+    /// The maximum bitrate for the player, only with the URL of the master playlist
+    pub maximum_bitrate: Option<i64>,
+}
+
+/// Gives the player URL and bitrate limit for a variant
+#[must_use]
+pub fn playback(master_url: &str, variant: &HlsVariant) -> HlsPlayback {
+    HlsPlayback {
+        url: if variant.separate_audio {
+            master_url.to_owned()
+        } else {
+            variant.url.clone()
+        },
+        variant: variant.clone(),
+        maximum_bitrate: variant.separate_audio.then_some(variant.bandwidth),
+    }
+}
+
+/// Gives the variants of a master playlist in file order
 ///
-/// Each `#EXT-X-STREAM-INF` line with a whole-number `BANDWIDTH` and a URI on the next line that
-/// is not a comment gives one variant. A relative URI resolves against `base_url`. Lines can end
-/// with CR LF. A text that is not a master playlist gives an empty list.
-///
-/// The URL text comes from the `url` crate. It can differ from Swift `URL.absoluteString` in
-/// letter case and in percent encoding.
+/// Each stream tag with a whole-number `BANDWIDTH` and a URI gives a variant.
+/// A relative URI resolves against the base URL. The `url` crate can change the case and percent encoding.
 #[must_use]
 pub fn variants(text: &str, base_url: &Url) -> Vec<HlsVariant> {
     let lines = playlist_lines(text);
     if lines.first() != Some(&"#EXTM3U") {
         return Vec::new();
     }
+    let mut groups = HashMap::new();
     let mut result = Vec::new();
-    // The bandwidth of the last stream tag. It waits for the URI line.
-    let mut pending_bandwidth = None;
-    // True after a stream tag. Then the next URI line is the URI of that tag.
-    let mut waits_for_uri = false;
+    let mut pending = None;
     for line in lines {
         if text::has_character_prefix(line, STREAM_INF_TAG) {
-            pending_bandwidth = bandwidth(&line[STREAM_INF_TAG.len()..]);
-            waits_for_uri = true;
-        } else if text::has_character_prefix(line, "#") {
-        } else if waits_for_uri {
-            waits_for_uri = false;
-            if let Some(bandwidth) = pending_bandwidth.take()
-                && let Ok(url) = base_url.join(line)
+            pending = Some(attributes(&line[STREAM_INF_TAG.len()..]));
+        } else if let Some(media) = line.strip_prefix("#EXT-X-MEDIA:") {
+            let attrs = attributes(media);
+            if attribute(&attrs, "TYPE") == Some("AUDIO")
+                && let Some(group) = quoted(&attrs, "GROUP-ID")
             {
-                result.push(HlsVariant {
+                let external = quoted(&attrs, "URI").is_some();
+                groups
+                    .entry(group)
+                    .and_modify(|all| *all &= external)
+                    .or_insert(external);
+            }
+        } else if !text::has_character_prefix(line, "#")
+            && let Some(attrs) = pending.take()
+            && let Some(bandwidth) = number(&attrs, "BANDWIDTH")
+            && let Ok(url) = base_url.join(line)
+        {
+            let height = attribute(&attrs, "RESOLUTION")
+                .and_then(|value| value.split_once('x'))
+                .and_then(|(width, height)| {
+                    positive_integer(width)?;
+                    positive_integer(height)
+                });
+            result.push((
+                HlsVariant {
                     bandwidth,
                     url: url.into(),
-                });
-            }
+                    average_bandwidth: attribute(&attrs, "AVERAGE-BANDWIDTH")
+                        .and_then(positive_integer),
+                    height,
+                    codecs: quoted(&attrs, "CODECS").map(str::to_owned),
+                    separate_audio: false,
+                },
+                quoted(&attrs, "AUDIO"),
+            ));
         }
     }
-    result
+    for (variant, group) in &mut result {
+        variant.separate_audio = group
+            .and_then(|id| groups.get(id))
+            .copied()
+            .unwrap_or(false);
+    }
+    result.into_iter().map(|(variant, _)| variant).collect()
 }
 
 /// The variant for a maximum bandwidth
@@ -86,46 +150,62 @@ fn highest<'a>(variants: impl Iterator<Item = &'a HlsVariant>) -> Option<&'a Hls
     })
 }
 
-/// The `BANDWIDTH` value of an attribute list, or `None` when it is not a whole number
-///
-/// A comma in a quoted value does not end the attribute.
-fn bandwidth(attributes: &str) -> Option<i64> {
-    let mut name = String::new();
-    let mut value = String::new();
-    let mut in_value = false;
+type Attributes<'a> = Vec<(&'a str, &'a str)>;
+
+fn attributes(input: &str) -> Attributes<'_> {
+    let mut result = Vec::new();
+    let mut start = 0;
+    let mut equals = None;
     let mut in_quotes = false;
-    let mut found = None;
-    let mut end_attribute = |name: &mut String, value: &mut String, in_value: &mut bool| {
-        if found.is_none()
-            && text::trim(name) == "BANDWIDTH"
-            && let Ok(number) = value.parse::<i64>()
-            && number >= 0
-        {
-            found = Some(number);
-        }
-        name.clear();
-        value.clear();
-        *in_value = false;
-    };
-    // Swift reads the attributes as characters (extended grapheme clusters).
-    for character in attributes.graphemes(true) {
-        if in_value {
-            if character == "\"" {
-                in_quotes = !in_quotes;
-                value.push_str(character);
-            } else if character == "," && !in_quotes {
-                end_attribute(&mut name, &mut value, &mut in_value);
-            } else {
-                value.push_str(character);
+    // A comma in a quoted value does not end the attribute.
+    for (index, character) in input.grapheme_indices(true).chain([(input.len(), ",")]) {
+        match character {
+            "=" if equals.is_none() => equals = Some(index),
+            "\"" if in_quotes => in_quotes = false,
+            "\"" if equals.is_some() => {
+                in_quotes = input[index + 1..].contains('"');
             }
-        } else if character == "=" {
-            in_value = true;
-        } else {
-            name.push_str(character);
+            "," if !in_quotes || index == input.len() => {
+                if let Some(equals) = equals.take() {
+                    result.push((text::trim(&input[start..equals]), &input[equals + 1..index]));
+                }
+                start = index + 1;
+            }
+            _ => {}
         }
     }
-    end_attribute(&mut name, &mut value, &mut in_value);
-    found
+    result
+}
+
+fn attribute<'a>(attrs: &Attributes<'a>, name: &str) -> Option<&'a str> {
+    attrs
+        .iter()
+        .find(|(key, _)| *key == name)
+        .map(|(_, value)| *value)
+}
+
+fn number(attrs: &Attributes<'_>, name: &str) -> Option<i64> {
+    attrs
+        .iter()
+        .filter(|(key, _)| *key == name)
+        .find_map(|(_, value)| value.parse::<i64>().ok().filter(|number| *number >= 0))
+}
+
+/// Reads a decimal integer above 0. A sign is not permitted (RFC 8216 section 4.2).
+fn positive_integer(value: &str) -> Option<i64> {
+    value
+        .bytes()
+        .all(|byte| byte.is_ascii_digit())
+        .then(|| value.parse::<i64>().ok())
+        .flatten()
+        .filter(|number| *number > 0)
+}
+
+fn quoted<'a>(attrs: &Attributes<'a>, name: &str) -> Option<&'a str> {
+    let value = attribute(attrs, name)?
+        .strip_prefix('"')?
+        .strip_suffix('"')?;
+    (!value.is_empty() && !value.contains('"')).then_some(value)
 }
 
 #[cfg(test)]

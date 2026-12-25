@@ -120,6 +120,7 @@ private fun readInput(value: JSONObject): SourceInput = when (val type = value.t
     "start" -> SourceInput.Start
     "failed" -> SourceInput.Failed(readFailure(value.getJSONObject("failure")))
     "audio_started" -> SourceInput.AudioStarted
+    "try_same_source" -> SourceInput.TrySameSource
     "recovery_ended" -> SourceInput.RecoveryEnded
     else -> error("Unknown `SourceInput` type $type.")
 }

@@ -102,6 +102,7 @@ fn input(value: &Value) -> SourceInput {
         "start" => SourceInput::Start,
         "failed" => SourceInput::Failed(failure(&value["failure"])),
         "audio_started" => SourceInput::AudioStarted,
+        "try_same_source" => SourceInput::TrySameSource,
         "recovery_ended" => SourceInput::RecoveryEnded,
         value => panic!("Unknown `SourceInput` type {value}."),
     }

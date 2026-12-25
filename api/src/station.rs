@@ -117,6 +117,7 @@ pub enum StationSource {
         stream: String,
         alternate_stream: Option<String>,
         selected_stream: Option<TypedStream>,
+        selected_bandwidth: Option<i64>,
         track_info: Option<String>,
     },
 }
@@ -317,6 +318,7 @@ fn typed(
         stream,
         alternate_stream,
         selected_stream: None,
+        selected_bandwidth: None,
         track_info,
     })
 }
@@ -465,6 +467,7 @@ pub struct StationPlay {
     pub versions: Vec<MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
+    pub selected_bandwidth: Option<i64>,
 }
 /// An event for the station list
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -503,6 +506,10 @@ pub enum StationEvent {
     SelectStream {
         id: String,
         candidate: MediaCandidate,
+    },
+    SelectQuality {
+        id: String,
+        bandwidth: Option<i64>,
     },
     Open {
         now_ms: u64,
@@ -631,20 +638,43 @@ struct Stored {
         skip_serializing_if = "Option::is_none"
     )]
     selected_stream: Option<TypedStream>,
+    #[serde(
+        default,
+        deserialize_with = "read_selected_bandwidth",
+        skip_serializing_if = "Option::is_none"
+    )]
+    selected_bandwidth: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     track_info: Option<String>,
+}
+
+fn read_optional_stored<'de, D, T>(
+    deserializer: D,
+    accepts: impl FnOnce(&str) -> bool,
+) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    // The raw text also accepts a number that is out of range.
+    let value = Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
+    let text = value.get();
+    Ok(accepts(text)
+        .then(|| serde_json::from_str(text).ok())
+        .flatten())
 }
 
 fn read_selected_stream<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<Option<TypedStream>, D::Error> {
-    // The raw text also accepts a number that is out of range.
-    let value = Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
-    let text = value.get();
-    Ok(text
-        .starts_with('"')
-        .then(|| serde_json::from_str(text).ok())
-        .flatten())
+    read_optional_stored(deserializer, |text| text.starts_with('"'))
+}
+
+fn read_selected_bandwidth<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<i64>, D::Error> {
+    read_optional_stored(deserializer, |_| true)
+        .map(|value| value.filter(|bandwidth| *bandwidth >= 0))
 }
 
 impl StationList {
@@ -687,6 +717,7 @@ impl StationList {
                             stream: s.stream?,
                             alternate_stream: s.alternate_stream,
                             selected_stream: s.selected_stream,
+                            selected_bandwidth: s.selected_bandwidth,
                             track_info: s.track_info,
                         },
                         Some(_) => return None,
@@ -724,6 +755,7 @@ impl StationList {
                     stream: None,
                     alternate_stream: None,
                     selected_stream: None,
+                    selected_bandwidth: None,
                     track_info: None,
                 };
                 match &s.source {
@@ -746,12 +778,14 @@ impl StationList {
                         stream,
                         alternate_stream,
                         selected_stream,
+                        selected_bandwidth,
                         track_info,
                     } => {
                         row.name = Some(name.clone());
                         row.stream = Some(stream.clone());
                         row.alternate_stream.clone_from(alternate_stream);
                         row.selected_stream = *selected_stream;
+                        row.selected_bandwidth = *selected_bandwidth;
                         row.track_info.clone_from(track_info);
                     }
                 }
@@ -820,7 +854,7 @@ impl StationList {
                         Ok(mut source) => {
                             if let Some(i) = position {
                                 let stored = &mut self.stations[i].source;
-                                keep_selected_stream(stored, &mut source);
+                                keep_typed_selection(stored, &mut source);
                                 result.changed = *stored != source;
                                 *stored = source;
                             } else {
@@ -845,6 +879,9 @@ impl StationList {
             StationEvent::SelectStream { id, candidate } => {
                 result.changed = self.select_stream(&id, &candidate);
             }
+            StationEvent::SelectQuality { id, bandwidth } => {
+                result.changed = self.select_quality(&id, bandwidth);
+            }
             StationEvent::Open { now_ms } => {
                 for station in &self.stations {
                     if matches!(station.source, StationSource::Feed { .. }) {
@@ -858,8 +895,11 @@ impl StationList {
             }
             StationEvent::Play { id, now_ms } => {
                 if let Some(station) = self.stations.iter().find(|station| station.id == id) {
-                    if matches!(station.source, StationSource::Typed { .. }) {
-                        result.play = Some(play(self.row(station, None)));
+                    if let StationSource::Typed {
+                        selected_bandwidth, ..
+                    } = &station.source
+                    {
+                        result.play = Some(play(self.row(station, None), *selected_bandwidth));
                         return result;
                     }
                     self.reads.entry(id).or_insert_with(FeedRead::new).play = true;
@@ -968,7 +1008,7 @@ impl StationList {
                     .find(|station| station.id == id)
                     .map(|station| self.row(station, None))
                     .filter(|row| row.can_play)
-                    .map(play);
+                    .map(|row| play(row, None));
             }
         }
     }
@@ -1070,6 +1110,23 @@ impl StationList {
         selected_stream.replace(selection) != Some(selection)
     }
 
+    fn select_quality(&mut self, id: &str, bandwidth: Option<i64>) -> bool {
+        if bandwidth.is_some_and(|value| value < 0) {
+            return false;
+        }
+        let Some(StationSource::Typed {
+            selected_bandwidth, ..
+        }) = self
+            .stations
+            .iter_mut()
+            .find(|station| station.id == id)
+            .map(|station| &mut station.source)
+        else {
+            return false;
+        };
+        std::mem::replace(selected_bandwidth, bandwidth) != bandwidth
+    }
+
     fn row(&self, station: &Station, language: Option<Language>) -> StationRow {
         let (kind, name, image_url, data, stream_urls, track_info) = match &station.source {
             StationSource::Typed {
@@ -1078,6 +1135,7 @@ impl StationList {
                 alternate_stream,
                 selected_stream,
                 track_info,
+                ..
             } => {
                 let candidates =
                     typed_candidates(stream, alternate_stream.as_deref(), *selected_stream);
@@ -1157,25 +1215,33 @@ impl StationList {
     }
 }
 
-fn keep_selected_stream(stored: &StationSource, updated: &mut StationSource) {
+/// Gives a stored address in the form that the station editor gives, or `None` for an empty text
+fn typed_address(text: &str) -> Option<String> {
+    address(text).ok().map(|(address, _)| address)
+}
+
+fn keep_typed_selection(stored: &StationSource, updated: &mut StationSource) {
     if let (
         StationSource::Typed {
             stream,
             alternate_stream,
             selected_stream,
+            selected_bandwidth,
             ..
         },
         StationSource::Typed {
             stream: updated_stream,
             alternate_stream: updated_alternate,
             selected_stream: updated_selection,
+            selected_bandwidth: updated_bandwidth,
             ..
         },
     ) = (stored, updated)
-        && stream == updated_stream
-        && alternate_stream == updated_alternate
+        && typed_address(stream).as_ref() == Some(updated_stream)
+        && alternate_stream.as_deref().and_then(typed_address) == *updated_alternate
     {
         *updated_selection = *selected_stream;
+        *updated_bandwidth = *selected_bandwidth;
     }
 }
 
@@ -1204,12 +1270,13 @@ fn typed_candidates(
     candidates
 }
 
-fn play(row: StationRow) -> StationPlay {
+fn play(row: StationRow, selected_bandwidth: Option<i64>) -> StationPlay {
     StationPlay {
         id: row.id,
         candidates: row.candidates,
         versions: row.versions,
         live_values: row.live_values,
         track_info: row.track_info,
+        selected_bandwidth,
     }
 }

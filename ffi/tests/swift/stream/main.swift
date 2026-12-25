@@ -140,7 +140,10 @@ func windowCheck(_ window: HlsWindow, _ check: Object) -> Any {
     default: fatalError("Unknown check")
     }
 }
-func variant(_ v: HlsVariant) -> Object { ["bandwidth": v.bandwidth, "url": v.url] }
+func variant(_ v: HlsVariant) -> Object {
+    ["bandwidth": v.bandwidth, "url": v.url, "average_bandwidth": nullable(v.averageBandwidth),
+     "height": nullable(v.height), "codecs": nullable(v.codecs), "separate_audio": v.separateAudio]
+}
 func apply(_ file: String, _ section: String, _ c: Object) throws -> Any {
     switch section {
     case "parse": return icyTrack(icyTitleParse(text: text(c, "text")))
@@ -169,9 +172,12 @@ func apply(_ file: String, _ section: String, _ c: Object) throws -> Any {
     case "capacity": return icySyncCapacity()
     case "variants": return try hlsMasterVariants(text: text(c, "text"), baseUrl: text(c, "base_url")).map(variant)
     case "select":
-        let variants = (c["variants"] as! [Object]).map { HlsVariant(bandwidth: Int64(number($0["bandwidth"])), url: text($0, "url")) }
+        let variants = (c["variants"] as! [Object]).map { HlsVariant(bandwidth: Int64(number($0["bandwidth"])), url: text($0, "url"), averageBandwidth: nil, height: nil, codecs: nil, separateAudio: false) }
         let maximum = (c["maximum_bandwidth"] as? NSNumber).map { $0.int64Value }
-        return hlsSelectVariant(maximumBandwidth: maximum, variants: variants).map { $0.bandwidth as Any } ?? null
+        guard let selected = hlsSelectVariant(maximumBandwidth: maximum, variants: variants) else { return null }
+        let playback = hlsPlayback(masterUrl: "https://media.example/master.m3u8", variant: selected)
+        precondition(playback.url == selected.url && playback.variant == selected && playback.maximumBitrate == nil)
+        return selected.bandwidth
     case "target_durations": return nullable(hlsTargetDuration(text: text(c, "text")))
     case "windows":
         do {

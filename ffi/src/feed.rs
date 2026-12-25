@@ -620,6 +620,7 @@ pub enum SourceInput {
     AudioStarted,
     /// The recovery of the player ended with no playback after the first audio.
     RecoveryEnded,
+    TrySameSource,
 }
 
 impl From<SourceInput> for feed::SourceInput {
@@ -629,6 +630,7 @@ impl From<SourceInput> for feed::SourceInput {
             SourceInput::Failed { failure } => Self::Failed(failure.into()),
             SourceInput::AudioStarted => Self::AudioStarted,
             SourceInput::RecoveryEnded => Self::RecoveryEnded,
+            SourceInput::TrySameSource => Self::TrySameSource,
         }
     }
 }

@@ -47,6 +47,10 @@ fn event(v: &Value, deletion: Option<&StationDeletion>) -> StationEvent {
         },
         "delete" => StationEvent::Delete { id },
         "select" => StationEvent::Select { id },
+        "select_quality" => StationEvent::SelectQuality {
+            id,
+            bandwidth: v["bandwidth"].as_i64(),
+        },
         "select_stream" => StationEvent::SelectStream {
             id,
             candidate: serde_json::from_value(v["candidate"].clone()).expect("candidate"),
@@ -110,7 +114,7 @@ fn station(s: &Station) -> Value {
 fn result(v: &StationResult) -> Value {
     json!({"changed":v.changed,"error":v.error.as_ref().map(|e| station_error_text(e, Language::En)),
         "deletion":v.deletion.as_ref().map(|d| json!({"station":station(&d.station),"index":d.index,"was_selected":d.was_selected})),
-        "play":v.play.as_ref().map(|p| json!({"id":p.id,"candidates":p.candidates,"live_values":values(&p.live_values),"track_info":p.track_info})),
+        "play":v.play.as_ref().map(|p| json!({"id":p.id,"candidates":p.candidates,"live_values":values(&p.live_values),"track_info":p.track_info,"selected_bandwidth":p.selected_bandwidth})),
         "effects":v.effects.iter().map(effect).collect::<Vec<_>>()})
 }
 fn subset(actual: &Value, expected: &Value, context: &str) {

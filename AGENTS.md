@@ -71,13 +71,17 @@ ADR 0122, ADR 0143 and ADR 0158.
 [relay client plan](docs/plans/relay-client-plan.md) gives its form. Owners: the Rainbrook ADRs that each module
 names, and musicindex ADR 0150.
 
-`stream/` gives the ICY text, the ICY sync, the track lines, the display session and the HLS playlists. Owners: the
-Rainbrook ADRs that each module names.
+`stream/` gives the ICY text, the ICY sync, the track lines, the display session and the HLS playlists.
+It also gives the player URL and bitrate limit for a variant. Owners are the Rainbrook ADRs that each module names
+and musicindex ADR 0165.
 
 `nwc/` gives the Nostr Wallet Connect messages and the session. Owner: musicindex ADR 0123.
 
 `api/` is the client of the musicindex API in the view model form. It holds the shared logic of the two phone apps:
-search, browse, pages, the Information sheet, Library, player, boost and download. `api-codegen/` writes its response
+search, browse, pages, the Information sheet, Library, player, boost and download.
+The player gives the Quality menu and keeps the selection for stations and live items.
+The station list stores the selected bandwidth for a typed station. Owners are musicindex ADR 0140 and ADR 0165.
+`api-codegen/` writes its response
 types from the stophammer OpenAPI document. Some choices are open for the operator, and the README lists them. Owners:
 musicindex ADR 0125, ADR 0167 and the ADRs that each module names.
 
