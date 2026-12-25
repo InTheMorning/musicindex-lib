@@ -135,7 +135,7 @@ boost-send-button = { PLURAL($sats) ->
     [one] Envoyer { NUMBER($sats) } sat
    *[other] Envoyer { NUMBER($sats) } sats
     }
-boost-unknown-episode-song = L’application ne peut pas payer cette chanson. Le boost paie l’émission.
+boost-unknown-episode-song = L’application ne peut pas payer ce morceau. Le boost paie l’émission.
 boost-routing-fee-estimate = Les frais de routage s’ajoutent : environ { NUMBER($fee) } { PLURAL($fee) ->
     [one] sat
    *[other] sats
@@ -198,6 +198,8 @@ player-source-bitrate = { NUMBER($rate) } kbit/s
 player-drop-limit = Le réseau n’est pas revenu en { NUMBER($minutes) } minutes. Touchez Lire pour continuer.
 player-stall-budget = Le flux audio n’a pas répondu en { NUMBER($seconds) } secondes. Vérifiez votre connexion, puis touchez Lire.
 player-behind-live = { $duration } de retard sur le direct
+player-songs = Morceaux
+player-song-number = Morceau { NUMBER($number) } sur { NUMBER($total) }
 player-spoken-seconds = { PLURAL($seconds) ->
     [one] { NUMBER($seconds) } seconde
    *[other] { NUMBER($seconds) } secondes
@@ -488,6 +490,7 @@ count-playlist = { PLURAL($count) ->
     }
 row-unknown-artist = Artiste inconnu
 row-playlist = Playlist
+row-unknown-song = Morceau inconnu
 row-track-not-indexed = Piste non indexée
 row-track = Piste
 row-artist-name = Nom d’artiste

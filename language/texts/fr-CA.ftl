@@ -33,4 +33,4 @@ search-scope-podcast-text = { PLURAL($count) ->
     [one] Retirez le champ pour rechercher des balados.
    *[other] Retirez les champs pour rechercher des balados.
     }
-boost-unknown-episode-song = L’application ne peut pas payer cette chanson. Le boost paie le balado.
+boost-unknown-episode-song = L’application ne peut pas payer ce morceau. Le boost paie le balado.

@@ -19,12 +19,17 @@ use crate::{
     request::{PagedRequest, Requests, Response},
     url::{is_private_key, track_path, url},
 };
-use musicindex_language::{Language, Message};
+use musicindex_language::{Language, Message, Value};
 use musicindex_relay_client::live_value::{
     EpisodePart, LiveValueDestination, LiveValuePayload, on_demand_payload,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
+
+/// The seconds before the start of a song that count as that song. A player
+/// counts the time in audio frames, so a seek to a start can give a position a
+/// small time before it. Rainbrook records the value as an inference.
+const START_TOLERANCE_SECONDS: f64 = 0.05;
 
 /// An input to the episode song model.
 #[derive(Clone, Debug, PartialEq)]
@@ -81,7 +86,11 @@ pub struct EpisodeSongDisplay {
 pub struct EpisodeSongRow {
     pub split: usize,
     pub start: f64,
+    /// `None` while the song is not read and after a failed read.
     pub title: Option<String>,
+    /// `true` when the title is the text "Unknown song". The app shows it in its
+    /// muted color. A song with no recipient is `Unknown` but has its own title.
+    pub is_title_unknown: bool,
     pub artist: Option<String>,
     pub image_url: Option<String>,
     pub state: EpisodeSongState,
@@ -299,8 +308,11 @@ impl EpisodeSongs {
     /// Gives the display of the known song at the position.
     #[must_use]
     pub fn shown_song(&self, position: f64) -> Option<&EpisodeSongDisplay> {
-        let result = self.read_result(self.payable_split(position)?);
-        result
+        self.known_song(self.payable_split(position + START_TOLERANCE_SECONDS)?)
+    }
+
+    fn known_song(&self, split: usize) -> Option<&EpisodeSongDisplay> {
+        self.read_result(split)
             .song()
             .filter(|song| !song.destinations.is_empty())
             .map(|song| &song.display)
@@ -321,16 +333,71 @@ impl EpisodeSongs {
         }
     }
 
-    /// Gives the start of the next song in the episode.
+    /// Gives the start of the next song in the episode, or `None` for the next
+    /// item of the queue. A song that starts at or after a known duration does
+    /// not count.
     #[must_use]
-    pub fn next(&self, position: f64) -> Option<f64> {
+    pub fn next(&self, position: f64, duration: Option<f64>) -> Option<f64> {
+        let position = position + START_TOLERANCE_SECONDS;
         let index = self.ranges.partition_point(|range| range.start <= position);
-        self.ranges.get(index).map(|range| range.start)
+        self.ranges
+            .get(index)
+            .map(|range| range.start)
+            .filter(|&start| known_duration(duration).is_none_or(|duration| start < duration))
+    }
+
+    /// Gives the index in `songs` of the song whose navigation range has the
+    /// position, or `None` before the first song.
+    #[must_use]
+    pub fn current_index(&self, position: f64) -> Option<usize> {
+        let position = position + START_TOLERANCE_SECONDS;
+        self.song_starts()
+            .take_while(|&start| start <= position)
+            .count()
+            .checked_sub(1)
+    }
+
+    /// Gives the text of the button that opens the song list.
+    #[must_use]
+    pub fn button_text(&self, position: f64, language: Language) -> String {
+        match self.current_index(position) {
+            None => language.text(Message::PlayerSongs, &[]),
+            Some(index) => language.text(
+                Message::PlayerSongNumber,
+                &[
+                    ("number", Value::Count(count(index + 1))),
+                    ("total", Value::Count(count(self.song_starts().count()))),
+                ],
+            ),
+        }
+    }
+
+    /// Gives the position of each song mark as a part of the duration. With no
+    /// known duration there are no marks.
+    #[must_use]
+    pub fn marks(&self, duration: Option<f64>) -> Vec<f64> {
+        let Some(duration) = known_duration(duration) else {
+            return Vec::new();
+        };
+        self.song_starts()
+            .filter(|start| (0.0..duration).contains(start))
+            .map(|start| start / duration)
+            .collect()
+    }
+
+    /// The start of each row of `songs`. The splits are in the sequence of their
+    /// starts.
+    fn song_starts(&self) -> impl Iterator<Item = f64> {
+        self.value
+            .splits
+            .iter()
+            .filter(|split| matches!(split.target, EpisodeSplitTarget::Remote { .. }))
+            .map(|split| split.start)
     }
 
     /// Gives one row for each remote split.
     #[must_use]
-    pub fn songs(&self) -> Vec<EpisodeSongRow> {
+    pub fn songs(&self, language: Language) -> Vec<EpisodeSongRow> {
         self.value
             .splits
             .iter()
@@ -341,13 +408,20 @@ impl EpisodeSongs {
                 }
                 let result = self.read_result(split);
                 let display = result.song().map(|song| &song.display);
+                let state = result.state();
+                let is_title_unknown = display.is_none() && state == EpisodeSongState::Unknown;
                 Some(EpisodeSongRow {
                     split,
                     start: row.start,
-                    title: display.map(|song| song.title.clone()),
+                    title: if is_title_unknown {
+                        Some(language.text(Message::RowUnknownSong, &[]))
+                    } else {
+                        display.map(|song| song.title.clone())
+                    },
+                    is_title_unknown,
                     artist: display.and_then(|song| song.artist.clone()),
                     image_url: display.and_then(|song| song.image_url.clone()),
-                    state: result.state(),
+                    state,
                 })
             })
             .collect()
@@ -424,7 +498,7 @@ impl EpisodeSongs {
                 }
                 EpisodeSongPayment::Known { payload, show } => {
                     let artist = self
-                        .shown_song(position)
+                        .known_song(split)
                         .and_then(|song| song.artist.as_deref())
                         .unwrap_or_default();
                     ready(Some(payload), artist, show, None)
@@ -675,6 +749,14 @@ fn enqueue(
         queue.push_back(key.clone());
         ReadResult::Reading
     });
+}
+
+fn count(value: usize) -> i64 {
+    i64::try_from(value).unwrap_or(i64::MAX)
+}
+
+fn known_duration(duration: Option<f64>) -> Option<f64> {
+    duration.filter(|duration| duration.is_finite() && *duration > 0.0)
 }
 
 fn readable_key(feed: &str, item: &str) -> Option<TrackKey> {

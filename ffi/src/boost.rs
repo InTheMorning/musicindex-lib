@@ -3152,7 +3152,11 @@ impl From<&episode::EpisodeSongDisplay> for EpisodeSongDisplay {
 pub struct EpisodeSongRow {
     pub split: u32,
     pub start: f64,
+    /// `None` while the song is not read and after a failed read
     pub title: Option<String>,
+    /// `true` when the title is the text "Unknown song", which has the muted
+    /// color. An `Unknown` song with no recipient has its own title.
+    pub is_title_unknown: bool,
     pub artist: Option<String>,
     pub image_url: Option<String>,
     pub state: EpisodeSongState,
@@ -3164,6 +3168,7 @@ impl From<episode::EpisodeSongRow> for EpisodeSongRow {
             split: u32::try_from(value.split).unwrap_or(u32::MAX),
             start: value.start,
             title: value.title,
+            is_title_unknown: value.is_title_unknown,
             artist: value.artist,
             image_url: value.image_url,
             state: value.state.into(),
@@ -3301,17 +3306,39 @@ impl EpisodeSongs {
         crate::lock(&self.model).previous(position)
     }
 
-    /// Gives the next song start in the episode
+    /// Gives the next song start in the episode, or `None` for the next item of
+    /// the queue
     #[must_use]
-    pub fn next(&self, position: f64) -> Option<f64> {
-        crate::lock(&self.model).next(position)
+    pub fn next(&self, position: f64, duration: Option<f64>) -> Option<f64> {
+        crate::lock(&self.model).next(position, duration)
+    }
+
+    /// Gives the index in `songs` of the current song, or `None` before the
+    /// first song
+    #[must_use]
+    pub fn current_index(&self, position: f64) -> Option<u32> {
+        crate::lock(&self.model)
+            .current_index(position)
+            .map(|index| u32::try_from(index).unwrap_or(u32::MAX))
+    }
+
+    /// Gives the text of the button that opens the song list
+    #[must_use]
+    pub fn button_text(&self, position: f64, language: &str) -> String {
+        crate::lock(&self.model).button_text(position, Language::from_tag(language))
+    }
+
+    /// Gives the position of each song mark as a part of the duration
+    #[must_use]
+    pub fn marks(&self, duration: Option<f64>) -> Vec<f64> {
+        crate::lock(&self.model).marks(duration)
     }
 
     /// Gives one row for each remote split
     #[must_use]
-    pub fn songs(&self) -> Vec<EpisodeSongRow> {
+    pub fn songs(&self, language: &str) -> Vec<EpisodeSongRow> {
         crate::lock(&self.model)
-            .songs()
+            .songs(Language::from_tag(language))
             .into_iter()
             .map(Into::into)
             .collect()

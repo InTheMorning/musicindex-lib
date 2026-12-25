@@ -571,6 +571,8 @@ func episodeSongStep(_ songs: EpisodeSongs, _ event: Object) -> Any {
     let now = (event["now_ms"] as? NSNumber)?.uint64Value ?? 0
     func request() -> UInt64 { (event["request"] as! NSNumber).uint64Value }
     func position() -> Double { number(event,"position") }
+    let language = event["language"] as? String ?? "en"
+    let duration = (event["duration"] as? NSNumber)?.doubleValue
     switch text(event,"op") {
     case "options":
         let capabilities = bool(event,"track_batch") ? ["track_batch"] : []
@@ -585,7 +587,7 @@ func episodeSongStep(_ songs: EpisodeSongs, _ event: Object) -> Any {
     case "resume":input = .appResumed(nowMs:now)
     case "pause":input = .appPaused
     case "songs":
-        return songs.songs().map { song -> [Any] in
+        return songs.songs(language:language).map { song -> [Any] in
             let state: String
             switch song.state {
             case .reading:state = "reading"
@@ -593,12 +595,15 @@ func episodeSongStep(_ songs: EpisodeSongs, _ event: Object) -> Any {
             case .unknown:state = "unknown"
             case .failed:state = "failed"
             }
-            return [song.split,song.start,state,nullable(song.title),nullable(song.artist),nullable(song.imageUrl)]
+            return [song.split,song.start,state,nullable(song.title),nullable(song.artist),nullable(song.imageUrl),song.isTitleUnknown]
         }
     case "ranges":
         return songs.ranges().map { ["split":$0.split,"start":$0.start,"end":nullable($0.end)] as Object }
     case "transport":
-        return [songs.previous(position:position()),nullable(songs.next(position:position()))] as [Any]
+        return [songs.previous(position:position()),nullable(songs.next(position:position(),duration:duration))] as [Any]
+    case "current":
+        return [nullable(songs.currentIndex(position:position())),songs.buttonText(position:position(),language:language)] as [Any]
+    case "marks":return songs.marks(duration:duration)
     case "shown":
         guard let song = songs.shownSong(position:position()) else { return null }
         return [song.title,nullable(song.artist),nullable(song.imageUrl)] as [Any]

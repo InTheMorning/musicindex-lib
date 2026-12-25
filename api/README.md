@@ -64,6 +64,8 @@ Send `TrySameSource` to the trial after a quality selection or when `Quality::fa
 Use `Quality::source_changed` when the listener selects a different format.
 
 The episode song model gives the song list, navigation and boost targets (Rainbrook ADR 0035 and ADR 0047).
+It also gives the current song, the marks of the seek bar and the button text. The app gives the raw player position,
+because the model adds the tolerance before the start of a song. Give `None` for a duration that is not known.
 The play counter gives a song moment when playback leaves a song (Rainbrook ADR 0047).
 No app uses `boost::overrides::on_demand_permitted` at this time. Rainbrook ADR 0047 owns its rule.
 

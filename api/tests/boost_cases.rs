@@ -1188,6 +1188,7 @@ fn episode_song_step(
     };
 
     let position = || number(event, "position");
+    let language = || Language::from_tag(event["language"].as_str().unwrap_or("en"));
     let request = || event["request"].as_u64().unwrap();
     let now_ms = || event["now_ms"].as_u64().unwrap_or_default();
     let input = match event["op"].as_str().unwrap() {
@@ -1222,7 +1223,7 @@ fn episode_song_step(
         "songs" => {
             return json!(
                 songs
-                    .songs()
+                    .songs(language())
                     .into_iter()
                     .map(|song| {
                         json!([
@@ -1231,14 +1232,27 @@ fn episode_song_step(
                             song.state,
                             song.title,
                             song.artist,
-                            song.image_url
+                            song.image_url,
+                            song.is_title_unknown
                         ])
                     })
                     .collect::<Vec<_>>()
             );
         }
         "ranges" => return json!(songs.ranges()),
-        "transport" => return json!([songs.previous(position()), songs.next(position())]),
+        "transport" => {
+            return json!([
+                songs.previous(position()),
+                songs.next(position(), event["duration"].as_f64())
+            ]);
+        }
+        "current" => {
+            return json!([
+                songs.current_index(position()),
+                songs.button_text(position(), language())
+            ]);
+        }
+        "marks" => return json!(songs.marks(event["duration"].as_f64())),
         "shown" => {
             return songs.shown_song(position()).map_or(Value::Null, |song| {
                 json!([song.title, song.artist, song.image_url])

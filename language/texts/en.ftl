@@ -200,6 +200,8 @@ player-source-bitrate = { NUMBER($rate) } kbps
 player-drop-limit = The network did not come back within { NUMBER($minutes) } minutes. Tap Play to continue.
 player-stall-budget = The stream did not respond within { NUMBER($seconds) } seconds. Check your connection, then tap Play.
 player-behind-live = { $duration } behind live
+player-songs = Songs
+player-song-number = Song { NUMBER($number) } of { NUMBER($total) }
 player-spoken-seconds = { PLURAL($seconds) ->
     [one] { NUMBER($seconds) } second
    *[other] { NUMBER($seconds) } seconds
@@ -490,6 +492,7 @@ count-playlist = { PLURAL($count) ->
     }
 row-unknown-artist = Unknown artist
 row-playlist = Playlist
+row-unknown-song = Unknown song
 row-track-not-indexed = Track not indexed
 row-track = Track
 row-artist-name = Artist name

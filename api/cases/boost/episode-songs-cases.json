@@ -141,7 +141,7 @@
         },
         {
           "event": {"op": "songs"},
-          "expected": [[0, 10.0, "reading", null, null, null], [1, 10.0, "reading", null, null, null], [3, 18.0, "reading", null, null, null], [4, 20.0, "reading", null, null, null], [6, 30.0, "unknown", null, null, null]]
+          "expected": [[0, 10.0, "reading", null, null, null, false], [1, 10.0, "reading", null, null, null, false], [3, 18.0, "reading", null, null, null, false], [4, 20.0, "reading", null, null, null, false], [6, 30.0, "unknown", "Unknown song", null, null, true]]
         },
         {
           "event": {"op": "song_payment", "split": 0},
@@ -508,7 +508,7 @@
         },
         {
           "event": {"op": "songs"},
-          "expected": [[0, 1.0, "known", "First", null, null], [1, 10.0, "unknown", "Second", "Artist", null], [2, 20.0, "failed", null, null, null]]
+          "expected": [[0, 1.0, "known", "First", null, null, false], [1, 10.0, "unknown", "Second", "Artist", null, false], [2, 20.0, "failed", null, null, null, false]]
         },
         {
           "event": {"op": "shown", "position": 12},
@@ -528,7 +528,7 @@
         },
         {
           "event": {"op": "boost", "position": 20, "language": "fr-CA"},
-          "expected": {"title": "Episode 164", "note": "L’application ne peut pas payer cette chanson. Le boost paie le balado.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": "Episode 164", "note": "L’application ne peut pas payer ce morceau. Le boost paie le balado.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
         }
       ]
     },
@@ -995,6 +995,128 @@
         {
           "event": {"op": "boost", "position": 5},
           "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        }
+      ]
+    },
+    {
+      "name": "The song list gives the current song, the marks and the texts",
+      "owner": "Rainbrook ADR 0035 §The songs of an episode items 2, 4, 6, 7 and 11",
+      "source": "Episode Songs Task 002",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "One", "start_time": 0.5, "duration": 5, "remote_percentage": null, "position": 0},
+          {"remote_feed_guid": "album", "remote_item_guid": "Two", "start_time": 10, "duration": 5, "remote_percentage": null, "position": 1},
+          {"remote_feed_guid": "album", "remote_item_guid": "Bare", "start_time": 20, "duration": 5, "remote_percentage": null, "position": 2},
+          {"remote_feed_guid": "private:x", "remote_item_guid": "Gone", "start_time": 40, "duration": 5, "remote_percentage": null, "position": 4},
+          {"remote_feed_guid": "album", "remote_item_guid": "Last", "start_time": 60, "duration": 5, "remote_percentage": null, "position": 5}
+        ],
+        "local_value_time_splits": [
+          {"position": 3, "start_time": 30, "duration": 5, "recipients": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Local", "split": 100, "fee": false}]}
+        ]
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/One?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "track": {"feed_guid": "album", "track_guid": "One", "title": "One", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/Two?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 200, "track": {"feed_guid": "album", "track_guid": "Two", "title": "Two", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/Bare?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 3, "status": 200, "track": {"feed_guid": "album", "track_guid": "Bare", "title": "Bare", "feed_title": "Song Album", "payment_routes": []}},
+          "expected": [{"request": 4, "url": "https://node.example/v1/feeds/album/tracks/Last?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "songs", "language": "fr"},
+          "expected": [[0, 0.5, "known", "One", null, null, false], [1, 10.0, "known", "Two", null, null, false], [2, 20.0, "unknown", "Bare", null, null, false], [4, 40.0, "unknown", "Morceau inconnu", null, null, true], [5, 60.0, "reading", null, null, null, false]]
+        },
+        {
+          "event": {"op": "current", "position": 0},
+          "expected": [null, "Songs"]
+        },
+        {
+          "event": {"op": "current", "position": 0, "language": "fr"},
+          "expected": [null, "Morceaux"]
+        },
+        {
+          "event": {"op": "current", "position": 0.46},
+          "expected": [0, "Song 1 of 5"]
+        },
+        {
+          "event": {"op": "current", "position": 9.94},
+          "expected": [0, "Song 1 of 5"]
+        },
+        {
+          "event": {"op": "current", "position": 9.96},
+          "expected": [1, "Song 2 of 5"]
+        },
+        {
+          "event": {"op": "current", "position": 17, "language": "fr"},
+          "expected": [1, "Morceau 2 sur 5"]
+        },
+        {
+          "event": {"op": "current", "position": 32},
+          "expected": [2, "Song 3 of 5"]
+        },
+        {
+          "event": {"op": "current", "position": 1000},
+          "expected": [4, "Song 5 of 5"]
+        },
+        {
+          "event": {"op": "shown", "position": 9.94},
+          "expected": null
+        },
+        {
+          "event": {"op": "shown", "position": 9.96},
+          "expected": ["Two", null, null]
+        },
+        {
+          "event": {"op": "transport", "position": 9.96},
+          "expected": [0.5, 20.0]
+        },
+        {
+          "event": {"op": "transport", "position": 40},
+          "expected": [20.0, 60.0]
+        },
+        {
+          "event": {"op": "transport", "position": 40, "duration": 60.5},
+          "expected": [20.0, 60.0]
+        },
+        {
+          "event": {"op": "transport", "position": 40, "duration": 60},
+          "expected": [20.0, null]
+        },
+        {
+          "event": {"op": "transport", "position": 40, "duration": 0},
+          "expected": [20.0, 60.0]
+        },
+        {
+          "event": {"op": "marks"},
+          "expected": []
+        },
+        {
+          "event": {"op": "marks", "duration": 0},
+          "expected": []
+        },
+        {
+          "event": {"op": "marks", "duration": 80},
+          "expected": [0.00625, 0.125, 0.25, 0.5, 0.75]
+        },
+        {
+          "event": {"op": "marks", "duration": 40},
+          "expected": [0.0125, 0.25, 0.5]
         }
       ]
     }

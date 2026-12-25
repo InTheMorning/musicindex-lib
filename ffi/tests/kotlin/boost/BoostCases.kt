@@ -464,6 +464,8 @@ private fun episodeSongStep(songs: EpisodeSongs, event: JSONObject): Any? {
     val now = event.optLong("now_ms", 0).toULong()
     fun request() = event.getLong("request").toULong()
     fun position() = event.getDouble("position")
+    val language = event.optString("language", "en")
+    val duration = if (event.has("duration")) event.getDouble("duration") else null
     val input = when (event.getString("op")) {
         "options" -> {
             val capabilities = if (event.getBoolean("track_batch")) listOf("track_batch") else emptyList()
@@ -477,9 +479,11 @@ private fun episodeSongStep(songs: EpisodeSongs, event: JSONObject): Any? {
         "clock" -> EpisodeSongsEvent.Clock(now)
         "resume" -> EpisodeSongsEvent.AppResumed(now)
         "pause" -> EpisodeSongsEvent.AppPaused
-        "songs" -> return songs.songs().map { listOf(it.split.toLong(), it.start, it.state.name.lowercase(), it.title, it.artist, it.imageUrl) }
+        "songs" -> return songs.songs(language).map { listOf(it.split.toLong(), it.start, it.state.name.lowercase(), it.title, it.artist, it.imageUrl, it.isTitleUnknown) }
         "ranges" -> return songs.ranges().map { obj("split" to it.split.toLong(), "start" to it.start, "end" to it.end) }
-        "transport" -> return listOf(songs.previous(position()), songs.next(position()))
+        "transport" -> return listOf(songs.previous(position()), songs.next(position(), duration))
+        "current" -> return listOf(songs.currentIndex(position())?.toLong(), songs.buttonText(position(), language))
+        "marks" -> return songs.marks(duration)
         "shown" -> return songs.shownSong(position())?.let { listOf(it.title, it.artist, it.imageUrl) }
         "boost" -> return episodeBoostStep(songs, event)
         "song_payment" -> return when (val payment = songs.songPayment(event.getLong("split").toUInt(), "visit")) {

@@ -79,7 +79,8 @@ and musicindex ADR 0165.
 
 `api/` is the client of the musicindex API in the view model form. It holds the shared logic of the two phone apps:
 search, browse, pages, the Information sheet, Library, player, boost and download.
-The API gives the song ranges, navigation and boost targets for an episode (Rainbrook ADR 0035 and ADR 0047).
+The API gives the song list, its marks and texts, navigation and boost targets for an episode (Rainbrook ADR 0035 and
+ADR 0047).
 The player gives the Quality menu and keeps the selection for stations and live items.
 The station list stores the selected bandwidth for a typed station. Owners are musicindex ADR 0140 and ADR 0165.
 `api-codegen/` writes its response
