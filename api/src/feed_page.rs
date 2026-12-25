@@ -552,7 +552,7 @@ impl RowTarget {
 }
 
 /// The maximum number of pairs in one group (stophammer ADR 0127 §2)
-const TRACK_BATCH_LIMIT: usize = 100;
+pub(crate) const TRACK_BATCH_LIMIT: usize = 100;
 
 pub(crate) type TrackKey = (String, String);
 

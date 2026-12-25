@@ -1584,7 +1584,7 @@
             "track_guid": "bc5d7fd5-ceee-449a-af07-08ad14fd072b",
             "group": "podcast"
           },
-          "expected": "https://api.musicindex.org/podcast/v1/feeds/8d3aa9e5-1e42-5108-a7e0-463883d35e14/tracks/bc5d7fd5-ceee-449a-af07-08ad14fd072b?include=payment_routes%2Cvalue_time_splits%2Csource_enclosures"
+          "expected": "https://api.musicindex.org/podcast/v1/feeds/8d3aa9e5-1e42-5108-a7e0-463883d35e14/tracks/bc5d7fd5-ceee-449a-af07-08ad14fd072b?include=payment_routes%2Cvalue_time_splits%2Clocal_value_time_splits%2Csource_enclosures"
         }
       ]
     },
@@ -1800,6 +1800,24 @@
             "episodes_without_songs": true
           },
           "expected": false
+        }
+      ]
+    },
+    {
+      "name": "A known episode song can receive an auto-boost",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "op": "permitted",
+            "feed_guid": "show",
+            "group": "podcast",
+            "has_songs": true,
+            "episodes_without_songs": false,
+            "is_known_song": true
+          },
+          "expected": true
         }
       ]
     }

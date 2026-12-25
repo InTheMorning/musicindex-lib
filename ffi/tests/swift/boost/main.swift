@@ -36,14 +36,14 @@ func payload(_ v: Any?) -> RelayValuePayload? {
 func boostContext(_ c: Object, auto: Bool) -> BoostContext {
     var show: BoostShow? = nil
     if let v=c["show"] as? Object {
-        let source: BoostShowSource = text(v,"source")=="live_item" ? .liveItem : text(v,"source")=="show_payload" ? .showPayload : .station
+        let source: BoostShowSource = text(v,"source")=="live_item" ? .liveItem : text(v,"source")=="show_payload" ? .showPayload : text(v,"source")=="episode" ? .episode : .station
         show=BoostShow(title:text(v,"title"),source:source)
     }
     return BoostContext(action:auto ? .auto : .boost,uuid:text(c,"uuid"),show:show,songFeedTitle:c["song_feed_title"] as? String)
 }
 func showJSON(_ s: BoostShow?) -> Any {
     guard let s else { return null }
-    let source = s.source == .liveItem ? "live_item" : s.source == .showPayload ? "show_payload" : "station"
+    let source = s.source == .liveItem ? "live_item" : s.source == .showPayload ? "show_payload" : s.source == .episode ? "episode" : "station"
     return ["title":s.title,"source":source] as Object
 }
 func trackJSON(_ t: RelayTrackDisplay?) -> Any {
@@ -488,7 +488,15 @@ func sheetStep(_ e: Object) -> Any {
 
 let root=CommandLine.arguments[1]
 func trackValueStep(_ e: Object) -> Any {
-    if text(e,"op")=="permitted" { return boostOnDemandPermitted(feedGuid:text(e,"feed_guid"),group:(e["group"] as? String)=="podcast" ? .podcast : .music,privateMedium:e["private_medium"] as? String,hasSongs:e["has_songs"] as? Bool,episodesWithoutSongs:bool(e,"episodes_without_songs")) }
+    if text(e,"op") == "permitted" {
+        let group: MediumGroup = (e["group"] as? String) == "podcast" ? .podcast : .music
+        let feed = text(e,"feed_guid"), medium = e["private_medium"] as? String, songs = e["has_songs"] as? Bool
+        let withoutSongs = bool(e,"episodes_without_songs")
+        if let known = e["is_known_song"] as? Bool {
+            return boostOnDemandPermitted(feedGuid:feed,group:group,privateMedium:medium,hasSongs:songs,episodesWithoutSongs:withoutSongs,isKnownSong:known)
+        }
+        return boostOnDemandPermitted(feedGuid:feed,group:group,privateMedium:medium,hasSongs:songs,episodesWithoutSongs:withoutSongs)
+    }
     if text(e,"op")=="url" { return nullable(boostTrackValueUrl(base:text(e,"base"),feedGuid:text(e,"feed_guid"),trackGuid:text(e,"track_guid"),group:(e["group"] as? String)=="podcast" ? .podcast : .music)) }
     guard let v=boostReadTrackValue(bytes:Data(text(e,"bytes").utf8),playId:text(e,"play_id")) else { return null }
     let p=v.play
@@ -508,3 +516,133 @@ for subject in ["trigger","heart","split","plan","override","limit","song-record
     }
     print("Swift boost: \(cases.count) cases of \(subject) passed")
 }
+
+func episodeSongResponse(_ event: Object) -> Data {
+    func track(_ input: Any?) -> Any {
+        guard var fields = input as? Object else { return null }
+        if fields["explicit"] == nil { fields["explicit"] = false }
+        if fields["created_at"] == nil { fields["created_at"] = 0 }
+        if fields["updated_at"] == nil { fields["updated_at"] = 0 }
+        return fields
+    }
+    if let raw = event["raw"] as? String { return Data(raw.utf8) }
+    if let batch = event["batch"] as? [[Any]] {
+        let rows: [Object] = batch.map {
+            ["feed_guid":$0[0],"track_guid":$0[1],"track":track($0[2]),"superseded_by":$0.count > 3 ? $0[3] : null]
+        }
+        return data(["data":rows,"pagination":["has_more":false],"meta":["api_version":"v1","node_pubkey":"node"]] as Object)
+    }
+    if let body = event["body"] { return data(body) }
+    return data(["data":track(event["track"]),"superseded_by":event["superseded_by"] ?? null])
+}
+
+func episodeBoostStep(_ songs: EpisodeSongs, _ event: Object) -> Any {
+    switch songs.boost(position:number(event,"position"),playId:"play",language:event["language"] as? String ?? "en") {
+    case .reading:return "reading"
+    case .failed:return "failed"
+    case .ready(let target, let show, let note):
+        guard case .onDemand(_, _, let payload)? = target else { return ["title":null,"note":nullable(note)] as Object }
+        let amount = (event["amount_sats"] as? NSNumber)?.int64Value ?? 1_000
+        let preview = boostManualPreview(amountSats:amount,destinations:payload.destinations,episodePart:payload.episodePart)
+        let shares = boostShares(amountSats:amount,destinations:payload.destinations,episodePart:payload.episodePart)
+        precondition(preview.shares == shares)
+        guard case .pay(_, let parts) = boostDecideManual(amountSats:amount,target:target,pairing:BoostPairing()) else {
+            fatalError("The boost has no payable parts")
+        }
+        precondition(parts == boostParts(amountSats:amount,destinations:payload.destinations,episodePart:payload.episodePart))
+        let moment = PlayMoment(playId:payload.eventGuid,itemId:"episode",playedSeconds:10,durationSeconds:10)
+        let limit = SpendingLimit(daily:.noLimit,spentSats:0,day:"day")
+        guard case .pay(_, let automatic) = boostDecideOnDemand(enabled:true,amount:.amount(sats:amount),payload:payload,paidBlocks:[],limit:limit,day:"day",moment:moment,minimumPlaySeconds:0,paidSongs:nil) else {
+            fatalError("The automatic boost has no payable parts")
+        }
+        precondition(parts == automatic)
+        let context = BoostContext(action:.boost,uuid:"uuid",show:show,songFeedTitle:nil)
+        let sender = BoostSender(message:nil,senderName:nil,appName:"Rainbrook")
+        let json = boostRecordJson(part:parts[0],payload:payload,totalSats:amount,sender:sender,context:context)
+        let record = try! JSONSerialization.jsonObject(with:Data(json.utf8)) as! Object
+        let shareRows: [[Any]] = shares.map { [nullable($0.destination.name),$0.percent,$0.msat] }
+        return ["title":payload.title,"note":nullable(note),"shares":shareRows,"parts":parts.map(\.msat),
+                "fee":preview.routingFeeSats,"record":["episode","podcast","guid","episode_guid"].map { record[$0] ?? null }] as Object
+    }
+}
+
+func episodeSongStep(_ songs: EpisodeSongs, _ event: Object) -> Any {
+    let input: EpisodeSongsEvent
+    let now = (event["now_ms"] as? NSNumber)?.uint64Value ?? 0
+    func request() -> UInt64 { (event["request"] as! NSNumber).uint64Value }
+    func position() -> Double { number(event,"position") }
+    switch text(event,"op") {
+    case "options":
+        let capabilities = bool(event,"track_batch") ? ["track_batch"] : []
+        input = .nodeOptions(options:nodeOptions(status:200,body:data(["capabilities":capabilities])))
+    case "open":input = .open
+    case "position":input = .position(position:position())
+    case "sheet":input = .sheetOpened(position:position())
+    case "response":
+        input = .response(request:request(),status:UInt16(int(event,"status")),retryAfter:event["retry_after"] as? String,body:episodeSongResponse(event),nowMs:now)
+    case "network_failed":input = .networkFailed(request:request())
+    case "clock":input = .clock(nowMs:now)
+    case "resume":input = .appResumed(nowMs:now)
+    case "pause":input = .appPaused
+    case "songs":
+        return songs.songs().map { song -> [Any] in
+            let state: String
+            switch song.state {
+            case .reading:state = "reading"
+            case .known:state = "known"
+            case .unknown:state = "unknown"
+            case .failed:state = "failed"
+            }
+            return [song.split,song.start,state,nullable(song.title),nullable(song.artist),nullable(song.imageUrl)]
+        }
+    case "ranges":
+        return songs.ranges().map { ["split":$0.split,"start":$0.start,"end":nullable($0.end)] as Object }
+    case "transport":
+        return [songs.previous(position:position()),nullable(songs.next(position:position()))] as [Any]
+    case "shown":
+        guard let song = songs.shownSong(position:position()) else { return null }
+        return [song.title,nullable(song.artist),nullable(song.imageUrl)] as [Any]
+    case "boost":return episodeBoostStep(songs, event)
+    case "song_payment":
+        switch songs.songPayment(split:UInt32(int(event,"split")),playId:"visit") {
+        case .reading:return "reading"
+        case .unknown:return "unknown"
+        case .failed:return "failed"
+        case .known(let payload, let show):
+            return ["state":"known","title":payload.title,"event_guid":payload.eventGuid,"block_guid":payload.blockGuid,
+                    "show":showJSON(show),"song_percentage":payload.episodePart!.songPercentage] as Object
+        }
+    default:fatalError("Unknown episode song operation")
+    }
+    return songs.update(event:input).map { effect -> Object in
+        switch effect {
+        case .send(let request, let url, let body):
+            var fields: Any = body.map { try! JSONSerialization.jsonObject(with:Data($0.utf8)) } ?? null
+            if event["batch_summary"] as? Bool == true {
+                let tracks = (fields as! Object)["tracks"] as! [Any]
+                fields = [tracks.count,tracks.first!,tracks.last!] as [Any]
+            }
+            return ["request":request,"url":url,"body":fields]
+        case .wakeAt(let at):return ["wake_at":at]
+        }
+    }
+}
+
+let episodeCasesURL = URL(fileURLWithPath:root+"/episode-songs-cases.json")
+let episodeCases = (try! JSONSerialization.jsonObject(with:Data(contentsOf:episodeCasesURL)) as! Object)["cases"] as! [Object]
+for c in episodeCases {
+    precondition(!text(c,"owner").isEmpty)
+    var value = boostReadTrackValue(bytes:data(["data":c["episode"]!]),playId:"play")!
+    if let count = c["extra_songs"] as? Int {
+        value.splits += (0..<count).map {
+            EpisodeSplit(start:Double($0),duration:nil,percentage:100,target:.remote(feedGuid:"album",itemGuid:"song-\($0)"))
+        }
+    }
+    let songs = newEpisodeSongs(baseUrl:"https://node.example",value:value)
+    for (index, step) in (c["steps"] as! [Object]).enumerated() {
+        let actual = songs.map { episodeSongStep($0,step["event"] as! Object) } ?? null
+        let expected = step["expected"]!
+        precondition(equal(actual,expected),"\(text(c,"name")) step \(index): actual \(actual), expected \(expected)")
+    }
+}
+print("Swift boost: \(episodeCases.count) cases of episode-songs passed")

@@ -13,9 +13,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -31,9 +29,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -49,9 +45,7 @@
             "position": 100,
             "type": "seek"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -67,9 +61,7 @@
             "position": 105,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -88,9 +80,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -106,9 +96,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -123,9 +111,7 @@
           "event": {
             "type": "pause"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -141,9 +127,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -162,9 +146,7 @@
             "position": 10,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -180,9 +162,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -198,15 +178,17 @@
             "ended": false,
             "type": "leave"
           },
-          "result": {
-            "moment": {
-              "duration_seconds": 120,
-              "item_id": "00000000-0000-0000-0000-000000000001",
-              "play_id": "00000000-0000-0000-0000-000000000011",
-              "played_seconds": 20
-            },
-            "type": "left"
-          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 120,
+                "item_id": "00000000-0000-0000-0000-000000000001",
+                "play_id": "00000000-0000-0000-0000-000000000011",
+                "played_seconds": 20
+              },
+              "type": "left"
+            }
+          ],
           "view": {
             "current": null
           }
@@ -216,9 +198,7 @@
             "ended": true,
             "type": "leave"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": null
           }
@@ -238,9 +218,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -256,9 +234,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -277,15 +253,17 @@
             "position": 20,
             "type": "start"
           },
-          "result": {
-            "moment": {
-              "duration_seconds": null,
-              "item_id": "00000000-0000-0000-0000-000000000001",
-              "play_id": "00000000-0000-0000-0000-000000000011",
-              "played_seconds": 5
-            },
-            "type": "left"
-          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": null,
+                "item_id": "00000000-0000-0000-0000-000000000001",
+                "play_id": "00000000-0000-0000-0000-000000000011",
+                "played_seconds": 5
+              },
+              "type": "left"
+            }
+          ],
           "view": {
             "current": {
               "boosted": false,
@@ -301,9 +279,7 @@
             "position": 25,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -319,15 +295,17 @@
             "ended": false,
             "type": "leave"
           },
-          "result": {
-            "moment": {
-              "duration_seconds": 50,
-              "item_id": "00000000-0000-0000-0000-000000000002",
-              "play_id": "00000000-0000-0000-0000-000000000012",
-              "played_seconds": 5
-            },
-            "type": "left"
-          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 50,
+                "item_id": "00000000-0000-0000-0000-000000000002",
+                "play_id": "00000000-0000-0000-0000-000000000012",
+                "played_seconds": 5
+              },
+              "type": "left"
+            }
+          ],
           "view": {
             "current": null
           }
@@ -340,9 +318,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -368,9 +344,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -386,9 +360,7 @@
             "position": 1,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -404,9 +376,7 @@
             "position": 2,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -422,9 +392,7 @@
             "position": 3,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -440,9 +408,7 @@
             "position": 4,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -458,9 +424,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -476,9 +440,7 @@
             "position": 6,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -494,9 +456,7 @@
             "position": 7,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -512,9 +472,7 @@
             "position": 8,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -530,9 +488,7 @@
             "position": 9,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -548,9 +504,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -566,9 +520,7 @@
             "position": 11,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -584,9 +536,7 @@
             "position": 12,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -602,9 +552,7 @@
             "position": 13,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -620,9 +568,7 @@
             "position": 14,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -638,9 +584,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -656,9 +600,7 @@
             "position": 16,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -674,9 +616,7 @@
             "position": 17,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -692,9 +632,7 @@
             "position": 18,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -710,9 +648,7 @@
             "position": 19,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -728,9 +664,7 @@
             "position": 20,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -746,9 +680,7 @@
             "position": 21,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -764,9 +696,7 @@
             "position": 22,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -782,9 +712,7 @@
             "position": 23,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -800,9 +728,7 @@
             "position": 24,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -818,9 +744,7 @@
             "position": 25,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -836,9 +760,7 @@
             "position": 26,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -854,9 +776,7 @@
             "position": 27,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -872,9 +792,7 @@
             "position": 28,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -890,9 +808,7 @@
             "position": 29,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -908,9 +824,7 @@
             "position": 30,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -926,9 +840,7 @@
             "position": 31,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -944,9 +856,7 @@
             "position": 32,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -962,9 +872,7 @@
             "position": 33,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -980,9 +888,7 @@
             "position": 34,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -998,9 +904,7 @@
             "position": 35,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1016,9 +920,7 @@
             "position": 36,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1034,9 +936,7 @@
             "position": 37,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1052,9 +952,7 @@
             "position": 38,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1070,9 +968,7 @@
             "position": 39,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1088,9 +984,7 @@
             "position": 40,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1106,9 +1000,7 @@
             "position": 41,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1124,9 +1016,7 @@
             "position": 42,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1142,9 +1032,7 @@
             "position": 43,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1160,9 +1048,7 @@
             "position": 44,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1178,15 +1064,17 @@
             "ended": true,
             "type": "leave"
           },
-          "result": {
-            "moment": {
-              "duration_seconds": 45,
-              "item_id": "00000000-0000-0000-0000-000000000001",
-              "play_id": "00000000-0000-0000-0000-000000000011",
-              "played_seconds": 45
-            },
-            "type": "left"
-          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 45,
+                "item_id": "00000000-0000-0000-0000-000000000001",
+                "play_id": "00000000-0000-0000-0000-000000000011",
+                "played_seconds": 45
+              },
+              "type": "left"
+            }
+          ],
           "view": {
             "current": null
           }
@@ -1196,9 +1084,7 @@
             "ended": true,
             "type": "leave"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": null
           }
@@ -1218,9 +1104,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1236,9 +1120,7 @@
             "position": 0.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1254,9 +1136,7 @@
             "position": 1,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1272,9 +1152,7 @@
             "position": 1.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1290,9 +1168,7 @@
             "position": 2,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1308,9 +1184,7 @@
             "position": 2.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1326,9 +1200,7 @@
             "position": 3,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1344,9 +1216,7 @@
             "position": 3.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1362,9 +1232,7 @@
             "position": 4,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1380,9 +1248,7 @@
             "position": 4.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1398,9 +1264,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1416,9 +1280,7 @@
             "position": 5.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1434,9 +1296,7 @@
             "position": 6,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1452,9 +1312,7 @@
             "position": 6.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1470,9 +1328,7 @@
             "position": 7,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1488,9 +1344,7 @@
             "position": 7.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1506,9 +1360,7 @@
             "position": 8,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1524,9 +1376,7 @@
             "position": 8.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1542,9 +1392,7 @@
             "position": 9,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1560,9 +1408,7 @@
             "position": 9.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1578,9 +1424,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1596,9 +1440,7 @@
             "position": 10.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1614,9 +1456,7 @@
             "position": 11,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1632,9 +1472,7 @@
             "position": 11.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1650,9 +1488,7 @@
             "position": 12,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1668,9 +1504,7 @@
             "position": 12.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1686,9 +1520,7 @@
             "position": 13,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1704,9 +1536,7 @@
             "position": 13.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1722,9 +1552,7 @@
             "position": 14,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1740,9 +1568,7 @@
             "position": 14.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1758,9 +1584,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1776,9 +1600,7 @@
             "position": 15.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1794,9 +1616,7 @@
             "position": 16,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1812,9 +1632,7 @@
             "position": 16.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1830,9 +1648,7 @@
             "position": 17,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1848,9 +1664,7 @@
             "position": 17.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1866,9 +1680,7 @@
             "position": 18,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1884,9 +1696,7 @@
             "position": 18.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1902,9 +1712,7 @@
             "position": 19,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1920,9 +1728,7 @@
             "position": 19.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1938,9 +1744,7 @@
             "position": 20,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1956,9 +1760,7 @@
             "position": 20.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1974,9 +1776,7 @@
             "position": 21,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -1992,9 +1792,7 @@
             "position": 21.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2010,9 +1808,7 @@
             "position": 22,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2028,9 +1824,7 @@
             "position": 22.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2046,9 +1840,7 @@
             "position": 23,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2064,9 +1856,7 @@
             "position": 23.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2082,9 +1872,7 @@
             "position": 24,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2100,9 +1888,7 @@
             "position": 24.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2118,9 +1904,7 @@
             "position": 25,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2136,9 +1920,7 @@
             "position": 25.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2154,9 +1936,7 @@
             "position": 26,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2172,9 +1952,7 @@
             "position": 26.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2190,9 +1968,7 @@
             "position": 27,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2208,9 +1984,7 @@
             "position": 27.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2226,9 +2000,7 @@
             "position": 28,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2244,9 +2016,7 @@
             "position": 28.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2262,9 +2032,7 @@
             "position": 29,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2280,9 +2048,7 @@
             "position": 29.5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2298,9 +2064,7 @@
             "position": 30,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2326,9 +2090,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2344,9 +2106,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2362,9 +2122,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2380,9 +2138,7 @@
             "position": 100,
             "type": "seek"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2398,9 +2154,7 @@
             "position": 105,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2416,9 +2170,7 @@
             "position": 110,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2434,9 +2186,7 @@
             "position": 116,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2462,9 +2212,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2480,9 +2228,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2498,9 +2244,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2516,9 +2260,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2534,9 +2276,7 @@
             "position": 20,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2552,9 +2292,7 @@
             "position": 0,
             "type": "seek"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2570,9 +2308,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2588,9 +2324,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2606,9 +2340,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2624,9 +2356,7 @@
             "position": 20,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2652,9 +2382,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2670,9 +2398,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2688,9 +2414,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2706,9 +2430,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2724,9 +2446,7 @@
             "position": 20,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2742,9 +2462,7 @@
             "position": 25,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2760,9 +2478,7 @@
             "position": 30,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2778,9 +2494,7 @@
             "position": 35,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2796,9 +2510,7 @@
             "position": 40,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2814,9 +2526,7 @@
             "position": 45,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2832,9 +2542,7 @@
             "position": 50,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2850,9 +2558,7 @@
             "position": 0,
             "type": "seek"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2868,9 +2574,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2886,9 +2590,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2904,9 +2606,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2922,9 +2622,7 @@
             "position": 20,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2940,9 +2638,11 @@
             "minimum_play_seconds": 60,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "boost_moment"
-          },
+          "result": [
+            {
+              "type": "boost_moment"
+            }
+          ],
           "view": {
             "current": {
               "boosted": true,
@@ -2968,9 +2668,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -2986,9 +2684,7 @@
             "position": 1,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3004,9 +2700,7 @@
             "position": 2,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3022,9 +2716,7 @@
             "position": 3,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3040,9 +2732,7 @@
             "position": 4,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3058,9 +2748,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3076,9 +2764,7 @@
             "position": 6,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3094,9 +2780,7 @@
             "position": 7,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3112,9 +2796,7 @@
             "position": 8,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3130,9 +2812,7 @@
             "position": 9,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3148,9 +2828,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3166,9 +2844,7 @@
             "position": 11,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3184,9 +2860,7 @@
             "position": 12,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3202,9 +2876,7 @@
             "position": 13,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3220,9 +2892,7 @@
             "position": 14,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3238,9 +2908,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3256,9 +2924,7 @@
             "position": 16,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3274,9 +2940,7 @@
             "position": 17,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3292,9 +2956,7 @@
             "position": 18,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3310,9 +2972,7 @@
             "position": 19,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3328,9 +2988,7 @@
             "position": 20,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3346,9 +3004,7 @@
             "position": 21,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3364,9 +3020,7 @@
             "position": 22,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3382,9 +3036,7 @@
             "position": 23,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3400,9 +3052,7 @@
             "position": 24,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3418,9 +3068,7 @@
             "position": 25,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3436,9 +3084,7 @@
             "position": 26,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3454,9 +3100,7 @@
             "position": 27,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3472,9 +3116,7 @@
             "position": 28,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3490,9 +3132,7 @@
             "position": 29,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3508,9 +3148,7 @@
             "position": 30,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3525,9 +3163,7 @@
           "event": {
             "type": "pause"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3543,9 +3179,7 @@
             "position": 31,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3561,9 +3195,7 @@
             "position": 32,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3579,9 +3211,7 @@
             "position": 33,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3597,9 +3227,7 @@
             "position": 34,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3615,9 +3243,7 @@
             "position": 35,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3633,9 +3259,7 @@
             "position": 36,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3651,9 +3275,7 @@
             "position": 37,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3669,9 +3291,7 @@
             "position": 38,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3687,9 +3307,7 @@
             "position": 39,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3705,9 +3323,7 @@
             "position": 40,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3726,9 +3342,7 @@
             "position": 30,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3744,9 +3358,7 @@
             "position": 31,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3762,9 +3374,7 @@
             "position": 32,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3780,9 +3390,7 @@
             "position": 33,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3798,9 +3406,7 @@
             "position": 34,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3816,9 +3422,7 @@
             "position": 35,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3834,9 +3438,7 @@
             "position": 36,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3852,9 +3454,7 @@
             "position": 37,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3870,9 +3470,7 @@
             "position": 38,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3888,9 +3486,7 @@
             "position": 39,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3906,9 +3502,7 @@
             "position": 40,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3924,9 +3518,7 @@
             "position": 41,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3942,9 +3534,7 @@
             "position": 42,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3960,9 +3550,7 @@
             "position": 43,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3978,9 +3566,7 @@
             "position": 44,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -3996,9 +3582,7 @@
             "position": 45,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4014,9 +3598,7 @@
             "position": 46,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4032,9 +3614,7 @@
             "position": 47,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4050,9 +3630,7 @@
             "position": 48,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4068,9 +3646,7 @@
             "position": 49,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4086,9 +3662,7 @@
             "position": 50,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4104,9 +3678,7 @@
             "position": 51,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4122,9 +3694,7 @@
             "position": 52,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4140,9 +3710,7 @@
             "position": 53,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4158,9 +3726,7 @@
             "position": 54,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4176,9 +3742,7 @@
             "position": 55,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4194,9 +3758,7 @@
             "position": 56,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4212,9 +3774,7 @@
             "position": 57,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4230,9 +3790,7 @@
             "position": 58,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4248,9 +3806,7 @@
             "position": 59,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4266,9 +3822,7 @@
             "position": 60,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4294,9 +3848,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4312,9 +3864,7 @@
             "position": 1,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4330,9 +3880,7 @@
             "position": 2,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4348,9 +3896,7 @@
             "position": 3,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4366,9 +3912,7 @@
             "position": 4,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4384,9 +3928,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4402,9 +3944,7 @@
             "position": 6,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4420,9 +3960,7 @@
             "position": 7,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4438,9 +3976,7 @@
             "position": 8,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4456,9 +3992,7 @@
             "position": 9,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4474,9 +4008,7 @@
             "position": 10,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4492,9 +4024,7 @@
             "position": 11,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4510,9 +4040,7 @@
             "position": 12,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4528,9 +4056,7 @@
             "position": 13,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4546,9 +4072,7 @@
             "position": 14,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4564,9 +4088,7 @@
             "position": 15,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4582,9 +4104,7 @@
             "position": 16,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4600,9 +4120,7 @@
             "position": 17,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4618,9 +4136,7 @@
             "position": 18,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4636,9 +4152,7 @@
             "position": 19,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4654,9 +4168,7 @@
             "position": 20,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4672,9 +4184,7 @@
             "position": 21,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4690,9 +4200,7 @@
             "position": 22,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4708,9 +4216,7 @@
             "position": 23,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4726,9 +4232,7 @@
             "position": 24,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4744,9 +4248,7 @@
             "position": 25,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4762,9 +4264,7 @@
             "position": 26,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4780,9 +4280,7 @@
             "position": 27,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4798,9 +4296,7 @@
             "position": 28,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4816,9 +4312,7 @@
             "position": 29,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4834,9 +4328,7 @@
             "position": 30,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4852,9 +4344,7 @@
             "position": 31,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4870,9 +4360,7 @@
             "position": 32,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4888,9 +4376,7 @@
             "position": 33,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4906,9 +4392,7 @@
             "position": 34,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4924,9 +4408,7 @@
             "position": 35,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4942,9 +4424,7 @@
             "position": 36,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4960,9 +4440,7 @@
             "position": 37,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4978,9 +4456,7 @@
             "position": 38,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -4996,9 +4472,7 @@
             "position": 39,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5014,9 +4488,7 @@
             "position": 40,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5032,9 +4504,7 @@
             "position": 41,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5050,9 +4520,7 @@
             "position": 42,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5068,9 +4536,7 @@
             "position": 43,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5086,9 +4552,7 @@
             "position": 44,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5104,9 +4568,7 @@
             "position": 44.6,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5122,15 +4584,17 @@
             "ended": true,
             "type": "leave"
           },
-          "result": {
-            "moment": {
-              "duration_seconds": 45,
-              "item_id": "00000000-0000-0000-0000-000000000001",
-              "play_id": "00000000-0000-0000-0000-000000000011",
-              "played_seconds": 45
-            },
-            "type": "left"
-          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 45,
+                "item_id": "00000000-0000-0000-0000-000000000001",
+                "play_id": "00000000-0000-0000-0000-000000000011",
+                "played_seconds": 45
+              },
+              "type": "left"
+            }
+          ],
           "view": {
             "current": null
           }
@@ -5161,9 +4625,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5179,9 +4641,7 @@
             "position": 1,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5197,9 +4657,11 @@
             "minimum_play_seconds": 1,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "boost_moment"
-          },
+          "result": [
+            {
+              "type": "boost_moment"
+            }
+          ],
           "view": {
             "current": {
               "boosted": true,
@@ -5215,9 +4677,7 @@
             "minimum_play_seconds": 1,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": true,
@@ -5243,9 +4703,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5261,9 +4719,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5279,9 +4735,11 @@
             "minimum_play_seconds": 0,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "boost_moment"
-          },
+          "result": [
+            {
+              "type": "boost_moment"
+            }
+          ],
           "view": {
             "current": {
               "boosted": true,
@@ -5297,15 +4755,17 @@
             "ended": false,
             "type": "leave"
           },
-          "result": {
-            "moment": {
-              "duration_seconds": 10,
-              "item_id": "00000000-0000-0000-0000-000000000001",
-              "play_id": "00000000-0000-0000-0000-000000000011",
-              "played_seconds": 5
-            },
-            "type": "left"
-          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 10,
+                "item_id": "00000000-0000-0000-0000-000000000001",
+                "play_id": "00000000-0000-0000-0000-000000000011",
+                "played_seconds": 5
+              },
+              "type": "left"
+            }
+          ],
           "view": {
             "current": null
           }
@@ -5318,9 +4778,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5346,9 +4804,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5364,9 +4820,7 @@
             "position": 1,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5382,9 +4836,7 @@
             "minimum_play_seconds": 2,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5400,9 +4852,11 @@
             "minimum_play_seconds": 0,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "boost_moment"
-          },
+          "result": [
+            {
+              "type": "boost_moment"
+            }
+          ],
           "view": {
             "current": {
               "boosted": true,
@@ -5425,9 +4879,7 @@
             "position": 5,
             "type": "played"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": null
           }
@@ -5436,9 +4888,7 @@
           "event": {
             "type": "pause"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": null
           }
@@ -5448,9 +4898,7 @@
             "position": 1,
             "type": "seek"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": null
           }
@@ -5460,9 +4908,7 @@
             "minimum_play_seconds": 0,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": null
           }
@@ -5472,9 +4918,7 @@
             "ended": true,
             "type": "leave"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": null
           }
@@ -5505,9 +4949,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5523,9 +4965,7 @@
             "minimum_play_seconds": 60,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5562,9 +5002,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5580,9 +5018,7 @@
             "minimum_play_seconds": 60,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5619,9 +5055,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5637,9 +5071,7 @@
             "minimum_play_seconds": 60,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5676,9 +5108,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5694,9 +5124,11 @@
             "minimum_play_seconds": 60,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "boost_moment"
-          },
+          "result": [
+            {
+              "type": "boost_moment"
+            }
+          ],
           "view": {
             "current": {
               "boosted": true,
@@ -5733,9 +5165,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5751,9 +5181,11 @@
             "minimum_play_seconds": 60,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "boost_moment"
-          },
+          "result": [
+            {
+              "type": "boost_moment"
+            }
+          ],
           "view": {
             "current": {
               "boosted": true,
@@ -5790,9 +5222,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5808,9 +5238,11 @@
             "minimum_play_seconds": -1,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "boost_moment"
-          },
+          "result": [
+            {
+              "type": "boost_moment"
+            }
+          ],
           "view": {
             "current": {
               "boosted": true,
@@ -5847,9 +5279,7 @@
             "position": 0,
             "type": "start"
           },
-          "result": {
-            "type": "none"
-          },
+          "result": [],
           "view": {
             "current": {
               "boosted": false,
@@ -5865,9 +5295,11 @@
             "minimum_play_seconds": -1,
             "type": "take_boost_moment"
           },
-          "result": {
-            "type": "boost_moment"
-          },
+          "result": [
+            {
+              "type": "boost_moment"
+            }
+          ],
           "view": {
             "current": {
               "boosted": true,
@@ -5875,6 +5307,1267 @@
               "item_id": "00000000-0000-0000-0000-000000000001",
               "play_id": "00000000-0000-0000-0000-000000000011",
               "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A step divides at an overlap and the episode ends in a song",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 9,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 0,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 9,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "episode",
+            "ranges": [
+              {
+                "end": 7,
+                "split": 3,
+                "start": 1
+              },
+              {
+                "end": null,
+                "split": 5,
+                "start": 4
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 9,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 3.9995,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 9,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 3.9995
+            },
+            "current_song": {
+              "duration_seconds": 3,
+              "play_id": "play:3:1",
+              "played_seconds": 3,
+              "split": 3
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 6,
+            "type": "played"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 3,
+                "item_id": "episode",
+                "play_id": "play:3:1",
+                "played_seconds": 3
+              },
+              "split": 3,
+              "type": "song_left"
+            }
+          ],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 9,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 6
+            },
+            "current_song": {
+              "duration_seconds": 5,
+              "play_id": "play:5:2",
+              "played_seconds": 2,
+              "split": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": true,
+            "type": "leave"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 5,
+                "item_id": "episode",
+                "play_id": "play:5:2",
+                "played_seconds": 5
+              },
+              "split": 5,
+              "type": "song_left"
+            },
+            {
+              "moment": {
+                "duration_seconds": 9,
+                "item_id": "episode",
+                "play_id": "play",
+                "played_seconds": 9
+              },
+              "type": "left"
+            }
+          ],
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A seek can leave a song during a pause",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 40,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 2,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "episode",
+            "ranges": [
+              {
+                "end": 10,
+                "split": 2,
+                "start": 2
+              },
+              {
+                "end": 25,
+                "split": 4,
+                "start": 15
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:1",
+              "played_seconds": 0,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 3
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:1",
+              "played_seconds": 3,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 3,
+            "type": "seek"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 3
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:1",
+              "played_seconds": 3,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 4,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 4
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:1",
+              "played_seconds": 4,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "pause"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 4
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:1",
+              "played_seconds": 4,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 16,
+            "type": "seek"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 8,
+                "item_id": "episode",
+                "play_id": "play:2:1",
+                "played_seconds": 4
+              },
+              "split": 2,
+              "type": "song_left"
+            }
+          ],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 4
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 0,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 40,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 16,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 4
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 0,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15.5,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 4
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 0,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 17,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 5.5
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 1,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 2,
+            "type": "seek"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 10,
+                "item_id": "episode",
+                "play_id": "play:4:2",
+                "played_seconds": 1
+              },
+              "split": 4,
+              "type": "song_left"
+            }
+          ],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 5.5
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:3",
+              "played_seconds": 0,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 4,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 7.5
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:3",
+              "played_seconds": 2,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "pause"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 7.5
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:3",
+              "played_seconds": 2,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 40,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 4,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 7.5
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:3",
+              "played_seconds": 2,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 8.5
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:3",
+              "played_seconds": 3,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": false,
+            "type": "leave"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 8,
+                "item_id": "episode",
+                "play_id": "play:2:3",
+                "played_seconds": 3
+              },
+              "split": 2,
+              "type": "song_left"
+            },
+            {
+              "moment": {
+                "duration_seconds": 40,
+                "item_id": "episode",
+                "play_id": "play",
+                "played_seconds": 8.5
+              },
+              "type": "left"
+            }
+          ],
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A late song range counts only audio after the last gap",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": null,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 0,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 4,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "other",
+            "ranges": [
+              {
+                "end": 10,
+                "split": 1,
+                "start": 0
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "seek"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 13,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 7
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 9
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "episode",
+            "ranges": [
+              {
+                "end": 6,
+                "split": 1,
+                "start": 4
+              },
+              {
+                "end": null,
+                "split": 2,
+                "start": 8
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 9
+            },
+            "current_song": {
+              "duration_seconds": null,
+              "play_id": "play:2:1",
+              "played_seconds": 5,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": false,
+            "type": "leave"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": null,
+                "item_id": "episode",
+                "play_id": "play:2:1",
+                "played_seconds": 5
+              },
+              "split": 2,
+              "type": "song_left"
+            },
+            {
+              "moment": {
+                "duration_seconds": null,
+                "item_id": "episode",
+                "play_id": "play",
+                "played_seconds": 9
+              },
+              "type": "left"
+            }
+          ],
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A step passes an empty range and a gap in payment",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 20,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 0,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "episode",
+            "ranges": [
+              {
+                "end": 1,
+                "split": 2,
+                "start": 1
+              },
+              {
+                "end": 3,
+                "split": 3,
+                "start": 2
+              },
+              {
+                "end": 8,
+                "split": 4,
+                "start": 5
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 1,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 1
+            },
+            "current_song": {
+              "duration_seconds": 0,
+              "play_id": "play:2:1",
+              "played_seconds": 0,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 6,
+            "type": "played"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 1,
+                "item_id": "episode",
+                "play_id": "play:3:2",
+                "played_seconds": 1
+              },
+              "split": 3,
+              "type": "song_left"
+            }
+          ],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 6
+            },
+            "current_song": {
+              "duration_seconds": 3,
+              "play_id": "play:4:3",
+              "played_seconds": 1,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 10
+            },
+            "current_song": {
+              "duration_seconds": 3,
+              "play_id": "play:4:3",
+              "played_seconds": 3,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": false,
+            "type": "leave"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 3,
+                "item_id": "episode",
+                "play_id": "play:4:3",
+                "played_seconds": 3
+              },
+              "split": 4,
+              "type": "song_left"
+            },
+            {
+              "moment": {
+                "duration_seconds": 20,
+                "item_id": "episode",
+                "play_id": "play",
+                "played_seconds": 10
+              },
+              "type": "left"
+            }
+          ],
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume in a different song gives the count of the earlier song",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 40,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 14,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "episode",
+            "ranges": [
+              {
+                "end": 10,
+                "split": 2,
+                "start": 2
+              },
+              {
+                "end": 25,
+                "split": 4,
+                "start": 15
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:1",
+              "played_seconds": 0,
+              "split": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 16,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 1,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "pause"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 1,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 40,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 15.5,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 1,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 17,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 3.5
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 2,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "pause"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 3.5
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:4:2",
+              "played_seconds": 2,
+              "split": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 40,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 4,
+            "type": "start"
+          },
+          "result": [
+            {
+              "moment": {
+                "duration_seconds": 10,
+                "item_id": "episode",
+                "play_id": "play:4:2",
+                "played_seconds": 2
+              },
+              "split": 4,
+              "type": "song_left"
+            }
+          ],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 3.5
+            },
+            "current_song": {
+              "duration_seconds": 8,
+              "play_id": "play:2:3",
+              "played_seconds": 0,
+              "split": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Small steps back keep the current song",
+      "owner": "Rainbrook ADR 0047",
+      "source": "Episode Songs Task 001",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 40,
+            "item_id": "episode",
+            "play_id": "play",
+            "position": 10,
+            "type": "start"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "item_id": "episode",
+            "ranges": [
+              {
+                "end": 10,
+                "split": 0,
+                "start": 0
+              },
+              {
+                "end": 20,
+                "split": 1,
+                "start": 10
+              }
+            ],
+            "type": "songs"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 0
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:1:1",
+              "played_seconds": 0,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11.25,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 1.25
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:1:1",
+              "played_seconds": 1.25,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10.5,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 1.25
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:1:1",
+              "played_seconds": 1.25,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 9.75,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 1.25
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:1:1",
+              "played_seconds": 1.25,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11.25,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 2.75
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:1:1",
+              "played_seconds": 1.25,
+              "split": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 12.25,
+            "type": "played"
+          },
+          "result": [],
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 40,
+              "item_id": "episode",
+              "play_id": "play",
+              "played_seconds": 3.75
+            },
+            "current_song": {
+              "duration_seconds": 10,
+              "play_id": "play:1:1",
+              "played_seconds": 2.25,
+              "split": 1
             }
           }
         }

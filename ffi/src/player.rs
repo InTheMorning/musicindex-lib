@@ -1,4 +1,5 @@
 //! Playback binding types. The crate owns the rules (musicindex ADR 0117).
+use crate::boost::EpisodeSongRange;
 use crate::stream::{HlsPlayback, HlsVariant};
 use musicindex_api::player as api;
 use musicindex_language::Language;
@@ -486,17 +487,51 @@ impl From<api::CurrentPlay> for CurrentPlay {
         }
     }
 }
+/// The count for the current visit to a song
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct CurrentSong {
+    pub split: u32,
+    pub play_id: String,
+    pub played_seconds: f64,
+    pub duration_seconds: Option<f64>,
+}
+
+impl From<api::CurrentSong> for CurrentSong {
+    fn from(value: api::CurrentSong) -> Self {
+        Self {
+            split: u32::try_from(value.split).unwrap_or(u32::MAX),
+            play_id: value.play_id,
+            played_seconds: value.played_seconds,
+            duration_seconds: value.duration_seconds,
+        }
+    }
+}
+
+impl From<CurrentSong> for api::CurrentSong {
+    fn from(value: CurrentSong) -> Self {
+        Self {
+            split: value.split as usize,
+            play_id: value.play_id,
+            played_seconds: value.played_seconds,
+            duration_seconds: value.duration_seconds,
+        }
+    }
+}
+
 /// The app uses this `OnDemandView` value
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct OnDemandView {
     /// The app receives the current play, if one exists.
     pub current: Option<CurrentPlay>,
+    #[uniffi(default = None)]
+    pub current_song: Option<CurrentSong>,
 }
 
 impl From<OnDemandView> for api::OnDemandView {
     fn from(value: OnDemandView) -> Self {
         Self {
             current: value.current.map(Into::into),
+            current_song: value.current_song.map(Into::into),
         }
     }
 }
@@ -504,6 +539,7 @@ impl From<api::OnDemandView> for OnDemandView {
     fn from(value: api::OnDemandView) -> Self {
         Self {
             current: value.current.map(Into::into),
+            current_song: value.current_song.map(Into::into),
         }
     }
 }
@@ -520,6 +556,11 @@ pub enum OnDemandEvent {
         duration_seconds: Option<f64>,
         /// The app supplies the current audio position.
         position: f64,
+    },
+    /// The app supplies the song ranges after the value read.
+    Songs {
+        item_id: String,
+        ranges: Vec<EpisodeSongRange>,
     },
     /// The app reports a position during playback.
     Played {
@@ -559,6 +600,10 @@ impl From<OnDemandEvent> for api::OnDemandEvent {
                 duration_seconds,
                 position,
             },
+            OnDemandEvent::Songs { item_id, ranges } => Self::Songs {
+                item_id,
+                ranges: ranges.into_iter().map(Into::into).collect(),
+            },
             OnDemandEvent::Played { position } => Self::Played { position },
             OnDemandEvent::Pause => Self::Pause,
             OnDemandEvent::Seek { position } => Self::Seek { position },
@@ -585,6 +630,10 @@ impl From<api::OnDemandEvent> for OnDemandEvent {
                 duration_seconds,
                 position,
             },
+            api::OnDemandEvent::Songs { item_id, ranges } => Self::Songs {
+                item_id,
+                ranges: ranges.into_iter().map(Into::into).collect(),
+            },
             api::OnDemandEvent::Played { position } => Self::Played { position },
             api::OnDemandEvent::Pause => Self::Pause,
             api::OnDemandEvent::Seek { position } => Self::Seek { position },
@@ -600,8 +649,8 @@ impl From<api::OnDemandEvent> for OnDemandEvent {
 /// The app uses this `OnDemandResult` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum OnDemandResult {
-    /// The app has no play moment to apply.
-    None,
+    /// The app receives the count at the end of a song visit.
+    SongLeft { split: u32, moment: PlayMoment },
     /// The app applies this final play moment.
     Left {
         /// The app receives the play that ended or was replaced.
@@ -614,7 +663,10 @@ pub enum OnDemandResult {
 impl From<OnDemandResult> for api::OnDemandResult {
     fn from(value: OnDemandResult) -> Self {
         match value {
-            OnDemandResult::None => Self::None,
+            OnDemandResult::SongLeft { split, moment } => Self::SongLeft {
+                split: split as usize,
+                moment: moment.into(),
+            },
             OnDemandResult::Left { moment } => Self::Left {
                 moment: moment.into(),
             },
@@ -625,7 +677,10 @@ impl From<OnDemandResult> for api::OnDemandResult {
 impl From<api::OnDemandResult> for OnDemandResult {
     fn from(value: api::OnDemandResult) -> Self {
         match value {
-            api::OnDemandResult::None => Self::None,
+            api::OnDemandResult::SongLeft { split, moment } => Self::SongLeft {
+                split: u32::try_from(split).unwrap_or(u32::MAX),
+                moment: moment.into(),
+            },
             api::OnDemandResult::Left { moment } => Self::Left {
                 moment: moment.into(),
             },
@@ -745,8 +800,12 @@ impl OnDemandPlays {
         Self::default()
     }
     /// Applies the event that the app supplies
-    pub fn update(&self, event: OnDemandEvent) -> OnDemandResult {
-        crate::lock(&self.model).update(event.into()).into()
+    pub fn update(&self, event: OnDemandEvent) -> Vec<OnDemandResult> {
+        crate::lock(&self.model)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
     }
     /// Gives the complete view for the app
     #[must_use]

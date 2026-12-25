@@ -8,11 +8,11 @@ use super::{
 };
 use crate::player::{PlayMoment, boost_threshold_seconds};
 use musicindex_relay_client::{
-    live_value::{DestinationKind, LiveValueDestination, LiveValuePayload},
+    live_value::{DestinationKind, EpisodePart, LiveValueDestination, LiveValuePayload},
     track_display::TrackDisplay,
 };
 use musicindex_value::{
-    amount::{Entry, Payment, split_amount, whole_sats},
+    amount::{Entry, Payment, SongBlock, split_amount, whole_sats},
     parse_share, percentages,
 };
 use serde::{Deserialize, Serialize};
@@ -50,30 +50,36 @@ impl BoostShare {
 }
 /// Divides the amount with the shared value functions
 #[must_use]
-#[expect(
-    clippy::missing_panics_doc,
-    reason = "each part is bounded by the checked signed payment amount"
-)]
-pub fn boost_shares(amount_sats: i64, destinations: &[LiveValueDestination]) -> Vec<BoostShare> {
+pub fn boost_shares(
+    amount_sats: i64,
+    destinations: &[LiveValueDestination],
+    episode_part: Option<&EpisodePart>,
+) -> Vec<BoostShare> {
     let Some(amount) = amount_sats
         .checked_mul(1000)
-        .filter(|v| *v > 0)
         .and_then(|v| u64::try_from(v).ok())
+        .filter(|v| *v > 0)
     else {
         return Vec::new();
     };
-    let shares: Vec<_> = destinations
-        .iter()
-        .map(|d| parse_share(&d.split.to_string()))
-        .collect();
+    let entries = |routes: &[LiveValueDestination]| {
+        routes
+            .iter()
+            .map(|d| Entry {
+                share: parse_share(&d.split.to_string()),
+                fee: d.fee,
+            })
+            .collect::<Vec<_>>()
+    };
+    let episode = episode_part.map_or(destinations, |part| part.destinations.as_slice());
     let payment = Payment {
         amount_msat: amount,
-        episode: destinations
-            .iter()
-            .zip(&shares)
-            .map(|(d, share)| Entry {
-                share: *share,
-                fee: d.fee,
+        episode: entries(episode),
+        songs: episode_part
+            .into_iter()
+            .map(|part| SongBlock {
+                remote_percentage: Some(part.song_percentage),
+                entries: entries(destinations),
             })
             .collect(),
         ..Payment::default()
@@ -81,27 +87,63 @@ pub fn boost_shares(amount_sats: i64, destinations: &[LiveValueDestination]) -> 
     let Ok(divided) = split_amount(&payment) else {
         return Vec::new();
     };
+    if episode_part.is_some() {
+        const PERCENT_AMOUNT_MSAT: u64 = 100_000_000_000;
+        let Ok(proportions) = split_amount(&Payment {
+            amount_msat: PERCENT_AMOUNT_MSAT,
+            ..payment
+        }) else {
+            return Vec::new();
+        };
+        let routes = destinations.iter().chain(episode);
+        let amounts = divided.songs.into_iter().flatten().chain(divided.episode);
+        let percents = proportions
+            .songs
+            .into_iter()
+            .flatten()
+            .chain(proportions.episode);
+        return routes
+            .zip(amounts)
+            .zip(percents)
+            .map(|((route, amount), part)| {
+                #[expect(
+                    clippy::cast_precision_loss,
+                    reason = "the reference amount is less than 2^53"
+                )]
+                let percent = part as f64 / (PERCENT_AMOUNT_MSAT / 100) as f64;
+                boost_share(route, amount, percent)
+            })
+            .collect();
+    }
+
+    let shares: Vec<_> = payment.episode.iter().map(|entry| entry.share).collect();
     destinations
         .iter()
         .zip(divided.episode)
         .zip(percentages(&shares))
-        .map(|((d, msat), percent)| {
-            let paid = match d.kind {
-                DestinationKind::Node { .. } => msat,
-                DestinationKind::LightningAddress { .. } => whole_sats(msat) * 1000,
-            };
-            BoostShare {
-                destination: d.clone(),
-                percent: percent.unwrap_or(0.0),
-                msat: i64::try_from(paid).expect("a part does not exceed the signed amount"),
-            }
-        })
+        .map(|((route, amount), percent)| boost_share(route, amount, percent.unwrap_or(0.0)))
         .collect()
+}
+
+fn boost_share(destination: &LiveValueDestination, amount: u64, percent: f64) -> BoostShare {
+    let paid = match destination.kind {
+        DestinationKind::Node { .. } => amount,
+        DestinationKind::LightningAddress { .. } => whole_sats(amount) * 1000,
+    };
+    BoostShare {
+        destination: destination.clone(),
+        percent,
+        msat: i64::try_from(paid).expect("a part does not exceed the signed amount"),
+    }
 }
 /// Gives only the parts with a positive paid amount
 #[must_use]
-pub fn boost_parts(amount_sats: i64, destinations: &[LiveValueDestination]) -> Vec<BoostPart> {
-    boost_shares(amount_sats, destinations)
+pub fn boost_parts(
+    amount_sats: i64,
+    destinations: &[LiveValueDestination],
+    episode_part: Option<&EpisodePart>,
+) -> Vec<BoostPart> {
+    boost_shares(amount_sats, destinations, episode_part)
         .into_iter()
         .filter(|v| v.msat > 0)
         .map(|v| BoostPart {
@@ -279,7 +321,7 @@ fn automatic_payment(
     payment(amount, payload)
 }
 fn payment(amount: i64, payload: LiveValuePayload) -> BoostDecision {
-    let parts = boost_parts(amount, &payload.destinations);
+    let parts = boost_parts(amount, &payload.destinations, payload.episode_part.as_ref());
     if parts.is_empty() {
         BoostDecision::Skip(BoostSkipReason::NothingToPay)
     } else {

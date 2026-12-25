@@ -35,6 +35,8 @@ pub enum BoostShowSource {
     ShowPayload,
     /// The station that plays.
     Station,
+    /// The feed of the episode that plays.
+    Episode,
 }
 
 /// The show of a boost and its source (musicindex ADR 0146 R-BOOSTSONG-2).
@@ -125,7 +127,13 @@ fn podcast_and_episode(
             title,
             source: BoostShowSource::Station,
         }) => format!("{song} on {title}"),
-        None => song.clone(),
+        Some(BoostShow {
+            title,
+            source: BoostShowSource::Episode,
+        }) if nonblank(title).is_some() => {
+            format!("{song} on {title}")
+        }
+        Some(_) | None => song.clone(),
     };
     (podcast, episode)
 }

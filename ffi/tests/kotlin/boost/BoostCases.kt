@@ -25,10 +25,10 @@ private fun equal(a:Any?,b:Any?):Boolean {
 private fun track(v:JSONObject?) = v?.let { decodeTrackDisplay(obj("track" to it).toString().toByteArray()) }
 private fun payload(v:JSONObject?) = v?.let { decodeLiveValue(it.toString().toByteArray()) }
 private fun boostContext(c:JSONObject,auto:Boolean):BoostContext {
-    val show=if(c.isNull("show")) null else c.getJSONObject("show").let { BoostShow(it.getString("title"),when(it.getString("source")) { "live_item" -> BoostShowSource.LIVE_ITEM;"show_payload" -> BoostShowSource.SHOW_PAYLOAD;else -> BoostShowSource.STATION }) }
+    val show=if(c.isNull("show")) null else c.getJSONObject("show").let { BoostShow(it.getString("title"),when(it.getString("source")) { "live_item" -> BoostShowSource.LIVE_ITEM;"show_payload" -> BoostShowSource.SHOW_PAYLOAD;"episode" -> BoostShowSource.EPISODE;else -> BoostShowSource.STATION }) }
     return BoostContext(if(auto) BoostAction.AUTO else BoostAction.BOOST,c.getString("uuid"),show,c.stringOrNull("song_feed_title"))
 }
-private fun showJson(s:BoostShow?):Any? = s?.let { obj("title" to it.title,"source" to when(it.source) { BoostShowSource.LIVE_ITEM -> "live_item";BoostShowSource.SHOW_PAYLOAD -> "show_payload";BoostShowSource.STATION -> "station" }) }
+private fun showJson(s:BoostShow?):Any? = s?.let { obj("title" to it.title,"source" to when(it.source) { BoostShowSource.LIVE_ITEM -> "live_item";BoostShowSource.SHOW_PAYLOAD -> "show_payload";BoostShowSource.STATION -> "station";BoostShowSource.EPISODE -> "episode" }) }
 private fun trackJson(t:RelayTrackDisplay?):Any? = t?.let { obj("artist" to it.artist,"title" to it.title,"block" to it.value?.blockGuid,"song_line" to it.songLine) }
 private fun destinationJson(d:RelayValueDestination):JSONObject {
     val (kind,address)=when(val k=d.kind) { is RelayDestinationKind.Node -> "node" to k.pubkey;is RelayDestinationKind.LightningAddress -> "lnaddress" to "${k.name}@${k.host}" }
@@ -375,7 +375,16 @@ private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
 }
 
 private fun trackValueStep(e:JSONObject):Any? {
-    if(e.getString("op")=="permitted") return boostOnDemandPermitted(e.getString("feed_guid"),if(e.optString("group")=="podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,if(e.isNull("private_medium")) null else e.getString("private_medium"),if(e.isNull("has_songs")) null else e.getBoolean("has_songs"),e.getBoolean("episodes_without_songs"))
+    if (e.getString("op") == "permitted") {
+        val group = if (e.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC
+        val feed = e.getString("feed_guid")
+        val medium = e.stringOrNull("private_medium")
+        val songs = e.boolOrNull("has_songs")
+        val withoutSongs = e.getBoolean("episodes_without_songs")
+        return e.boolOrNull("is_known_song")?.let {
+            boostOnDemandPermitted(feed, group, medium, songs, withoutSongs, it)
+        } ?: boostOnDemandPermitted(feed, group, medium, songs, withoutSongs)
+    }
     if(e.getString("op")=="url") return boostTrackValueUrl(e.getString("base"),e.getString("feed_guid"),e.getString("track_guid"),if(e.optString("group")=="podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
     val v=boostReadTrackValue(e.getString("bytes").toByteArray(Charsets.UTF_8),e.getString("play_id")) ?: return null
     val p=v.play
@@ -383,6 +392,7 @@ private fun trackValueStep(e:JSONObject):Any? {
         "payload" to v.payload?.let(::payloadJson),"has_value" to v.hasValue,"has_songs" to v.hasSongs)
 }
 fun main(args:Array<String>) {
+    episodeSongCases(args[0])
     for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value","play-values")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
@@ -395,4 +405,122 @@ fun main(args:Array<String>) {
         }
         println("Kotlin boost: ${cases.size} cases of $subject passed")
     }
+}
+
+private fun episodeSongResponse(event: JSONObject): ByteArray {
+    fun track(input: Any?): Any? {
+        if (input !is JSONObject) return input
+        return JSONObject(input.toString()).apply {
+            if (!has("explicit")) put("explicit", false)
+            if (!has("created_at")) put("created_at", 0)
+            if (!has("updated_at")) put("updated_at", 0)
+        }
+    }
+    event.stringOrNull("raw")?.let { return it.toByteArray() }
+    val batch = event.optJSONArray("batch")
+    val body = if (batch != null) {
+        val rows = (0 until batch.length()).map {
+            val row = batch.getJSONArray(it)
+            obj("feed_guid" to row.get(0), "track_guid" to row.get(1), "track" to track(row.opt(2)), "superseded_by" to row.opt(3))
+        }
+        obj("data" to JSONArray(rows), "pagination" to obj("has_more" to false), "meta" to obj("api_version" to "v1", "node_pubkey" to "node"))
+    } else if (event.has("body")) {
+        event.get("body")
+    } else {
+        obj("data" to track(event.opt("track")), "superseded_by" to event.opt("superseded_by"))
+    }
+    return body.toString().toByteArray()
+}
+
+private fun episodeBoostStep(songs: EpisodeSongs, event: JSONObject): Any {
+    return when (val boost = songs.boost(event.getDouble("position"), "play", event.optString("language", "en"))) {
+        is EpisodeBoost.Reading -> "reading"
+        is EpisodeBoost.Failed -> "failed"
+        is EpisodeBoost.Ready -> {
+            val target = boost.target as? ManualBoostTarget.OnDemand ?: return obj("title" to null, "note" to boost.note)
+            val payload = target.payload
+            val amount = event.optLong("amount_sats", 1_000)
+            val preview = boostManualPreview(amount, payload.destinations, payload.episodePart)
+            val shares = boostShares(amount, payload.destinations, payload.episodePart)
+            check(preview.shares == shares)
+            val parts = (boostDecideManual(amount, target, BoostPairing()) as BoostDecision.Pay).parts
+            check(parts == boostParts(amount, payload.destinations, payload.episodePart))
+            val moment = PlayMoment(payload.eventGuid, "episode", 10.0, 10.0)
+            val limit = SpendingLimit(DailyLimit.NoLimit, 0, "day")
+            val automatic = boostDecideOnDemand(true, AutoBoostAmount.Amount(amount), payload, emptyList(), limit, "day", moment, 0, null)
+            check(parts == (automatic as BoostDecision.Pay).parts)
+            val context = BoostContext(BoostAction.BOOST, "uuid", boost.show, null)
+            val sender = BoostSender(null, null, "Rainbrook")
+            val record = JSONObject(boostRecordJson(parts[0], payload, amount, sender, context))
+            obj("title" to payload.title, "note" to boost.note,
+                "shares" to shares.map { listOf(it.destination.name, it.percent, it.msat) },
+                "parts" to parts.map { it.msat }, "fee" to preview.routingFeeSats,
+                "record" to listOf("episode", "podcast", "guid", "episode_guid").map { record.opt(it) })
+        }
+    }
+}
+
+private fun episodeSongStep(songs: EpisodeSongs, event: JSONObject): Any? {
+    val now = event.optLong("now_ms", 0).toULong()
+    fun request() = event.getLong("request").toULong()
+    fun position() = event.getDouble("position")
+    val input = when (event.getString("op")) {
+        "options" -> {
+            val capabilities = if (event.getBoolean("track_batch")) listOf("track_batch") else emptyList()
+            EpisodeSongsEvent.NodeOptions(nodeOptions(200u, obj("capabilities" to JSONArray(capabilities)).toString().toByteArray()))
+        }
+        "open" -> EpisodeSongsEvent.Open
+        "position" -> EpisodeSongsEvent.Position(position())
+        "sheet" -> EpisodeSongsEvent.SheetOpened(position())
+        "response" -> EpisodeSongsEvent.Response(request(), event.getInt("status").toUShort(), event.stringOrNull("retry_after"), episodeSongResponse(event), now)
+        "network_failed" -> EpisodeSongsEvent.NetworkFailed(request())
+        "clock" -> EpisodeSongsEvent.Clock(now)
+        "resume" -> EpisodeSongsEvent.AppResumed(now)
+        "pause" -> EpisodeSongsEvent.AppPaused
+        "songs" -> return songs.songs().map { listOf(it.split.toLong(), it.start, it.state.name.lowercase(), it.title, it.artist, it.imageUrl) }
+        "ranges" -> return songs.ranges().map { obj("split" to it.split.toLong(), "start" to it.start, "end" to it.end) }
+        "transport" -> return listOf(songs.previous(position()), songs.next(position()))
+        "shown" -> return songs.shownSong(position())?.let { listOf(it.title, it.artist, it.imageUrl) }
+        "boost" -> return episodeBoostStep(songs, event)
+        "song_payment" -> return when (val payment = songs.songPayment(event.getLong("split").toUInt(), "visit")) {
+            is EpisodeSongPayment.Reading -> "reading"
+            is EpisodeSongPayment.Unknown -> "unknown"
+            is EpisodeSongPayment.Failed -> "failed"
+            is EpisodeSongPayment.Known -> obj("state" to "known", "title" to payment.payload.title,
+                "event_guid" to payment.payload.eventGuid, "block_guid" to payment.payload.blockGuid,
+                "show" to showJson(payment.show), "song_percentage" to payment.payload.episodePart!!.songPercentage)
+        }
+        else -> error("Unknown episode song operation")
+    }
+    return songs.update(input).map {
+        when (it) {
+            is ListEffect.Send -> {
+                val body = it.body?.let(::JSONObject)
+                val fields = if (event.optBoolean("batch_summary")) {
+                    val tracks = body!!.getJSONArray("tracks")
+                    listOf(tracks.length(), tracks.get(0), tracks.get(tracks.length() - 1))
+                } else body
+                obj("request" to it.request.toLong(), "url" to it.url, "body" to fields)
+            }
+            is ListEffect.WakeAt -> obj("wake_at" to it.atMs.toLong())
+        }
+    }
+}
+
+private fun episodeSongCases(root: String) {
+    val cases = JSONObject(File(root, "episode-songs-cases.json").readText()).getJSONArray("cases").objects()
+    for (case in cases) {
+        check(case.getString("owner").isNotEmpty())
+        val value = boostReadTrackValue(obj("data" to case.getJSONObject("episode")).toString().toByteArray(), "play")!!
+        value.splits += (0 until case.optInt("extra_songs")).map {
+            EpisodeSplit(it.toDouble(), null, 100.0, EpisodeSplitTarget.Remote("album", "song-$it"))
+        }
+        val songs = newEpisodeSongs("https://node.example", value)
+        for ((index, step) in case.getJSONArray("steps").objects().withIndex()) {
+            val actual = songs?.let { episodeSongStep(it, step.getJSONObject("event")) }
+            val expected = step.get("expected")
+            check(equal(actual, expected)) { "${case.getString("name")} step $index: actual $actual, expected $expected" }
+        }
+    }
+    println("Kotlin boost: ${cases.size} cases of episode-songs passed")
 }

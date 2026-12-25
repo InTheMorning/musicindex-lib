@@ -189,6 +189,31 @@ impl From<RelayValueDestination> for live_value::LiveValueDestination {
     }
 }
 
+/// The episode recipients and the percentage for the song
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct EpisodePart {
+    pub song_percentage: f64,
+    pub destinations: Vec<RelayValueDestination>,
+}
+
+impl From<EpisodePart> for live_value::EpisodePart {
+    fn from(value: EpisodePart) -> Self {
+        Self {
+            song_percentage: value.song_percentage,
+            destinations: value.destinations.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<live_value::EpisodePart> for EpisodePart {
+    fn from(value: live_value::EpisodePart) -> Self {
+        Self {
+            song_percentage: value.song_percentage,
+            destinations: value.destinations.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
 /// The binding type for `live_value::LiveValuePayload`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RelayValuePayload {
@@ -218,6 +243,9 @@ pub struct RelayValuePayload {
     /// The `group` text of the payload, for example `podcast` (musicindex ADR 0149 R-PODSEARCH-5 item 5).
     #[uniffi(default = None)]
     pub group: Option<String>,
+    /// The episode part of a song payment.
+    #[uniffi(default = None)]
+    pub episode_part: Option<EpisodePart>,
 }
 
 impl From<live_value::LiveValuePayload> for RelayValuePayload {
@@ -229,6 +257,7 @@ impl From<live_value::LiveValuePayload> for RelayValuePayload {
             feed_guid: value.feed_guid,
             item_guid: value.item_guid,
             destinations: value.destinations.into_iter().map(Into::into).collect(),
+            episode_part: value.episode_part.map(Into::into),
             podcast_name: value.podcast_name,
             image: value.image,
             is_dead_block: value.is_dead_block,
@@ -247,6 +276,7 @@ impl From<RelayValuePayload> for live_value::LiveValuePayload {
             feed_guid: value.feed_guid,
             item_guid: value.item_guid,
             destinations: value.destinations.into_iter().map(Into::into).collect(),
+            episode_part: value.episode_part.map(Into::into),
             podcast_name: value.podcast_name,
             image: value.image,
             is_dead_block: value.is_dead_block,

@@ -110,6 +110,11 @@ func queueView(_ value: QueueView) -> Object {
 func onDemandEvent(_ value: Object) -> OnDemandEvent {
     switch text(value,"type") {
     case "start":return .start(itemId:text(value,"item_id"),playId:text(value,"play_id"),durationSeconds:value["duration_seconds"] as? Double,position:double(value,"position"))
+    case "songs":
+        let ranges = (value["ranges"] as! [Object]).map {
+            EpisodeSongRange(split: ($0["split"] as! NSNumber).uint32Value, start: double($0,"start"), end: $0["end"] as? Double)
+        }
+        return .songs(itemId: text(value,"item_id"), ranges: ranges)
     case "played":return .played(position:double(value,"position"))
     case "pause":return .pause
     case "seek":return .seek(position:double(value,"position"))
@@ -118,16 +123,23 @@ func onDemandEvent(_ value: Object) -> OnDemandEvent {
     default:fatalError("Unknown audio event")
     }
 }
+func playMomentJSON(_ moment: PlayMoment) -> Object {
+    ["play_id":moment.playId,"item_id":moment.itemId,"played_seconds":moment.playedSeconds,"duration_seconds":nullable(moment.durationSeconds)]
+}
 func onDemandResult(_ value: OnDemandResult) -> Object {
     switch value {
-    case .none:return ["type":"none"]
     case .boostMoment:return ["type":"boost_moment"]
-    case .left(let m):return ["type":"left","moment":["play_id":m.playId,"item_id":m.itemId,"played_seconds":m.playedSeconds,"duration_seconds":nullable(m.durationSeconds)]]
+    case .left(let moment):return ["type":"left","moment":playMomentJSON(moment)]
+    case .songLeft(let split, let moment):return ["type":"song_left","split":split,"moment":playMomentJSON(moment)]
     }
 }
 func onDemandView(_ value: OnDemandView) -> Object {
     guard let p=value.current else { return ["current":null] }
-    return ["current":["play_id":p.playId,"item_id":p.itemId,"played_seconds":p.playedSeconds,"duration_seconds":nullable(p.durationSeconds),"boosted":p.boosted]]
+    var view: Object = ["current":["play_id":p.playId,"item_id":p.itemId,"played_seconds":p.playedSeconds,"duration_seconds":nullable(p.durationSeconds),"boosted":p.boosted]]
+    if let song = value.currentSong {
+        view["current_song"] = ["split":song.split,"play_id":song.playId,"played_seconds":song.playedSeconds,"duration_seconds":nullable(song.durationSeconds)] as Object
+    }
+    return view
 }
 func logEntry(_ value: Object) -> LogEntry { LogEntry(date:double(value,"date"),text:text(value,"text")) }
 func logView(_ value: [LogEntry]) -> [Object] { value.map { ["date":$0.date,"text":$0.text] } }
@@ -204,7 +216,7 @@ for subject in ["queue","end-action","on-demand","log","launch-source"] {
                 check(queueView(queue.view()),step["view"]!,at+" view")
             } else if subject == "on-demand" {
                 if type == "threshold" { result=boostThresholdSeconds(durationSeconds:ev["duration_seconds"] as? Double,minimumPlaySeconds:(ev["minimum_play_seconds"] as! NSNumber).int64Value) }
-                else { result=onDemandResult(plays.update(event:onDemandEvent(ev))) }
+                else { result=plays.update(event:onDemandEvent(ev)).map(onDemandResult) }
                 check(onDemandView(plays.view()),step["view"]!,at+" view")
             } else {
                 switch type {

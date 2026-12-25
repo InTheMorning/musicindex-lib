@@ -230,6 +230,7 @@ messages! {
     BoostEditLimit => "boost-edit-limit",
     BoostEditLength => "boost-edit-length",
     BoostSendButton => "boost-send-button",
+    BoostUnknownEpisodeSong => "boost-unknown-episode-song",
     BoostRoutingFeeEstimate => "boost-routing-fee-estimate",
     BoostPaymentsFooter => "boost-payments-footer",
     BoostSettingsOn => "boost-settings-on",

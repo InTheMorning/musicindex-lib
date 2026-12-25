@@ -17,8 +17,8 @@ pub use limits::{
 };
 pub use log::{LogEntry, LogEvent, PlaybackLog};
 pub use on_demand::{
-    CurrentPlay, OnDemandEvent, OnDemandPlays, OnDemandResult, OnDemandView, PlayMoment,
-    boost_threshold_seconds,
+    CurrentPlay, CurrentSong, OnDemandEvent, OnDemandPlays, OnDemandResult, OnDemandView,
+    PlayMoment, boost_threshold_seconds,
 };
 pub use queue::{
     IndexedQueueItem, LastSource, LaunchShown, PlaybackQueue, QueueEvent, QueueItem, QueueOrigin,

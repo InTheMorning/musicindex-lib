@@ -51,6 +51,7 @@ fn song(event: &Value) -> Value {
 
 fn payload(value: &Value) -> LiveValuePayload {
     LiveValuePayload {
+        episode_part: None,
         title: String::new(),
         event_guid: String::new(),
         block_guid: String::new(),

@@ -37,6 +37,13 @@ pub struct LiveValueDestination {
     /// The custom value (Rainbrook ADR 0012).
     pub custom_value: Option<String>,
 }
+/// The episode recipients and the percentage of the song block.
+#[derive(Clone, Debug, PartialEq)]
+pub struct EpisodePart {
+    pub song_percentage: f64,
+    pub destinations: Vec<LiveValueDestination>,
+}
+
 /// A decoded value payload (Rainbrook ADR 0012).
 #[derive(Clone, Debug, PartialEq)]
 pub struct LiveValuePayload {
@@ -52,6 +59,8 @@ pub struct LiveValuePayload {
     pub item_guid: Option<String>,
     /// The payable destinations in source sequence (Rainbrook ADR 0012).
     pub destinations: Vec<LiveValueDestination>,
+    /// The episode part of a value time split.
+    pub episode_part: Option<EpisodePart>,
     /// The nonempty podcast name (Rainbrook ADR 0023).
     pub podcast_name: Option<String>,
     /// The HTTP or HTTPS image URL (Rainbrook ADR 0028).
@@ -288,6 +297,7 @@ fn decode_object(v: &Value) -> Result<Option<LiveValuePayload>, DecodeError> {
         feed_guid: nonblank_text(v, "feedGuid"),
         item_guid: nonblank_text(v, "itemGuid"),
         destinations,
+        episode_part: None,
         podcast_name: text(v, "podcastName")
             .filter(|s| !s.is_empty())
             .map(str::to_owned),
@@ -337,6 +347,7 @@ pub fn on_demand_payload(
         is_dead_block: title == PLACEHOLDER_TITLE,
         is_payable: title != PLACEHOLDER_TITLE,
         destinations,
+        episode_part: None,
         payload_type: None,
         group: None,
     })

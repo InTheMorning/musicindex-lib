@@ -285,8 +285,8 @@ impl State {
                         Some(d.split)
                     );
                 }
-                let shares = plan::boost_shares(int(e, "amount_sats"), &ds);
-                json!({"shares":shares.iter().map(|p|json!({"destination":destination_json(&p.destination),"percent":p.percent,"msat":p.msat,"sats":p.sats()})).collect::<Vec<_>>(),"parts":plan::boost_parts(int(e,"amount_sats"),&ds).iter().map(|p|json!({"destination":destination_json(&p.destination),"msat":p.msat,"sats":p.sats()})).collect::<Vec<_>>()})
+                let shares = plan::boost_shares(int(e, "amount_sats"), &ds, None);
+                json!({"shares":shares.iter().map(|p|json!({"destination":destination_json(&p.destination),"percent":p.percent,"msat":p.msat,"sats":p.sats()})).collect::<Vec<_>>(),"parts":plan::boost_parts(int(e,"amount_sats"),&ds,None).iter().map(|p|json!({"destination":destination_json(&p.destination),"msat":p.msat,"sats":p.sats()})).collect::<Vec<_>>()})
             }
             "decide" => decision_json(plan::decide(
                 boolean(e, "enabled"),
@@ -1058,7 +1058,7 @@ fn sheet_step(e: &Value) -> Value {
                 .iter()
                 .map(route_destination)
                 .collect();
-            let p = ManualBoostPreview::new(int(e, "amount_sats"), &ds);
+            let p = ManualBoostPreview::new(int(e, "amount_sats"), &ds, None);
             if e["op"] == "estimate" {
                 json!(sheet::routing_fee_estimate(&p, Language::En))
             } else {
@@ -1118,7 +1118,8 @@ fn track_value_step(e: &Value) -> Value {
             serde_json::from_value(e["group"].clone()).unwrap_or_default(),
             e["private_medium"].as_str(),
             e["has_songs"].as_bool(),
-            e["episodes_without_songs"].as_bool().unwrap()
+            e["episodes_without_songs"].as_bool().unwrap(),
+            e["is_known_song"].as_bool().unwrap_or_default()
         ));
     }
     if text(e, "op") == "url" {
@@ -1133,5 +1134,253 @@ fn track_value_step(e: &Value) -> Value {
         json!({"play":{"title":v.title,"feed_guid":v.feed_guid,"item_guid":v.item_guid,
             "feed_title":v.feed_title,"play_id":v.play_id,"destinations":v.destinations.iter().map(destination_json).collect::<Vec<_>>()},
             "payload":v.payload.as_ref().map(payload_json),"has_value":v.has_value(),"has_songs":v.has_songs})
+    })
+}
+
+#[test]
+fn episode_song_cases() {
+    use musicindex_api::boost::{episode_songs::EpisodeSongs, track_value::read_track_value};
+
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/boost/episode-songs-cases.json")).unwrap();
+    for case in file["cases"].as_array().unwrap() {
+        assert!(
+            case["owner"]
+                .as_str()
+                .is_some_and(|owner| !owner.is_empty())
+        );
+        let episode = json!({"data": case["episode"]});
+        let mut value = read_track_value(&serde_json::to_vec(&episode).unwrap(), "play").unwrap();
+        if let Some(count) = case["extra_songs"].as_u64() {
+            value
+                .splits
+                .extend((0..u32::try_from(count).unwrap()).map(|i| {
+                    use musicindex_api::boost::track_value::{EpisodeSplit, EpisodeSplitTarget};
+                    EpisodeSplit {
+                        start: f64::from(i),
+                        duration: None,
+                        percentage: 100.0,
+                        target: EpisodeSplitTarget::Remote {
+                            feed_guid: "album".into(),
+                            item_guid: format!("song-{i}"),
+                        },
+                    }
+                }));
+        }
+        let mut songs = EpisodeSongs::new("https://node.example", value);
+        for (i, step) in case["steps"].as_array().unwrap().iter().enumerate() {
+            let event = &step["event"];
+            let actual = match &mut songs {
+                Some(songs) => episode_song_step(songs, event),
+                None => Value::Null,
+            };
+            assert_eq!(actual, step["expected"], "{} step {i}", case["name"]);
+        }
+    }
+}
+
+fn episode_song_step(
+    songs: &mut musicindex_api::boost::episode_songs::EpisodeSongs,
+    event: &Value,
+) -> Value {
+    use musicindex_api::{
+        ListEffect, NodeOptions, boost::episode_songs::EpisodeSongsEvent as Event,
+    };
+
+    let position = || number(event, "position");
+    let request = || event["request"].as_u64().unwrap();
+    let now_ms = || event["now_ms"].as_u64().unwrap_or_default();
+    let input = match event["op"].as_str().unwrap() {
+        "options" => Event::NodeOptions {
+            options: NodeOptions {
+                track_batch: boolean(event, "track_batch"),
+                ..NodeOptions::default()
+            },
+        },
+        "open" => Event::Open,
+        "position" => Event::Position {
+            position: position(),
+        },
+        "sheet" => Event::SheetOpened {
+            position: position(),
+        },
+        "response" => Event::Response {
+            request: request(),
+            status: u16::try_from(int(event, "status")).unwrap(),
+            retry_after: event["retry_after"].as_str().map(str::to_owned),
+            body: if let Some(raw) = event["raw"].as_str() {
+                raw.as_bytes().to_vec()
+            } else {
+                serde_json::to_vec(&episode_song_response(event)).unwrap()
+            },
+            now_ms: now_ms(),
+        },
+        "network_failed" => Event::NetworkFailed { request: request() },
+        "clock" => Event::Clock { now_ms: now_ms() },
+        "resume" => Event::AppResumed { now_ms: now_ms() },
+        "pause" => Event::AppPaused,
+        "songs" => {
+            return json!(
+                songs
+                    .songs()
+                    .into_iter()
+                    .map(|song| {
+                        json!([
+                            song.split,
+                            song.start,
+                            song.state,
+                            song.title,
+                            song.artist,
+                            song.image_url
+                        ])
+                    })
+                    .collect::<Vec<_>>()
+            );
+        }
+        "ranges" => return json!(songs.ranges()),
+        "transport" => return json!([songs.previous(position()), songs.next(position())]),
+        "shown" => {
+            return songs.shown_song(position()).map_or(Value::Null, |song| {
+                json!([song.title, song.artist, song.image_url])
+            });
+        }
+        "boost" => return episode_boost_case(songs, event),
+        "song_payment" => {
+            use musicindex_api::boost::episode_songs::EpisodeSongPayment;
+            return match songs.song_payment(
+                event["split"].as_u64().unwrap().try_into().unwrap(),
+                "visit",
+            ) {
+                EpisodeSongPayment::Reading => json!("reading"),
+                EpisodeSongPayment::Unknown => json!("unknown"),
+                EpisodeSongPayment::Failed => json!("failed"),
+                EpisodeSongPayment::Known { payload, show } => json!({
+                    "state": "known", "title": payload.title, "event_guid": payload.event_guid,
+                    "block_guid": payload.block_guid, "show": show,
+                    "song_percentage": payload.episode_part.unwrap().song_percentage
+                }),
+            };
+        }
+        op => panic!("Unexpected operation {op}"),
+    };
+    let effects: Vec<_> = songs
+        .update(input)
+        .into_iter()
+        .map(|effect| match effect {
+            ListEffect::Send { request, url, body } => {
+                let mut body = body.map(|body| serde_json::from_str::<Value>(&body).unwrap());
+                if event["batch_summary"].as_bool() == Some(true) {
+                    let tracks = body.as_ref().unwrap()["tracks"].as_array().unwrap();
+                    body = Some(json!([tracks.len(), tracks.first(), tracks.last()]));
+                }
+                json!({"request": request, "url": url, "body": body})
+            }
+            ListEffect::WakeAt { at_ms } => json!({"wake_at": at_ms}),
+        })
+        .collect();
+    json!(effects)
+}
+
+fn episode_song_response(event: &Value) -> Value {
+    let track = |input: &Value| {
+        let mut output = input.clone();
+        if let Some(fields) = output.as_object_mut() {
+            for (key, value) in [
+                ("explicit", json!(false)),
+                ("created_at", json!(0)),
+                ("updated_at", json!(0)),
+            ] {
+                fields.entry(key).or_insert(value);
+            }
+        }
+        output
+    };
+    if let Some(batch) = event["batch"].as_array() {
+        let rows: Vec<_> = batch.iter().map(|row| {
+            json!({"feed_guid": row[0], "track_guid": row[1], "track": track(&row[2]), "superseded_by": row[3]})
+        }).collect();
+        json!({"data": rows, "pagination": {"has_more": false}, "meta": {"api_version": "v1", "node_pubkey": "node"}})
+    } else if let Some(body) = event.get("body") {
+        body.clone()
+    } else {
+        json!({"data": track(&event["track"]), "superseded_by": event["superseded_by"]})
+    }
+}
+
+fn episode_boost_case(
+    songs: &musicindex_api::boost::episode_songs::EpisodeSongs,
+    event: &Value,
+) -> Value {
+    use musicindex_api::boost::{ManualBoostPreview, episode_songs::EpisodeBoost};
+
+    let language = Language::from_tag(event["language"].as_str().unwrap_or("en"));
+    let (target, show, note) = match songs.boost(number(event, "position"), "play", language) {
+        EpisodeBoost::Ready { target, show, note } => (target, show, note),
+        EpisodeBoost::Reading => return json!("reading"),
+        EpisodeBoost::Failed => return json!("failed"),
+    };
+    let Some(ManualBoostTarget::OnDemand { payload, .. }) = &target else {
+        return json!({"title": null, "note": note});
+    };
+    let amount = event["amount_sats"].as_i64().unwrap_or(1_000);
+    let preview =
+        ManualBoostPreview::new(amount, &payload.destinations, payload.episode_part.as_ref());
+    let shares: Vec<_> = preview
+        .shares
+        .iter()
+        .map(|share| json!([share.destination.name, share.percent, share.msat]))
+        .collect();
+    let BoostDecision::Pay { parts, .. } =
+        plan::decide_manual(amount, target.as_ref(), &BoostPairing::default())
+    else {
+        panic!("The boost has no payable parts");
+    };
+    let moment = PlayMoment {
+        play_id: payload.event_guid.clone(),
+        item_id: "episode".into(),
+        played_seconds: 10.0,
+        duration_seconds: Some(10.0),
+    };
+    let BoostDecision::Pay {
+        parts: automatic, ..
+    } = plan::decide_on_demand(
+        true,
+        &AutoBoostAmount::Amount { sats: amount },
+        Some(payload),
+        &[],
+        &SpendingLimit {
+            daily: limit::DEFAULT_DAILY_LIMIT,
+            spent_sats: 0,
+            day: "day".into(),
+        },
+        "day",
+        &moment,
+        0,
+        None,
+    )
+    else {
+        panic!("The automatic boost has no payable parts");
+    };
+    assert_eq!(parts, automatic);
+    let context = BoostContext {
+        action: record::BoostAction::Boost,
+        uuid: "uuid".into(),
+        show,
+        song_feed_title: None,
+    };
+    let sender = BoostSender {
+        message: None,
+        sender_name: None,
+        app_name: "Rainbrook".into(),
+    };
+    let record: Value = serde_json::from_str(&record::boost_record_json(
+        &parts[0], payload, amount, &sender, &context,
+    ))
+    .unwrap();
+    json!({
+        "title": payload.title, "note": note, "shares": shares,
+        "parts": parts.iter().map(|part| part.msat).collect::<Vec<_>>(),
+        "fee": preview.routing_fee_sats,
+        "record": [record["episode"], record["podcast"], record["guid"], record["episode_guid"]],
     })
 }

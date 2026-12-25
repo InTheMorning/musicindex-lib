@@ -340,23 +340,29 @@ impl Requests {
                 }
                 Err(_) => page.fail(ListFailure::Unavailable),
             },
-            429 => {
-                page.load = Load::Waiting {
-                    cursor: page.cursor(),
-                };
-                let until = response
-                    .now_ms
-                    .saturating_add(retry_after_secs(response.retry_after).saturating_mul(1000));
-                let until = self
-                    .paused_until
-                    .map_or(until, |current| current.max(until));
-                self.paused_until = Some(until);
-                effects.push(ListEffect::WakeAt { at_ms: until });
-            }
+            429 => self.rate_limited(page, response, effects),
             400 => page.fail(bad_request),
             _ => page.fail(ListFailure::Unavailable),
         }
         None
+    }
+    pub(crate) fn rate_limited(
+        &mut self,
+        page: &mut PagedRequest,
+        response: Response<'_>,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        page.load = Load::Waiting {
+            cursor: page.cursor(),
+        };
+        let until = response
+            .now_ms
+            .saturating_add(retry_after_secs(response.retry_after).saturating_mul(1000));
+        let until = self
+            .paused_until
+            .map_or(until, |current| current.max(until));
+        self.paused_until = Some(until);
+        effects.push(ListEffect::WakeAt { at_ms: until });
     }
     pub(crate) fn state(&self, page: &PagedRequest) -> RequestState {
         match &page.load {

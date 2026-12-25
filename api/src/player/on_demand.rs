@@ -1,6 +1,11 @@
 //! Played audio without a clock (Rainbrook ADR 0047).
 
+use crate::boost::episode_songs::EpisodeSongRange;
 use serde::{Deserialize, Serialize};
+
+/// A smaller step back does not change the song, because a player can report a
+/// position just before the target of a seek.
+const MAX_BACK_STEP_SECONDS: f64 = 1.0;
 
 /// A play moment that the app uses when an item leaves
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -30,11 +35,37 @@ pub struct CurrentPlay {
     pub boosted: bool,
 }
 
+/// The count for the current visit to a song
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CurrentSong {
+    /// The index of the split in the value of the episode.
+    pub split: usize,
+    /// The identity of this visit to the song.
+    pub play_id: String,
+    /// The counted audio seconds in the payable range.
+    pub played_seconds: f64,
+    /// The length of the payable range, or `None` when it has no end.
+    pub duration_seconds: Option<f64>,
+}
+
+impl CurrentSong {
+    fn rounded_count(&self) -> f64 {
+        self.duration_seconds
+            .filter(|duration| {
+                self.played_seconds < *duration && duration - self.played_seconds < 0.001
+            })
+            .unwrap_or(self.played_seconds)
+    }
+}
+
 /// The complete play count view for the app
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct OnDemandView {
     /// The app receives the current play, if one exists.
     pub current: Option<CurrentPlay>,
+    /// The app receives the current song of an episode, if one exists.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_song: Option<CurrentSong>,
 }
 
 /// An audio event that the app sends to the play counter
@@ -51,6 +82,11 @@ pub enum OnDemandEvent {
         duration_seconds: Option<f64>,
         /// The app supplies the current audio position.
         position: f64,
+    },
+    /// The app supplies the song ranges after the value read.
+    Songs {
+        item_id: String,
+        ranges: Vec<EpisodeSongRange>,
     },
     /// The app reports a position during playback.
     Played {
@@ -80,8 +116,8 @@ pub enum OnDemandEvent {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum OnDemandResult {
-    /// The app has no play moment to apply.
-    None,
+    /// The app receives the count at the end of a song visit.
+    SongLeft { split: usize, moment: PlayMoment },
     /// The app applies this final play moment.
     Left {
         /// The app receives the play that ended or was replaced.
@@ -116,6 +152,11 @@ pub struct OnDemandPlays {
     current: Option<CurrentPlay>,
     last_position: Option<f64>,
     is_playing: bool,
+    ranges: Option<Vec<EpisodeSongRange>>,
+    song_position: Option<f64>,
+    continuous_start: Option<f64>,
+    song: Option<CurrentSong>,
+    song_visit: usize,
 }
 impl OnDemandPlays {
     /// Makes an empty counter for the app
@@ -128,10 +169,15 @@ impl OnDemandPlays {
     pub fn view(&self) -> OnDemandView {
         OnDemandView {
             current: self.current.clone(),
+            current_song: self.song.as_ref().map(|song| CurrentSong {
+                played_seconds: song.rounded_count(),
+                ..song.clone()
+            }),
         }
     }
-    /// Applies an audio event and gives a play or boost moment
-    pub fn update(&mut self, event: OnDemandEvent) -> OnDemandResult {
+    /// Applies an `OnDemandEvent` and gives the moments in playback sequence
+    pub fn update(&mut self, event: OnDemandEvent) -> Vec<OnDemandResult> {
+        let mut results = Vec::new();
         match event {
             OnDemandEvent::Start {
                 item_id,
@@ -139,10 +185,8 @@ impl OnDemandPlays {
                 duration_seconds,
                 position,
             } => {
-                let result = if self.current.as_ref().is_some_and(|v| v.item_id == item_id) {
-                    OnDemandResult::None
-                } else {
-                    let result = self.leave(false);
+                if self.current.as_ref().is_none_or(|v| v.item_id != item_id) {
+                    self.leave(false, &mut results);
                     self.current = Some(CurrentPlay {
                         play_id,
                         item_id,
@@ -150,18 +194,26 @@ impl OnDemandPlays {
                         played_seconds: 0.0,
                         boosted: false,
                     });
-                    result
-                };
+                }
                 if position.is_finite() {
                     self.last_position = Some(position);
                     self.is_playing = true;
+                    // A resume just before the last position is not a seek.
+                    let is_same_place = self.song_position.is_some_and(|last| {
+                        let step = position - last;
+                        step <= 0.0 && step > -MAX_BACK_STEP_SECONDS
+                    });
+                    if !is_same_place {
+                        self.move_song(position, &mut results);
+                    }
                 }
-                return result;
             }
+            OnDemandEvent::Songs { item_id, ranges } => self.set_songs(&item_id, ranges),
             OnDemandEvent::Played { position } => {
                 if self.current.is_some() && position.is_finite() {
                     if self.is_playing {
                         self.add_step(position);
+                        self.play_songs(position, &mut results);
                     }
                     self.last_position = Some(position);
                 }
@@ -171,11 +223,14 @@ impl OnDemandPlays {
                 self.last_position = None;
             }
             OnDemandEvent::Seek { position } => {
-                if self.current.is_some() && self.is_playing && position.is_finite() {
-                    self.last_position = Some(position);
+                if self.current.is_some() && position.is_finite() {
+                    if self.is_playing {
+                        self.last_position = Some(position);
+                    }
+                    self.move_song(position, &mut results);
                 }
             }
-            OnDemandEvent::Leave { ended } => return self.leave(ended),
+            OnDemandEvent::Leave { ended } => self.leave(ended, &mut results),
             OnDemandEvent::TakeBoostMoment {
                 minimum_play_seconds,
             } => {
@@ -185,12 +240,128 @@ impl OnDemandPlays {
                         >= boost_threshold_seconds(current.duration_seconds, minimum_play_seconds)
                 {
                     current.boosted = true;
-                    return OnDemandResult::BoostMoment;
+                    results.push(OnDemandResult::BoostMoment);
                 }
             }
         }
-        OnDemandResult::None
+        results
     }
+
+    fn set_songs(&mut self, item_id: &str, mut ranges: Vec<EpisodeSongRange>) {
+        let Some(current) = &self.current else { return };
+        if current.item_id != item_id || self.ranges.is_some() {
+            return;
+        }
+        ranges.retain(|range| range.start.is_finite());
+        ranges.sort_by(|a, b| a.start.total_cmp(&b.start));
+        for index in 0..ranges.len() {
+            let next = ranges.get(index + 1).map(|range| range.start);
+            let range = &mut ranges[index];
+            range.end = range
+                .end
+                .filter(|end| end.is_finite())
+                .into_iter()
+                .chain(next)
+                .chain(
+                    current
+                        .duration_seconds
+                        .filter(|end| end.is_finite() && *end > range.start),
+                )
+                .reduce(f64::min);
+        }
+        self.ranges = Some(ranges);
+        if let Some(position) = self.song_position
+            && let Some(range) = self.range_at(position)
+        {
+            self.enter_song(range);
+            self.count_song(range, self.continuous_start.unwrap_or(position), position);
+        }
+    }
+
+    fn range_at(&self, position: f64) -> Option<EpisodeSongRange> {
+        let ranges = self.ranges.as_deref()?;
+        let index = ranges.partition_point(|range| range.start <= position);
+        index.checked_sub(1).map(|index| ranges[index])
+    }
+
+    fn enter_song(&mut self, range: EpisodeSongRange) {
+        if let Some(current) = &self.current {
+            self.song_visit += 1;
+            self.song = Some(CurrentSong {
+                split: range.split,
+                play_id: format!("{}:{}:{}", current.play_id, range.split, self.song_visit),
+                played_seconds: 0.0,
+                duration_seconds: range.end.map(|end| (end - range.start).max(0.0)),
+            });
+        }
+    }
+
+    fn count_song(&mut self, range: EpisodeSongRange, from: f64, to: f64) {
+        if let Some(song) = &mut self.song {
+            let end = range.end.map_or(to, |end| end.min(to));
+            song.played_seconds += (end - from.max(range.start)).max(0.0);
+        }
+    }
+
+    fn finish_song(&mut self, results: &mut Vec<OnDemandResult>) {
+        if let Some(song) = self.song.take()
+            && song.played_seconds > 0.0
+            && let Some(current) = &self.current
+        {
+            let played_seconds = song.rounded_count();
+            results.push(OnDemandResult::SongLeft {
+                split: song.split,
+                moment: PlayMoment {
+                    play_id: song.play_id,
+                    item_id: current.item_id.clone(),
+                    played_seconds,
+                    duration_seconds: song.duration_seconds,
+                },
+            });
+        }
+    }
+
+    fn move_song(&mut self, position: f64, results: &mut Vec<OnDemandResult>) {
+        let range = self.range_at(position);
+        if range.map(|range| range.split) != self.song.as_ref().map(|song| song.split) {
+            self.finish_song(results);
+            if let Some(range) = range {
+                self.enter_song(range);
+            }
+        }
+        self.song_position = Some(position);
+        self.continuous_start = Some(position);
+    }
+
+    fn play_songs(&mut self, position: f64, results: &mut Vec<OnDemandResult>) {
+        let Some(last) = self.song_position else {
+            self.move_song(position, results);
+            return;
+        };
+        // The last report can be before the last counted position.
+        let step = position - self.last_position.unwrap_or(last);
+        if step <= -MAX_BACK_STEP_SECONDS || step > 5.0 {
+            self.move_song(position, results);
+            return;
+        }
+        if position <= last {
+            return;
+        }
+        if let Some(range) = self.range_at(last) {
+            self.count_song(range, last, position);
+        }
+        let ranges = self.ranges.as_deref().unwrap_or_default();
+        let first = ranges.partition_point(|range| range.start <= last);
+        let end = ranges.partition_point(|range| range.start <= position);
+        for index in first..end {
+            let range = self.ranges.as_deref().unwrap_or_default()[index];
+            self.finish_song(results);
+            self.enter_song(range);
+            self.count_song(range, range.start, position);
+        }
+        self.song_position = Some(position);
+    }
+
     fn add_step(&mut self, position: f64) {
         if let (Some(last), Some(current)) = (self.last_position, &mut self.current) {
             let step = position - last;
@@ -199,7 +370,8 @@ impl OnDemandPlays {
             }
         }
     }
-    fn leave(&mut self, ended: bool) -> OnDemandResult {
+
+    fn leave(&mut self, ended: bool, results: &mut Vec<OnDemandResult>) {
         if ended
             && self.is_playing
             && let Some(duration) = self
@@ -209,18 +381,26 @@ impl OnDemandPlays {
                 .filter(|v| v.is_finite())
         {
             self.add_step(duration);
+            if self.song_position.is_some_and(|last| duration > last) {
+                self.play_songs(duration, results);
+            }
         }
+        self.finish_song(results);
         self.is_playing = false;
         self.last_position = None;
-        self.current
-            .take()
-            .map_or(OnDemandResult::None, |v| OnDemandResult::Left {
+        self.ranges = None;
+        self.song_position = None;
+        self.continuous_start = None;
+        self.song_visit = 0;
+        if let Some(v) = self.current.take() {
+            results.push(OnDemandResult::Left {
                 moment: PlayMoment {
                     play_id: v.play_id,
                     item_id: v.item_id,
                     played_seconds: v.played_seconds,
                     duration_seconds: v.duration_seconds,
                 },
-            })
+            });
+        }
     }
 }

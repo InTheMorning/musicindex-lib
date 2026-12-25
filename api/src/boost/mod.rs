@@ -11,6 +11,7 @@
 //! assert!(trigger.running().is_none());
 //! ```
 pub mod bolt11;
+pub mod episode_songs;
 pub mod heart;
 pub mod history;
 pub mod lightning_address;

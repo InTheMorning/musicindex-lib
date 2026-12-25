@@ -192,8 +192,8 @@ pub fn set_override(
 /// 1. A track of an album or a playlist gives `true`.
 /// 2. An episode with no songs gives `episodes_without_songs`, the switch of the
 ///    listener.
-/// 3. An episode with songs, or with an unknown `has_songs`, gives `false`. The
-///    payment of an episode song has no code.
+/// 3. An episode with songs, or with an unknown `has_songs`, gives `false`.
+/// 4. A known song of an episode gives `true`.
 ///
 /// A private feed has the group `music` (musicindex ADR 0149 R-PODSEARCH-5), so
 /// its `private_medium` tells a track from an episode. Without a medium, a
@@ -206,10 +206,11 @@ pub fn on_demand_permitted(
     private_medium: Option<&str>,
     has_songs: Option<bool>,
     episodes_without_songs: bool,
+    is_known_song: bool,
 ) -> bool {
     let is_track = TransportSource::on_demand(feed_guid, group, private_medium, has_songs)
         == TransportSource::Track;
-    is_track || (has_songs == Some(false) && episodes_without_songs)
+    is_known_song || is_track || (has_songs == Some(false) && episodes_without_songs)
 }
 
 /// Selects the release override, station override, or default amount

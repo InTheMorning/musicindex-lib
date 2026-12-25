@@ -1,0 +1,828 @@
+{
+  "cases": [
+    {
+      "name": "Fractional starts end an overlap at the next split",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Second", "start_time": 839.001, "duration": 1, "remote_percentage": 99, "start_time_secs": 839},
+          {"remote_feed_guid": "album", "remote_item_guid": "First", "start_time": 550.844, "duration": 290.12, "remote_percentage": 99, "start_time_secs": 550, "duration_secs": 290},
+          {"remote_feed_guid": "album", "remote_item_guid": "", "start_time": 842, "duration": null, "remote_percentage": null, "duration_secs": 2},
+          {"remote_feed_guid": "album", "remote_item_guid": "Last", "start_time": 850, "duration": null, "remote_percentage": 100}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "ranges"},
+          "expected": [{"split": 0, "start": 550.844, "end": 839.001}, {"split": 1, "start": 839.001, "end": 840.001}, {"split": 2, "start": 842.0, "end": 844.0}, {"split": 3, "start": 850.0, "end": null}]
+        },
+        {
+          "event": {"op": "transport", "position": 0},
+          "expected": [0.0, 550.844]
+        },
+        {
+          "event": {"op": "transport", "position": 553.844},
+          "expected": [0.0, 839.001]
+        },
+        {
+          "event": {"op": "transport", "position": 553.845},
+          "expected": [550.844, 839.001]
+        },
+        {
+          "event": {"op": "transport", "position": 840.5},
+          "expected": [550.844, 842.0]
+        },
+        {
+          "event": {"op": "transport", "position": 854},
+          "expected": [850.0, null]
+        },
+        {
+          "event": {"op": "boost", "position": 838.9},
+          "expected": "reading"
+        },
+        {
+          "event": {"op": "options", "track_batch": true},
+          "expected": []
+        },
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "First"}, {"feed_guid": "album", "track_guid": "Second"}, {"feed_guid": "album", "track_guid": "Last"}]}}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "batch": [["album", "First", {"feed_guid": "album", "track_guid": "First", "title": "First", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}], "release_artist": "Band", "track_image_url": "https://covers.example/first", "image_url": "https://covers.example/other"}], ["album", "Second", {"feed_guid": "album", "track_guid": "Second", "title": "Second", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}], ["album", "Last", {"feed_guid": "album", "track_guid": "Last", "title": "Last", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}]]},
+          "expected": []
+        },
+        {
+          "event": {"op": "shown", "position": 838.9},
+          "expected": ["First", "Band", "https://covers.example/first"]
+        },
+        {
+          "event": {"op": "shown", "position": 839.001},
+          "expected": ["Second", null, null]
+        },
+        {
+          "event": {"op": "shown", "position": 840.5},
+          "expected": null
+        },
+        {
+          "event": {"op": "shown", "position": 842},
+          "expected": null
+        },
+        {
+          "event": {"op": "boost", "position": 838.9},
+          "expected": {"title": "First", "note": null, "shares": [["Artist", 99.0, 990000], ["Host", 1.0, 10000]], "parts": [990000, 10000], "fee": 2, "record": ["First on Homegrown Hits", "Song Album", "album", "First"]}
+        },
+        {
+          "event": {"op": "boost", "position": 839.001},
+          "expected": {"title": "Second", "note": null, "shares": [["Artist", 99.0, 990000], ["Host", 1.0, 10000]], "parts": [990000, 10000], "fee": 2, "record": ["Second on Homegrown Hits", "Song Album", "album", "Second"]}
+        },
+        {
+          "event": {"op": "boost", "position": 840.5},
+          "expected": {"title": "Episode 164", "note": null, "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost", "position": 842},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost", "position": 855},
+          "expected": {"title": "Last", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["Last on Homegrown Hits", "Song Album", "album", "Last"]}
+        },
+        {
+          "event": {"op": "song_payment", "split": 2},
+          "expected": "unknown"
+        },
+        {
+          "event": {"op": "song_payment", "split": 1},
+          "expected": {"state": "known", "title": "Second", "event_guid": "visit", "block_guid": "play:visit", "show": {"title": "Homegrown Hits", "source": "episode"}, "song_percentage": 99.0}
+        }
+      ]
+    },
+    {
+      "name": "Local splits and equal starts limit payment and navigation",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Late", "start_time": 10, "duration": 4, "remote_percentage": 0, "position": 3},
+          {"remote_feed_guid": "album", "remote_item_guid": "Early", "start_time": 10, "duration": null, "remote_percentage": 120, "position": 1},
+          {"remote_feed_guid": "album", "remote_item_guid": "Tail", "start_time": 20, "duration": null, "remote_percentage": null, "position": 6},
+          {"remote_feed_guid": "album", "remote_item_guid": "Empty", "start_time": 18, "duration": -1, "remote_percentage": 100, "position": 5},
+          {"remote_feed_guid": "private:album", "remote_item_guid": "Private", "start_time": 30, "duration": null, "remote_percentage": null, "position": 7},
+          {"remote_feed_guid": "album", "remote_item_guid": "Wrong type", "start_time": 2, "duration": null, "remote_percentage": null, "value_type": "usdc", "block_index": -2},
+          {"remote_feed_guid": "album", "remote_item_guid": "No time", "start_time": null, "duration": null, "remote_percentage": null, "block_index": -1},
+          {"remote_feed_guid": "album", "remote_item_guid": "Other block", "start_time": 0, "duration": null, "remote_percentage": null, "block_index": 0}
+        ],
+        "local_value_time_splits": [
+          {"start_time": 12, "recipients": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Local", "split": 100, "fee": false}, {"route_type": "node", "address": "bad", "recipient_name": "Bad", "split": 100, "fee": false}], "position": 4},
+          {"start_time": 21, "recipients": [{"route_type": "node", "address": "bad", "recipient_name": "Bad", "split": 100, "fee": false}], "duration": 1, "position": 7}
+        ]
+      },
+      "steps": [
+        {
+          "event": {"op": "ranges"},
+          "expected": [{"split": 1, "start": 10.0, "end": 12.0}, {"split": 3, "start": 18.0, "end": 18.0}, {"split": 4, "start": 20.0, "end": 21.0}, {"split": 6, "start": 30.0, "end": null}]
+        },
+        {
+          "event": {"op": "songs"},
+          "expected": [[0, 10.0, "reading", null, null, null], [1, 10.0, "reading", null, null, null], [3, 18.0, "reading", null, null, null], [4, 20.0, "reading", null, null, null], [6, 30.0, "unknown", null, null, null]]
+        },
+        {
+          "event": {"op": "song_payment", "split": 0},
+          "expected": "reading"
+        },
+        {
+          "event": {"op": "transport", "position": 10},
+          "expected": [0.0, 18.0]
+        },
+        {
+          "event": {"op": "transport", "position": 14},
+          "expected": [10.0, 18.0]
+        },
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/Early?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "track": {"feed_guid": "album", "track_guid": "Early", "title": "Early", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/Late?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 200, "track": {"feed_guid": "album", "track_guid": "Late", "title": "Late", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/Empty?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 3, "status": 200, "track": {"feed_guid": "album", "track_guid": "Empty", "title": "Empty", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 4, "url": "https://node.example/v1/feeds/album/tracks/Tail?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 4, "status": 200, "track": {"feed_guid": "album", "track_guid": "Tail", "title": "Tail", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": []
+        },
+        {
+          "event": {"op": "shown", "position": 10},
+          "expected": ["Late", null, null]
+        },
+        {
+          "event": {"op": "boost", "position": 11},
+          "expected": {"title": "Late", "note": null, "shares": [["Artist", 0.0, 0], ["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Late on Homegrown Hits", "Song Album", "album", "Late"]}
+        },
+        {
+          "event": {"op": "boost", "position": 12},
+          "expected": {"title": "Episode 164", "note": null, "shares": [["Local", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "shown", "position": 18},
+          "expected": null
+        },
+        {
+          "event": {"op": "boost", "position": 18},
+          "expected": {"title": "Episode 164", "note": null, "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost", "position": 20},
+          "expected": {"title": "Tail", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["Tail on Homegrown Hits", "Song Album", "album", "Tail"]}
+        },
+        {
+          "event": {"op": "boost", "position": 21},
+          "expected": {"title": "Episode 164", "note": null, "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost", "position": 30},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "song_payment", "split": 0},
+          "expected": {"state": "known", "title": "Early", "event_guid": "visit", "block_guid": "play:visit", "show": {"title": "Homegrown Hits", "source": "episode"}, "song_percentage": 100.0}
+        }
+      ]
+    },
+    {
+      "name": "A 99 percent song gives each fee its part",
+      "owner": "musicindex ADR 0114 R-AMOUNT-4 and ADR 0146 R-BOOSTSONG-3",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 95, "fee": false},
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Index", "split": 5, "fee": true}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Song", "start_time": 1, "duration": null, "remote_percentage": 99}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/Song?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "track": {"feed_guid": "album", "track_guid": "Song", "title": "Song", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 95, "fee": false}, {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Song Fee", "split": 5, "fee": true}]}},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 1, "amount_sats": 1000},
+          "expected": {"title": "Song", "note": null, "shares": [["Artist", 89.3475, 893475], ["Song Fee", 4.7025, 47025], ["Host", 0.95, 9500], ["Index", 5.0, 50000]], "parts": [893475, 47025, 9500, 50000], "fee": 4, "record": ["Song on Homegrown Hits", "Song Album", "album", "Song"]}
+        }
+      ]
+    },
+    {
+      "name": "A song can pay when the episode has no recipients",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "  ",
+        "payment_routes": [],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Song", "start_time": 1, "duration": 0, "remote_percentage": -2},
+          {"remote_feed_guid": "album", "remote_item_guid": "Song", "start_time": 2, "duration": null, "remote_percentage": 0}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/Song?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "track": {"feed_guid": "album", "track_guid": "Song", "title": "Song", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}, {"route_type": "node", "address": "bad", "recipient_name": "Bad", "split": 100, "fee": false}]}},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 1},
+          "expected": {"title": null, "note": null}
+        },
+        {
+          "event": {"op": "boost", "position": 2},
+          "expected": {"title": "Song", "note": null, "shares": [["Artist", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Song", "Song Album", "album", "Song"]}
+        },
+        {
+          "event": {"op": "song_payment", "split": 0},
+          "expected": {"state": "known", "title": "Song", "event_guid": "visit", "block_guid": "play:visit", "show": null, "song_percentage": 0.0}
+        }
+      ]
+    },
+    {
+      "name": "A 429 pauses reads and a refused batch falls back to single reads",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "First", "start_time": 1, "duration": 6, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Second", "start_time": 10, "duration": 3, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Third", "start_time": 20, "duration": 3, "remote_percentage": null}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "options", "track_batch": true},
+          "expected": []
+        },
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "First"}, {"feed_guid": "album", "track_guid": "Second"}, {"feed_guid": "album", "track_guid": "Third"}]}}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 429, "retry_after": "2", "now_ms": 1000},
+          "expected": [{"wake_at": 3000}]
+        },
+        {
+          "event": {"op": "pause"},
+          "expected": []
+        },
+        {
+          "event": {"op": "clock", "now_ms": 3000},
+          "expected": []
+        },
+        {
+          "event": {"op": "resume", "now_ms": 3001},
+          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "First"}, {"feed_guid": "album", "track_guid": "Second"}, {"feed_guid": "album", "track_guid": "Third"}]}}]
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 400},
+          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 3, "status": 404, "body": {"error": "Track not found", "superseded_by": "new"}},
+          "expected": [{"request": 4, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 4, "status": 200, "track": {"feed_guid": "album", "track_guid": "Wrong", "title": "Wrong", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 5, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 5, "status": 200, "raw": "bad"},
+          "expected": [{"request": 6, "url": "https://node.example/v1/feeds/new/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 6, "status": 200, "track": {"feed_guid": "new", "track_guid": "First", "title": "First", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 1},
+          "expected": {"title": "First", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["First on Homegrown Hits", "Song Album", "new", "First"]}
+        },
+        {
+          "event": {"op": "boost", "position": 11},
+          "expected": "failed"
+        },
+        {
+          "event": {"op": "song_payment", "split": 2},
+          "expected": "failed"
+        },
+        {
+          "event": {"op": "clock", "now_ms": 4000},
+          "expected": []
+        },
+        {
+          "event": {"op": "open"},
+          "expected": []
+        },
+        {
+          "event": {"op": "position", "position": 11},
+          "expected": [{"request": 7, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "boost", "position": 11},
+          "expected": "reading"
+        },
+        {
+          "event": {"op": "network_failed", "request": 7},
+          "expected": [{"request": 8, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 8},
+          "expected": []
+        },
+        {
+          "event": {"op": "position", "position": 11.5},
+          "expected": []
+        },
+        {
+          "event": {"op": "position", "position": 13},
+          "expected": []
+        },
+        {
+          "event": {"op": "position", "position": 12},
+          "expected": [{"request": 9, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 9, "status": 502},
+          "expected": [{"request": 10, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 10},
+          "expected": []
+        },
+        {
+          "event": {"op": "sheet", "position": 12},
+          "expected": [{"request": 11, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 11, "status": 200, "track": {"feed_guid": "album", "track_guid": "Second", "title": "Second", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "bad", "recipient_name": "Bad", "split": 100, "fee": false}], "release_artist": "Artist"}},
+          "expected": [{"request": 12, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 12},
+          "expected": []
+        },
+        {
+          "event": {"op": "songs"},
+          "expected": [[0, 1.0, "known", "First", null, null], [1, 10.0, "unknown", "Second", "Artist", null], [2, 20.0, "failed", null, null, null]]
+        },
+        {
+          "event": {"op": "shown", "position": 12},
+          "expected": null
+        },
+        {
+          "event": {"op": "boost", "position": 12},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "sheet", "position": 20},
+          "expected": [{"request": 13, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 13, "status": 404, "body": {"error": "Track not found"}},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 20, "language": "fr-CA"},
+          "expected": {"title": "Episode 164", "note": "L’application ne peut pas payer cette chanson. Le boost paie le balado.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        }
+      ]
+    },
+    {
+      "name": "A second redirect gives an unknown song",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Song", "start_time": null, "duration": null, "remote_percentage": null, "start_time_secs": 1, "duration_secs": 5}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "options", "track_batch": true},
+          "expected": []
+        },
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "Song"}]}}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "batch": [["album", "Song", null, "new"]]},
+          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "new", "track_guid": "Song"}]}}]
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 200, "batch": [["new", "Song", null, "third"]]},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 1},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost", "position": 6},
+          "expected": {"title": "Episode 164", "note": null, "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "song_payment", "split": 0},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "name": "The model sends batches of at most 100 pairs",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "extra_songs": 101,
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "options", "track_batch": true},
+          "expected": []
+        },
+        {
+          "event": {"op": "open", "batch_summary": true},
+          "expected": [{"request": 1, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": [100, {"feed_guid": "album", "track_guid": "song-0"}, {"feed_guid": "album", "track_guid": "song-99"}]}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 1, "batch_summary": true},
+          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": [1, {"feed_guid": "album", "track_guid": "song-100"}, {"feed_guid": "album", "track_guid": "song-100"}]}]
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 200, "batch": [["wrong", "song-100", null, null]]},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 100},
+          "expected": "failed"
+        },
+        {
+          "event": {"op": "sheet", "position": 100, "batch_summary": true},
+          "expected": [{"request": 3, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": [100, {"feed_guid": "album", "track_guid": "song-100"}, {"feed_guid": "album", "track_guid": "song-98"}]}]
+        }
+      ]
+    },
+    {
+      "name": "The model refuses a private feed_guid",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "private:episode",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "The model refuses a private track_guid",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "private:episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "A remote split after a local split with an equal start pays the song",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Song", "start_time": 10, "duration": 5, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Next", "start_time": 20, "duration": 5, "remote_percentage": null}
+        ],
+        "local_value_time_splits": [
+          {"position": 0, "start_time": 10, "duration": 5, "recipients": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Local", "split": 100, "fee": false}]}
+        ]
+      },
+      "steps": [
+        {
+          "event": {"op": "ranges"},
+          "expected": [{"split": 1, "start": 10.0, "end": 15.0}, {"split": 2, "start": 20.0, "end": 25.0}]
+        },
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/Song?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "track": {"feed_guid": "album", "track_guid": "Song", "title": "Song", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/Next?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "boost", "position": 11},
+          "expected": {"title": "Song", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["Song on Homegrown Hits", "Song Album", "album", "Song"]}
+        }
+      ]
+    },
+    {
+      "name": "A local split after a remote split with an equal start pays its recipients",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Song", "start_time": 10, "duration": 5, "remote_percentage": null}
+        ],
+        "local_value_time_splits": [
+          {"position": 1, "start_time": 10, "duration": 5, "recipients": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Local", "split": 100, "fee": false}]}
+        ]
+      },
+      "steps": [
+        {
+          "event": {"op": "ranges"},
+          "expected": [{"split": 0, "start": 10.0, "end": 10.0}]
+        }
+      ]
+    },
+    {
+      "name": "An unknown song in a batch between two known songs pays the episode",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "First", "start_time": 0, "duration": 10, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Missing", "start_time": 10, "duration": 10, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Last", "start_time": 20, "duration": 10, "remote_percentage": null}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "options", "track_batch": true},
+          "expected": []
+        },
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "First"}, {"feed_guid": "album", "track_guid": "Missing"}, {"feed_guid": "album", "track_guid": "Last"}]}}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "batch": [["album", "First", {"feed_guid": "album", "track_guid": "First", "title": "First", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}, null], ["album", "Missing", null, null], ["album", "Last", {"feed_guid": "album", "track_guid": "Last", "title": "Last", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}, null]]},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 5},
+          "expected": {"title": "First", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["First on Homegrown Hits", "Song Album", "album", "First"]}
+        },
+        {
+          "event": {"op": "boost", "position": 15},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "song_payment", "split": 1},
+          "expected": "unknown"
+        },
+        {
+          "event": {"op": "boost", "position": 25},
+          "expected": {"title": "Last", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["Last on Homegrown Hits", "Song Album", "album", "Last"]}
+        }
+      ]
+    },
+    {
+      "name": "A failed batch and then a correct one make the songs payable",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "First", "start_time": 0, "duration": 10, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Last", "start_time": 20, "duration": 10, "remote_percentage": null}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "options", "track_batch": true},
+          "expected": []
+        },
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "First"}, {"feed_guid": "album", "track_guid": "Last"}]}}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 1},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 25},
+          "expected": "failed"
+        },
+        {
+          "event": {"op": "sheet", "position": 25},
+          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "Last"}, {"feed_guid": "album", "track_guid": "First"}]}}]
+        },
+        {
+          "event": {"op": "boost", "position": 25},
+          "expected": "reading"
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 200, "batch": [["album", "Last", {"feed_guid": "album", "track_guid": "Last", "title": "Last", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}, null], ["album", "First", {"feed_guid": "album", "track_guid": "First", "title": "First", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}, null]]},
+          "expected": []
+        },
+        {
+          "event": {"op": "boost", "position": 25},
+          "expected": {"title": "Last", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["Last on Homegrown Hits", "Song Album", "album", "Last"]}
+        },
+        {
+          "event": {"op": "boost", "position": 5},
+          "expected": {"title": "First", "note": null, "shares": [["Artist", 100.0, 1000000], ["Host", 0.0, 0]], "parts": [1000000], "fee": 2, "record": ["First on Homegrown Hits", "Song Album", "album", "First"]}
+        }
+      ]
+    },
+    {
+      "name": "A failed song at the position is read before the songs that wait",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "First", "start_time": 0, "duration": 10, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Second", "start_time": 10, "duration": 10, "remote_percentage": null},
+          {"remote_feed_guid": "album", "remote_item_guid": "Third", "start_time": 20, "duration": 10, "remote_percentage": null}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 1},
+          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "sheet", "position": 5},
+          "expected": []
+        },
+        {
+          "event": {"op": "response", "request": 2, "status": 200, "track": {"feed_guid": "album", "track_guid": "Second", "title": "Second", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        }
+      ]
+    },
+    {
+      "name": "A placeholder title gets no payment for the song",
+      "owner": "Rainbrook ADR 0035 and ADR 0047",
+      "source": "Episode Songs Task 001, Part 1",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "Song", "start_time": 0, "duration": 10, "remote_percentage": null}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "open"},
+          "expected": [{"request": 1, "url": "https://node.example/v1/feeds/album/tracks/Song?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 1, "status": 200, "track": {"feed_guid": "album", "track_guid": "Song", "title": "No V4V track playing", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": []
+        },
+        {
+          "event": {"op": "song_payment", "split": 0},
+          "expected": "unknown"
+        },
+        {
+          "event": {"op": "boost", "position": 5},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        }
+      ]
+    }
+  ]
+}

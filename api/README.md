@@ -63,7 +63,8 @@ Use the bandwidth of the selected variant. For **Usual quality**, send no bandwi
 Send `TrySameSource` to the trial after a quality selection or when `Quality::failed` gives `true`.
 Use `Quality::source_changed` when the listener selects a different format.
 
-No code gives the song list of an episode. Rainbrook ADR 0035 owns the episode controls.
+The episode song model gives the song list, navigation and boost targets (Rainbrook ADR 0035 and ADR 0047).
+The play counter gives a song moment when playback leaves a song (Rainbrook ADR 0047).
 No app uses `boost::overrides::on_demand_permitted` at this time. Rainbrook ADR 0047 owns its rule.
 
 The app reads the boost value, waits for the read and pays.

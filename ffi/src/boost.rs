@@ -1,9 +1,10 @@
 //! Boost bindings. The crate owns each rule (musicindex ADR 0117).
+use crate::api::{ListEffect, NodeOptions};
 use crate::player::PlayMoment;
-use crate::relay::{RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
+use crate::relay::{EpisodePart, RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
 use musicindex_api::boost::{
-    heart, history, limit, overrides, pairing, payer, plan, play_values, record, routes, settings,
-    sheet, song_record, status_text, trigger,
+    episode_songs as episode, heart, history, limit, overrides, pairing, payer, plan, play_values,
+    record, routes, settings, sheet, song_record, status_text, track_value, trigger,
 };
 use musicindex_language::Language;
 use std::sync::{Arc, Mutex};
@@ -1020,12 +1021,17 @@ pub fn boost_no_wallet_text(language: String) -> String {
 }
 
 /// Calls the crate rule `boost_shares`
-#[uniffi::export]
+#[uniffi::export(default(episode_part = None))]
 #[must_use]
-pub fn boost_shares(amount_sats: i64, destinations: Vec<RelayValueDestination>) -> Vec<BoostShare> {
+pub fn boost_shares(
+    amount_sats: i64,
+    destinations: Vec<RelayValueDestination>,
+    episode_part: Option<EpisodePart>,
+) -> Vec<BoostShare> {
     plan::boost_shares(
         amount_sats,
         &destinations.into_iter().map(Into::into).collect::<Vec<_>>(),
+        episode_part.map(Into::into).as_ref(),
     )
     .into_iter()
     .map(Into::into)
@@ -1033,12 +1039,17 @@ pub fn boost_shares(amount_sats: i64, destinations: Vec<RelayValueDestination>) 
 }
 
 /// Calls the crate rule `boost_parts`
-#[uniffi::export]
+#[uniffi::export(default(episode_part = None))]
 #[must_use]
-pub fn boost_parts(amount_sats: i64, destinations: Vec<RelayValueDestination>) -> Vec<BoostPart> {
+pub fn boost_parts(
+    amount_sats: i64,
+    destinations: Vec<RelayValueDestination>,
+    episode_part: Option<EpisodePart>,
+) -> Vec<BoostPart> {
     plan::boost_parts(
         amount_sats,
         &destinations.into_iter().map(Into::into).collect::<Vec<_>>(),
+        episode_part.map(Into::into).as_ref(),
     )
     .into_iter()
     .map(Into::into)
@@ -1144,7 +1155,7 @@ pub fn boost_decide_manual(
 /// Gives `true` when an on-demand item can get an auto-boost (Rainbrook ADR 0047
 /// §Where auto-boost applies). `private_medium` is the medium of the Library
 /// track of a private item.
-#[uniffi::export]
+#[uniffi::export(default(is_known_song = false))]
 #[must_use]
 #[expect(
     clippy::needless_pass_by_value,
@@ -1156,6 +1167,7 @@ pub fn boost_on_demand_permitted(
     private_medium: Option<String>,
     has_songs: Option<bool>,
     episodes_without_songs: bool,
+    is_known_song: bool,
 ) -> bool {
     overrides::on_demand_permitted(
         feed_guid,
@@ -1163,6 +1175,7 @@ pub fn boost_on_demand_permitted(
         private_medium.as_deref(),
         has_songs,
         episodes_without_songs,
+        is_known_song,
     )
 }
 
@@ -1374,6 +1387,8 @@ pub enum BoostShowSource {
     ShowPayload,
     /// The station that plays.
     Station,
+    /// The episode that contains the song.
+    Episode,
 }
 impl From<BoostShowSource> for record::BoostShowSource {
     fn from(value: BoostShowSource) -> Self {
@@ -1381,6 +1396,7 @@ impl From<BoostShowSource> for record::BoostShowSource {
             BoostShowSource::LiveItem => Self::LiveItem,
             BoostShowSource::ShowPayload => Self::ShowPayload,
             BoostShowSource::Station => Self::Station,
+            BoostShowSource::Episode => Self::Episode,
         }
     }
 }
@@ -1390,6 +1406,7 @@ impl From<record::BoostShowSource> for BoostShowSource {
             record::BoostShowSource::LiveItem => Self::LiveItem,
             record::BoostShowSource::ShowPayload => Self::ShowPayload,
             record::BoostShowSource::Station => Self::Station,
+            record::BoostShowSource::Episode => Self::Episode,
         }
     }
 }
@@ -2676,15 +2693,17 @@ pub fn boost_routing_fee_sats(parts: Vec<BoostPart>) -> i64 {
 }
 
 /// Calls the crate rule `boost_manual_preview`
-#[uniffi::export]
+#[uniffi::export(default(episode_part = None))]
 #[must_use]
 pub fn boost_manual_preview(
     amount_sats: i64,
     destinations: Vec<RelayValueDestination>,
+    episode_part: Option<EpisodePart>,
 ) -> ManualBoostPreview {
     sheet::ManualBoostPreview::new(
         amount_sats,
         &destinations.into_iter().map(Into::into).collect::<Vec<_>>(),
+        episode_part.map(Into::into).as_ref(),
     )
     .into()
 }
@@ -2849,6 +2868,8 @@ pub struct BoostTrackValue {
     pub has_value: bool,
     /// `true` when the episode has songs, or `None` when the answer does not state it.
     pub has_songs: Option<bool>,
+    #[uniffi(default = [])]
+    pub splits: Vec<EpisodeSplit>,
 }
 
 /// Gives the track value URL through the crate, in the medium group of the
@@ -2884,20 +2905,47 @@ pub fn boost_track_value_url(
     reason = "UniFFI takes owned input values"
 )]
 pub fn boost_read_track_value(bytes: Vec<u8>, play_id: String) -> Option<BoostTrackValue> {
-    let value = musicindex_api::boost::track_value::read_track_value(&bytes, &play_id)?;
-    Some(BoostTrackValue {
-        has_value: value.has_value(),
-        has_songs: value.has_songs,
-        play: crate::relay::RelayTrackPlay {
-            title: value.title,
-            feed_guid: value.feed_guid,
-            item_guid: value.item_guid,
-            feed_title: value.feed_title,
-            play_id: value.play_id,
-            destinations: value.destinations.into_iter().map(Into::into).collect(),
-        },
-        payload: value.payload.map(Into::into),
-    })
+    track_value::read_track_value(&bytes, &play_id).map(Into::into)
+}
+
+impl From<track_value::TrackValue> for BoostTrackValue {
+    fn from(value: track_value::TrackValue) -> Self {
+        Self {
+            has_value: value.has_value(),
+            has_songs: value.has_songs,
+            play: crate::relay::RelayTrackPlay {
+                title: value.title,
+                feed_guid: value.feed_guid,
+                item_guid: value.item_guid,
+                feed_title: value.feed_title,
+                play_id: value.play_id,
+                destinations: value.destinations.into_iter().map(Into::into).collect(),
+            },
+            payload: value.payload.map(Into::into),
+            splits: value.splits.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<BoostTrackValue> for track_value::TrackValue {
+    fn from(value: BoostTrackValue) -> Self {
+        Self {
+            title: value.play.title,
+            feed_guid: value.play.feed_guid,
+            item_guid: value.play.item_guid,
+            feed_title: value.play.feed_title,
+            play_id: value.play.play_id,
+            destinations: value
+                .play
+                .destinations
+                .into_iter()
+                .map(Into::into)
+                .collect(),
+            payload: value.payload.map(Into::into),
+            has_songs: value.has_songs,
+            splits: value.splits.into_iter().map(Into::into).collect(),
+        }
+    }
 }
 
 /// The formats and versions of a track.
@@ -2920,4 +2968,379 @@ pub fn read_track_media(bytes: Vec<u8>) -> Option<TrackMedia> {
         candidates: media.candidates.into_iter().map(Into::into).collect(),
         versions: media.versions.into_iter().map(Into::into).collect(),
     })
+}
+
+/// The recipients of an episode split
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum EpisodeSplitTarget {
+    Remote {
+        feed_guid: String,
+        item_guid: String,
+    },
+    Local {
+        destinations: Vec<RelayValueDestination>,
+    },
+}
+
+/// One value time split of an episode
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct EpisodeSplit {
+    pub start: f64,
+    pub duration: Option<f64>,
+    pub percentage: f64,
+    pub target: EpisodeSplitTarget,
+}
+
+impl From<EpisodeSplitTarget> for track_value::EpisodeSplitTarget {
+    fn from(value: EpisodeSplitTarget) -> Self {
+        match value {
+            EpisodeSplitTarget::Remote {
+                feed_guid,
+                item_guid,
+            } => Self::Remote {
+                feed_guid,
+                item_guid,
+            },
+            EpisodeSplitTarget::Local { destinations } => Self::Local {
+                destinations: destinations.into_iter().map(Into::into).collect(),
+            },
+        }
+    }
+}
+
+impl From<EpisodeSplit> for track_value::EpisodeSplit {
+    fn from(value: EpisodeSplit) -> Self {
+        Self {
+            start: value.start,
+            duration: value.duration,
+            percentage: value.percentage,
+            target: value.target.into(),
+        }
+    }
+}
+
+impl From<track_value::EpisodeSplitTarget> for EpisodeSplitTarget {
+    fn from(value: track_value::EpisodeSplitTarget) -> Self {
+        match value {
+            track_value::EpisodeSplitTarget::Remote {
+                feed_guid,
+                item_guid,
+            } => Self::Remote {
+                feed_guid,
+                item_guid,
+            },
+            track_value::EpisodeSplitTarget::Local { destinations } => Self::Local {
+                destinations: destinations.into_iter().map(Into::into).collect(),
+            },
+        }
+    }
+}
+
+impl From<track_value::EpisodeSplit> for EpisodeSplit {
+    fn from(value: track_value::EpisodeSplit) -> Self {
+        Self {
+            start: value.start,
+            duration: value.duration,
+            percentage: value.percentage,
+            target: value.target.into(),
+        }
+    }
+}
+
+/// An input to the episode song model
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum EpisodeSongsEvent {
+    NodeOptions {
+        options: NodeOptions,
+    },
+    Open,
+    Position {
+        position: f64,
+    },
+    SheetOpened {
+        position: f64,
+    },
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    NetworkFailed {
+        request: u64,
+    },
+    Clock {
+        now_ms: u64,
+    },
+    AppResumed {
+        now_ms: u64,
+    },
+    AppPaused,
+}
+
+impl From<EpisodeSongsEvent> for episode::EpisodeSongsEvent {
+    fn from(event: EpisodeSongsEvent) -> Self {
+        match event {
+            EpisodeSongsEvent::NodeOptions { options } => Self::NodeOptions {
+                options: options.into(),
+            },
+            EpisodeSongsEvent::Open => Self::Open,
+            EpisodeSongsEvent::Position { position } => Self::Position { position },
+            EpisodeSongsEvent::SheetOpened { position } => Self::SheetOpened { position },
+            EpisodeSongsEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            EpisodeSongsEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            EpisodeSongsEvent::Clock { now_ms } => Self::Clock { now_ms },
+            EpisodeSongsEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+            EpisodeSongsEvent::AppPaused => Self::AppPaused,
+        }
+    }
+}
+
+/// The result of the song read
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum EpisodeSongState {
+    Reading,
+    Known,
+    Unknown,
+    Failed,
+}
+
+impl From<episode::EpisodeSongState> for EpisodeSongState {
+    fn from(value: episode::EpisodeSongState) -> Self {
+        match value {
+            episode::EpisodeSongState::Reading => Self::Reading,
+            episode::EpisodeSongState::Known => Self::Known,
+            episode::EpisodeSongState::Unknown => Self::Unknown,
+            episode::EpisodeSongState::Failed => Self::Failed,
+        }
+    }
+}
+
+/// The title, artist and image of the current known song
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct EpisodeSongDisplay {
+    pub title: String,
+    pub artist: Option<String>,
+    pub image_url: Option<String>,
+}
+
+impl From<&episode::EpisodeSongDisplay> for EpisodeSongDisplay {
+    fn from(value: &episode::EpisodeSongDisplay) -> Self {
+        Self {
+            title: value.title.clone(),
+            artist: value.artist.clone(),
+            image_url: value.image_url.clone(),
+        }
+    }
+}
+
+/// One remote split in the episode song list
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct EpisodeSongRow {
+    pub split: u32,
+    pub start: f64,
+    pub title: Option<String>,
+    pub artist: Option<String>,
+    pub image_url: Option<String>,
+    pub state: EpisodeSongState,
+}
+
+impl From<episode::EpisodeSongRow> for EpisodeSongRow {
+    fn from(value: episode::EpisodeSongRow) -> Self {
+        Self {
+            split: u32::try_from(value.split).unwrap_or(u32::MAX),
+            start: value.start,
+            title: value.title,
+            artist: value.artist,
+            image_url: value.image_url,
+            state: value.state.into(),
+        }
+    }
+}
+
+/// The start for navigation and the end for payment
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
+pub struct EpisodeSongRange {
+    pub split: u32,
+    pub start: f64,
+    pub end: Option<f64>,
+}
+
+impl From<episode::EpisodeSongRange> for EpisodeSongRange {
+    fn from(value: episode::EpisodeSongRange) -> Self {
+        Self {
+            split: u32::try_from(value.split).unwrap_or(u32::MAX),
+            start: value.start,
+            end: value.end,
+        }
+    }
+}
+
+impl From<EpisodeSongRange> for episode::EpisodeSongRange {
+    fn from(value: EpisodeSongRange) -> Self {
+        Self {
+            split: value.split as usize,
+            start: value.start,
+            end: value.end,
+        }
+    }
+}
+
+/// The result of a manual boost lookup
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The result contains the payment data"
+)]
+pub enum EpisodeBoost {
+    Ready {
+        target: Option<ManualBoostTarget>,
+        show: Option<BoostShow>,
+        note: Option<String>,
+    },
+    Reading,
+    Failed,
+}
+
+impl From<episode::EpisodeBoost> for EpisodeBoost {
+    fn from(value: episode::EpisodeBoost) -> Self {
+        match value {
+            episode::EpisodeBoost::Ready { target, show, note } => Self::Ready {
+                target: target.map(Into::into),
+                show: show.map(Into::into),
+                note,
+            },
+            episode::EpisodeBoost::Reading => Self::Reading,
+            episode::EpisodeBoost::Failed => Self::Failed,
+        }
+    }
+}
+
+/// The result of an automatic song payment lookup
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The result contains the payment data"
+)]
+pub enum EpisodeSongPayment {
+    Reading,
+    Known {
+        payload: RelayValuePayload,
+        show: Option<BoostShow>,
+    },
+    Unknown,
+    Failed,
+}
+
+impl From<episode::EpisodeSongPayment> for EpisodeSongPayment {
+    fn from(value: episode::EpisodeSongPayment) -> Self {
+        match value {
+            episode::EpisodeSongPayment::Known { payload, show } => Self::Known {
+                payload: payload.into(),
+                show: show.map(Into::into),
+            },
+            episode::EpisodeSongPayment::Reading => Self::Reading,
+            episode::EpisodeSongPayment::Unknown => Self::Unknown,
+            episode::EpisodeSongPayment::Failed => Self::Failed,
+        }
+    }
+}
+
+/// The episode song model for one play
+#[derive(Debug, uniffi::Object)]
+pub struct EpisodeSongs {
+    model: Mutex<episode::EpisodeSongs>,
+}
+
+/// Makes the song model if the feed and item keys are public
+#[uniffi::export]
+#[must_use]
+pub fn new_episode_songs(base_url: &str, value: BoostTrackValue) -> Option<Arc<EpisodeSongs>> {
+    episode::EpisodeSongs::new(base_url, value.into()).map(|model| {
+        Arc::new(EpisodeSongs {
+            model: Mutex::new(model),
+        })
+    })
+}
+
+#[uniffi::export]
+impl EpisodeSongs {
+    /// Applies an `EpisodeSongsEvent` and gives the effects for the app
+    pub fn update(&self, event: EpisodeSongsEvent) -> Vec<ListEffect> {
+        crate::lock(&self.model)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+
+    /// Gives the song to show at the position
+    #[must_use]
+    pub fn shown_song(&self, position: f64) -> Option<EpisodeSongDisplay> {
+        crate::lock(&self.model)
+            .shown_song(position)
+            .map(Into::into)
+    }
+
+    /// Gives the position for the **Previous** control
+    #[must_use]
+    pub fn previous(&self, position: f64) -> f64 {
+        crate::lock(&self.model).previous(position)
+    }
+
+    /// Gives the next song start in the episode
+    #[must_use]
+    pub fn next(&self, position: f64) -> Option<f64> {
+        crate::lock(&self.model).next(position)
+    }
+
+    /// Gives one row for each remote split
+    #[must_use]
+    pub fn songs(&self) -> Vec<EpisodeSongRow> {
+        crate::lock(&self.model)
+            .songs()
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+
+    /// Gives the ranges for the play counter
+    #[must_use]
+    pub fn ranges(&self) -> Vec<EpisodeSongRange> {
+        crate::lock(&self.model)
+            .ranges()
+            .iter()
+            .copied()
+            .map(Into::into)
+            .collect()
+    }
+
+    /// Gives the automatic payment for a song visit
+    #[must_use]
+    pub fn song_payment(&self, split: u32, play_id: &str) -> EpisodeSongPayment {
+        crate::lock(&self.model)
+            .song_payment(split as usize, play_id)
+            .into()
+    }
+
+    /// Gives the manual boost for the position
+    #[must_use]
+    pub fn boost(&self, position: f64, play_id: &str, language: &str) -> EpisodeBoost {
+        crate::lock(&self.model)
+            .boost(position, play_id, Language::from_tag(language))
+            .into()
+    }
 }

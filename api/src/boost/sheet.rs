@@ -10,7 +10,7 @@ use musicindex_language::{
     Language, Message, Value,
     number::{Rounding, decimal},
 };
-use musicindex_relay_client::live_value::LiveValueDestination;
+use musicindex_relay_client::live_value::{EpisodePart, LiveValueDestination};
 
 /// Gives the routing fee estimate of the paid parts in sats
 #[must_use]
@@ -32,13 +32,17 @@ impl ManualBoostPreview {
     /// # Examples
     /// ```
     /// use musicindex_api::boost::ManualBoostPreview;
-    /// let preview = ManualBoostPreview::new(100, &[]);
+    /// let preview = ManualBoostPreview::new(100, &[], None);
     /// assert!(preview.shares.is_empty());
     /// assert_eq!(preview.routing_fee_sats, 0);
     /// ```
     #[must_use]
-    pub fn new(amount_sats: i64, destinations: &[LiveValueDestination]) -> Self {
-        let shares = boost_shares(amount_sats, destinations);
+    pub fn new(
+        amount_sats: i64,
+        destinations: &[LiveValueDestination],
+        episode_part: Option<&EpisodePart>,
+    ) -> Self {
+        let shares = boost_shares(amount_sats, destinations, episode_part);
         let parts: Vec<_> = shares
             .iter()
             .filter(|s| s.msat > 0)

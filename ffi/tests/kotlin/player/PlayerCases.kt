@@ -113,6 +113,9 @@ private fun queueView(v: QueueView) = obj(
 )
 private fun onDemandEvent(v: JSONObject): OnDemandEvent = when (v.getString("type")) {
     "start" -> OnDemandEvent.Start(v.getString("item_id"), v.getString("play_id"), v.optionalDouble("duration_seconds"), v.getDouble("position"))
+    "songs" -> OnDemandEvent.Songs(v.getString("item_id"), v.getJSONArray("ranges").objects().map {
+        EpisodeSongRange(it.getLong("split").toUInt(), it.getDouble("start"), it.optionalDouble("end"))
+    })
     "played" -> OnDemandEvent.Played(v.getDouble("position"))
     "pause" -> OnDemandEvent.Pause
     "seek" -> OnDemandEvent.Seek(v.getDouble("position"))
@@ -120,16 +123,21 @@ private fun onDemandEvent(v: JSONObject): OnDemandEvent = when (v.getString("typ
     "take_boost_moment" -> OnDemandEvent.TakeBoostMoment(v.getLong("minimum_play_seconds"))
     else -> error("Unknown audio event")
 }
+private fun playMomentJson(moment: PlayMoment) = obj(
+    "play_id" to moment.playId, "item_id" to moment.itemId, "played_seconds" to moment.playedSeconds, "duration_seconds" to moment.durationSeconds,
+)
 private fun onDemandResult(v: OnDemandResult): JSONObject = when (v) {
-    is OnDemandResult.None -> obj("type" to "none")
     is OnDemandResult.BoostMoment -> obj("type" to "boost_moment")
-    is OnDemandResult.Left -> obj("type" to "left", "moment" to obj(
-        "play_id" to v.moment.playId, "item_id" to v.moment.itemId, "played_seconds" to v.moment.playedSeconds, "duration_seconds" to v.moment.durationSeconds,
-    ))
+    is OnDemandResult.Left -> obj("type" to "left", "moment" to playMomentJson(v.moment))
+    is OnDemandResult.SongLeft -> obj("type" to "song_left", "split" to v.split.toLong(), "moment" to playMomentJson(v.moment))
 }
 private fun onDemandView(v: OnDemandView) = obj("current" to v.current?.let {
     obj("play_id" to it.playId, "item_id" to it.itemId, "played_seconds" to it.playedSeconds, "duration_seconds" to it.durationSeconds, "boosted" to it.boosted)
-})
+}).apply {
+    v.currentSong?.let {
+        put("current_song", obj("split" to it.split.toLong(), "play_id" to it.playId, "played_seconds" to it.playedSeconds, "duration_seconds" to it.durationSeconds))
+    }
+}
 private fun logEntry(v: JSONObject) = LogEntry(v.getDouble("date"), v.getString("text"))
 private fun logView(v: List<LogEntry>) = v.map { obj("date" to it.date, "text" to it.text) }
 private fun bytes(v: JSONObject, root: String): ByteArray = when {
@@ -212,7 +220,7 @@ fun main(args: Array<String>) {
                     check(queueView(queue.view()), step.get("view"), "$at view")
                 } else if (subject == "on-demand") {
                     result = if (type == "threshold") boostThresholdSeconds(ev.optionalDouble("duration_seconds"), ev.getLong("minimum_play_seconds"))
-                        else onDemandResult(plays.update(onDemandEvent(ev)))
+                        else plays.update(onDemandEvent(ev)).map(::onDemandResult)
                     check(onDemandView(plays.view()), step.get("view"), "$at view")
                 } else {
                     when (type) {
