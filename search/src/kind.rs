@@ -177,9 +177,65 @@ pub fn index_kind_pairs(kinds: &[KindValue]) -> Option<Vec<(&'static str, String
     Some(pairs)
 }
 
+/// Gives the Index parameters for releases that are not singles (musicindex ADR
+/// 0169 R-SINGLES-4 item 10). Use them only when the node lists `not_tracks`. An
+/// older node ignores that parameter and answers 200. The search field `kind:`
+/// uses [`index_kind_pairs`].
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_search::kind::not_single_pairs;
+/// assert_eq!(not_single_pairs()[1], ("not_tracks", "1".to_owned()));
+/// ```
+///
+/// # Panics
+///
+/// Panics if the Single count rule has no range.
+#[must_use]
+pub fn not_single_pairs() -> Vec<(&'static str, String)> {
+    let count = ReleaseKind::Single
+        .track_counts()
+        .expect("Single has a count")
+        .min;
+    vec![
+        ("kind", "unknown,album,ep".to_owned()),
+        ("not_tracks", count.to_string()),
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn not_single_request_pairs() {
+        assert_eq!(
+            not_single_pairs(),
+            vec![
+                ("kind", "unknown,album,ep".to_owned()),
+                ("not_tracks", "1".to_owned())
+            ]
+        );
+    }
+
+    #[test]
+    fn not_single_request_agrees_with_inferred_kind() {
+        let pairs = not_single_pairs();
+        let excluded: usize = pairs
+            .iter()
+            .find(|(name, _)| *name == "not_tracks")
+            .unwrap()
+            .1
+            .parse()
+            .unwrap();
+        for count in 0..=200 {
+            assert_eq!(
+                count != excluded,
+                ReleaseKind::resolve(None, count) != ReleaseKind::Single
+            );
+        }
+    }
 
     /// R87-2-06: each `kind:` value gives its release kind.
     #[test]

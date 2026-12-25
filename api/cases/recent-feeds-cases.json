@@ -11,6 +11,63 @@
   ],
   "cases": [
     {
+      "name": "The albums and EPs filter uses the node count exclusion",
+      "owner": "musicindex ADR 0169 R-SINGLES-4 item 10",
+      "source": "search task 010",
+      "steps": [
+        {
+          "event": {"type": "filter", "text": "", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_tracks", "artist", "not_explicit"]}}}},
+          "effects": [],
+          "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "albums_and_eps"}},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown%2Calbum%2Cep&not_tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "singles"}},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "all"}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open", "query": {"releases": "albums_and_eps"}},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown%2Calbum%2Cep&not_tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "filter", "text": "artist:band", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_tracks", "artist", "not_explicit"]}}}},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&artist=band&kind=unknown%2Calbum%2Cep&not_tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "filter", "text": "kind:album", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_tracks", "artist", "not_explicit"]}}}},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&min_tracks=2&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "filter", "text": "", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_explicit"], "track": ["not_tracks"]}}}},
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&kind=unknown&min_tracks=2&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "filter", "text": "-artist:a0 -artist:a1 -artist:a2 -artist:a3 -artist:a4 -artist:a5 -artist:a6 -artist:a7 -artist:a8", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_tracks", "not_artist", "not_explicit"]}}}},
+          "effects": [{"type": "send", "request": 8, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&not_artist=a0&not_artist=a1&not_artist=a2&not_artist=a3&not_artist=a4&not_artist=a5&not_artist=a6&not_artist=a7&not_artist=a8&kind=unknown%2Calbum%2Cep&not_tracks=1&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "filter", "text": "-artist:a0 -artist:a1 -artist:a2 -artist:a3 -artist:a4 -artist:a5 -artist:a6 -artist:a7 -artist:a8 -artist:a9", "capabilities": {"list_filters": {"feeds/recent": {"feed": ["kind", "tracks", "min_tracks", "not_tracks", "not_artist", "not_explicit"]}}}},
+          "effects": [{"type": "send", "request": 9, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&not_artist=a0&not_artist=a1&not_artist=a2&not_artist=a3&not_artist=a4&not_artist=a5&not_artist=a6&not_artist=a7&not_artist=a8&not_artist=a9&kind=unknown&min_tracks=2&not_explicit=true"}],
+          "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
       "name": "The kind row sends the node filters and the explicit parameter",
       "owner": "musicindex ADR 0169",
       "source": "search task 009",

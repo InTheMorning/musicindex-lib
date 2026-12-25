@@ -23,7 +23,7 @@ use crate::list_filter::{
 use crate::{FilterState, ListFilter};
 use musicindex_language::{Language, Message};
 use musicindex_search::{
-    plan::IndexFilters,
+    plan::{INDEX_EXCLUSION_MAX, IndexFilters},
     query::KindValue,
     request::index_filter_pairs,
     saved_filter::ListRoute,
@@ -40,7 +40,7 @@ use crate::{ListEffect, ListState, MediumGroup, no_podcasts_text};
 use musicindex_publisher::row_text::{
     release_credit_line, release_type_word, resolve_release_kind,
 };
-use musicindex_search::kind::ReleaseKind;
+use musicindex_search::kind::{ReleaseKind, not_single_pairs};
 use std::collections::HashSet;
 use stophammer_parser::medium_group::{MediumClass, MediumGroup as FeedGroup, classify};
 
@@ -313,8 +313,25 @@ impl RecentFeedsQueryState {
                         Some(saved),
                         &saved.fields.list_fields(route, medium),
                     );
-                    let mut pairs =
-                        filters.map_or_else(Vec::new, |filters| index_filter_pairs(&filters));
+                    // musicindex ADR 0169 R-SINGLES-4 item 10. `not_tracks` is one
+                    // more exclusion, so a filter with the maximum keeps the
+                    // request of an older node.
+                    let can_exclude_singles = choice == ReleaseFilter::AlbumsAndEps
+                        && saved.saved.filters().kinds.is_empty()
+                        && saved
+                            .fields
+                            .list_fields(route, medium)
+                            .contains("not_tracks");
+                    let mut pairs = filters.map_or_else(Vec::new, |mut filters| {
+                        if can_exclude_singles && filters.exclusion_count() < INDEX_EXCLUSION_MAX {
+                            filters.kinds.clear();
+                            let mut pairs = index_filter_pairs(&filters);
+                            pairs.extend(not_single_pairs());
+                            pairs
+                        } else {
+                            index_filter_pairs(&filters)
+                        }
+                    });
                     pairs.extend(explicit_list_param(Some(saved), route, medium));
                     (state, pairs)
                 } else {
