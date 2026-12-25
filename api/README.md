@@ -35,7 +35,18 @@ Each row with a track key gives the feed GUID and the track GUID, also when the 
 
 For a track with recipients, the model compares its value blocks with those of its release.
 Equal blocks give “From the release”, because the node gives no source flag.
-A row for a remote song with only GUIDs opens a music page from the Information sheet of an episode.
+
+In an episode sheet, a remote split with only GUIDs can open a music page.
+After the page reads finish, the model reads song and release details from the music path.
+The sheet shows its current rows during these reads.
+If the node returns 404 for a song, the model reads its release when the read limit permits it.
+
+The model reads the songs in one batch when the node gives `track_batch`.
+If the node refuses the batch with a 4xx status other than 429, the model reads each song separately.
+The limit for one episode is 60 reads.
+Each song in a batch counts as one read.
+A 429 response pauses the reads until the wake time.
+musicindex ADR 0106 R-PODCAST-3 item 6 and Stophammer ADR 0127 own the reads.
 
 ## Player and boosts
 

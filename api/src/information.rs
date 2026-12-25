@@ -2,6 +2,9 @@
 
 use crate::boost::record::nonblank;
 use crate::boost::routes::{RouteEntry, RouteGroup, RoutePresentation, RouteSegment, shares_text};
+use crate::feed_page::{
+    TrackKey, read_track_batch, send_track_batch, track_batch_refused, track_image,
+};
 use crate::generated::{
     FeedDetailPage, FeedResponse, RouteResponse, SourceContributorClaimResponse,
     SourceEntityLinkResponse, TrackDetailPage, TrackResponse, ValueBlockResponse,
@@ -12,7 +15,7 @@ use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
 use musicindex_language::{Language, Message, Value, number::percent};
 use musicindex_publisher::link_state::{LinkMarker, LinkState};
 use musicindex_relay_client::track_display::{SupportLink, support_link};
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 
 pub(crate) const TRACK_INFORMATION_INCLUDE: &str =
     "source_links,source_contributors,value_blocks,value_time_splits,local_value_time_splits";
@@ -549,6 +552,55 @@ struct RemoteSplit {
     target: Option<RowTarget>,
 }
 
+impl RemoteSplit {
+    fn read_key(&self) -> Option<(&str, Option<&str>)> {
+        let (feed, track) = match (&self.title_message, &self.target) {
+            (
+                Some(Message::RowTrack),
+                Some(RowTarget::Track {
+                    feed_guid,
+                    track_guid,
+                    ..
+                }),
+            ) => (feed_guid.as_str(), Some(track_guid.as_str())),
+            (Some(Message::RowRelease), Some(RowTarget::Release { feed_guid, .. })) => {
+                (feed_guid.as_str(), None)
+            }
+            _ => return None,
+        };
+        (!feed.trim().is_empty() && !is_private_key(feed) && !track.is_some_and(is_private_key))
+            .then_some((feed, track))
+    }
+
+    fn set_track(&mut self, track: &TrackResponse) {
+        self.title_message = None;
+        self.title = Some(track.title.clone());
+        self.artist.clone_from(&track.release_artist);
+        self.image_url = track_image(track);
+        self.target = Some(RowTarget::Track {
+            feed_guid: track.feed_guid.clone(),
+            track_guid: track.track_guid.clone(),
+            title: track.title.clone(),
+        });
+    }
+
+    fn set_release(&mut self, feed: Option<&FeedResponse>) {
+        self.status = match (&self.target, feed) {
+            (Some(RowTarget::Track { .. }), _) => Some(Message::RowTrackNotIndexed),
+            (_, None) => Some(Message::InformationFeedNotIndexed),
+            _ => None,
+        };
+        self.title_message = None;
+        self.title = feed.map(|feed| feed.title.clone());
+        self.artist = feed.and_then(|feed| feed.release_artist.clone());
+        self.image_url = feed.and_then(|feed| feed.image_url.clone());
+        self.target = feed.map(|feed| RowTarget::Release {
+            feed_guid: feed.feed_guid.clone(),
+            title: feed.title.clone(),
+        });
+    }
+}
+
 #[derive(Debug)]
 enum SplitRecipients {
     Remote(RemoteSplit),
@@ -746,6 +798,223 @@ impl Split {
     }
 }
 
+const SPLIT_READ_LIMIT: usize = 60;
+
+#[derive(Debug)]
+pub(crate) struct SplitReads {
+    request: PagedRequest,
+    tracks: VecDeque<(TrackKey, Vec<usize>)>,
+    releases: VecDeque<(String, Vec<usize>)>,
+    remaining: usize,
+    /// The request that is open is a batch request.
+    in_batch: bool,
+    batch_refused: bool,
+}
+
+impl SplitReads {
+    pub(crate) fn new(data: &InformationData, group: MediumGroup) -> Option<Self> {
+        if group != MediumGroup::Podcast {
+            return None;
+        }
+        let mut reads = Self {
+            request: PagedRequest::new(true),
+            tracks: VecDeque::new(),
+            releases: VecDeque::new(),
+            remaining: SPLIT_READ_LIMIT,
+            in_batch: false,
+            batch_refused: false,
+        };
+        for (index, split) in data.splits.iter().enumerate() {
+            let SplitRecipients::Remote(remote) = &split.recipients else {
+                continue;
+            };
+            match remote.read_key() {
+                Some((feed, Some(track))) => {
+                    if let Some((_, rows)) = reads
+                        .tracks
+                        .iter_mut()
+                        .find(|((f, t), _)| f == feed && t == track)
+                    {
+                        rows.push(index);
+                    } else if reads.remaining > 0 {
+                        reads
+                            .tracks
+                            .push_back(((feed.into(), track.into()), vec![index]));
+                        reads.remaining -= 1;
+                    }
+                }
+                Some((feed, None)) => reads.add_release(feed, vec![index]),
+                None => {}
+            }
+        }
+        (reads.remaining < SPLIT_READ_LIMIT).then_some(reads)
+    }
+
+    // All song reads go first. A release read can serve both types of row.
+    fn add_release(&mut self, feed: &str, rows: Vec<usize>) {
+        if let Some((_, existing)) = self.releases.iter_mut().find(|(key, _)| key == feed) {
+            existing.extend(rows);
+        } else if self.remaining > 0 {
+            self.releases.push_back((feed.into(), rows));
+            self.remaining -= 1;
+        }
+    }
+
+    pub(crate) fn waiting(&self) -> bool {
+        self.request.waiting()
+    }
+
+    pub(crate) fn sending(&self, request: u64) -> bool {
+        self.request.sending(request)
+    }
+
+    pub(crate) fn send(
+        &mut self,
+        base: &str,
+        options: &NodeOptions,
+        requests: &mut Requests,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        if !self.waiting() {
+            return;
+        }
+        if let Some(((feed, track), _)) = self.tracks.front() {
+            let batch = options.track_batch && !self.batch_refused;
+            if batch {
+                send_track_batch(
+                    requests,
+                    &mut self.request,
+                    base,
+                    MediumGroup::Music,
+                    self.tracks.iter().map(|(key, _)| key),
+                    &[],
+                    effects,
+                );
+            } else {
+                requests.send(
+                    &mut self.request,
+                    |_| url(base, &track_path(feed, track), &[]),
+                    effects,
+                );
+            }
+            if !self.request.waiting() {
+                self.in_batch = batch;
+            }
+        } else if let Some((feed, _)) = self.releases.front() {
+            requests.send(
+                &mut self.request,
+                |_| url(base, &feed_path(feed), &[]),
+                effects,
+            );
+        }
+    }
+
+    fn next(&mut self) {
+        self.in_batch = false;
+        self.request = PagedRequest::new(!self.tracks.is_empty() || !self.releases.is_empty());
+    }
+
+    pub(crate) fn network_failed(&mut self) {
+        if self.in_batch {
+            self.tracks.clear();
+        } else if self.tracks.pop_front().is_none() {
+            self.releases.pop_front();
+        }
+        self.next();
+    }
+
+    pub(crate) fn response(
+        &mut self,
+        data: &mut InformationData,
+        requests: &mut Requests,
+        response: Response<'_>,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        if self.in_batch {
+            if track_batch_refused(response.status) {
+                self.batch_refused = true;
+                self.next();
+                return;
+            }
+            let answers = read_track_batch(
+                requests,
+                &mut self.request,
+                response,
+                self.tracks.iter().map(|(key, _)| key),
+                effects,
+            );
+            if response.status == 429 {
+                return;
+            }
+            let tracks = std::mem::take(&mut self.tracks);
+            for (((feed, track), rows), answer) in
+                tracks.into_iter().zip(answers.into_iter().flatten())
+            {
+                self.apply_track(data, &feed, &track, rows, answer.track.as_ref());
+            }
+        } else if !self.tracks.is_empty() {
+            let answer = requests.response::<TrackDetailPage>(
+                &mut self.request,
+                response,
+                ListFailure::Unavailable,
+                effects,
+            );
+            if response.status == 429 {
+                return;
+            }
+            if let Some(((feed, track), rows)) = self.tracks.pop_front()
+                && (response.status == 404 || answer.is_some())
+            {
+                self.apply_track(
+                    data,
+                    &feed,
+                    &track,
+                    rows,
+                    answer.as_ref().and_then(|tracks| tracks.first()),
+                );
+            }
+        } else {
+            let answer = requests.response::<FeedDetailPage>(
+                &mut self.request,
+                response,
+                ListFailure::Unavailable,
+                effects,
+            );
+            if response.status == 429 {
+                return;
+            }
+            if let Some((feed, rows)) = self.releases.pop_front() {
+                let answer = answer.as_ref().and_then(|feeds| feeds.first());
+                if response.status == 404 || answer.is_some_and(|answer| answer.feed_guid == feed) {
+                    for index in rows {
+                        data.remote_split(index).set_release(answer);
+                    }
+                }
+            }
+        }
+        self.next();
+    }
+
+    fn apply_track(
+        &mut self,
+        data: &mut InformationData,
+        feed: &str,
+        track: &str,
+        rows: Vec<usize>,
+        answer: Option<&TrackResponse>,
+    ) {
+        match answer {
+            None => self.add_release(feed, rows),
+            Some(answer) if answer.feed_guid == feed && answer.track_guid == track => {
+                for index in rows {
+                    data.remote_split(index).set_track(answer);
+                }
+            }
+            Some(_) => {}
+        }
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct InformationData {
     title: String,
@@ -758,6 +1027,13 @@ pub(crate) struct InformationData {
 }
 
 impl InformationData {
+    fn remote_split(&mut self, index: usize) -> &mut RemoteSplit {
+        let SplitRecipients::Remote(remote) = &mut self.splits[index].recipients else {
+            unreachable!("a split read uses remote row indices");
+        };
+        remote
+    }
+
     pub(crate) fn feed(feed: &FeedResponse) -> Self {
         Self {
             title: feed.title.clone(),
@@ -944,10 +1220,27 @@ struct OpenTrack {
     request: PagedRequest,
     data: Option<InformationData>,
     release_blocks: Option<Blocks>,
+    split_reads: Option<SplitReads>,
 }
 
 impl OpenTrack {
-    fn send(&mut self, base_url: &str, requests: &mut Requests, effects: &mut Vec<ListEffect>) {
+    fn waiting(&self) -> bool {
+        self.request.waiting() || self.split_reads.as_ref().is_some_and(SplitReads::waiting)
+    }
+
+    fn send(
+        &mut self,
+        base_url: &str,
+        options: &NodeOptions,
+        requests: &mut Requests,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        if self.request.idle() {
+            if let Some(reads) = &mut self.split_reads {
+                reads.send(base_url, options, requests, effects);
+            }
+            return;
+        }
         requests.send(
             &mut self.request,
             |_| {
@@ -991,6 +1284,7 @@ impl OpenTrack {
                 }
                 let data = InformationData::track(&track, self.group);
                 self.request = PagedRequest::new(data.blocks.has_recipient());
+                self.split_reads = SplitReads::new(&data, self.group);
                 self.data = Some(data);
             }
         } else if let Some(feed) = requests
@@ -1018,6 +1312,7 @@ impl OpenTrack {
 pub struct TrackInformation {
     base_url: String,
     requests: Requests,
+    options: NodeOptions,
     open: Option<OpenTrack>,
 }
 
@@ -1028,6 +1323,7 @@ impl TrackInformation {
         Self {
             base_url: base_url.into(),
             requests: Requests::default(),
+            options: NodeOptions::default(),
             open: None,
         }
     }
@@ -1035,43 +1331,17 @@ impl TrackInformation {
     /// Applies an event and gives the effects for the app
     pub fn update(&mut self, event: TrackInformationEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
-        let waiting = self
-            .open
-            .as_ref()
-            .is_some_and(|open| open.request.waiting());
+        let waiting = self.open.as_ref().is_some_and(OpenTrack::waiting);
         match event {
-            TrackInformationEvent::NodeOptions { .. } => {}
+            TrackInformationEvent::NodeOptions { options } => self.options = options,
             TrackInformationEvent::Open {
                 feed_guid,
                 track_guid,
                 group,
             } => {
-                if feed_guid.trim().is_empty()
-                    || track_guid.trim().is_empty()
-                    || is_private_key(&feed_guid)
-                    || is_private_key(&track_guid)
-                {
-                    self.open = None;
-                } else if let Some(open) = self.open.as_mut().filter(|open| {
-                    open.feed_guid == feed_guid
-                        && open.track_guid == track_guid
-                        && open.group == group
-                }) {
-                    open.request.retry();
-                } else {
-                    self.open = Some(OpenTrack {
-                        feed_guid,
-                        track_guid,
-                        group,
-                        request: PagedRequest::new(true),
-                        data: None,
-                        release_blocks: None,
-                    });
-                }
+                self.open_track(feed_guid, track_guid, group);
                 self.requests.wake(
-                    self.open
-                        .as_ref()
-                        .is_some_and(|open| open.request.waiting()),
+                    self.open.as_ref().is_some_and(OpenTrack::waiting),
                     &mut effects,
                 );
             }
@@ -1082,11 +1352,7 @@ impl TrackInformation {
                 body,
                 now_ms,
             } => {
-                let Some(open) = self
-                    .open
-                    .as_mut()
-                    .filter(|open| open.request.sending(request))
-                else {
+                let Some(open) = &mut self.open else {
                     return effects;
                 };
                 let response = Response {
@@ -1095,17 +1361,34 @@ impl TrackInformation {
                     body: &body,
                     now_ms,
                 };
-                open.response(&mut self.requests, response, &mut effects);
+                if open.request.sending(request) {
+                    open.response(&mut self.requests, response, &mut effects);
+                } else if let Some(reads) = open
+                    .split_reads
+                    .as_mut()
+                    .filter(|reads| reads.sending(request))
+                    && let Some(data) = &mut open.data
+                {
+                    reads.response(data, &mut self.requests, response, &mut effects);
+                } else {
+                    return effects;
+                }
             }
             TrackInformationEvent::NetworkFailed { request } => {
-                let Some(open) = self
-                    .open
-                    .as_mut()
-                    .filter(|open| open.request.sending(request))
-                else {
+                let Some(open) = &mut self.open else {
                     return effects;
                 };
-                open.request.fail(ListFailure::Unavailable);
+                if open.request.sending(request) {
+                    open.request.fail(ListFailure::Unavailable);
+                } else if let Some(reads) = open
+                    .split_reads
+                    .as_mut()
+                    .filter(|reads| reads.sending(request))
+                {
+                    reads.network_failed();
+                } else {
+                    return effects;
+                }
             }
             TrackInformationEvent::Clock { now_ms } => {
                 self.requests.clock(now_ms, waiting, &mut effects);
@@ -1123,9 +1406,38 @@ impl TrackInformation {
             }
         }
         if let Some(open) = &mut self.open {
-            open.send(&self.base_url, &mut self.requests, &mut effects);
+            open.send(
+                &self.base_url,
+                &self.options,
+                &mut self.requests,
+                &mut effects,
+            );
         }
         effects
+    }
+
+    fn open_track(&mut self, feed_guid: String, track_guid: String, group: MediumGroup) {
+        if feed_guid.trim().is_empty()
+            || track_guid.trim().is_empty()
+            || is_private_key(&feed_guid)
+            || is_private_key(&track_guid)
+        {
+            self.open = None;
+        } else if let Some(open) = self.open.as_mut().filter(|open| {
+            open.feed_guid == feed_guid && open.track_guid == track_guid && open.group == group
+        }) {
+            open.request.retry();
+        } else {
+            self.open = Some(OpenTrack {
+                feed_guid,
+                track_guid,
+                group,
+                request: PagedRequest::new(true),
+                data: None,
+                release_blocks: None,
+                split_reads: None,
+            });
+        }
     }
 
     /// Gives the state and texts in the language of the app

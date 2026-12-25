@@ -103,9 +103,11 @@ The sheet has the sections Links, Payments and Credits.
 2. A remote time split alone makes Payments show. Its recipients are those of the named song.
 3. A credit that resolves to a person feed has no tap, because the apps have no person page.
 4. The sheet does not use `payment_routes` for a node that gives no `value_blocks`. ADR 0167 names only `value_blocks`.
-5. A remote split of a podcast episode has only the GUIDs of the song (Stophammer ADR 0110 section 6 item 6). The row shows
-   "Track" or "Release" and opens the music page. It does not say "Track not indexed", because the crate does not know it.
-   The site reads each song from `/v1` (ADR 0106 R-PODCAST-3 item 6). The same reads in the crate need their own packet.
+5. The podcast path gives only the GUIDs of a remote split (Stophammer ADR 0110 section 6 item 6).
+   The row shows "Track" or "Release" until the crate reads the song or release from the music path.
+   If the node returns 404 for a song, the crate reads its release when the read limit permits it.
+   If the release read succeeds, the row gives the release title and the status "Track not indexed".
+   See [Page Info Task 002](page-info-task-002.md) and musicindex ADR 0106 R-PODCAST-3 item 6.
 
 ## Acceptance criteria (mechanical)
 

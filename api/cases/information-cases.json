@@ -1025,7 +1025,13 @@
             "status": 200,
             "now_ms": 0
           },
-          "effects": [],
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/music/tracks/song"
+            }
+          ],
           "view": {
             "state": "idle",
             "button": true,
@@ -3954,6 +3960,2577 @@
           "view": {
             "state": "failed:musicindex is not available",
             "retry": "Try Again"
+          }
+        }
+      ]
+    },
+    {
+      "name": "The episode page batches song reads while the sheet and playback are available",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "node_options", "body": {"capabilities": ["track_batch"]}},
+          "effects": [],
+          "view": {"state": "idle"}
+        },
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast", "kind": "release"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {"state": "loading", "button": false}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "title": "Show",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "tracks": [{"track_guid": "episode", "title": "Episode", "explicit": false}]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading", "button": false}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/track-batch",
+              "body": {
+                "tracks": [{"feed_guid": "album", "track_guid": "one"}, {"feed_guid": "album", "track_guid": "two"}]
+              }
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "", "track_guid": "one"}
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "", "track_guid": "two"}
+                    }
+                  }
+                ]
+              }
+            },
+            "button": true,
+            "rows": [{"feed_guid": "show", "track_guid": "episode", "playable": true}]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "album",
+                  "track_guid": "one",
+                  "superseded_by": null,
+                  "track": {
+                    "feed_guid": "album",
+                    "track_guid": "one",
+                    "title": "First song",
+                    "feed_title": "Release",
+                    "explicit": false,
+                    "created_at": 0,
+                    "updated_at": 0,
+                    "release_artist": "Artist",
+                    "track_image_url": "https://covers.example/one",
+                    "feed_image_url": "https://covers.example/album"
+                  }
+                },
+                {
+                  "feed_guid": "album",
+                  "track_guid": "two",
+                  "superseded_by": null,
+                  "track": {
+                    "feed_guid": "album",
+                    "track_guid": "two",
+                    "title": "Second song",
+                    "feed_title": "Release",
+                    "explicit": false,
+                    "created_at": 0,
+                    "updated_at": 0,
+                    "release_artist": "Artist",
+                    "feed_image_url": "https://covers.example/album"
+                  }
+                }
+              ],
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "First song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/one",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "First song", "track_guid": "one"}
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Second song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "Second song", "track_guid": "two"}
+                    }
+                  }
+                ]
+              }
+            },
+            "button": true,
+            "rows": [{"feed_guid": "show", "track_guid": "episode", "playable": true}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The track sheet batches episode song reads",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "node_options", "body": {"capabilities": ["track_batch"]}},
+          "effects": [],
+          "view": {"state": "idle"}
+        },
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [{"address": "node", "fee": false, "route_type": "node", "split": 1}]
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/show?include=value_blocks"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "title": "Show",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/track-batch",
+              "body": {
+                "tracks": [{"feed_guid": "album", "track_guid": "one"}, {"feed_guid": "album", "track_guid": "two"}]
+              }
+            }
+          ],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "album",
+                  "track_guid": "one",
+                  "superseded_by": null,
+                  "track": {
+                    "feed_guid": "album",
+                    "track_guid": "one",
+                    "title": "First song",
+                    "feed_title": "Release",
+                    "explicit": false,
+                    "created_at": 0,
+                    "updated_at": 0,
+                    "release_artist": "Artist",
+                    "track_image_url": "https://covers.example/one",
+                    "feed_image_url": "https://covers.example/album"
+                  }
+                },
+                {
+                  "feed_guid": "album",
+                  "track_guid": "two",
+                  "superseded_by": null,
+                  "track": {
+                    "feed_guid": "album",
+                    "track_guid": "two",
+                    "title": "Second song",
+                    "feed_title": "Release",
+                    "explicit": false,
+                    "created_at": 0,
+                    "updated_at": 0,
+                    "release_artist": "Artist",
+                    "feed_image_url": "https://covers.example/album"
+                  }
+                }
+              ],
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "First song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/one",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "First song", "track_guid": "one"}
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Second song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "Second song", "track_guid": "two"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A retry of the release read keeps the split reads",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "body": {
+              "capabilities": [
+                "track_batch"
+              ]
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ],
+                "value_blocks": [
+                  {
+                    "block_index": 0,
+                    "value_type": "lightning",
+                    "value_method": "keysend",
+                    "recipients": [
+                      {
+                        "address": "node",
+                        "fee": false,
+                        "route_type": "node",
+                        "split": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/show?include=value_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "state": "failed:musicindex is not available"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/podcast/v1/feeds/show?include=value_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "title": "Show",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/track-batch",
+              "body": {
+                "tracks": [
+                  {
+                    "feed_guid": "album",
+                    "track_guid": "one"
+                  },
+                  {
+                    "feed_guid": "album",
+                    "track_guid": "two"
+                  }
+                ]
+              }
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "podcast"
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "album",
+                  "track_guid": "one",
+                  "superseded_by": null,
+                  "track": {
+                    "feed_guid": "album",
+                    "track_guid": "one",
+                    "title": "First song",
+                    "feed_title": "Release",
+                    "explicit": false,
+                    "created_at": 0,
+                    "updated_at": 0,
+                    "release_artist": "Artist",
+                    "track_image_url": "https://covers.example/one",
+                    "feed_image_url": "https://covers.example/album"
+                  }
+                },
+                {
+                  "feed_guid": "album",
+                  "track_guid": "two",
+                  "superseded_by": null,
+                  "track": {
+                    "feed_guid": "album",
+                    "track_guid": "two",
+                    "title": "Second song",
+                    "feed_title": "Release",
+                    "explicit": false,
+                    "created_at": 0,
+                    "updated_at": 0,
+                    "release_artist": "Artist",
+                    "feed_image_url": "https://covers.example/album"
+                  }
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "First song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/one",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "First song",
+                        "track_guid": "one"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Second song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "Second song",
+                        "track_guid": "two"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The episode song single reads give the same rows",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "one",
+                "title": "First song",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "track_image_url": "https://covers.example/one",
+                "feed_image_url": "https://covers.example/album"
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/album/tracks/two"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "two",
+                "title": "Second song",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "feed_image_url": "https://covers.example/album"
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "First song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/one",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "First song", "track_guid": "one"}
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Second song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "Second song", "track_guid": "two"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A refused batch uses single reads",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "node_options", "body": {"capabilities": ["track_batch"]}},
+          "effects": [],
+          "view": {"state": "idle"}
+        },
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/track-batch",
+              "body": {
+                "tracks": [{"feed_guid": "album", "track_guid": "one"}, {"feed_guid": "album", "track_guid": "two"}]
+              }
+            }
+          ],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 400, "body_text": "", "now_ms": 0},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "one",
+                "title": "First song",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "track_image_url": "https://covers.example/one",
+                "feed_image_url": "https://covers.example/album"
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/feeds/album/tracks/two"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "two",
+                "title": "Second song",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "feed_image_url": "https://covers.example/album"
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "First song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/one",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "First song", "track_guid": "one"}
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Second song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "Second song", "track_guid": "two"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing songs and a release split share one release read",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "node_options", "body": {"capabilities": ["track_batch"]}},
+          "effects": [],
+          "view": {"state": "idle"}
+        },
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 3.0,
+                    "start_time_secs": 3,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 4.0,
+                    "start_time_secs": 4,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 5.0,
+                    "start_time_secs": 5,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "private:item",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 6.0,
+                    "start_time_secs": 6,
+                    "remote_feed_guid": "private:feed",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/track-batch",
+              "body": {
+                "tracks": [{"feed_guid": "album", "track_guid": "one"}, {"feed_guid": "album", "track_guid": "two"}]
+              }
+            }
+          ],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {"feed_guid": "album", "track_guid": "one", "superseded_by": null, "track": null},
+                {"feed_guid": "album", "track_guid": "two", "superseded_by": null, "track": null}
+              ],
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/album"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "title": "Album",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "image_url": "https://covers.example/album"
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Track not indexed",
+                      "target": {"kind": "release", "feed_guid": "album", "title": "Album"}
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Track not indexed",
+                      "target": {"kind": "release", "feed_guid": "album", "title": "Album"}
+                    }
+                  },
+                  {
+                    "start_time": 3.0,
+                    "range_text": "From 0:03",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "release", "feed_guid": "album", "title": "Album"}
+                    }
+                  },
+                  {
+                    "start_time": 4.0,
+                    "range_text": "From 0:04",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Track not indexed",
+                      "target": {"kind": "release", "feed_guid": "album", "title": "Album"}
+                    }
+                  },
+                  {
+                    "start_time": 5.0,
+                    "range_text": "From 0:05",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "", "track_guid": "private:item"}
+                    }
+                  },
+                  {
+                    "start_time": 6.0,
+                    "range_text": "From 0:06",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "private:feed", "title": "", "track_guid": "one"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A missing release removes both targets",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 404, "body_text": "", "now_ms": 0},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/album"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 404, "body_text": "", "now_ms": 0},
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track not indexed",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Track not indexed",
+                      "target": null
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Feed not indexed",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Feed not indexed",
+                      "target": null
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A split read retries after 429 and keeps its row after failure or different GUIDs",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 3.0,
+                    "start_time_secs": 3,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "three",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 429, "body_text": "", "now_ms": 0, "retry_after": "2"},
+          "effects": [{"type": "wake_at", "at_ms": 2000}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2000},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "network_failed", "request": 3},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/feeds/album/tracks/two"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "one",
+                "title": "First song",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "track_image_url": "https://covers.example/one",
+                "feed_image_url": "https://covers.example/album"
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/album/tracks/three"}],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "", "track_guid": "one"}
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "", "track_guid": "two"}
+                    }
+                  },
+                  {
+                    "start_time": 3.0,
+                    "range_text": "From 0:03",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "", "track_guid": "three"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {"event": {"type": "closed"}, "effects": [], "view": {"state": "idle"}},
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "three",
+                "title": "Third song",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {"state": "idle"}
+        }
+      ]
+    },
+    {
+      "name": "A new episode page ignores the pending split read",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast", "kind": "release"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {"state": "loading", "button": false}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "title": "Show",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "tracks": [{"track_guid": "episode", "title": "Episode", "explicit": false}]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading", "button": false}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "", "track_guid": "one"}
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {"kind": "track", "feed_guid": "album", "title": "", "track_guid": "two"}
+                    }
+                  }
+                ]
+              }
+            },
+            "button": true,
+            "rows": [{"feed_guid": "show", "track_guid": "episode", "playable": true}]
+          }
+        },
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "next", "group": "podcast", "kind": "release"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/podcast/v1/feeds/show?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {"state": "loading", "button": false}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "one",
+                "title": "First song",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "track_image_url": "https://covers.example/one",
+                "feed_image_url": "https://covers.example/album"
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {"state": "loading", "button": false}
+        }
+      ]
+    },
+    {
+      "name": "A hidden episode makes no split reads",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "podcast", "kind": "release"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {"state": "loading", "button": false}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "title": "Show",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "tracks": [{"track_guid": "episode", "title": "Episode", "explicit": false}]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading", "button": false}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": true,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {"state": "idle", "button": false, "rows": []}
+        }
+      ]
+    },
+    {
+      "name": "A music track makes no split reads",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {"type": "open", "feed_guid": "show", "track_guid": "episode", "group": "music"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "view": {"state": "idle", "sheet": {
+            "subject": "Episode",
+            "payments": {
+              "splits": [
+                {
+                  "start_time": 1.0,
+                  "range_text": "From 0:01",
+                  "block_label": null,
+                  "recipients": {
+                    "kind": "remote",
+                    "title": "Track not indexed",
+                    "artist": null,
+                    "image_url": null,
+                    "percentage_text": "100.0 %",
+                    "remote_start_time": null,
+                    "remote_start_text": null,
+                    "status_text": "Track not indexed",
+                    "target": null
+                  }
+                },
+                {
+                  "start_time": 2.0,
+                  "range_text": "From 0:02",
+                  "block_label": null,
+                  "recipients": {
+                    "kind": "remote",
+                    "title": "Track not indexed",
+                    "artist": null,
+                    "image_url": null,
+                    "percentage_text": "100.0 %",
+                    "remote_start_time": null,
+                    "remote_start_text": null,
+                    "status_text": "Track not indexed",
+                    "target": null
+                  }
+                }
+              ]
+            }
+          }}
+        }
+      ]
+    },
+    {
+      "name": "Missing songs alone make one release read",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "body": {
+              "capabilities": [
+                "track_batch"
+              ]
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/track-batch",
+              "body": {
+                "tracks": [
+                  {
+                    "feed_guid": "album",
+                    "track_guid": "one"
+                  },
+                  {
+                    "feed_guid": "album",
+                    "track_guid": "two"
+                  }
+                ]
+              }
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "album",
+                  "track_guid": "one",
+                  "superseded_by": null,
+                  "track": null
+                },
+                {
+                  "feed_guid": "album",
+                  "track_guid": "two",
+                  "superseded_by": null,
+                  "track": null
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/album"
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "title": "Album",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "image_url": "https://covers.example/album"
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Track not indexed",
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "album",
+                        "title": "Album"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Track not indexed",
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "album",
+                        "title": "Album"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A batch capability during a single song read applies to the next songs",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/album/tracks/one"
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "node_options",
+            "body": {
+              "capabilities": [
+                "track_batch"
+              ]
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "one",
+                "title": "First song",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "track_image_url": "https://covers.example/one",
+                "feed_image_url": "https://covers.example/album"
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/track-batch",
+              "body": {
+                "tracks": [
+                  {
+                    "feed_guid": "album",
+                    "track_guid": "two"
+                  }
+                ]
+              }
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "album",
+                  "track_guid": "two",
+                  "superseded_by": null,
+                  "track": {
+                    "feed_guid": "album",
+                    "track_guid": "two",
+                    "title": "Second song",
+                    "feed_title": "Release",
+                    "explicit": false,
+                    "created_at": 0,
+                    "updated_at": 0,
+                    "release_artist": "Artist",
+                    "feed_image_url": "https://covers.example/album"
+                  }
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "First song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/one",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "First song",
+                        "track_guid": "one"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Second song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "Second song",
+                        "track_guid": "two"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A different episode in the answer gives no sheet and no split reads",
+      "model": "page",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "body": {
+              "capabilities": [
+                "track_batch"
+              ]
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "podcast",
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "title": "Show",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "tracks": [
+                  {
+                    "track_guid": "episode",
+                    "title": "Episode",
+                    "explicit": false
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "other",
+                "title": "Episode",
+                "feed_title": "Release",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "enclosure_url": "https://media.example/episode.mp3",
+                "enclosure_type": "audio/mpeg",
+                "value_time_splits": [
+                  {
+                    "start_time": 1.0,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100
+                  },
+                  {
+                    "start_time": 2.0,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": null,
+            "button": false
           }
         }
       ]

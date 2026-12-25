@@ -1171,3 +1171,80 @@ fn information_payment_routes_match_boost_routes() {
         }
     }
 }
+
+#[test]
+fn episode_split_reads_stop_at_sixty_songs() {
+    let file = document("information");
+    let case = file["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| {
+            case["name"]
+                == "The episode page batches song reads while the sheet and playback are available"
+        })
+        .unwrap();
+    let steps = &case["steps"];
+    for batch in [false, true] {
+        let mut page = FeedPage::new("https://node.example");
+        for step in usize::from(!batch)..3 {
+            page.update(event(&steps[step]["event"]));
+        }
+        let mut episode = steps[3]["event"].clone();
+        let songs: Vec<_> = (0..61)
+            .map(|index| {
+                let mut split = episode["body"]["data"]["value_time_splits"][0].clone();
+                split["start_time"] = json!(index);
+                split["remote_item_guid"] = json!(format!("song-{index}"));
+                split
+            })
+            .collect();
+        episode["body"]["data"]["value_time_splits"] = json!(songs);
+        let mut effects = page.update(event(&episode));
+        let mut song = steps[4]["event"]["body"]["data"][0]["track"].clone();
+        song["title"] = json!("Indexed song");
+        if batch {
+            let tracks: Vec<_> = (0..60)
+                .map(|index| {
+                    song["track_guid"] = json!(format!("song-{index}"));
+                    song.clone()
+                })
+                .collect();
+            let (request, url, body) = sent(&effects);
+            assert_eq!(url, "https://node.example/v1/track-batch");
+            let body: Value = serde_json::from_str(body.unwrap()).unwrap();
+            let expected: Vec<_> = (0..60)
+                .map(|index| json!({"feed_guid": "album", "track_guid": format!("song-{index}")}))
+                .collect();
+            assert_eq!(body["tracks"], json!(expected));
+            effects = page.update(answer_tracks(request, &tracks, true));
+        } else {
+            for index in 0..60 {
+                song["track_guid"] = json!(format!("song-{index}"));
+                let (request, url, body) = sent(&effects);
+                assert!(body.is_none());
+                assert_eq!(
+                    url,
+                    format!("https://node.example/v1/feeds/album/tracks/song-{index}")
+                );
+                effects = page.update(answer_tracks(request, std::slice::from_ref(&song), false));
+            }
+        }
+        assert_eq!(effects, []);
+        let header = page.view(Language::En).header.unwrap();
+        let splits = header.information.unwrap().payments.unwrap().time_splits;
+        let titles: Vec<_> = splits
+            .iter()
+            .map(|split| match &split.recipients {
+                musicindex_api::information::InformationSplitRecipients::Remote {
+                    title, ..
+                } => title.as_str(),
+                musicindex_api::information::InformationSplitRecipients::Local { .. } => {
+                    panic!("Expected a remote split.")
+                }
+            })
+            .collect();
+        assert_eq!(&titles[..60], ["Indexed song"; 60]);
+        assert_eq!(titles[60..], ["Track"]);
+    }
+}

@@ -23,10 +23,10 @@
 use crate::boost::track_value::TrackMedia;
 use crate::generated::{
     FeedDetailPage, FeedResponse, PublisherResponse, TrackBatchPage, TrackBatchPair,
-    TrackBatchRequest, TrackDetailPage, TrackResponse,
+    TrackBatchRequest, TrackBatchResult, TrackDetailPage, TrackResponse,
 };
 use crate::information::{
-    InformationData, InformationSheet, TRACK_INFORMATION_INCLUDE, funding_links,
+    InformationData, InformationSheet, SplitReads, TRACK_INFORMATION_INCLUDE, funding_links,
 };
 use crate::library::{SavedItems, can_add_release};
 use crate::list_filter::is_explicit;
@@ -554,7 +554,71 @@ impl RowTarget {
 /// The maximum number of pairs in one group (stophammer ADR 0127 §2)
 const TRACK_BATCH_LIMIT: usize = 100;
 
-type TrackKey = (String, String);
+pub(crate) type TrackKey = (String, String);
+
+pub(crate) fn track_image(track: &TrackResponse) -> Option<String> {
+    track
+        .track_image_url
+        .clone()
+        .or_else(|| track.image_url.clone())
+        .or_else(|| track.feed_image_url.clone())
+}
+
+pub(crate) fn send_track_batch<'a>(
+    requests: &mut Requests,
+    page: &mut PagedRequest,
+    base: &str,
+    group: MediumGroup,
+    keys: impl Iterator<Item = &'a TrackKey>,
+    query: &[(&str, String)],
+    effects: &mut Vec<ListEffect>,
+) {
+    if !page.waiting()
+        || !requests.app_is_active()
+        || matches!(requests.state(page), RequestState::Paused { .. })
+    {
+        return;
+    }
+    let body = TrackBatchRequest {
+        tracks: keys
+            .map(|(feed, track)| TrackBatchPair {
+                feed_guid: feed.clone(),
+                track_guid: track.clone(),
+            })
+            .collect(),
+    };
+    requests.send_with_body(
+        page,
+        |_| url(base, &in_group(group, "/v1/track-batch"), query),
+        Some(serde_json::to_string(&body).expect("track pairs serialize")),
+        effects,
+    );
+}
+
+pub(crate) fn track_batch_refused(status: u16) -> bool {
+    (400..500).contains(&status) && status != 429
+}
+
+pub(crate) fn read_track_batch<'a>(
+    requests: &mut Requests,
+    page: &mut PagedRequest,
+    response: Response<'_>,
+    keys: impl Iterator<Item = &'a TrackKey>,
+    effects: &mut Vec<ListEffect>,
+) -> Option<Vec<TrackBatchResult>> {
+    let rows =
+        requests.response::<TrackBatchPage>(page, response, ListFailure::Unavailable, effects)?;
+    if rows
+        .iter()
+        .map(|row| (&row.feed_guid, &row.track_guid))
+        .eq(keys.map(|(feed, track)| (feed, track)))
+    {
+        Some(rows)
+    } else {
+        page.fail(ListFailure::Unavailable);
+        None
+    }
+}
 #[derive(Debug)]
 struct Entry {
     key: Option<TrackKey>,
@@ -574,6 +638,7 @@ struct OpenPage {
     funding_links: Vec<SupportLink>,
     feed_information: Option<InformationData>,
     track_information: Option<InformationData>,
+    split_reads: Option<SplitReads>,
     feed_page: PagedRequest,
     entries: Vec<Entry>,
     /// The publisher rows of each feed answer page of a publisher kind.
@@ -636,6 +701,7 @@ impl OpenPage {
             funding_links: Vec::new(),
             feed_information: None,
             track_information: None,
+            split_reads: None,
             feed_page: PagedRequest::new(true),
             entries: Vec::new(),
             links: Vec::new(),
@@ -662,7 +728,9 @@ impl OpenPage {
         self.feed.is_some() && self.feed_page.idle()
     }
     fn waiting(&self) -> bool {
-        self.feed_page.waiting() || self.track_page.waiting()
+        self.feed_page.waiting()
+            || self.track_page.waiting()
+            || self.split_reads.as_ref().is_some_and(SplitReads::waiting)
     }
     fn send(
         &mut self,
@@ -694,25 +762,13 @@ impl OpenPage {
                     );
                 }
                 if let Some(group) = &self.group {
-                    let body = TrackBatchRequest {
-                        tracks: group
-                            .iter()
-                            .map(|(feed, track)| TrackBatchPair {
-                                feed_guid: feed.clone(),
-                                track_guid: track.clone(),
-                            })
-                            .collect(),
-                    };
-                    requests.send_with_body(
+                    send_track_batch(
+                        requests,
                         &mut self.track_page,
-                        |_| {
-                            url(
-                                base,
-                                &in_group(self.route_group, "/v1/track-batch"),
-                                &[("include", "source_enclosures".into())],
-                            )
-                        },
-                        Some(serde_json::to_string(&body).expect("track pairs serialize")),
+                        base,
+                        self.route_group,
+                        group.iter(),
+                        &[("include", "source_enclosures".into())],
                         effects,
                     );
                 } else {
@@ -728,6 +784,8 @@ impl OpenPage {
                         effects,
                     );
                 }
+            } else if let Some(reads) = &mut self.split_reads {
+                reads.send(base, options, requests, effects);
             }
         } else {
             let path = in_group(self.route_group, &feed_path(&self.guid));
@@ -1041,28 +1099,20 @@ impl OpenPage {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
-        if (400..500).contains(&response.status) && response.status != 429 {
+        if track_batch_refused(response.status) {
             self.group_refused = true;
             self.group = None;
             self.track_page = PagedRequest::new(true);
             return;
         }
-        if let Some(rows) = requests.response::<TrackBatchPage>(
+        let group = self.group.as_ref().expect("group request");
+        if let Some(rows) = read_track_batch(
+            requests,
             &mut self.track_page,
             response,
-            ListFailure::Unavailable,
+            group.iter(),
             effects,
         ) {
-            let group = self.group.as_ref().expect("group request");
-            if rows.len() != group.len()
-                || rows
-                    .iter()
-                    .zip(group)
-                    .any(|(row, key)| row.feed_guid != key.0 || row.track_guid != key.1)
-            {
-                self.track_page.fail(ListFailure::Unavailable);
-                return;
-            }
             for row in rows {
                 self.tracks
                     .insert((row.feed_guid, row.track_guid), row.track);
@@ -1076,13 +1126,21 @@ impl OpenPage {
             && self.has_information_subject()
             && let Some(answer) = &mut track
         {
-            if self.selected_entries().next().is_some_and(|(_, entry)| {
-                let explicit = is_explicit(entry.explicit, Some(answer.explicit));
-                !self
-                    .visibility
-                    .hides(Some(explicit), self.entry_saved(entry))
-            }) {
-                self.track_information = Some(InformationData::track(answer, self.route_group));
+            let same_track = self
+                .keys
+                .get(self.tracks.len())
+                .is_some_and(|key| key.0 == answer.feed_guid && key.1 == answer.track_guid);
+            if same_track
+                && self.selected_entries().next().is_some_and(|(_, entry)| {
+                    let explicit = is_explicit(entry.explicit, Some(answer.explicit));
+                    !self
+                        .visibility
+                        .hides(Some(explicit), self.entry_saved(entry))
+                })
+            {
+                let data = InformationData::track(answer, self.route_group);
+                self.split_reads = SplitReads::new(&data, self.route_group);
+                self.track_information = Some(data);
             }
             answer.source_links = None;
             answer.source_contributors = None;
@@ -1143,16 +1201,7 @@ impl OpenPage {
                     track.map_or_else(|| entry.title.clone(), |track| track.title.clone())
                 };
                 let duration_secs = track.map_or(entry.duration, |track| track.duration_secs);
-                let image_url = track.map_or_else(
-                    || entry.image.clone(),
-                    |track| {
-                        track
-                            .track_image_url
-                            .clone()
-                            .or_else(|| track.image_url.clone())
-                            .or_else(|| track.feed_image_url.clone())
-                    },
-                );
+                let image_url = track.map_or_else(|| entry.image.clone(), track_image);
                 let item = track.and_then(|track| {
                     let TrackMedia {
                         candidates,
@@ -1407,36 +1456,46 @@ impl FeedPage {
                 body,
                 now_ms,
             } => {
-                let Some(open) = self
-                    .open
-                    .as_mut()
-                    .filter(|open| open.active().sending(request))
-                else {
+                let Some(open) = self.open.as_mut() else {
                     return effects;
                 };
-                open.response(
-                    &mut self.requests,
-                    Response {
-                        status,
-                        retry_after: retry_after.as_deref(),
-                        body: &body,
-                        now_ms,
-                    },
-                    &mut effects,
-                );
+                let response = Response {
+                    status,
+                    retry_after: retry_after.as_deref(),
+                    body: &body,
+                    now_ms,
+                };
+                if open.active().sending(request) {
+                    open.response(&mut self.requests, response, &mut effects);
+                } else if let Some(reads) = open
+                    .split_reads
+                    .as_mut()
+                    .filter(|reads| reads.sending(request))
+                    && let Some(data) = &mut open.track_information
+                {
+                    reads.response(data, &mut self.requests, response, &mut effects);
+                } else {
+                    return effects;
+                }
             }
             FeedPageEvent::NetworkFailed { request } => {
-                let Some(open) = self
-                    .open
-                    .as_mut()
-                    .filter(|open| open.active().sending(request))
-                else {
+                let Some(open) = &mut self.open else {
                     return effects;
                 };
-                if open.feed_done() {
-                    open.track_page.fail(ListFailure::Unavailable);
+                if open.active().sending(request) {
+                    if open.feed_done() {
+                        open.track_page.fail(ListFailure::Unavailable);
+                    } else {
+                        open.feed_page.fail(ListFailure::Unavailable);
+                    }
+                } else if let Some(reads) = open
+                    .split_reads
+                    .as_mut()
+                    .filter(|reads| reads.sending(request))
+                {
+                    reads.network_failed();
                 } else {
-                    open.feed_page.fail(ListFailure::Unavailable);
+                    return effects;
                 }
             }
             FeedPageEvent::Clock { now_ms } => {
@@ -1670,4 +1729,49 @@ fn parse_track_sources(candidates: Vec<MediaCandidate>) -> Vec<MediaCandidate> {
             (!candidate.sources.is_empty()).then_some(candidate)
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::Value;
+
+    #[test]
+    fn library_page_skips_episode_split_reads() {
+        let file: Value =
+            serde_json::from_str(include_str!("../cases/information-cases.json")).unwrap();
+        let case = file["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["name"] == "The episode page batches song reads while the sheet and playback are available")
+            .unwrap();
+        let steps = &case["steps"];
+
+        let mut page = FeedPage::without_information("https://node.example");
+        let open = page.update(FeedPageEvent::Open {
+            kind: FeedPageKind::Release,
+            feed_guid: "show".into(),
+            track_guid: Some("episode".into()),
+            group: MediumGroup::Podcast,
+        });
+        assert_eq!(open.len(), 1);
+        let response = |request, step: usize| FeedPageEvent::Response {
+            request,
+            status: 200,
+            body: steps[step]["event"]["body"].to_string().into_bytes(),
+            retry_after: None,
+            now_ms: 0,
+        };
+        let effects = page.update(response(1, 2));
+        assert!(matches!(
+            effects.as_slice(),
+            [ListEffect::Send { request: 2, url, body: None }]
+                if url == "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_enclosures"
+        ));
+        assert_eq!(page.update(response(2, 3)), []);
+        let view = page.view(Language::En);
+        assert!(view.can_play);
+        assert!(view.header.unwrap().information.is_none());
+    }
 }
