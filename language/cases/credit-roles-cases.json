@@ -1,0 +1,142 @@
+{
+  "role_cases": [
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "vocalist",
+      "group": "music",
+      "names": {
+        "en": "Vocalist",
+        "fr": "Chanteur",
+        "fr-CA": "Chanteur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "  aSsIsTaNt   dIrEcToR  ",
+      "group": "  cReAtIvE   dIrEcTiOn ",
+      "names": {
+        "en": "Assistant Director",
+        "fr": "Assistant réalisateur",
+        "fr-CA": "Assistant à la réalisation"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "Guitar",
+      "group": "music",
+      "names": {
+        "en": "Guitar",
+        "fr": "Guitar",
+        "fr-CA": "Guitar"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "  GuItAr  ",
+      "group": null,
+      "names": {
+        "en": "  GuItAr  ",
+        "fr": "  GuItAr  ",
+        "fr-CA": "  GuItAr  "
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": "writing",
+      "names": {
+        "en": "Editor",
+        "fr": "Réviseur",
+        "fr-CA": "Réviseur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": "video post-production",
+      "names": {
+        "en": "Editor",
+        "fr": "Monteur",
+        "fr-CA": "Monteur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": "  VIDEO   POST-PRODUCTION  ",
+      "names": {
+        "en": "Editor",
+        "fr": "Monteur",
+        "fr-CA": "Monteur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": null,
+      "names": {
+        "en": "Editor",
+        "fr": "Réviseur",
+        "fr-CA": "Réviseur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": "unknown",
+      "names": {
+        "en": "Editor",
+        "fr": "Réviseur",
+        "fr-CA": "Réviseur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": "cast",
+      "names": {
+        "en": "Editor",
+        "fr": "Réviseur",
+        "fr-CA": "Réviseur"
+      }
+    }
+  ],
+  "group_cases": [
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "music",
+      "names": {
+        "en": "Music",
+        "fr": "Musique",
+        "fr-CA": "Musique"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "  AuDiO   pRoDuCtIoN  ",
+      "names": {
+        "en": "Audio Production",
+        "fr": "Production audio",
+        "fr-CA": "Production audio"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "misc.",
+      "names": {
+        "en": "Misc.",
+        "fr": "Divers",
+        "fr-CA": "Divers"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "  Other   Group  ",
+      "names": {
+        "en": "  Other   Group  ",
+        "fr": "  Other   Group  ",
+        "fr-CA": "  Other   Group  "
+      }
+    }
+  ]
+}

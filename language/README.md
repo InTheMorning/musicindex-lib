@@ -18,6 +18,16 @@ The crate uses Quebec French number formats for messages from the two French fil
 A client with its own Fluent files gives `Language::number_formatter` to `FluentBundle::set_formatter`.
 Its messages then use `{ $name }`, and the functions `NUMBER` and `PLURAL` are not necessary.
 
+## Credit roles
+
+The `credit_roles` module gives the list of credit roles and groups and their names.
+musicindex ADR 0162 R-LANG-10 owns the list and the rules for its names.
+
+The operator has two open choices.
+
+- In English, a listed role uses the capitals of its name in the list (item 4).
+- The French names are masculine (item 9).
+
 ## Open choices
 
 The texts in `texts/fr.ftl` and `texts/fr-CA.ftl` are a draft.

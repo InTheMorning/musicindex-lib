@@ -12,7 +12,7 @@ use crate::generated::{
 use crate::request::{ListFailure, PagedRequest, Requests, Response};
 use crate::url::{feed_path, in_group, is_private_key, njump_url, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
-use musicindex_language::{Language, Message, Value, number::percent};
+use musicindex_language::{Language, Message, Value, credit_roles::role_name, number::percent};
 use musicindex_publisher::link_state::{LinkMarker, LinkState};
 use musicindex_relay_client::track_display::{SupportLink, support_link};
 use std::collections::{HashSet, VecDeque};
@@ -292,6 +292,7 @@ impl LinkFacts {
 struct CreditFacts {
     name: String,
     role: Option<String>,
+    group_name: Option<String>,
     image_url: Option<String>,
     npub_url: Option<String>,
     state: LinkState,
@@ -328,6 +329,7 @@ impl From<&SourceContributorClaimResponse> for CreditFacts {
         Self {
             name: credit.name.clone(),
             role: credit.role.clone().filter(|role| !role.trim().is_empty()),
+            group_name: credit.group_name.clone(),
             image_url: credit.img.clone().filter(|url| url_key(url).is_some()),
             npub_url: credit
                 .npub
@@ -342,12 +344,16 @@ impl From<&SourceContributorClaimResponse> for CreditFacts {
 
 impl CreditFacts {
     fn view(&self, language: Language) -> InformationCredit {
+        let role = self
+            .role
+            .as_deref()
+            .map(|role| role_name(role, self.group_name.as_deref(), language));
         let role_text = match self.state {
             LinkState::Claim | LinkState::RoleFromRelease => Some(
                 self.state
-                    .row_text(self.role.as_deref().unwrap_or_default(), language),
+                    .row_text(role.as_deref().unwrap_or_default(), language),
             ),
-            LinkState::Confirmed | LinkState::Name => self.role.clone(),
+            LinkState::Confirmed | LinkState::Name => role,
         };
         InformationCredit {
             name: self.name.clone(),

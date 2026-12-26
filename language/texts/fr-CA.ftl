@@ -34,3 +34,16 @@ search-scope-podcast-text = { PLURAL($count) ->
    *[other] Retirez les champs pour rechercher des balados.
     }
 boost-unknown-episode-song = L’application ne peut pas payer ce morceau. Le boost paie le balado.
+
+## Credit role and group names (musicindex ADR 0162 R-LANG-10).
+
+credit-role-assistant-director = Assistant à la réalisation
+credit-role-announcer = Annonceur
+credit-role-script-coordinator = Coordonnateur de scénario
+credit-role-researcher = Recherchiste
+credit-role-studio-coordinator = Coordonnateur de studio
+credit-role-production-coordinator = Coordonnateur de production
+credit-role-marketing-manager = Responsable du marketing
+credit-role-social-media-manager = Responsable des médias sociaux
+credit-role-lighting-designer = Concepteur d’éclairage
+credit-role-assistant-editor = Assistant au montage
