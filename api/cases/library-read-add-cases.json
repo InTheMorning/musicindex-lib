@@ -17321,6 +17321,1036 @@
           }
         }
       }
+    },
+    {
+      "name": "All batch tracks resolve",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [
+        {
+          "feed_guid": "first",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "first",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release first",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist first",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/first.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        },
+        {
+          "feed_guid": "second",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "second",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release second",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist second",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/second.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        },
+        {
+          "feed_guid": "third",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "third",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release third",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist third",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/third.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {"feed_guid": "first", "track_guid": "A", "title": "A", "audio_url": "https://example.org/A"},
+        {"feed_guid": "second", "track_guid": "B", "title": "B", "audio_url": "https://example.org/B"},
+        {"feed_guid": "third", "track_guid": "C", "title": "C", "audio_url": "https://example.org/C"}
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "first",
+            "trackGuid": "A",
+            "title": "A",
+            "artist": "",
+            "releaseTitle": "Release first",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/first.jpg",
+            "audioURL": "https://example.org/A",
+            "artistInputs": {"releaseArtist": "Artist first", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/A"]}]
+          },
+          {
+            "feedGuid": "second",
+            "trackGuid": "B",
+            "title": "B",
+            "artist": "",
+            "releaseTitle": "Release second",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/second.jpg",
+            "audioURL": "https://example.org/B",
+            "artistInputs": {"releaseArtist": "Artist second", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/B"]}]
+          },
+          {
+            "feedGuid": "third",
+            "trackGuid": "C",
+            "title": "C",
+            "artist": "",
+            "releaseTitle": "Release third",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/third.jpg",
+            "audioURL": "https://example.org/C",
+            "artistInputs": {"releaseArtist": "Artist third", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/C"]}]
+          }
+        ],
+        "unused": []
+      }
+    },
+    {
+      "name": "A failed page leaves the other batch tracks",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [
+        {
+          "feed_guid": "first",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "first",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release first",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist first",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/first.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        },
+        {
+          "feed_guid": "second",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "second",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [{"track_guid": "t", "title": "Track"}, {"track_guid": "u", "title": "Second"}]
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "second",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            },
+            {"body": {}, "status": 503}
+          ]
+        },
+        {
+          "feed_guid": "third",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "third",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release third",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist third",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/third.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {"feed_guid": "first", "track_guid": "A", "title": "A", "audio_url": "https://example.org/A"},
+        {"feed_guid": "second", "track_guid": "B", "title": "B", "audio_url": "https://example.org/B"},
+        {"feed_guid": "third", "track_guid": "C", "title": "C", "audio_url": "https://example.org/C"}
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "first",
+            "trackGuid": "A",
+            "title": "A",
+            "artist": "",
+            "releaseTitle": "Release first",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/first.jpg",
+            "audioURL": "https://example.org/A",
+            "artistInputs": {"releaseArtist": "Artist first", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/A"]}]
+          },
+          {
+            "feedGuid": "third",
+            "trackGuid": "C",
+            "title": "C",
+            "artist": "",
+            "releaseTitle": "Release third",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/third.jpg",
+            "audioURL": "https://example.org/C",
+            "artistInputs": {"releaseArtist": "Artist third", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/C"]}]
+          }
+        ],
+        "unused": ["B"]
+      }
+    },
+    {
+      "name": "An absent page leaves the other batch tracks",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [
+        {
+          "feed_guid": "first",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "first",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release first",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist first",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/first.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        },
+        {"feed_guid": "second", "omit_page": true},
+        {
+          "feed_guid": "third",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "third",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release third",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist third",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/third.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {"feed_guid": "first", "track_guid": "A", "title": "A", "audio_url": "https://example.org/A"},
+        {"feed_guid": "second", "track_guid": "B", "title": "B", "audio_url": "https://example.org/B"},
+        {"feed_guid": "third", "track_guid": "C", "title": "C", "audio_url": "https://example.org/C"}
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "first",
+            "trackGuid": "A",
+            "title": "A",
+            "artist": "",
+            "releaseTitle": "Release first",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/first.jpg",
+            "audioURL": "https://example.org/A",
+            "artistInputs": {"releaseArtist": "Artist first", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/A"]}]
+          },
+          {
+            "feedGuid": "third",
+            "trackGuid": "C",
+            "title": "C",
+            "artist": "",
+            "releaseTitle": "Release third",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/third.jpg",
+            "audioURL": "https://example.org/C",
+            "artistInputs": {"releaseArtist": "Artist third", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/C"]}]
+          }
+        ],
+        "unused": ["B"]
+      }
+    },
+    {
+      "name": "An item without audio or a page row is unused",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [
+        {
+          "feed_guid": "first",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "first",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release first",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist first",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/first.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        },
+        {
+          "feed_guid": "third",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "third",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release third",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist third",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/third.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {"feed_guid": "first", "track_guid": "A", "title": "A", "audio_url": "https://example.org/A"},
+        {"feed_guid": "first", "track_guid": "silent", "title": "silent", "audio_url": ""},
+        {"feed_guid": "third", "track_guid": "C", "title": "C", "audio_url": "https://example.org/C"}
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "first",
+            "trackGuid": "A",
+            "title": "A",
+            "artist": "",
+            "releaseTitle": "Release first",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/first.jpg",
+            "audioURL": "https://example.org/A",
+            "artistInputs": {"releaseArtist": "Artist first", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/A"]}]
+          },
+          {
+            "feedGuid": "third",
+            "trackGuid": "C",
+            "title": "C",
+            "artist": "",
+            "releaseTitle": "Release third",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/third.jpg",
+            "audioURL": "https://example.org/C",
+            "artistInputs": {"releaseArtist": "Artist third", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/C"]}]
+          }
+        ],
+        "unused": ["silent"]
+      }
+    },
+    {
+      "name": "A kept track and a resolved track stay in sequence",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [
+        {
+          "feed_guid": "second",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "second",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [{"track_guid": "t", "title": "Track"}, {"track_guid": "u", "title": "Second"}]
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "second",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            },
+            {"body": {}, "status": 503}
+          ]
+        },
+        {
+          "feed_guid": "third",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "third",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release third",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist third",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/third.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {"feed_guid": "second", "track_guid": "B", "title": "B", "audio_url": "https://example.org/B"},
+        {
+          "feed_guid": "saved",
+          "track_guid": "t",
+          "title": "t",
+          "audio_url": "",
+          "kept": {
+            "feedGuid": "saved",
+            "trackGuid": "t",
+            "title": "Track",
+            "artist": "Artist",
+            "releaseTitle": "Release",
+            "typeWord": "EP",
+            "audioURL": "https://example.org/t.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
+          }
+        },
+        {"feed_guid": "third", "track_guid": "C", "title": "C", "audio_url": "https://example.org/C"}
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "saved",
+            "trackGuid": "t",
+            "title": "Track",
+            "artist": "Artist",
+            "releaseTitle": "Release",
+            "typeWord": "EP",
+            "audioURL": "https://example.org/t.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
+          },
+          {
+            "feedGuid": "third",
+            "trackGuid": "C",
+            "title": "C",
+            "artist": "",
+            "releaseTitle": "Release third",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/third.jpg",
+            "audioURL": "https://example.org/C",
+            "artistInputs": {"releaseArtist": "Artist third", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/C"]}]
+          }
+        ],
+        "unused": ["B"]
+      }
+    },
+    {
+      "name": "Private keys without kept tracks need no page",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [],
+      "queue": [
+        {"feed_guid": "private:feed", "track_guid": "D", "title": "D", "audio_url": "https://example.org/D"},
+        {
+          "feed_guid": "first",
+          "track_guid": "private:track",
+          "title": "private:track",
+          "audio_url": "https://example.org/private:track"
+        }
+      ],
+      "expected": {"type": "batch", "tracks": [], "unused": ["D", "private:track"]}
+    },
+    {
+      "name": "A kept private track needs no page",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [],
+      "queue": [
+        {
+          "feed_guid": "private:feed",
+          "track_guid": "private:t",
+          "title": "private:t",
+          "audio_url": "",
+          "kept": {
+            "feedGuid": "private:feed",
+            "trackGuid": "private:t",
+            "title": "Track",
+            "artist": "Artist",
+            "releaseTitle": "Release",
+            "typeWord": "EP",
+            "audioURL": "https://example.org/t.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
+          }
+        }
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "private:feed",
+            "trackGuid": "private:t",
+            "title": "Track",
+            "artist": "Artist",
+            "releaseTitle": "Release",
+            "typeWord": "EP",
+            "audioURL": "https://example.org/t.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
+          }
+        ],
+        "unused": []
+      }
+    },
+    {
+      "name": "Every item in the batch is unused",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [
+        {"feed_guid": "second", "omit_page": true},
+        {
+          "feed_guid": "third",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "third",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release third",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist third",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/third.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {"feed_guid": "second", "track_guid": "B", "title": "B", "audio_url": "https://example.org/B"},
+        {"feed_guid": "third", "track_guid": "silent", "title": "silent", "audio_url": ""}
+      ],
+      "expected": {"type": "batch", "tracks": [], "unused": ["B", "silent"]}
+    },
+    {
+      "name": "Repeated tracks and unused items stay repeated",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [
+        {
+          "feed_guid": "first",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "first",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release first",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist first",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/first.jpg"
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            }
+          ]
+        },
+        {
+          "feed_guid": "second",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "second",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [{"track_guid": "t", "title": "Track"}, {"track_guid": "u", "title": "Second"}]
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "second",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {"has_more": false, "cursor": null},
+                "meta": {"api_version": "v1", "node_pubkey": "test"}
+              }
+            },
+            {"body": {}, "status": 503}
+          ]
+        }
+      ],
+      "queue": [
+        {"feed_guid": "first", "track_guid": "A", "title": "A", "audio_url": "https://example.org/A"},
+        {"feed_guid": "second", "track_guid": "B", "title": "B", "audio_url": "https://example.org/B"},
+        {"feed_guid": "first", "track_guid": "A", "title": "A", "audio_url": "https://example.org/A"},
+        {"feed_guid": "second", "track_guid": "B", "title": "B", "audio_url": "https://example.org/B"}
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "first",
+            "trackGuid": "A",
+            "title": "A",
+            "artist": "",
+            "releaseTitle": "Release first",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/first.jpg",
+            "audioURL": "https://example.org/A",
+            "artistInputs": {"releaseArtist": "Artist first", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/A"]}]
+          },
+          {
+            "feedGuid": "first",
+            "trackGuid": "A",
+            "title": "A",
+            "artist": "",
+            "releaseTitle": "Release first",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/first.jpg",
+            "audioURL": "https://example.org/A",
+            "artistInputs": {"releaseArtist": "Artist first", "publishers": []},
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/A"]}]
+          }
+        ],
+        "unused": ["B", "B"]
+      }
+    },
+    {
+      "name": "An empty batch needs no page",
+      "target": {"type": "batch"},
+      "pages_from_target": true,
+      "pages": [],
+      "queue": [],
+      "expected": {"type": "batch", "tracks": [], "unused": []}
+    },
+    {
+      "name": "A batch item with no candidate takes the page row of the track",
+      "target": {
+        "type": "batch"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "track_guid": "t",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42,
+                  "source_enclosures": [
+                    {
+                      "url": "https://example.org/t.mp3.ogg",
+                      "position": 0,
+                      "extraction_path": "rss",
+                      "mime_type": "audio/ogg",
+                      "is_primary": false,
+                      "entity_id": "a",
+                      "entity_type": "track",
+                      "observed_at": 0,
+                      "source": "rss"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {
+          "feed_guid": "r",
+          "track_guid": "t",
+          "title": "Old title",
+          "artist": null,
+          "image_url": null,
+          "audio_url": "",
+          "duration_secs": null
+        }
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "r",
+            "trackGuid": "t",
+            "title": "Track",
+            "artist": "",
+            "releaseTitle": "Release",
+            "typeWord": "EP",
+            "releaseKind": "ep",
+            "trackCount": 1,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/art.jpg",
+            "audioURL": "https://example.org/t.mp3",
+            "artistInputs": {
+              "releaseArtist": "Artist",
+              "publishers": []
+            },
+            "durationSeconds": 42,
+            "candidates": [
+              {
+                "kind": "enclosure",
+                "mimeType": null,
+                "sources": [
+                  "https://example.org/t.mp3"
+                ]
+              },
+              {
+                "kind": "alternate",
+                "mimeType": "audio/ogg",
+                "sources": [
+                  "https://example.org/t.mp3.ogg"
+                ]
+              }
+            ]
+          }
+        ],
+        "unused": []
+      }
+    },
+    {
+      "name": "A private track key does not use the page of its public feed",
+      "target": {
+        "type": "batch"
+      },
+      "pages_from_target": true,
+      "pages": [
+        {
+          "feed_guid": "first",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "first",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release first",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist first",
+                  "release_kind": "album",
+                  "release_date": 123,
+                  "image_url": "https://example.org/first.jpg"
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {
+          "feed_guid": "first",
+          "track_guid": "A",
+          "title": "A",
+          "audio_url": "https://example.org/A"
+        },
+        {
+          "feed_guid": "first",
+          "track_guid": "private:track",
+          "title": "private:track",
+          "audio_url": "https://example.org/private-track"
+        }
+      ],
+      "expected": {
+        "type": "batch",
+        "tracks": [
+          {
+            "feedGuid": "first",
+            "trackGuid": "A",
+            "title": "A",
+            "artist": "",
+            "releaseTitle": "Release first",
+            "typeWord": "Album",
+            "releaseKind": "album",
+            "trackCount": 0,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/first.jpg",
+            "audioURL": "https://example.org/A",
+            "artistInputs": {
+              "releaseArtist": "Artist first",
+              "publishers": []
+            },
+            "candidates": [
+              {
+                "kind": "enclosure",
+                "mimeType": null,
+                "sources": [
+                  "https://example.org/A"
+                ]
+              }
+            ]
+          }
+        ],
+        "unused": [
+          "private:track"
+        ]
+      }
     }
   ]
 }

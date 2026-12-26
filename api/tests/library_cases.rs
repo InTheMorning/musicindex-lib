@@ -485,6 +485,59 @@ fn add_page(
     }
     view
 }
+
+fn check_batch(
+    case: &Value,
+    opens: &[musicindex_api::FeedPageEvent],
+    pages: &[musicindex_api::FeedPageView],
+) {
+    use musicindex_api::library::{
+        LibraryBatchItem, library_add_tracks, library_batch_page_opens, library_batch_tracks,
+    };
+    let items: Vec<_> = case["queue"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| LibraryBatchItem {
+            item: item(value),
+            kept: serde_json::from_value(value["kept"].clone()).unwrap(),
+        })
+        .collect();
+    if case["pages_from_target"] == true {
+        assert_eq!(library_batch_page_opens(&items), opens, "{}", case["name"]);
+    }
+    let queue = items.iter().all(|entry| entry.kept.is_none()).then(|| {
+        items
+            .iter()
+            .map(|entry| entry.item.clone())
+            .collect::<Vec<_>>()
+    });
+    let result = library_batch_tracks(items, pages);
+    let expected = &case["expected"];
+    assert_eq!(expected["type"], "batch");
+    assert_eq!(
+        result.tracks,
+        serde_json::from_value::<Vec<_>>(expected["tracks"].clone()).unwrap(),
+        "{}",
+        case["name"]
+    );
+    assert_eq!(
+        json!(
+            result
+                .unused
+                .iter()
+                .map(|item| &item.track_guid)
+                .collect::<Vec<_>>()
+        ),
+        expected["unused"],
+        "{}",
+        case["name"]
+    );
+    if let Some(queue) = queue.filter(|_| result.unused.is_empty()) {
+        assert_eq!(result.tracks, library_add_tracks(&queue, pages).unwrap());
+    }
+}
+
 #[test]
 fn library_add_cases() {
     use musicindex_api::library::{
@@ -511,9 +564,14 @@ fn library_add_cases() {
             .unwrap()
             .iter()
             .zip(opens.clone())
+            .filter(|(script, _)| script["omit_page"] != true)
             .map(|(script, open)| add_page(case, script, open))
             .collect();
         let target = &case["target"];
+        if target["type"] == "batch" {
+            check_batch(case, &opens, &pages);
+            continue;
+        }
         let result = if target["type"] == "queue" {
             let items: Vec<_> = case["queue"].as_array().unwrap().iter().map(item).collect();
             if case["pages_from_target"] == true {

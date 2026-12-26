@@ -458,11 +458,25 @@ func queueItem(_ v: Object) -> FeedPageItem {
     FeedPageItem(isExplicit: v["is_explicit"] as? Bool ?? false, group: group(v), feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), versions: [], durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value, pubDate: (v["pub_date"] as? NSNumber)?.int64Value)
 }
 for c in extra["add_cases"] as! [Object] {
-    let pages = (c["pages"] as! [Object]).map(page)
-    let opens = (c["pages"] as! [Object]).map { openKey(pageOpen($0)) }
+    let scripts = c["pages"] as! [Object]
+    let pages = scripts.filter { $0["omit_page"] as? Bool != true }.map(page)
+    let opens = scripts.map { openKey(pageOpen($0)) }
     let fromTarget = c["pages_from_target"] as? Bool == true
     let v = c["target"] as! Object
     do {
+        if text(v, "type") == "batch" {
+            let items = (c["queue"] as! [Object]).map {
+                LibraryBatchItem(item: queueItem($0), kept: ($0["kept"] as? Object).map(libraryTrack))
+            }
+            if fromTarget {
+                let actualOpens = try libraryBatchPageOpens(items: items).map(openKey)
+                precondition(actualOpens == opens, "The page opens differ for \(c["name"]!).")
+            }
+            let result = try libraryBatchTracks(items: items, pages: pages)
+            let actual: Object = ["type": "batch", "tracks": result.tracks.map(object), "unused": result.unused.map(\.trackGuid)]
+            precondition(equalJson(actual, c["expected"]!), "The batch result differs for \(c["name"]!).")
+            continue
+        }
         let result: LibraryAddItems
         if text(v, "type") == "queue" {
             let items = (c["queue"] as! [Object]).map(queueItem)

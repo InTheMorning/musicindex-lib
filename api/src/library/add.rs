@@ -2,6 +2,7 @@
 
 use super::{LibraryArtistInputs, LibraryPublisher, LibraryRelease, LibraryTrack};
 use crate::feed_page::library_track;
+use crate::url::is_private_key;
 use crate::{
     FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageRow, FeedPageView,
     ListState, MediumGroup,
@@ -64,9 +65,12 @@ impl LibraryAddTarget {
 /// (musicindex ADR 0149 R-PODSEARCH-5 items 1 and 4).
 #[must_use]
 pub fn library_add_track_page_opens(items: &[FeedPageItem]) -> Vec<FeedPageEvent> {
+    track_page_opens(items.iter())
+}
+
+fn track_page_opens<'a>(items: impl Iterator<Item = &'a FeedPageItem>) -> Vec<FeedPageEvent> {
     let mut seen: Vec<(&str, MediumGroup)> = Vec::new();
     items
-        .iter()
         .filter(|item| {
             let key = (item.feed_guid.as_str(), item.group);
             let new = !seen.contains(&key);
@@ -311,34 +315,96 @@ pub fn library_add_tracks(
 ) -> Result<Vec<LibraryTrack>, LibraryAddError> {
     items
         .iter()
-        .map(|item| {
-            let page = pages
-                .iter()
-                .find(|p| {
-                    p.group == item.group
-                        && p.release
-                            .as_ref()
-                            .is_some_and(|r| r.feed_guid == item.feed_guid)
-                })
-                .filter(|p| !matches!(p.state, ListState::Failed { .. }))
-                .ok_or(LibraryAddError::UnplayableRelease)?;
-            let release = page
-                .release
-                .as_ref()
-                .ok_or(LibraryAddError::UnplayableRelease)?;
-            // The page row has the current candidates. A queue item can have old data
-            // (api task 055).
-            let row = page
-                .rows
-                .iter()
-                .filter_map(|row| row.item.as_ref())
-                .find(|row| {
-                    row.group == item.group
-                        && row.feed_guid == item.feed_guid
-                        && row.track_guid == item.track_guid
-                });
-            LibraryTrack::from_page(row.unwrap_or(item), release)
-                .ok_or(LibraryAddError::UnresolvedTrack)
-        })
+        .map(|item| track_from_pages(item, pages))
         .collect()
+}
+
+fn track_from_pages(
+    item: &FeedPageItem,
+    pages: &[FeedPageView],
+) -> Result<LibraryTrack, LibraryAddError> {
+    let page = pages
+        .iter()
+        .find(|p| {
+            p.group == item.group
+                && p.release
+                    .as_ref()
+                    .is_some_and(|r| r.feed_guid == item.feed_guid)
+        })
+        .filter(|p| !matches!(p.state, ListState::Failed { .. }))
+        .ok_or(LibraryAddError::UnplayableRelease)?;
+    let release = page
+        .release
+        .as_ref()
+        .ok_or(LibraryAddError::UnplayableRelease)?;
+    // The page row has the current candidates. A queue item can have old data
+    // (api task 055).
+    let row = page
+        .rows
+        .iter()
+        .filter_map(|row| row.item.as_ref())
+        .find(|row| {
+            row.group == item.group
+                && row.feed_guid == item.feed_guid
+                && row.track_guid == item.track_guid
+        });
+    LibraryTrack::from_page(row.unwrap_or(item), release).ok_or(LibraryAddError::UnresolvedTrack)
+}
+
+/// One item of a batch
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LibraryBatchItem {
+    /// The item of the queue.
+    pub item: FeedPageItem,
+    /// The track that the phone keeps, or `None`.
+    pub kept: Option<LibraryTrack>,
+}
+
+/// The tracks of a batch
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LibraryBatchTracks {
+    /// The tracks in input sequence.
+    pub tracks: Vec<LibraryTrack>,
+    /// The items that the batch cannot use, in input sequence.
+    pub unused: Vec<FeedPageItem>,
+}
+
+fn has_private_key(item: &FeedPageItem) -> bool {
+    is_private_key(&item.feed_guid) || is_private_key(&item.track_guid)
+}
+
+/// Gives a `FeedPageEvent::Open` for each feed and group that needs a page
+#[must_use]
+pub fn library_batch_page_opens(items: &[LibraryBatchItem]) -> Vec<FeedPageEvent> {
+    track_page_opens(
+        items
+            .iter()
+            .filter(|entry| entry.kept.is_none() && !has_private_key(&entry.item))
+            .map(|entry| &entry.item),
+    )
+}
+
+/// Gives the tracks and the items that the batch cannot use
+///
+/// A kept track needs no page. The batch uses a private item only if it has a kept track.
+#[must_use]
+pub fn library_batch_tracks(
+    items: Vec<LibraryBatchItem>,
+    pages: &[FeedPageView],
+) -> LibraryBatchTracks {
+    let mut tracks = Vec::new();
+    let mut unused = Vec::new();
+    for LibraryBatchItem { item, kept } in items {
+        let track = match kept {
+            Some(track) => Some(track),
+            None if has_private_key(&item) => None,
+            None => track_from_pages(&item, pages).ok(),
+        };
+        if let Some(track) = track {
+            tracks.push(track);
+        } else {
+            unused.push(item);
+        }
+    }
+    LibraryBatchTracks { tracks, unused }
 }

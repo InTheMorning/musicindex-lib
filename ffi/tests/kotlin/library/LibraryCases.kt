@@ -434,11 +434,28 @@ private fun queueItem(v: JSONObject) = FeedPageItem(v.optBoolean("is_explicit"),
     (v.optional("pub_date") as? Number)?.toLong())
 private fun runAdds(cases: List<JSONObject>) {
     for (c in cases) {
-        val pages = c.getJSONArray("pages").objects().map(::page)
-        val opens = c.getJSONArray("pages").objects().map(::pageOpen)
+        val scripts = c.getJSONArray("pages").objects()
+        val pages = scripts.filterNot { it.optBoolean("omit_page") }.map(::page)
+        val opens = scripts.map(::pageOpen)
         val fromTarget = c.optBoolean("pages_from_target")
         val v = c.getJSONObject("target")
         try {
+            if (v.getString("type") == "batch") {
+                val items = c.getJSONArray("queue").objects().map {
+                    LibraryBatchItem(queueItem(it), it.optJSONObject("kept")?.let(::libraryTrack))
+                }
+                if (fromTarget) check(libraryBatchPageOpens(items) == opens) {
+                    "The page opens differ for ${c.getString("name")}."
+                }
+                val result = libraryBatchTracks(items, pages)
+                val actual = JSONObject().put("type", "batch")
+                    .put("tracks", JSONArray(result.tracks.map(::obj)))
+                    .put("unused", JSONArray(result.unused.map { it.trackGuid }))
+                check(normalized(actual) == normalized(c.getJSONObject("expected"))) {
+                    "The batch result differs for ${c.getString("name")}.\n$actual"
+                }
+                continue
+            }
             val result = if (v.getString("type") == "queue") {
                 val items = c.getJSONArray("queue").objects().map(::queueItem)
                 if (fromTarget) check(libraryAddTrackPageOpens(items) == opens) { "Add opens: $c" }

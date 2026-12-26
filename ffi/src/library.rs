@@ -1644,6 +1644,74 @@ pub fn library_add_tracks(
         .collect())
 }
 
+/// One item of a batch
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryBatchItem {
+    /// The item of the queue.
+    pub item: crate::api::FeedPageItem,
+    /// The track that the phone keeps, or `None`.
+    pub kept: Option<LibraryTrack>,
+}
+
+impl TryFrom<LibraryBatchItem> for core::LibraryBatchItem {
+    type Error = LibraryBindingError;
+
+    fn try_from(value: LibraryBatchItem) -> Result<Self, Self::Error> {
+        Ok(Self {
+            item: value.item.into(),
+            kept: value.kept.map(TryInto::try_into).transpose()?,
+        })
+    }
+}
+
+/// The tracks of a batch
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryBatchTracks {
+    /// The tracks in input sequence.
+    pub tracks: Vec<LibraryTrack>,
+    /// The items that the batch cannot use, in input sequence.
+    pub unused: Vec<crate::api::FeedPageItem>,
+}
+
+/// Gives a `FeedPageEvent::Open` for each feed and group that needs a page
+///
+/// # Errors
+/// Returns an error if a kept track has invalid JSON.
+#[uniffi::export]
+pub fn library_batch_page_opens(
+    items: Vec<LibraryBatchItem>,
+) -> Result<Vec<crate::api::FeedPageEvent>, LibraryBindingError> {
+    let items = items
+        .into_iter()
+        .map(TryInto::try_into)
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(core::library_batch_page_opens(&items)
+        .into_iter()
+        .filter_map(crate::api::open_event)
+        .collect())
+}
+
+/// Gives the tracks and the items that the batch cannot use
+///
+/// # Errors
+/// Returns an error if a kept track has invalid JSON.
+#[uniffi::export]
+pub fn library_batch_tracks(
+    items: Vec<LibraryBatchItem>,
+    pages: Vec<crate::api::FeedPageView>,
+) -> Result<LibraryBatchTracks, LibraryBindingError> {
+    let items = items
+        .into_iter()
+        .map(TryInto::try_into)
+        .collect::<Result<Vec<_>, _>>()?;
+    let pages: Vec<_> = pages.into_iter().map(add_page).collect();
+    let result = core::library_batch_tracks(items, &pages);
+    Ok(LibraryBatchTracks {
+        tracks: result.tracks.into_iter().map(Into::into).collect(),
+        unused: result.unused.into_iter().map(Into::into).collect(),
+    })
+}
+
 /// The binding form of the public Library row data
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryFollowRoute {

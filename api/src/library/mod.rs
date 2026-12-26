@@ -22,8 +22,9 @@ mod public;
 mod remote;
 pub(crate) use add::can_add_release;
 pub use add::{
-    LibraryAddError, LibraryAddItems, LibraryAddTarget, library_add_items,
-    library_add_track_page_opens, library_add_tracks,
+    LibraryAddError, LibraryAddItems, LibraryAddTarget, LibraryBatchItem, LibraryBatchTracks,
+    library_add_items, library_add_track_page_opens, library_add_tracks, library_batch_page_opens,
+    library_batch_tracks,
 };
 pub use followed::FOLLOWED_READ_INTERVAL_SECS;
 pub use new_items::{NewHeading, NewRow, NewRowKind, NewSection, NewView};
