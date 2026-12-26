@@ -15,6 +15,8 @@ pub enum TrackRowPlace {
     UpNext,
     Playlist,
     Player,
+    Context,
+    History,
 }
 
 /// The input for the actions of a track row.
@@ -106,7 +108,7 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
         AddToLibrary, AddToPlaylist, AddToQueue, CopyRssUrl, Download, MarkHeard, PlayNext,
         RemoveDownload, RemoveFromLibrary, RemoveFromPlaylist, RemoveFromUpNext,
     };
-    use TrackRowPlace::{List, New, Player, Playlist, UpNext};
+    use TrackRowPlace::{Context, History, List, New, Player, Playlist, UpNext};
 
     if input.selecting {
         return TrackRowActions::default();
@@ -127,7 +129,7 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
         RemoveFromLibrary
     };
     let trailing_first = match input.place {
-        List | New => library,
+        List | New | Context | History => library,
         UpNext => RemoveFromUpNext,
         Playlist => RemoveFromPlaylist,
         Player => {
@@ -162,7 +164,7 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
     } else {
         (
             vec![trailing_first.item(language), download.item(language)],
-            (input.place != List).then_some(trailing_first),
+            matches!(input.place, UpNext | Playlist).then_some(trailing_first),
         )
     };
 

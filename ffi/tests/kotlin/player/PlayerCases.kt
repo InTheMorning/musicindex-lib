@@ -82,7 +82,7 @@ private fun action(v: String) = when (v) {
     "repeatContext" -> QueueEndAction.REPEAT_CONTEXT
     else -> error(v)
 }
-private fun origin(v: QueueOrigin) = when (v) { QueueOrigin.CONTEXT -> "context"; QueueOrigin.UP_NEXT -> "upNext" }
+private fun origin(v: QueueOrigin) = when (v) { QueueOrigin.CONTEXT -> "context"; QueueOrigin.UP_NEXT -> "upNext"; QueueOrigin.HISTORY -> "history" }
 private fun indices(v: JSONArray) = (0 until v.length()).map { v.getInt(it).toUInt() }
 private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
     "start_context" -> QueueEvent.StartContext(v.getJSONArray("items").objects().map(::item), v.getInt("index").toUInt(), v.optionalString("title"))
@@ -95,6 +95,7 @@ private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
     "previous" -> QueueEvent.Previous(v.getDouble("position_seconds"))
     "next" -> QueueEvent.Next(action(v.getString("end_action")), v.getBoolean("has_station"))
     "set_resume_seconds" -> QueueEvent.SetResumeSeconds(v.getDouble("seconds"))
+    "play_row" -> QueueEvent.PlayRow(QueueSection.valueOf(v.getString("section").uppercase()), v.getInt("index").toUInt())
     else -> error("Unknown queue event")
 }
 private fun queueResult(v: QueueResult): JSONObject = when (v) {

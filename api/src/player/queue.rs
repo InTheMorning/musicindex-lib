@@ -1,4 +1,4 @@
-//! The playback queue (Rainbrook ADRs 0034 and 0035).
+//! The playback queue (Rainbrook ADRs 0034 and 0035, and musicindex ADR 0170).
 
 use super::QueueEndAction;
 use crate::{FeedPageItem, MediumGroup};
@@ -101,6 +101,20 @@ pub enum QueueOrigin {
     Context,
     /// The app plays an item from Up Next.
     UpNext,
+    /// The app plays an item from History.
+    History,
+}
+
+/// A section of the queue view
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueSection {
+    /// The items in Up Next.
+    UpNext,
+    /// The full context.
+    Context,
+    /// The items in History, newest first.
+    History,
 }
 
 /// An operation that the app sends to the queue
@@ -161,6 +175,13 @@ pub enum QueueEvent {
     SetResumeSeconds {
         /// The app supplies the audio position.
         seconds: f64,
+    },
+    /// The app plays a row from the queue view.
+    PlayRow {
+        /// The app supplies the section of the row.
+        section: QueueSection,
+        /// The app supplies the index in the full list for that section.
+        index: u32,
     },
 }
 
@@ -378,6 +399,7 @@ impl PlaybackQueue {
                 }
             }
             QueueEvent::SetResumeSeconds { seconds } => self.resume_seconds = seconds,
+            QueueEvent::PlayRow { section, index } => return self.play_row(section, index),
             QueueEvent::Previous { position_seconds } => {
                 return self.previous(position_seconds);
             }
@@ -389,6 +411,40 @@ impl PlaybackQueue {
             }
         }
         QueueResult::None
+    }
+    fn play_row(&mut self, section: QueueSection, index: u32) -> QueueResult {
+        let row = index as usize;
+        let (item, origin) = match section {
+            QueueSection::Context => {
+                if self.current_origin == Some(QueueOrigin::Context)
+                    && self.context_position == Some(index)
+                {
+                    return QueueResult::None;
+                }
+                (self.context.get(row).cloned(), QueueOrigin::Context)
+            }
+            QueueSection::UpNext if row < self.up_next.len() => {
+                (Some(self.up_next.remove(row)), QueueOrigin::UpNext)
+            }
+            QueueSection::UpNext => return QueueResult::None,
+            QueueSection::History => (
+                self.history_entries
+                    .get(row)
+                    .map(|entry| entry.item.clone()),
+                QueueOrigin::History,
+            ),
+        };
+        let Some(item) = item else {
+            return QueueResult::None;
+        };
+        self.record_current();
+        if section == QueueSection::Context {
+            self.context_position = Some(index);
+        }
+        self.current = Some(item.clone());
+        self.current_origin = Some(origin);
+        self.resume_seconds = 0.0;
+        QueueResult::Play { item }
     }
     fn previous(&mut self, position_seconds: f64) -> QueueResult {
         if self.current.is_none() {
@@ -410,8 +466,11 @@ impl PlaybackQueue {
         if entry.context_id == self.context_id {
             self.current_origin = Some(entry.origin);
             self.context_position = entry.context_position;
-        } else {
+        } else if entry.origin == QueueOrigin::UpNext {
             self.current_origin = Some(QueueOrigin::UpNext);
+        } else {
+            // Only an Up Next item can go back to Up Next (musicindex ADR 0170 R-QUEUEROW-1 item 8).
+            self.current_origin = Some(QueueOrigin::History);
         }
         self.resume_seconds = 0.0;
         QueueResult::Play { item: entry.item }

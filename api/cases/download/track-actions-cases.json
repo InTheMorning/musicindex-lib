@@ -1313,5 +1313,69 @@
       "trailing": [],
       "trailing_full": null
     }
+  },
+  {
+    "name": "Context with no Library item",
+    "owner": "musicindex ADR 0170 R-QUEUEROW-2",
+    "source": "Queue row task 001",
+    "input": {
+      "place": "context",
+      "state": { "type": "not_in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "History with a Library item",
+    "owner": "musicindex ADR 0170 R-QUEUEROW-2",
+    "source": "Queue row task 001",
+    "input": {
+      "place": "history",
+      "state": { "type": "in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "report", "label": "Report This Content", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
   }
 ]

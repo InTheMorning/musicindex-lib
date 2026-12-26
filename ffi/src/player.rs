@@ -101,6 +101,8 @@ pub enum QueueOrigin {
     Context,
     /// The app plays an item from Up Next.
     UpNext,
+    /// The app plays an item from History.
+    History,
 }
 
 impl From<QueueOrigin> for api::QueueOrigin {
@@ -108,6 +110,7 @@ impl From<QueueOrigin> for api::QueueOrigin {
         match value {
             QueueOrigin::Context => Self::Context,
             QueueOrigin::UpNext => Self::UpNext,
+            QueueOrigin::History => Self::History,
         }
     }
 }
@@ -116,9 +119,38 @@ impl From<api::QueueOrigin> for QueueOrigin {
         match value {
             api::QueueOrigin::Context => Self::Context,
             api::QueueOrigin::UpNext => Self::UpNext,
+            api::QueueOrigin::History => Self::History,
         }
     }
 }
+
+/// The binding type for `QueueSection`
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum QueueSection {
+    UpNext,
+    Context,
+    History,
+}
+
+impl From<QueueSection> for api::QueueSection {
+    fn from(value: QueueSection) -> Self {
+        match value {
+            QueueSection::UpNext => Self::UpNext,
+            QueueSection::Context => Self::Context,
+            QueueSection::History => Self::History,
+        }
+    }
+}
+impl From<api::QueueSection> for QueueSection {
+    fn from(value: api::QueueSection) -> Self {
+        match value {
+            api::QueueSection::UpNext => Self::UpNext,
+            api::QueueSection::Context => Self::Context,
+            api::QueueSection::History => Self::History,
+        }
+    }
+}
+
 /// The app uses this `QueueEvent` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum QueueEvent {
@@ -177,6 +209,13 @@ pub enum QueueEvent {
         /// The app supplies the audio position.
         seconds: f64,
     },
+    /// The app plays a row from the queue view.
+    PlayRow {
+        /// The app supplies the section of the row.
+        section: QueueSection,
+        /// The app supplies the index in the full list for that section.
+        index: u32,
+    },
 }
 
 impl From<QueueEvent> for api::QueueEvent {
@@ -212,6 +251,10 @@ impl From<QueueEvent> for api::QueueEvent {
                 has_station,
             },
             QueueEvent::SetResumeSeconds { seconds } => Self::SetResumeSeconds { seconds },
+            QueueEvent::PlayRow { section, index } => Self::PlayRow {
+                section: section.into(),
+                index,
+            },
         }
     }
 }
@@ -248,6 +291,10 @@ impl From<api::QueueEvent> for QueueEvent {
                 has_station,
             },
             api::QueueEvent::SetResumeSeconds { seconds } => Self::SetResumeSeconds { seconds },
+            api::QueueEvent::PlayRow { section, index } => Self::PlayRow {
+                section: section.into(),
+                index,
+            },
         }
     }
 }

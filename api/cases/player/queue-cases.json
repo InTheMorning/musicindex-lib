@@ -39335,7 +39335,7 @@
                 }
               ]
             },
-            "current_origin" : "upNext",
+            "current_origin" : "history",
             "history" : [
 
             ],
@@ -44435,6 +44435,3918 @@
 
             ],
             "resume_seconds" : 180.0,
+            "up_next" : [
+
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "play-context-row",
+      "owner" : "musicindex ADR 0170 R-QUEUEROW-1",
+      "source" : "Queue row task 001",
+      "steps" : [
+        {
+          "event" : {
+            "index" : 0,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0"
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1"
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2"
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3"
+              }
+            ],
+            "type" : "start_context"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "items" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4"
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5"
+              }
+            ],
+            "type" : "add_to_queue"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "seconds" : 17,
+            "type" : "set_resume_seconds"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 17,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 0,
+            "section" : "context",
+            "type" : "play_row"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 17,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 3,
+            "section" : "context",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/3.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000004",
+              "title" : "Track 3",
+              "trackGuid" : "track-3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 3,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/3.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000004",
+              "title" : "Track 3",
+              "trackGuid" : "track-3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 1,
+            "section" : "context",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "position_seconds" : 0,
+            "type" : "previous"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/3.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000004",
+              "title" : "Track 3",
+              "trackGuid" : "track-3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 3,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/3.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000004",
+              "title" : "Track 3",
+              "trackGuid" : "track-3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 1,
+            "section" : "context",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "end_action" : "stop",
+            "has_station" : false,
+            "type" : "next"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/4.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000005",
+              "title" : "Track 4",
+              "trackGuid" : "track-4",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/4.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000005",
+              "title" : "Track 4",
+              "trackGuid" : "track-4",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+            },
+            "current_origin" : "upNext",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 1,
+            "section" : "context",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "end_action" : "stop",
+            "has_station" : false,
+            "type" : "next"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/5.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000006",
+              "title" : "Track 5",
+              "trackGuid" : "track-5",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/5.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000006",
+              "title" : "Track 5",
+              "trackGuid" : "track-5",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+            },
+            "current_origin" : "upNext",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 2,
+            "section" : "context",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/2.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000003",
+              "title" : "Track 2",
+              "trackGuid" : "track-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 2,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/2.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000003",
+              "title" : "Track 2",
+              "trackGuid" : "track-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "play-row-outside-section",
+      "owner" : "musicindex ADR 0170 R-QUEUEROW-1",
+      "source" : "Queue row task 001",
+      "steps" : [
+        {
+          "event" : {
+            "index" : 0,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0"
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1"
+              }
+            ],
+            "type" : "start_context"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "end_action" : "stop",
+            "has_station" : false,
+            "type" : "next"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "items" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4"
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5"
+              }
+            ],
+            "type" : "add_to_queue"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "seconds" : 17,
+            "type" : "set_resume_seconds"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 17,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 2,
+            "section" : "context",
+            "type" : "play_row"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 17,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 2,
+            "section" : "up_next",
+            "type" : "play_row"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 17,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 1,
+            "section" : "history",
+            "type" : "play_row"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 17,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "play-up-next-row",
+      "owner" : "musicindex ADR 0170 R-QUEUEROW-1",
+      "source" : "Queue row task 001",
+      "steps" : [
+        {
+          "event" : {
+            "index" : 0,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0"
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1"
+              }
+            ],
+            "type" : "start_context"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "items" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4"
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5"
+              },
+              {
+                "audioURL" : "https://example.com/6.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000007",
+                "title" : "Track 6",
+                "trackGuid" : "track-6"
+              }
+            ],
+            "type" : "add_to_queue"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/6.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000007",
+                "title" : "Track 6",
+                "trackGuid" : "track-6",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/6.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 1,
+            "section" : "up_next",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/5.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000006",
+              "title" : "Track 5",
+              "trackGuid" : "track-5",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/5.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000006",
+              "title" : "Track 5",
+              "trackGuid" : "track-5",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+            },
+            "current_origin" : "upNext",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/6.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000007",
+                "title" : "Track 6",
+                "trackGuid" : "track-6",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/6.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "position_seconds" : 0,
+            "type" : "previous"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/6.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000007",
+                "title" : "Track 6",
+                "trackGuid" : "track-6",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/6.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 1,
+            "section" : "up_next",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/4.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000005",
+              "title" : "Track 4",
+              "trackGuid" : "track-4",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/4.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000005",
+              "title" : "Track 4",
+              "trackGuid" : "track-4",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+            },
+            "current_origin" : "upNext",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/5.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000006",
+                "title" : "Track 5",
+                "trackGuid" : "track-5",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/6.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000007",
+                "title" : "Track 6",
+                "trackGuid" : "track-6",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/6.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "end_action" : "stop",
+            "has_station" : false,
+            "type" : "next"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/5.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000006",
+              "title" : "Track 5",
+              "trackGuid" : "track-5",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/5.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000006",
+              "title" : "Track 5",
+              "trackGuid" : "track-5",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/5.mp3"]}]
+            },
+            "current_origin" : "upNext",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/4.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000005",
+                "title" : "Track 4",
+                "trackGuid" : "track-4",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/4.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/6.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000007",
+                "title" : "Track 6",
+                "trackGuid" : "track-6",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/6.mp3"]}]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "play-history-row",
+      "owner" : "musicindex ADR 0170 R-QUEUEROW-1",
+      "source" : "Queue row task 001",
+      "steps" : [
+        {
+          "event" : {
+            "index" : 0,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0"
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1"
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2"
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3"
+              }
+            ],
+            "type" : "start_context"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "end_action" : "stop",
+            "has_station" : false,
+            "type" : "next"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "end_action" : "stop",
+            "has_station" : false,
+            "type" : "next"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/2.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000003",
+              "title" : "Track 2",
+              "trackGuid" : "track-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 2,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/2.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000003",
+              "title" : "Track 2",
+              "trackGuid" : "track-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 1,
+            "section" : "history",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 2,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "history",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "type" : "roundtrip"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 2,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "history",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "position_seconds" : 0,
+            "type" : "previous"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/2.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000003",
+              "title" : "Track 2",
+              "trackGuid" : "track-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 2,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/2.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000003",
+              "title" : "Track 2",
+              "trackGuid" : "track-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 1,
+            "section" : "history",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 2,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "history",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "end_action" : "stop",
+            "has_station" : false,
+            "type" : "next"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/3.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000004",
+              "title" : "Track 3",
+              "trackGuid" : "track-3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 3,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/3.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000004",
+              "title" : "Track 3",
+              "trackGuid" : "track-3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "position_seconds" : 0,
+            "type" : "previous"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 2,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "history",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event": {
+            "items": [
+              {
+                "audioURL": "https://example.com/4.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000005",
+                "title": "Track 4",
+                "trackGuid": "track-4"
+              },
+              {
+                "audioURL": "https://example.com/5.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000006",
+                "title": "Track 5",
+                "trackGuid": "track-5"
+              }
+            ],
+            "type": "add_to_queue"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "context": [
+              {
+                "audioURL": "https://example.com/0.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000001",
+                "title": "Track 0",
+                "trackGuid": "track-0",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/0.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/1.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000002",
+                "title": "Track 1",
+                "trackGuid": "track-1",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/1.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/2.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000003",
+                "title": "Track 2",
+                "trackGuid": "track-2",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/2.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/3.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000004",
+                "title": "Track 3",
+                "trackGuid": "track-3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/3.mp3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "context_position": 2,
+            "context_title": null,
+            "current": {
+              "audioURL": "https://example.com/0.mp3",
+              "feedGuid": "feed",
+              "id": "00000000-0000-0000-0000-000000000001",
+              "title": "Track 0",
+              "trackGuid": "track-0",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": null,
+                  "sources": [
+                    "https://example.com/0.mp3"
+                  ]
+                }
+              ]
+            },
+            "current_origin": "history",
+            "history": [
+              {
+                "audioURL": "https://example.com/2.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000003",
+                "title": "Track 2",
+                "trackGuid": "track-2",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/2.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/1.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000002",
+                "title": "Track 1",
+                "trackGuid": "track-1",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/1.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/0.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000001",
+                "title": "Track 0",
+                "trackGuid": "track-0",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/0.mp3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "resume_seconds": 0,
+            "up_next": [
+              {
+                "audioURL": "https://example.com/4.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000005",
+                "title": "Track 4",
+                "trackGuid": "track-4",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/4.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/5.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000006",
+                "title": "Track 5",
+                "trackGuid": "track-5",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/5.mp3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "play_row",
+            "section": "history",
+            "index": 1
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "audioURL": "https://example.com/1.mp3",
+              "feedGuid": "feed",
+              "id": "00000000-0000-0000-0000-000000000002",
+              "title": "Track 1",
+              "trackGuid": "track-1",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": null,
+                  "sources": [
+                    "https://example.com/1.mp3"
+                  ]
+                }
+              ]
+            }
+          },
+          "view": {
+            "context": [
+              {
+                "audioURL": "https://example.com/0.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000001",
+                "title": "Track 0",
+                "trackGuid": "track-0",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/0.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/1.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000002",
+                "title": "Track 1",
+                "trackGuid": "track-1",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/1.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/2.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000003",
+                "title": "Track 2",
+                "trackGuid": "track-2",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/2.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/3.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000004",
+                "title": "Track 3",
+                "trackGuid": "track-3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/3.mp3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "context_position": 2,
+            "context_title": null,
+            "current": {
+              "audioURL": "https://example.com/1.mp3",
+              "feedGuid": "feed",
+              "id": "00000000-0000-0000-0000-000000000002",
+              "title": "Track 1",
+              "trackGuid": "track-1",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": null,
+                  "sources": [
+                    "https://example.com/1.mp3"
+                  ]
+                }
+              ]
+            },
+            "current_origin": "history",
+            "history": [
+              {
+                "audioURL": "https://example.com/0.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000001",
+                "title": "Track 0",
+                "trackGuid": "track-0",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/0.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/2.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000003",
+                "title": "Track 2",
+                "trackGuid": "track-2",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/2.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/1.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000002",
+                "title": "Track 1",
+                "trackGuid": "track-1",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/1.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/0.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000001",
+                "title": "Track 0",
+                "trackGuid": "track-0",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/0.mp3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "resume_seconds": 0,
+            "up_next": [
+              {
+                "audioURL": "https://example.com/4.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000005",
+                "title": "Track 4",
+                "trackGuid": "track-4",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/4.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/5.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000006",
+                "title": "Track 5",
+                "trackGuid": "track-5",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/5.mp3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "previous",
+            "position_seconds": 0
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "audioURL": "https://example.com/0.mp3",
+              "feedGuid": "feed",
+              "id": "00000000-0000-0000-0000-000000000001",
+              "title": "Track 0",
+              "trackGuid": "track-0",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": null,
+                  "sources": [
+                    "https://example.com/0.mp3"
+                  ]
+                }
+              ]
+            }
+          },
+          "view": {
+            "context": [
+              {
+                "audioURL": "https://example.com/0.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000001",
+                "title": "Track 0",
+                "trackGuid": "track-0",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/0.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/1.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000002",
+                "title": "Track 1",
+                "trackGuid": "track-1",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/1.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/2.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000003",
+                "title": "Track 2",
+                "trackGuid": "track-2",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/2.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/3.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000004",
+                "title": "Track 3",
+                "trackGuid": "track-3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/3.mp3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "context_position": 2,
+            "context_title": null,
+            "current": {
+              "audioURL": "https://example.com/0.mp3",
+              "feedGuid": "feed",
+              "id": "00000000-0000-0000-0000-000000000001",
+              "title": "Track 0",
+              "trackGuid": "track-0",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": null,
+                  "sources": [
+                    "https://example.com/0.mp3"
+                  ]
+                }
+              ]
+            },
+            "current_origin": "history",
+            "history": [
+              {
+                "audioURL": "https://example.com/2.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000003",
+                "title": "Track 2",
+                "trackGuid": "track-2",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/2.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/1.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000002",
+                "title": "Track 1",
+                "trackGuid": "track-1",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/1.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/0.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000001",
+                "title": "Track 0",
+                "trackGuid": "track-0",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/0.mp3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "resume_seconds": 0,
+            "up_next": [
+              {
+                "audioURL": "https://example.com/4.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000005",
+                "title": "Track 4",
+                "trackGuid": "track-4",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/4.mp3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "audioURL": "https://example.com/5.mp3",
+                "feedGuid": "feed",
+                "id": "00000000-0000-0000-0000-000000000006",
+                "title": "Track 5",
+                "trackGuid": "track-5",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/5.mp3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "previous-twice-from-earlier-context",
+      "owner" : "musicindex ADR 0170 R-QUEUEROW-1",
+      "source" : "Queue row task 001",
+      "steps" : [
+        {
+          "event" : {
+            "index" : 0,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0"
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1"
+              }
+            ],
+            "type" : "start_context"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "end_action" : "stop",
+            "has_station" : false,
+            "type" : "next"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "index" : 0,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2"
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3"
+              }
+            ],
+            "type" : "start_context"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/2.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000003",
+              "title" : "Track 2",
+              "trackGuid" : "track-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/1.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000002",
+                "title" : "Track 1",
+                "trackGuid" : "track-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "position_seconds" : 0,
+            "type" : "previous"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/1.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000002",
+              "title" : "Track 1",
+              "trackGuid" : "track-1",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/1.mp3"]}]
+            },
+            "current_origin" : "history",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/0.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000001",
+                "title" : "Track 0",
+                "trackGuid" : "track-0",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "position_seconds" : 0,
+            "type" : "previous"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "type" : "play"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/2.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000003",
+                "title" : "Track 2",
+                "trackGuid" : "track-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/3.mp3",
+                "feedGuid" : "feed",
+                "id" : "00000000-0000-0000-0000-000000000004",
+                "title" : "Track 3",
+                "trackGuid" : "track-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/3.mp3"]}]
+              }
+            ],
+            "context_position" : 0,
+            "context_title" : null,
+            "current" : {
+              "audioURL" : "https://example.com/0.mp3",
+              "feedGuid" : "feed",
+              "id" : "00000000-0000-0000-0000-000000000001",
+              "title" : "Track 0",
+              "trackGuid" : "track-0",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/0.mp3"]}]
+            },
+            "current_origin" : "history",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
             "up_next" : [
 
             ]

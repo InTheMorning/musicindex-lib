@@ -93,6 +93,8 @@ func checkTrackActions(_ c: Object) {
     case "up_next": .upNext
     case "playlist": .playlist
     case "player": .player
+    case "context": .context
+    case "history": .history
     default: fatalError("Unknown track row place.")
     }
     let actions = trackRowActions(input: TrackRowInput(

@@ -75,7 +75,10 @@ func indexedJSON(_ value: IndexedQueueItem) -> Object { ["index":value.index,"it
 func action(_ value: String) -> QueueEndAction {
     switch value { case "stop":return .stop; case "playStation":return .playStation; case "repeatContext":return .repeatContext; default:fatalError(value) }
 }
-func origin(_ value: QueueOrigin) -> String { switch value { case .context:return "context"; case .upNext:return "upNext" } }
+func origin(_ value: QueueOrigin) -> String { switch value { case .context:return "context"; case .upNext:return "upNext"; case .history:return "history" } }
+func queueSection(_ value: String) -> QueueSection {
+    switch value { case "up_next":return .upNext; case "context":return .context; case "history":return .history; default:fatalError(value) }
+}
 func queueEvent(_ value: Object) -> QueueEvent {
     switch text(value,"type") {
     case "start_context":return .startContext(items:(value["items"] as! [Object]).map(item),index:uint(value,"index"),title:value["title"] as? String)
@@ -88,6 +91,7 @@ func queueEvent(_ value: Object) -> QueueEvent {
     case "previous":return .previous(positionSeconds:double(value,"position_seconds"))
     case "next":return .next(endAction:action(text(value,"end_action")),hasStation:value["has_station"] as! Bool)
     case "set_resume_seconds":return .setResumeSeconds(seconds:double(value,"seconds"))
+    case "play_row":return .playRow(section:queueSection(text(value,"section")),index:uint(value,"index"))
     default:fatalError("Unknown queue event")
     }
 }

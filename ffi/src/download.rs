@@ -127,6 +127,8 @@ pub enum TrackRowPlace {
     UpNext,
     Playlist,
     Player,
+    Context,
+    History,
 }
 
 impl From<TrackRowPlace> for core::TrackRowPlace {
@@ -137,6 +139,8 @@ impl From<TrackRowPlace> for core::TrackRowPlace {
             TrackRowPlace::UpNext => Self::UpNext,
             TrackRowPlace::Playlist => Self::Playlist,
             TrackRowPlace::Player => Self::Player,
+            TrackRowPlace::Context => Self::Context,
+            TrackRowPlace::History => Self::History,
         }
     }
 }

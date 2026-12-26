@@ -31,8 +31,21 @@ fn effects_json(effects: Vec<DownloadEffect>) -> Value {
     value
 }
 fn check_track_actions(c: &Value) {
-    let actions = track_row_actions(&read(&c["input"]), Language::En);
+    let mut input: TrackRowInput = read(&c["input"]);
+    let actions = track_row_actions(&input, Language::En);
     assert_eq!(json!(actions), c["expected"]);
+    if input.place == TrackRowPlace::List {
+        for place in [TrackRowPlace::Context, TrackRowPlace::History] {
+            input.place = place;
+            let row_actions = track_row_actions(&input, Language::En);
+            assert_eq!(row_actions, actions, "{place:?}");
+            assert!(row_actions.trailing_full.is_none());
+            assert!(!row_actions.menu.iter().any(|item| matches!(
+                item.action,
+                TrackRowAction::RemoveFromUpNext | TrackRowAction::RemoveFromPlaylist
+            )));
+        }
+    }
     for (slide, full) in [
         (&actions.leading, actions.leading_full),
         (&actions.trailing, actions.trailing_full),
