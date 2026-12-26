@@ -1,6 +1,6 @@
 use musicindex_language::{
     Language,
-    credit_roles::{group_name, groups, groups_of, role_name},
+    credit_roles::{find_group, group_name, groups, groups_of, role_name},
 };
 
 const OWNER: &str = "musicindex ADR 0162 R-LANG-10";
@@ -183,4 +183,27 @@ fn only_editor_is_in_two_groups() {
         groups_of("Guitar").is_empty(),
         "{OWNER}. Return no groups for an unknown role."
     );
+}
+
+#[test]
+fn find_group_finds_each_group_in_each_feed_form() {
+    for group in groups() {
+        let lower = group.name.to_lowercase();
+        let hyphens = lower.replace(' ', "-").replace('.', "");
+        let spaces = lower.replace('-', " ");
+        for form in [group.name, &lower, &hyphens, &spaces] {
+            assert_eq!(
+                find_group(form),
+                Some(group),
+                "{OWNER}. Read a space, a hyphen and a period as the limit of a word in {form:?}."
+            );
+        }
+    }
+    for unknown in ["", "-", "post-production", "video-post-production-team"] {
+        assert_eq!(
+            find_group(unknown),
+            None,
+            "{OWNER}. Return no group for {unknown:?}."
+        );
+    }
 }

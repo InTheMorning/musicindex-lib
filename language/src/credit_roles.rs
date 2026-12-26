@@ -233,7 +233,22 @@ fn same(name: &str, input: &str) -> bool {
     }) && words.next().is_none()
 }
 
-fn find_group(group: &str) -> Option<&'static RoleGroup> {
+/// Finds the group of the list that a feed group names.
+///
+/// The search ignores capitals. A space, a hyphen and a period are the limit
+/// of a word. An unknown group gives `None`.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_language::credit_roles::find_group;
+///
+/// let group = find_group("video-post-production");
+/// assert_eq!(group.map(|group| group.name), Some("Video Post-Production"));
+/// assert!(find_group("other-group").is_none());
+/// ```
+#[must_use]
+pub fn find_group(group: &str) -> Option<&'static RoleGroup> {
     fn words(text: &str) -> impl Iterator<Item = &str> {
         text.split(|c: char| c.is_whitespace() || c == '-' || c == '.')
             .filter(|word| !word.is_empty())

@@ -22,6 +22,8 @@ Its messages then use `{ $name }`, and the functions `NUMBER` and `PLURAL` are n
 
 The `credit_roles` module gives the list of credit roles and groups and their names.
 musicindex ADR 0162 R-LANG-10 owns the list and the rules for its names.
+The function `find_group` finds the group of the list for the group text of a feed.
+It finds "Video Post-Production" for `video-post-production`. An app uses it and does not compare group names itself.
 
 The operator has two open choices.
 
