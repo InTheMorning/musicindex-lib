@@ -26,7 +26,7 @@ The function `find_group` finds the group of the list for the group text of a fe
 It finds "Video Post-Production" for `video-post-production`. An app uses it and does not compare group names itself.
 
 A French name uses a neutral form where possible, for example "Batterie" (item 9).
-Other names give the full pair, for example "Invité / Invitée". An app shows the pair as one name.
+A name with no neutral form gives the full pair, for example "Invité / Invitée". An app shows the pair as one name.
 
 One item is open for the operator: in English, a listed role uses the capitals of its name in the list (item 4).
 

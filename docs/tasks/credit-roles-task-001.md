@@ -81,4 +81,4 @@ Visual, for a person who reads French: the names are correct, and they fit in th
    is in `role_name`.
 
 Operator choice, 2026-12-26: a French role name uses a neutral form where possible. It gives the full pair only where no
-neutral form exists, for example "Invité / Invitée" (R-LANG-10 item 9, musicindex `3ce9222`).
+neutral form exists, for example "Invité / Invitée" (R-LANG-10 item 9, musicindex `2fe4bbd`).
