@@ -174,7 +174,7 @@ pub(crate) fn nonblank(text: &str) -> Option<&str> {
 }
 
 /// Gives the text without the white space at its start and its end, or `None` for a blank text.
-fn trimmed(text: &str) -> Option<&str> {
+pub(crate) fn trimmed(text: &str) -> Option<&str> {
     nonblank(text.trim_matches(is_space))
 }
 

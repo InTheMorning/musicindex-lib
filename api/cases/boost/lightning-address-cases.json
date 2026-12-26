@@ -2184,7 +2184,7 @@
               "app_name": "MyApp"
             }
           },
-          "expected": " message "
+          "expected": "message"
         }
       ]
     },

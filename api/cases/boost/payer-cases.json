@@ -5792,6 +5792,103 @@
           }
         }
       ]
+    },
+    {
+      "name": "sender name loses its outer spaces in the payer data",
+      "source": "Boost Fields Task 001 Sender texts",
+      "owner": "Rainbrook ADR 0047 and ADR 0023",
+      "steps": [
+        {
+          "event": {
+            "op": "pay",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "alice@pay.io",
+                  "name": null,
+                  "split": 50,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000
+              }
+            ],
+            "responses": {
+              "https://pay.io/.well-known/lnurlp/alice": {
+                "status": 200,
+                "body": "{\"callback\":\"https://pay.io/cb\",\"maxSendable\":1000000000,\"minSendable\":1000,\"payerData\":{\"name\":{\"mandatory\":false}},\"tag\":\"payRequest\"}"
+              },
+              "https://pay.io/cb?amount=100000&payerdata=%7B%22name%22:%22A%20%20Listener%22%7D": {
+                "status": 200,
+                "body": "{\"pr\":\"lnbc1u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js\"}"
+              }
+            },
+            "wallet": [
+              [
+                {
+                  "type": "paid"
+                }
+              ]
+            ],
+            "payload": {
+              "title": "T",
+              "eventGuid": "e",
+              "blockGuid": "b",
+              "value": {
+                "destinations": []
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": "\u200b A  Listener \n",
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
+              "show": null,
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "requests": [
+              "https://pay.io/.well-known/keysend/alice",
+              "https://pay.io/.well-known/lnurlp/alice",
+              "https://pay.io/cb?amount=100000&payerdata=%7B%22name%22:%22A%20%20Listener%22%7D"
+            ],
+            "calls": [
+              [
+                {
+                  "type": "invoice",
+                  "invoice": "lnbc1u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+                }
+              ]
+            ],
+            "parts": [
+              {
+                "name": null,
+                "kind": "lightning_address",
+                "msat": 100000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "invoice"
+              }
+            ],
+            "summary": {
+              "paid_msat": 100000,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 1
+            }
+          }
+        }
+      ]
     }
   ]
 }

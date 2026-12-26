@@ -1,7 +1,7 @@
 //! Lightning address steps without requests (Rainbrook ADR 0023).
 use super::{
     bolt11,
-    record::{BoostSender, BoostTlvRecord, DEFAULT_APP_NAME, hex, nonblank},
+    record::{BoostSender, BoostTlvRecord, DEFAULT_APP_NAME, hex, nonblank, trimmed},
 };
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::{Deserialize, Serialize};
@@ -277,10 +277,10 @@ pub fn callback_url(
     Ok(text)
 }
 
-/// Gives the sender message, or a comment with the app name.
+/// Gives the sender message without the white space at its start and its end, or a comment with the app name.
 #[must_use]
 pub fn comment(sender: &BoostSender) -> String {
-    sender.message.as_deref().and_then(nonblank).map_or_else(
+    sender.message.as_deref().and_then(trimmed).map_or_else(
         || {
             format!(
                 "Boost from {}",

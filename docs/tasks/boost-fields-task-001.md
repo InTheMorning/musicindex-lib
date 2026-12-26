@@ -111,4 +111,8 @@ Astra examined the diff on 2026-12-26. The main session decided these items:
 The orchestrator added this rule on 2026-12-26. An auto-boost sent the message `autoboost from Rainbrook ` with a space
 at its end. The record now has `message` and `sender_name` without the white space at the start and the end. Spaces in
 the text stay. The case `sender_text_keeps_spaces` asserted the old result. It has the new result and the name
-`sender_text_loses_outer_spaces`. The comment and the payer name of a Lightning address do not change.
+`sender_text_loses_outer_spaces`.
+
+A subsequent commit applies the same rule to the comment and the payer name of a Lightning address payment
+(orchestrator choice, 2026-12-26). The case for a comment with outer spaces has the new result, and a new case shows
+the payer name. A retry from the boost history sends the stored texts, and it does not change them.

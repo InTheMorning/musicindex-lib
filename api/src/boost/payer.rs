@@ -242,7 +242,7 @@ impl BoostPayer {
                         payer_name: sender
                             .sender_name
                             .as_deref()
-                            .and_then(super::record::nonblank)
+                            .and_then(super::record::trimmed)
                             .map(str::to_owned),
                     },
                 ),
