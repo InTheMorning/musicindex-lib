@@ -7931,6 +7931,177 @@
         }
       ],
       "owner": "musicindex ADR 0162 R-LANG-10"
+    },
+    {
+      "name": "The Information sheet shows a hyphenated credit group in fr",
+      "model": "page",
+      "language": "fr",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "f",
+            "group": "music",
+            "track_guid": null,
+            "kind": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "source_contributors": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "role": "editor",
+                    "group_name": "video-post-production"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Second",
+                    "link_state": "role_from_release",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "role": "vocalist",
+                    "group_name": "music"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Third",
+                    "link_state": "claim",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "vocalist",
+                    "group_name": "music"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fourth",
+                    "link_state": null,
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "role": "vocalist",
+                    "group_name": "music"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "podcast:person",
+                    "name": "Fifth",
+                    "link_state": null,
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "role": "  Guitar  ",
+                    "group_name": "music"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "node_pubkey": "node",
+                "api_version": "v1"
+              }
+            },
+            "status": 200,
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "button": true,
+            "sheet": {
+              "title": "Informations",
+              "subject": "Release",
+              "credits": [
+                [
+                  "First",
+                  "Monteur",
+                  "Filled",
+                  null,
+                  null
+                ],
+                [
+                  "Second",
+                  "Chanteur · rôle variable",
+                  "Hollow",
+                  null,
+                  null
+                ],
+                [
+                  "Third",
+                  "Chanteur · revendication",
+                  "HollowWithClaim",
+                  null,
+                  null
+                ],
+                [
+                  "Fourth",
+                  "Chanteur",
+                  "None",
+                  {
+                    "kind": "search",
+                    "query": "Fourth"
+                  },
+                  null
+                ],
+                [
+                  "Fifth",
+                  "  Guitar  ",
+                  "None",
+                  {
+                    "kind": "search",
+                    "query": "Fifth"
+                  },
+                  null
+                ]
+              ],
+              "credits_title": "Crédits",
+              "links": null,
+              "payments": null
+            }
+          }
+        }
+      ],
+      "owner": "musicindex ADR 0162 R-LANG-10"
     }
   ]
 }

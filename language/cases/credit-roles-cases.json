@@ -99,6 +99,46 @@
         "fr": "Réviseur",
         "fr-CA": "Réviseur"
       }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": "video-post-production",
+      "names": {
+        "en": "Editor",
+        "fr": "Monteur",
+        "fr-CA": "Monteur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": "Video-Post-Production",
+      "names": {
+        "en": "Editor",
+        "fr": "Monteur",
+        "fr-CA": "Monteur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "editor",
+      "group": "video post production",
+      "names": {
+        "en": "Editor",
+        "fr": "Monteur",
+        "fr-CA": "Monteur"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "audio engineer",
+      "group": "audio-production",
+      "names": {
+        "en": "Audio Engineer",
+        "fr": "Ingénieur du son",
+        "fr-CA": "Ingénieur du son"
+      }
     }
   ],
   "group_cases": [
@@ -136,6 +176,51 @@
         "en": "  Other   Group  ",
         "fr": "  Other   Group  ",
         "fr-CA": "  Other   Group  "
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "audio-production",
+      "names": {
+        "en": "Audio Production",
+        "fr": "Production audio",
+        "fr-CA": "Production audio"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "audio-post-production",
+      "names": {
+        "en": "Audio Post-Production",
+        "fr": "Postproduction audio",
+        "fr-CA": "Postproduction audio"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "video-post-production",
+      "names": {
+        "en": "Video Post-Production",
+        "fr": "Postproduction vidéo",
+        "fr-CA": "Postproduction vidéo"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "misc",
+      "names": {
+        "en": "Misc.",
+        "fr": "Divers",
+        "fr-CA": "Divers"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "group": "other-group",
+      "names": {
+        "en": "other-group",
+        "fr": "other-group",
+        "fr-CA": "other-group"
       }
     }
   ]

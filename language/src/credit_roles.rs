@@ -5,8 +5,10 @@
 //! commit `f593c5da3f6ef680cd80b92d96078795744dac0b`, license CC0 1.0).
 //! The list copies only the names of the groups and roles.
 //!
-//! The search ignores capitals and spaces at each end.
+//! The role search ignores capitals and spaces at each end.
 //! It treats two or more spaces between words as one space.
+//! The group search also treats hyphens and periods as word limits.
+//! MSP 2.0 writes group names with hyphens and no period.
 
 use crate::{Language, Message};
 
@@ -232,7 +234,19 @@ fn same(name: &str, input: &str) -> bool {
 }
 
 fn find_group(group: &str) -> Option<&'static RoleGroup> {
-    groups().iter().find(|entry| same(entry.name, group))
+    fn words(text: &str) -> impl Iterator<Item = &str> {
+        text.split(|c: char| c.is_whitespace() || c == '-' || c == '.')
+            .filter(|word| !word.is_empty())
+    }
+
+    groups().iter().find(|entry| {
+        let mut input = words(group);
+        words(entry.name).all(|word| {
+            input
+                .next()
+                .is_some_and(|part| word.eq_ignore_ascii_case(part))
+        }) && input.next().is_none()
+    })
 }
 
 /// Gives the groups that contain the role, in the sequence of the list.
