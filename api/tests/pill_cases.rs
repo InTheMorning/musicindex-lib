@@ -15,6 +15,7 @@ struct Case {
     name: String,
     owner: String,
     source: String,
+    language: Option<String>,
     steps: Vec<Step>,
 }
 
@@ -32,12 +33,13 @@ fn pill_cases() {
     for case in cases.cases {
         assert!(!case.name.is_empty() && !case.owner.is_empty() && !case.source.is_empty());
         assert!(!case.steps.is_empty());
+        let language = Language::from_tag(case.language.as_deref().unwrap_or("en"));
         let mut model = PillModel::new();
-        assert_eq!(model.view(Language::En), PillView::default());
+        assert_eq!(model.view(language), PillView::default());
         for (index, step) in case.steps.into_iter().enumerate() {
             let label = format!("{}: {} step {index}", case.owner, case.name);
             assert_eq!(model.update(step.event), step.result, "{label}: result");
-            assert_eq!(json!(model.view(Language::En)), step.view, "{label}: view");
+            assert_eq!(json!(model.view(language)), step.view, "{label}: view");
         }
     }
 }

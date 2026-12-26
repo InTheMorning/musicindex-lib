@@ -1,10 +1,14 @@
 //! The playback queue (Rainbrook ADRs 0034 and 0035, and musicindex ADR 0170).
 
 use super::QueueEndAction;
-use crate::{FeedPageItem, MediumGroup};
+use crate::{FeedPageItem, MediumGroup, UpNextPlace};
 use musicindex_feed::MediaCandidate;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::BTreeSet;
+
+mod select;
+
+pub use select::{QueueBatchAction, QueueBatchItem, QueueRow, QueueSelectedRow, QueueSelection};
 
 /// An item that the app can play
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -183,6 +187,15 @@ pub enum QueueEvent {
         /// The app supplies the index in the full list for that section.
         index: u32,
     },
+    /// The app sends a batch operation for the selected rows.
+    Batch {
+        /// The app selects this operation.
+        action: QueueBatchAction,
+        /// The app supplies the identity and `LibraryItemState` of each row.
+        rows: Vec<QueueSelectedRow>,
+        /// The app supplies a new identity prefix for the copies.
+        copy_id: String,
+    },
 }
 
 /// The operation that the app performs after a queue event
@@ -213,6 +226,20 @@ pub enum QueueResult {
     },
     /// The app stops playback at the end of the queue. The context has no item.
     EndOfQueue,
+    /// The app shows a pill for the copies in Up Next.
+    Copied {
+        /// The copies start or end Up Next.
+        place: UpNextPlace,
+        /// The app shows this track count.
+        tracks: u32,
+    },
+    /// The app runs a batch operation on these items.
+    RunBatch {
+        /// The app runs this operation.
+        action: QueueBatchAction,
+        /// The app receives items in the sequence of the screen.
+        items: Vec<QueueItem>,
+    },
 }
 
 /// The complete queue state that the app shows
@@ -239,6 +266,8 @@ pub struct QueueView {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct HistoryEntry {
+    #[serde(skip)]
+    serial: u64,
     item: QueueItem,
     origin: QueueOrigin,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -269,7 +298,7 @@ impl std::error::Error for QueueReadError {
 /// assert!(PlaybackQueue::new().view().current.is_none());
 /// ```
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(remote = "Self", rename_all = "camelCase")]
 pub struct PlaybackQueue {
     context: Vec<QueueItem>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -280,12 +309,32 @@ pub struct PlaybackQueue {
     context_id: i64,
     up_next: Vec<QueueItem>,
     history_entries: Vec<HistoryEntry>,
+    #[serde(skip)]
+    next_history_serial: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     current: Option<QueueItem>,
     #[serde(skip_serializing_if = "Option::is_none")]
     current_origin: Option<QueueOrigin>,
     resume_seconds: f64,
 }
+
+impl Serialize for PlaybackQueue {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for PlaybackQueue {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let mut queue = Self::deserialize(deserializer)?;
+        for (serial, entry) in (0..).zip(queue.history_entries.iter_mut().rev()) {
+            entry.serial = serial;
+            queue.next_history_serial = serial + 1;
+        }
+        Ok(queue)
+    }
+}
+
 impl PlaybackQueue {
     /// Makes an empty queue for the app
     #[must_use]
@@ -400,6 +449,13 @@ impl PlaybackQueue {
             }
             QueueEvent::SetResumeSeconds { seconds } => self.resume_seconds = seconds,
             QueueEvent::PlayRow { section, index } => return self.play_row(section, index),
+            QueueEvent::Batch {
+                action,
+                rows,
+                copy_id,
+            } => {
+                return self.batch(action, &rows, &copy_id);
+            }
             QueueEvent::Previous { position_seconds } => {
                 return self.previous(position_seconds);
             }
@@ -519,12 +575,17 @@ impl PlaybackQueue {
             self.history_entries.insert(
                 0,
                 HistoryEntry {
+                    serial: self.next_history_serial,
                     item: item.clone(),
                     origin,
                     context_position: self.context_position,
                     context_id: self.context_id,
                 },
             );
+            self.next_history_serial = self
+                .next_history_serial
+                .checked_add(1)
+                .expect("History serial limit");
             self.history_entries.truncate(50);
         }
     }

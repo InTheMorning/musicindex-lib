@@ -79,6 +79,41 @@ func origin(_ value: QueueOrigin) -> String { switch value { case .context:retur
 func queueSection(_ value: String) -> QueueSection {
     switch value { case "up_next":return .upNext; case "context":return .context; case "history":return .history; default:fatalError(value) }
 }
+func queueSectionName(_ section: QueueSection) -> String {
+    switch section { case .upNext:return "up_next"; case .context:return "context"; case .history:return "history" }
+}
+let queueBatchActions: [String: QueueBatchAction] = [
+    "remove": .remove, "play_next": .playNext, "add_to_queue": .addToQueue,
+    "add_to_playlist": .addToPlaylist, "add_to_library": .addToLibrary, "download": .download,
+]
+func queueBatchActionName(_ action: QueueBatchAction) -> String {
+    queueBatchActions.first { $0.value == action }!.key
+}
+func queueSelectedRow(_ value: Object) -> QueueSelectedRow {
+    let input = value["state"] as! Object
+    let state: LibraryItemState
+    switch text(input, "type") {
+    case "not_in_library": state = .notInLibrary
+    case "in_library": state = .inLibrary
+    case "queued": state = .queued
+    case "downloading": state = .downloading(fraction: double(input, "fraction"))
+    case "partly": state = .partly(downloaded: uint(input, "downloaded"), of: uint(input, "of"))
+    case "downloaded": state = .downloaded
+    case "failed": state = .failed
+    default: fatalError("Unknown Library item state.")
+    }
+    return QueueSelectedRow(id: text(value, "id"), state: state)
+}
+func queueRowJSON(_ row: QueueRow) -> Object {
+    ["id": row.id, "section": queueSectionName(row.section), "index": row.index, "item_id": row.item.id]
+}
+func queueBatchItemJSON(_ item: QueueBatchItem) -> Object {
+    ["action": queueBatchActionName(item.action), "label": item.label, "active": item.active]
+}
+func queueSelectionJSON(_ value: QueueSelection) -> Object {
+    ["rows": value.rows, "count_text": value.countText, "remove": queueBatchItemJSON(value.remove),
+     "actions": value.actions.map(queueBatchItemJSON), "actions_active": value.actionsActive]
+}
 func queueEvent(_ value: Object) -> QueueEvent {
     switch text(value,"type") {
     case "start_context":return .startContext(items:(value["items"] as! [Object]).map(item),index:uint(value,"index"),title:value["title"] as? String)
@@ -92,6 +127,9 @@ func queueEvent(_ value: Object) -> QueueEvent {
     case "next":return .next(endAction:action(text(value,"end_action")),hasStation:value["has_station"] as! Bool)
     case "set_resume_seconds":return .setResumeSeconds(seconds:double(value,"seconds"))
     case "play_row":return .playRow(section:queueSection(text(value,"section")),index:uint(value,"index"))
+    case "batch":return .batch(action: queueBatchActions[text(value, "action")]!,
+                               rows: (value["rows"] as! [Object]).map(queueSelectedRow),
+                               copyId: text(value, "copy_id"))
     default:fatalError("Unknown queue event")
     }
 }
@@ -104,6 +142,8 @@ func queueResult(_ value: QueueResult) -> Object {
     case .playStation:return ["type":"play_station"]
     case .cue(let item):return ["type":"cue","item":itemJSON(item)]
     case .endOfQueue:return ["type":"end_of_queue"]
+    case .copied(let place, let tracks):return ["type": "copied", "place": place == .next ? "next" : "end", "tracks": tracks]
+    case .runBatch(let action, let items):return ["type": "run_batch", "action": queueBatchActionName(action), "items": items.map(itemJSON)]
     }
 }
 func queueView(_ value: QueueView) -> Object {
@@ -177,7 +217,7 @@ func launchShownValue(_ value: LaunchShown) -> Object {
 }
 let root=CommandLine.arguments[1]
 var count=0
-for subject in ["queue","end-action","on-demand","log","launch-source"] {
+for subject in ["queue","queue-select","end-action","on-demand","log","launch-source"] {
     let document=try! JSONSerialization.jsonObject(with:Data(contentsOf:URL(fileURLWithPath:root+"/"+subject+"-cases.json"))) as! Object
     for c in document["cases"] as! [Object] {
         count += 1
@@ -207,17 +247,29 @@ for subject in ["queue","end-action","on-demand","log","launch-source"] {
         for (i, step) in (c["steps"] as! [Object]).enumerated() {
             let ev=step["event"] as! Object; let type=text(ev,"type"); let at=label+" step \(i)"
             var result: Any=["type":"none"]
-            if subject == "queue" {
+            if subject == "queue" || subject == "queue-select" {
                 switch type {
                 case "read":queue=PlaybackQueue.read(bytes:bytes(ev,root))
                 case "bad_read":
                     let data=bytes(ev,root)
                     result=["error":queueReadError(bytes:data) != nil]
                     check(queueView(PlaybackQueue.read(bytes:data).view()),queueView(PlaybackQueue().view()),at+" fallback")
-                case "roundtrip":queue=PlaybackQueue.read(bytes:queue.toJson())
+                case "roundtrip":
+                    let stored = queue.toJson()
+                    queue = PlaybackQueue.read(bytes: stored)
+                    check(queue.toJson() == stored, true, at+" roundtrip bytes")
                 default:result=queueResult(queue.update(event:queueEvent(ev)))
                 }
-                check(queueView(queue.view()),step["view"]!,at+" view")
+                if let view = step["view"] { check(queueView(queue.view()), view, at+" view") }
+                if let rows = step["rows"] { check(queue.rows().map(queueRowJSON), rows, at+" rows") }
+                if let selection = step["selection"] as? Object {
+                    let input = (selection["input"] as! [Object]).map(queueSelectedRow)
+                    let actual = queue.selection(rows: input, language: text(selection, "language"))
+                    check(queueSelectionJSON(actual), selection["expected"]!, at+" selection")
+                }
+                if let stored = step["stored"] {
+                    check(try! JSONSerialization.jsonObject(with: queue.toJson()), stored, at+" stored")
+                }
             } else if subject == "on-demand" {
                 if type == "threshold" { result=boostThresholdSeconds(durationSeconds:ev["duration_seconds"] as? Double,minimumPlaySeconds:(ev["minimum_play_seconds"] as! NSNumber).int64Value) }
                 else { result=plays.update(event:onDemandEvent(ev)).map(onDemandResult) }

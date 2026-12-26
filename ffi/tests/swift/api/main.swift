@@ -1174,8 +1174,9 @@ func runPillCases(_ path: String) throws {
     precondition(!cases.isEmpty)
     for c in cases {
         for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let language = c["language"] as? String ?? "en"
         let model = PillModel()
-        precondition(model.view(language: "en").pill == nil && model.view(language: "en").undo == nil)
+        precondition(model.view(language: language).pill == nil && model.view(language: language).undo == nil)
         let steps = c["steps"] as! [Object]
         precondition(!steps.isEmpty)
         for (index, step) in steps.enumerated() {
@@ -1185,7 +1186,7 @@ func runPillCases(_ path: String) throws {
             case .discard(let undo): result = ["type": "discard", "undo": undo] as Object
             case nil: result = null
             }
-            let view = model.view(language: "en")
+            let view = model.view(language: language)
             let shown = view.pill.map { pill in [
                 "number": pill.number, "text": pill.text, "undo": nullable(pill.undo),
                 "undo_word": nullable(pill.undoWord), "ends_at_ms": nullable(pill.endsAtMs),

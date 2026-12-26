@@ -80,7 +80,7 @@ pub enum UpNextPlace {
 }
 
 impl UpNextPlace {
-    /// Gives the Up Next text without a period at its end
+    /// Gives the pill text for Play Next or Add to Queue
     #[must_use]
     pub fn text(self, tracks: u32, language: Language) -> String {
         let message = match self {

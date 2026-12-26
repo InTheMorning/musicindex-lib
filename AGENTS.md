@@ -87,6 +87,7 @@ The API gives the song list, its marks and texts, navigation and boost targets f
 ADR 0047).
 The player gives the Quality menu and keeps the selection for stations and live items.
 The queue plays a tapped row of Up Next, the context or the history (musicindex ADR 0170).
+It gives each row an identity and does one action for all the selected rows (musicindex ADR 0171).
 The station list stores the selected bandwidth for a typed station. Owners are musicindex ADR 0140 and ADR 0165.
 `api-codegen/` writes its response
 types from the stophammer OpenAPI document. Some choices are open for the operator, and the README lists them. Owners:

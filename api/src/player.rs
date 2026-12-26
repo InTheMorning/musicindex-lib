@@ -21,8 +21,9 @@ pub use on_demand::{
     PlayMoment, boost_threshold_seconds,
 };
 pub use queue::{
-    IndexedQueueItem, LastSource, LaunchShown, PlaybackQueue, QueueEvent, QueueItem, QueueOrigin,
-    QueueReadError, QueueResult, QueueSection, QueueView, launch_shown, queue_item,
+    IndexedQueueItem, LastSource, LaunchShown, PlaybackQueue, QueueBatchAction, QueueBatchItem,
+    QueueEvent, QueueItem, QueueOrigin, QueueReadError, QueueResult, QueueRow, QueueSection,
+    QueueSelectedRow, QueueSelection, QueueView, launch_shown, queue_item,
 };
 
 /// Duration text (musicindex ADR 0085 R-DATE-1).

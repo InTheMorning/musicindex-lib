@@ -101,6 +101,8 @@ For a private feed, the app makes the HTTP request and returns the response.
 The player reads and writes `queue.json` with Swift keys.
 The origin of an item is `context`, `upNext` or `history` (musicindex ADR 0170).
 An app version before that record cannot read a file with the origin `history`.
+The queue gives an identity to each row. The file does not contain it, and it is valid only for one queue object.
+After each queue change, the app calls `selection` and keeps the rows that it returns (musicindex ADR 0171).
 `last-source.json` accepts the iPhone and Android forms. A missing or invalid file selects the queue.
 The Library reads and writes the iPhone forms of `library.json`, `follows.json` and `playlists.json`.
 It preserves stored date numbers. The crate enables `serde_json` `float_roundtrip` for this function.

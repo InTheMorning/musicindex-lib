@@ -1072,8 +1072,9 @@ private fun runPillCases(path: String) {
     check(cases.isNotEmpty())
     for (c in cases) {
         for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
+        val language = c.optString("language", "en")
         val model = PillModel()
-        check(model.view(language = "en").pill == null && model.view(language = "en").undo == null)
+        check(model.view(language = language).pill == null && model.view(language = language).undo == null)
         val steps = c.getJSONArray("steps").objects()
         check(steps.isNotEmpty())
         for ((index, step) in steps.withIndex()) {
@@ -1082,7 +1083,7 @@ private fun runPillCases(path: String) {
                 is UndoEnd.Discard -> obj("type" to "discard", "undo" to effect.undo.jsonNumber())
                 null -> null
             }
-            val view = model.view(language = "en")
+            val view = model.view(language = language)
             val actual = obj("pill" to view.pill?.let { pill -> obj(
                 "number" to pill.number.jsonNumber(), "text" to pill.text,
                 "undo" to pill.undo?.jsonNumber(), "undo_word" to pill.undoWord,

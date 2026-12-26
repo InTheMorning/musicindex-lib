@@ -185,6 +185,10 @@ wallet-timeout = Le portefeuille n’a pas répondu en { NUMBER($seconds) } seco
 queue-end-stop = Arrêter
 queue-end-play-station = Lire la station sélectionnée
 queue-end-repeat-context = Répéter
+queue-selected-count = { PLURAL($count) ->
+    [one] { NUMBER($count) } sélectionnée
+   *[other] { NUMBER($count) } sélectionnées
+    }
 player-source-formats = Formats
 player-source-stream = Flux audio
 player-source-alternate-stream = Autre flux audio
@@ -444,8 +448,8 @@ pill-up-next-play = { PLURAL($count) ->
    *[other] { NUMBER($count) } pistes à lire ensuite
     }
 pill-up-next-add = { PLURAL($count) ->
-    [one] Ajouté à la liste À suivre
-   *[other] { NUMBER($count) } pistes ajoutées à la liste À suivre
+    [one] Ajouté à la file d’attente
+   *[other] { NUMBER($count) } pistes ajoutées à la file d’attente
     }
 pill-undo-remove-all = Annuler la suppression
 pill-undo = Annuler

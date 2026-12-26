@@ -263,6 +263,7 @@ messages! {
     QueueEndStop => "queue-end-stop",
     QueueEndPlayStation => "queue-end-play-station",
     QueueEndRepeatContext => "queue-end-repeat-context",
+    QueueSelectedCount => "queue-selected-count",
     PlayerSourceFormats => "player-source-formats",
     PlayerSourceStream => "player-source-stream",
     PlayerSourceAlternateStream => "player-source-alternate-stream",

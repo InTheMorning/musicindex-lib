@@ -187,6 +187,10 @@ wallet-timeout = The wallet did not answer in { NUMBER($seconds) } seconds.
 queue-end-stop = Stop
 queue-end-play-station = Play selected station
 queue-end-repeat-context = Repeat
+queue-selected-count = { PLURAL($count) ->
+    [one] { NUMBER($count) } selected
+   *[other] { NUMBER($count) } selected
+    }
 player-source-formats = Formats
 player-source-stream = Stream
 player-source-alternate-stream = Alternate stream
@@ -444,8 +448,8 @@ pill-up-next-play = { PLURAL($count) ->
    *[other] { NUMBER($count) } tracks play next
     }
 pill-up-next-add = { PLURAL($count) ->
-    [one] Added to Up Next
-   *[other] Added { NUMBER($count) } tracks to Up Next
+    [one] Added to Queue
+   *[other] Added { NUMBER($count) } tracks to Queue
     }
 pill-undo-remove-all = Undo remove all
 pill-undo = Undo

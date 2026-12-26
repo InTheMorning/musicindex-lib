@@ -586,7 +586,7 @@
           "view": {
             "pill": {
               "number": 1,
-              "text": "Added to Up Next",
+              "text": "Added to Queue",
               "undo": null,
               "undo_word": null,
               "ends_at_ms": 3100
@@ -603,7 +603,7 @@
           "view": {
             "pill": {
               "number": 1,
-              "text": "Added to Up Next",
+              "text": "Added to Queue",
               "undo": null,
               "undo_word": null,
               "ends_at_ms": 3100
@@ -640,7 +640,7 @@
           "view": {
             "pill": {
               "number": 1,
-              "text": "Added 3 tracks to Up Next",
+              "text": "Added 3 tracks to Queue",
               "undo": null,
               "undo_word": null,
               "ends_at_ms": 3100
@@ -657,7 +657,7 @@
           "view": {
             "pill": {
               "number": 1,
-              "text": "Added 3 tracks to Up Next",
+              "text": "Added 3 tracks to Queue",
               "undo": null,
               "undo_word": null,
               "ends_at_ms": 3100
@@ -2711,6 +2711,60 @@
               "ends_at_ms": 13100
             },
             "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "French Add to Queue text for 1",
+      "owner": "musicindex ADR 0171 R-QUEUELOOK-2 item 4",
+      "source": "Queue Select Task 001",
+      "language": "fr",
+      "steps": [
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "end",
+            "tracks": 1,
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Ajouté à la file d’attente",
+              "undo": null,
+              "undo_word": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "French Add to Queue text for 3",
+      "owner": "musicindex ADR 0171 R-QUEUELOOK-2 item 4",
+      "source": "Queue Select Task 001",
+      "language": "fr",
+      "steps": [
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "end",
+            "tracks": 3,
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "3 pistes ajoutées à la file d’attente",
+              "undo": null,
+              "undo_word": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
           }
         }
       ]

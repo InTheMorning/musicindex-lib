@@ -2,7 +2,8 @@
 
 use musicindex_api::player::{
     LastSource, LaunchShown, OnDemandEvent, OnDemandPlays, PlaybackLog, PlaybackQueue,
-    QueueEndAction, QueueEvent, boost_threshold_seconds, launch_shown, queue_end_action_setting,
+    QueueEndAction, QueueEvent, QueueSelectedRow, boost_threshold_seconds, launch_shown,
+    queue_end_action_setting,
 };
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -43,9 +44,19 @@ fn bytes(event: &Value) -> Vec<u8> {
 }
 #[test]
 fn queue_cases() {
-    for case in cases("queue") {
+    run_queue_cases("queue");
+}
+
+#[test]
+fn queue_select_cases() {
+    run_queue_cases("queue-select");
+}
+
+fn run_queue_cases(subject: &str) {
+    for case in cases(subject) {
         let mut model = PlaybackQueue::new();
         for (i, step) in case["steps"].as_array().unwrap().iter().enumerate() {
+            let label = format!("{} step {i}", case["name"]);
             let event = &step["event"];
             let result = match event["type"].as_str().unwrap() {
                 "read" => {
@@ -55,6 +66,7 @@ fn queue_cases() {
                 "roundtrip" => {
                     let stored = model.to_json();
                     model = PlaybackQueue::read(&stored).unwrap();
+                    assert_eq!(model.to_json(), stored, "{label}: roundtrip bytes");
                     json!({"type":"none"})
                 }
                 "bad_read" => json!({"error":PlaybackQueue::read(&bytes(event)).is_err()}),
@@ -66,15 +78,39 @@ fn queue_cases() {
             assert_eq!(
                 normalize(result),
                 normalize(step["result"].clone()),
-                "{} step {i} result",
-                case["name"]
+                "{label}: result"
             );
-            assert_eq!(
-                normalize(serde_json::to_value(model.view()).unwrap()),
-                normalize(step["view"].clone()),
-                "{} step {i} view",
-                case["name"]
-            );
+            if let Some(view) = step.get("view") {
+                assert_eq!(
+                    normalize(json!(model.view())),
+                    normalize(view.clone()),
+                    "{label}: view"
+                );
+            }
+            if let Some(rows) = step.get("rows") {
+                let actual: Vec<_> = model.rows().into_iter().map(|row| {
+                    json!({"id":row.id, "section":row.section, "index":row.index, "item_id":row.item.id})
+                }).collect();
+                assert_eq!(json!(actual), *rows, "{label}: rows");
+            }
+            if let Some(selection) = step.get("selection") {
+                let input: Vec<QueueSelectedRow> =
+                    serde_json::from_value(selection["input"].clone()).unwrap();
+                let language = Language::from_tag(selection["language"].as_str().unwrap());
+                assert_eq!(
+                    json!(model.selection(&input, language)),
+                    selection["expected"],
+                    "{label}: selection"
+                );
+            }
+            if let Some(stored) = step.get("stored") {
+                let actual: Value = serde_json::from_slice(&model.to_json()).unwrap();
+                assert_eq!(
+                    normalize(actual),
+                    normalize(stored.clone()),
+                    "{label}: stored"
+                );
+            }
         }
     }
 }

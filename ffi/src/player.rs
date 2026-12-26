@@ -1,5 +1,7 @@
 //! Playback binding types. The crate owns the rules (musicindex ADR 0117).
+use crate::api::UpNextPlace;
 use crate::boost::EpisodeSongRange;
+use crate::download::LibraryItemState;
 use crate::stream::{HlsPlayback, HlsVariant};
 use musicindex_api::player as api;
 use musicindex_language::Language;
@@ -151,6 +153,128 @@ impl From<api::QueueSection> for QueueSection {
     }
 }
 
+/// The binding type for `QueueBatchAction`
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum QueueBatchAction {
+    Remove,
+    PlayNext,
+    AddToQueue,
+    AddToPlaylist,
+    AddToLibrary,
+    Download,
+}
+
+impl From<QueueBatchAction> for api::QueueBatchAction {
+    fn from(value: QueueBatchAction) -> Self {
+        match value {
+            QueueBatchAction::Remove => Self::Remove,
+            QueueBatchAction::PlayNext => Self::PlayNext,
+            QueueBatchAction::AddToQueue => Self::AddToQueue,
+            QueueBatchAction::AddToPlaylist => Self::AddToPlaylist,
+            QueueBatchAction::AddToLibrary => Self::AddToLibrary,
+            QueueBatchAction::Download => Self::Download,
+        }
+    }
+}
+
+impl From<api::QueueBatchAction> for QueueBatchAction {
+    fn from(value: api::QueueBatchAction) -> Self {
+        match value {
+            api::QueueBatchAction::Remove => Self::Remove,
+            api::QueueBatchAction::PlayNext => Self::PlayNext,
+            api::QueueBatchAction::AddToQueue => Self::AddToQueue,
+            api::QueueBatchAction::AddToPlaylist => Self::AddToPlaylist,
+            api::QueueBatchAction::AddToLibrary => Self::AddToLibrary,
+            api::QueueBatchAction::Download => Self::Download,
+        }
+    }
+}
+
+/// The binding type for `QueueRow`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct QueueRow {
+    pub id: String,
+    pub section: QueueSection,
+    pub index: u32,
+    pub item: QueueItem,
+}
+
+impl From<api::QueueRow> for QueueRow {
+    fn from(value: api::QueueRow) -> Self {
+        Self {
+            id: value.id,
+            section: value.section.into(),
+            index: value.index,
+            item: value.item.into(),
+        }
+    }
+}
+
+/// The binding type for `QueueSelectedRow`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct QueueSelectedRow {
+    pub id: String,
+    pub state: LibraryItemState,
+}
+
+impl From<api::QueueSelectedRow> for QueueSelectedRow {
+    fn from(value: api::QueueSelectedRow) -> Self {
+        Self {
+            id: value.id,
+            state: value.state.into(),
+        }
+    }
+}
+
+impl From<QueueSelectedRow> for api::QueueSelectedRow {
+    fn from(value: QueueSelectedRow) -> Self {
+        Self {
+            id: value.id,
+            state: value.state.into(),
+        }
+    }
+}
+
+/// The binding type for `QueueBatchItem`
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct QueueBatchItem {
+    pub action: QueueBatchAction,
+    pub label: String,
+    pub active: bool,
+}
+
+impl From<api::QueueBatchItem> for QueueBatchItem {
+    fn from(value: api::QueueBatchItem) -> Self {
+        Self {
+            action: value.action.into(),
+            label: value.label,
+            active: value.active,
+        }
+    }
+}
+
+/// The binding type for `QueueSelection`
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct QueueSelection {
+    pub rows: Vec<String>,
+    pub count_text: String,
+    pub remove: QueueBatchItem,
+    pub actions: Vec<QueueBatchItem>,
+    pub actions_active: bool,
+}
+
+impl From<api::QueueSelection> for QueueSelection {
+    fn from(value: api::QueueSelection) -> Self {
+        Self {
+            rows: value.rows,
+            count_text: value.count_text,
+            remove: value.remove.into(),
+            actions: value.actions.into_iter().map(Into::into).collect(),
+            actions_active: value.actions_active,
+        }
+    }
+}
+
 /// The app uses this `QueueEvent` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum QueueEvent {
@@ -216,6 +340,12 @@ pub enum QueueEvent {
         /// The app supplies the index in the full list for that section.
         index: u32,
     },
+    /// The app sends a batch operation for the selected rows.
+    Batch {
+        action: QueueBatchAction,
+        rows: Vec<QueueSelectedRow>,
+        copy_id: String,
+    },
 }
 
 impl From<QueueEvent> for api::QueueEvent {
@@ -254,6 +384,15 @@ impl From<QueueEvent> for api::QueueEvent {
             QueueEvent::PlayRow { section, index } => Self::PlayRow {
                 section: section.into(),
                 index,
+            },
+            QueueEvent::Batch {
+                action,
+                rows,
+                copy_id,
+            } => Self::Batch {
+                action: action.into(),
+                rows: rows.into_iter().map(Into::into).collect(),
+                copy_id,
             },
         }
     }
@@ -295,9 +434,27 @@ impl From<api::QueueEvent> for QueueEvent {
                 section: section.into(),
                 index,
             },
+            api::QueueEvent::Batch {
+                action,
+                rows,
+                copy_id,
+            } => Self::Batch {
+                action: action.into(),
+                rows: rows.into_iter().map(Into::into).collect(),
+                copy_id,
+            },
         }
     }
 }
+impl From<musicindex_api::UpNextPlace> for UpNextPlace {
+    fn from(value: musicindex_api::UpNextPlace) -> Self {
+        match value {
+            musicindex_api::UpNextPlace::Next => Self::Next,
+            musicindex_api::UpNextPlace::End => Self::End,
+        }
+    }
+}
+
 /// The app uses this `QueueResult` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum QueueResult {
@@ -325,6 +482,13 @@ pub enum QueueResult {
     },
     /// The app stops playback at the end of the queue. The context has no item.
     EndOfQueue,
+    /// The app shows a pill for the copies in Up Next.
+    Copied { place: UpNextPlace, tracks: u32 },
+    /// The app runs a batch operation on these items.
+    RunBatch {
+        action: QueueBatchAction,
+        items: Vec<QueueItem>,
+    },
 }
 
 impl From<QueueResult> for api::QueueResult {
@@ -339,6 +503,14 @@ impl From<QueueResult> for api::QueueResult {
             QueueResult::PlayStation => Self::PlayStation,
             QueueResult::Cue { item } => Self::Cue { item: item.into() },
             QueueResult::EndOfQueue => Self::EndOfQueue,
+            QueueResult::Copied { place, tracks } => Self::Copied {
+                place: place.into(),
+                tracks,
+            },
+            QueueResult::RunBatch { action, items } => Self::RunBatch {
+                action: action.into(),
+                items: items.into_iter().map(Into::into).collect(),
+            },
         }
     }
 }
@@ -354,6 +526,14 @@ impl From<api::QueueResult> for QueueResult {
             api::QueueResult::PlayStation => Self::PlayStation,
             api::QueueResult::Cue { item } => Self::Cue { item: item.into() },
             api::QueueResult::EndOfQueue => Self::EndOfQueue,
+            api::QueueResult::Copied { place, tracks } => Self::Copied {
+                place: place.into(),
+                tracks,
+            },
+            api::QueueResult::RunBatch { action, items } => Self::RunBatch {
+                action: action.into(),
+                items: items.into_iter().map(Into::into).collect(),
+            },
         }
     }
 }
@@ -814,6 +994,27 @@ impl PlaybackQueue {
     #[must_use]
     pub fn view(&self) -> QueueView {
         crate::lock(&self.model).view().into()
+    }
+    /// Gives the selectable queue rows in the sequence of the screen
+    #[must_use]
+    pub fn rows(&self) -> Vec<QueueRow> {
+        crate::lock(&self.model)
+            .rows()
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+    /// Gives the current selection and its actions in the requested language
+    #[must_use]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI receives owned strings"
+    )]
+    pub fn selection(&self, rows: Vec<QueueSelectedRow>, language: String) -> QueueSelection {
+        let rows: Vec<_> = rows.into_iter().map(Into::into).collect();
+        crate::lock(&self.model)
+            .selection(&rows, Language::from_tag(&language))
+            .into()
     }
     /// Reads the file bytes that the app supplies
     #[uniffi::constructor]

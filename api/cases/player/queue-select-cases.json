@@ -1,0 +1,1763 @@
+{
+  "cases": [
+    {
+      "name": "Batch actions in screen order",
+      "owner": "musicindex ADR 0171 R-QUEUESELECT-1 item 6, R-QUEUESELECT-2 items 2 to 8 and R-QUEUESELECT-3",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+                {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+                {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [
+                {"item": {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7}
+              ],
+              "resumeSeconds": 0.0,
+              "contextPosition": 0,
+              "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "remove",
+            "rows": [
+              {"id": "context:7:1", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "remove-context"
+          },
+          "result": {"type": "none"},
+          "selection": {
+            "input": [
+              {"id": "context:7:1", "state": {"type": "not_in_library"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["context:7:1"],
+              "count_text": "1 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": false},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          },
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_playlist",
+            "rows": [
+              {"id": "history:0", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "playlist-history"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "add_to_playlist",
+            "items": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ]
+          },
+          "selection": {
+            "input": [
+              {"id": "history:0", "state": {"type": "not_in_library"}}
+            ],
+            "language": "fr",
+            "expected": {
+              "rows": ["history:0"],
+              "count_text": "1 sélectionnée",
+              "remove": {"action": "remove", "label": "Retirer", "active": false},
+              "actions": [
+                {"action": "play_next", "label": "Lire ensuite", "active": true},
+                {"action": "add_to_queue", "label": "Ajouter à la file d’attente", "active": true},
+                {"action": "add_to_playlist", "label": "Ajouter à la playlist…", "active": true},
+                {"action": "add_to_library", "label": "Ajouter à la bibliothèque", "active": true},
+                {"action": "download", "label": "Télécharger", "active": true}
+              ],
+              "actions_active": true
+            }
+          },
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_playlist",
+            "rows": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}},
+              {"id": "up_next:gone", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "downloaded"}}
+            ],
+            "copy_id": "playlist-all"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "add_to_playlist",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ]
+          },
+          "selection": {
+            "input": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}},
+              {"id": "up_next:gone", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "downloaded"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["up_next:a", "context:7:1", "history:0"],
+              "count_text": "3 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": true},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          },
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_library",
+            "rows": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}},
+              {"id": "up_next:gone", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "downloaded"}}
+            ],
+            "copy_id": "add_to_library"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "add_to_library",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ]
+          },
+          "selection": {
+            "input": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}},
+              {"id": "up_next:gone", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "downloaded"}}
+            ],
+            "language": "fr",
+            "expected": {
+              "rows": ["up_next:a", "context:7:1", "history:0"],
+              "count_text": "3 sélectionnées",
+              "remove": {"action": "remove", "label": "Retirer", "active": true},
+              "actions": [
+                {"action": "play_next", "label": "Lire ensuite", "active": true},
+                {"action": "add_to_queue", "label": "Ajouter à la file d’attente", "active": true},
+                {"action": "add_to_playlist", "label": "Ajouter à la playlist…", "active": true},
+                {"action": "add_to_library", "label": "Ajouter à la bibliothèque", "active": true},
+                {"action": "download", "label": "Télécharger", "active": true}
+              ],
+              "actions_active": true
+            }
+          },
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "download",
+            "rows": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}},
+              {"id": "up_next:gone", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "downloaded"}}
+            ],
+            "copy_id": "download"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "download",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ]
+          },
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "remove",
+            "rows": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "up_next:c", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "remove-up-next"
+          },
+          "result": {
+            "type": "removed",
+            "items": [
+              {
+                "index": 0,
+                "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+              },
+              {
+                "index": 2,
+                "item": {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+              }
+            ]
+          },
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:b", "section": "up_next", "index": 0, "item_id": "b"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "restore_up_next",
+            "items": [
+              {
+                "index": 0,
+                "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+              },
+              {
+                "index": 2,
+                "item": {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+              }
+            ]
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "play_next",
+            "rows": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}},
+              {"id": "up_next:gone", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "downloaded"}}
+            ],
+            "copy_id": "front"
+          },
+          "result": {"type": "copied", "place": "next", "tracks": 3},
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "front-1", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "front-2", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []},
+              {"id": "front-3", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:front-1", "section": "up_next", "index": 0, "item_id": "front-1"},
+            {"id": "up_next:front-2", "section": "up_next", "index": 1, "item_id": "front-2"},
+            {"id": "up_next:front-3", "section": "up_next", "index": 2, "item_id": "front-3"},
+            {"id": "up_next:a", "section": "up_next", "index": 3, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 4, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 5, "item_id": "c"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_queue",
+            "rows": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}},
+              {"id": "up_next:gone", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "downloaded"}}
+            ],
+            "copy_id": "end"
+          },
+          "result": {"type": "copied", "place": "end", "tracks": 3},
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "front-1", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "front-2", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []},
+              {"id": "front-3", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+              {"id": "end-1", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "end-2", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []},
+              {"id": "end-3", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "History track", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:front-1", "section": "up_next", "index": 0, "item_id": "front-1"},
+            {"id": "up_next:front-2", "section": "up_next", "index": 1, "item_id": "front-2"},
+            {"id": "up_next:front-3", "section": "up_next", "index": 2, "item_id": "front-3"},
+            {"id": "up_next:a", "section": "up_next", "index": 3, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 4, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 5, "item_id": "c"},
+            {"id": "up_next:end-1", "section": "up_next", "index": 6, "item_id": "end-1"},
+            {"id": "up_next:end-2", "section": "up_next", "index": 7, "item_id": "end-2"},
+            {"id": "up_next:end-3", "section": "up_next", "index": 8, "item_id": "end-3"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "same"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Next removes the current item from the selection",
+      "owner": "musicindex ADR 0171 R-QUEUESELECT-1 item 6, R-QUEUESELECT-2 items 2 to 8 and R-QUEUESELECT-3",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+                {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [],
+              "resumeSeconds": 0.0,
+              "contextPosition": 0,
+              "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"},
+          "selection": {
+            "input": [
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["up_next:a", "up_next:b", "context:7:1"],
+              "count_text": "3 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": true},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          }
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {
+            "type": "play",
+            "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+          },
+          "selection": {
+            "input": [
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["up_next:b", "context:7:1"],
+              "count_text": "2 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": true},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          },
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "history": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+            "current_origin": "upNext",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:b", "section": "up_next", "index": 0, "item_id": "b"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "intro"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "remove",
+            "rows": [
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "remove"
+          },
+          "result": {
+            "type": "removed",
+            "items": [
+              {
+                "index": 0,
+                "item": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              }
+            ]
+          },
+          "view": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [],
+            "history": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+            "current_origin": "upNext",
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "intro"}
+          ],
+          "selection": {
+            "input": [
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["context:7:1"],
+              "count_text": "1 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": false},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Library and download eligibility",
+      "owner": "musicindex ADR 0171 R-QUEUESELECT-1 item 6, R-QUEUESELECT-2 items 2 to 8 and R-QUEUESELECT-3",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [],
+              "contextID": 7,
+              "upNext": [
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+                {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+                {"id": "d", "feedGuid": "f", "trackGuid": "d", "title": "d", "audioURL": "", "candidates": []},
+                {"id": "e", "feedGuid": "f", "trackGuid": "e", "title": "e", "audioURL": "", "candidates": []},
+                {"id": "f", "feedGuid": "f", "trackGuid": "f", "title": "f", "audioURL": "", "candidates": []},
+                {"id": "g", "feedGuid": "f", "trackGuid": "g", "title": "g", "audioURL": "", "candidates": []},
+                {"id": "h", "feedGuid": "another-feed", "trackGuid": "g", "title": "h", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [],
+              "resumeSeconds": 0.0
+            }
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+              {"id": "d", "feedGuid": "f", "trackGuid": "d", "title": "d", "audioURL": "", "candidates": []},
+              {"id": "e", "feedGuid": "f", "trackGuid": "e", "title": "e", "audioURL": "", "candidates": []},
+              {"id": "f", "feedGuid": "f", "trackGuid": "f", "title": "f", "audioURL": "", "candidates": []},
+              {"id": "g", "feedGuid": "f", "trackGuid": "g", "title": "g", "audioURL": "", "candidates": []},
+              {"id": "h", "feedGuid": "another-feed", "trackGuid": "g", "title": "h", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "up_next:d", "section": "up_next", "index": 3, "item_id": "d"},
+            {"id": "up_next:e", "section": "up_next", "index": 4, "item_id": "e"},
+            {"id": "up_next:f", "section": "up_next", "index": 5, "item_id": "f"},
+            {"id": "up_next:g", "section": "up_next", "index": 6, "item_id": "g"},
+            {"id": "up_next:h", "section": "up_next", "index": 7, "item_id": "h"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_library",
+            "rows": [
+              {"id": "up_next:h", "state": {"type": "failed"}},
+              {"id": "up_next:g", "state": {"type": "failed"}},
+              {"id": "up_next:f", "state": {"type": "downloaded"}},
+              {"id": "up_next:e", "state": {"type": "partly", "downloaded": 1, "of": 2}},
+              {"id": "up_next:d", "state": {"type": "downloading", "fraction": 0.5}},
+              {"id": "up_next:c", "state": {"type": "queued"}},
+              {"id": "up_next:b", "state": {"type": "in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "all-library-states"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "add_to_library",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ]
+          },
+          "selection": {
+            "input": [
+              {"id": "up_next:h", "state": {"type": "failed"}},
+              {"id": "up_next:g", "state": {"type": "failed"}},
+              {"id": "up_next:f", "state": {"type": "downloaded"}},
+              {"id": "up_next:e", "state": {"type": "partly", "downloaded": 1, "of": 2}},
+              {"id": "up_next:d", "state": {"type": "downloading", "fraction": 0.5}},
+              {"id": "up_next:c", "state": {"type": "queued"}},
+              {"id": "up_next:b", "state": {"type": "in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["up_next:a", "up_next:b", "up_next:c", "up_next:d", "up_next:e", "up_next:f", "up_next:g", "up_next:h"],
+              "count_text": "8 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": true},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          },
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+              {"id": "d", "feedGuid": "f", "trackGuid": "d", "title": "d", "audioURL": "", "candidates": []},
+              {"id": "e", "feedGuid": "f", "trackGuid": "e", "title": "e", "audioURL": "", "candidates": []},
+              {"id": "f", "feedGuid": "f", "trackGuid": "f", "title": "f", "audioURL": "", "candidates": []},
+              {"id": "g", "feedGuid": "f", "trackGuid": "g", "title": "g", "audioURL": "", "candidates": []},
+              {"id": "h", "feedGuid": "another-feed", "trackGuid": "g", "title": "h", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "up_next:d", "section": "up_next", "index": 3, "item_id": "d"},
+            {"id": "up_next:e", "section": "up_next", "index": 4, "item_id": "e"},
+            {"id": "up_next:f", "section": "up_next", "index": 5, "item_id": "f"},
+            {"id": "up_next:g", "section": "up_next", "index": 6, "item_id": "g"},
+            {"id": "up_next:h", "section": "up_next", "index": 7, "item_id": "h"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "download",
+            "rows": [
+              {"id": "up_next:h", "state": {"type": "failed"}},
+              {"id": "up_next:g", "state": {"type": "failed"}},
+              {"id": "up_next:f", "state": {"type": "downloaded"}},
+              {"id": "up_next:e", "state": {"type": "partly", "downloaded": 1, "of": 2}},
+              {"id": "up_next:d", "state": {"type": "downloading", "fraction": 0.5}},
+              {"id": "up_next:c", "state": {"type": "queued"}},
+              {"id": "up_next:b", "state": {"type": "in_library"}},
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "all-download-states"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "download",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "e", "feedGuid": "f", "trackGuid": "e", "title": "e", "audioURL": "", "candidates": []},
+              {"id": "g", "feedGuid": "f", "trackGuid": "g", "title": "g", "audioURL": "", "candidates": []},
+              {"id": "h", "feedGuid": "another-feed", "trackGuid": "g", "title": "h", "audioURL": "", "candidates": []}
+            ]
+          },
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+              {"id": "d", "feedGuid": "f", "trackGuid": "d", "title": "d", "audioURL": "", "candidates": []},
+              {"id": "e", "feedGuid": "f", "trackGuid": "e", "title": "e", "audioURL": "", "candidates": []},
+              {"id": "f", "feedGuid": "f", "trackGuid": "f", "title": "f", "audioURL": "", "candidates": []},
+              {"id": "g", "feedGuid": "f", "trackGuid": "g", "title": "g", "audioURL": "", "candidates": []},
+              {"id": "h", "feedGuid": "another-feed", "trackGuid": "g", "title": "h", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "up_next:d", "section": "up_next", "index": 3, "item_id": "d"},
+            {"id": "up_next:e", "section": "up_next", "index": 4, "item_id": "e"},
+            {"id": "up_next:f", "section": "up_next", "index": 5, "item_id": "f"},
+            {"id": "up_next:g", "section": "up_next", "index": 6, "item_id": "g"},
+            {"id": "up_next:h", "section": "up_next", "index": 7, "item_id": "h"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_library",
+            "rows": [
+              {"id": "up_next:c", "state": {"type": "queued"}},
+              {"id": "up_next:d", "state": {"type": "downloading", "fraction": 0.5}},
+              {"id": "up_next:f", "state": {"type": "downloaded"}}
+            ],
+            "copy_id": "library-ineligible"
+          },
+          "result": {"type": "none"},
+          "selection": {
+            "input": [
+              {"id": "up_next:c", "state": {"type": "queued"}},
+              {"id": "up_next:d", "state": {"type": "downloading", "fraction": 0.5}},
+              {"id": "up_next:f", "state": {"type": "downloaded"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["up_next:c", "up_next:d", "up_next:f"],
+              "count_text": "3 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": true},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": false},
+                {"action": "download", "label": "Download", "active": false}
+              ],
+              "actions_active": true
+            }
+          },
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+              {"id": "d", "feedGuid": "f", "trackGuid": "d", "title": "d", "audioURL": "", "candidates": []},
+              {"id": "e", "feedGuid": "f", "trackGuid": "e", "title": "e", "audioURL": "", "candidates": []},
+              {"id": "f", "feedGuid": "f", "trackGuid": "f", "title": "f", "audioURL": "", "candidates": []},
+              {"id": "g", "feedGuid": "f", "trackGuid": "g", "title": "g", "audioURL": "", "candidates": []},
+              {"id": "h", "feedGuid": "another-feed", "trackGuid": "g", "title": "h", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "up_next:d", "section": "up_next", "index": 3, "item_id": "d"},
+            {"id": "up_next:e", "section": "up_next", "index": 4, "item_id": "e"},
+            {"id": "up_next:f", "section": "up_next", "index": 5, "item_id": "f"},
+            {"id": "up_next:g", "section": "up_next", "index": 6, "item_id": "g"},
+            {"id": "up_next:h", "section": "up_next", "index": 7, "item_id": "h"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "download",
+            "rows": [
+              {"id": "up_next:c", "state": {"type": "queued"}},
+              {"id": "up_next:d", "state": {"type": "downloading", "fraction": 0.5}},
+              {"id": "up_next:f", "state": {"type": "downloaded"}}
+            ],
+            "copy_id": "download-ineligible"
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+              {"id": "d", "feedGuid": "f", "trackGuid": "d", "title": "d", "audioURL": "", "candidates": []},
+              {"id": "e", "feedGuid": "f", "trackGuid": "e", "title": "e", "audioURL": "", "candidates": []},
+              {"id": "f", "feedGuid": "f", "trackGuid": "f", "title": "f", "audioURL": "", "candidates": []},
+              {"id": "g", "feedGuid": "f", "trackGuid": "g", "title": "g", "audioURL": "", "candidates": []},
+              {"id": "h", "feedGuid": "another-feed", "trackGuid": "g", "title": "h", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "up_next:c", "section": "up_next", "index": 2, "item_id": "c"},
+            {"id": "up_next:d", "section": "up_next", "index": 3, "item_id": "d"},
+            {"id": "up_next:e", "section": "up_next", "index": 4, "item_id": "e"},
+            {"id": "up_next:f", "section": "up_next", "index": 5, "item_id": "f"},
+            {"id": "up_next:g", "section": "up_next", "index": 6, "item_id": "g"},
+            {"id": "up_next:h", "section": "up_next", "index": 7, "item_id": "h"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Empty selection leaves the queue unchanged",
+      "owner": "musicindex ADR 0171 R-QUEUESELECT-1 item 6, R-QUEUESELECT-2 items 2 to 8 and R-QUEUESELECT-3",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [],
+              "contextID": 7,
+              "upNext": [
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [],
+              "resumeSeconds": 0.0
+            }
+          },
+          "result": {"type": "none"},
+          "selection": {
+            "input": [],
+            "language": "en",
+            "expected": {
+              "rows": [],
+              "count_text": "0 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": false},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": false},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": false},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": false},
+                {"action": "add_to_library", "label": "Add to Library", "active": false},
+                {"action": "download", "label": "Download", "active": false}
+              ],
+              "actions_active": false
+            }
+          },
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "remove",
+            "rows": [],
+            "copy_id": "remove"
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "play_next",
+            "rows": [],
+            "copy_id": "play_next"
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_queue",
+            "rows": [],
+            "copy_id": "add_to_queue"
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_playlist",
+            "rows": [],
+            "copy_id": "add_to_playlist"
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_library",
+            "rows": [],
+            "copy_id": "add_to_library"
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "download",
+            "rows": [],
+            "copy_id": "download"
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The first equal Up Next ID has priority",
+      "owner": "musicindex ADR 0171 R-QUEUESELECT-1 item 6, R-QUEUESELECT-2 items 2 to 8 and R-QUEUESELECT-3",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "Second occurrence", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [],
+              "resumeSeconds": 0.0
+            }
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "Second occurrence", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:a", "section": "up_next", "index": 1, "item_id": "a"},
+            {"id": "context:7:0", "section": "context", "index": 0, "item_id": "same"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_playlist",
+            "rows": [
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "add_to_playlist"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "add_to_playlist",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ]
+          },
+          "selection": {
+            "input": [
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["up_next:a"],
+              "count_text": "1 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": true},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "remove",
+            "rows": [
+              {"id": "up_next:a", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "remove"
+          },
+          "result": {
+            "type": "removed",
+            "items": [
+              {
+                "index": 0,
+                "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+              }
+            ]
+          },
+          "view": {
+            "context": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Context track", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "Second occurrence", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": null,
+            "current_origin": null,
+            "resume_seconds": 0.0
+          },
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "context:7:0", "section": "context", "index": 0, "item_id": "same"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "History identity survives a shift and a read assigns new serials",
+      "owner": "musicindex ADR 0171 R-QUEUESELECT-1 item 6, R-QUEUESELECT-2 items 2 to 8 and R-QUEUESELECT-3",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [
+                {"item": {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Later play", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-48", "feedGuid": "f", "trackGuid": "h-48", "title": "h-48", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-47", "feedGuid": "f", "trackGuid": "h-47", "title": "h-47", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-46", "feedGuid": "f", "trackGuid": "h-46", "title": "h-46", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-45", "feedGuid": "f", "trackGuid": "h-45", "title": "h-45", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-44", "feedGuid": "f", "trackGuid": "h-44", "title": "h-44", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-43", "feedGuid": "f", "trackGuid": "h-43", "title": "h-43", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-42", "feedGuid": "f", "trackGuid": "h-42", "title": "h-42", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-41", "feedGuid": "f", "trackGuid": "h-41", "title": "h-41", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-40", "feedGuid": "f", "trackGuid": "h-40", "title": "h-40", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-39", "feedGuid": "f", "trackGuid": "h-39", "title": "h-39", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-38", "feedGuid": "f", "trackGuid": "h-38", "title": "h-38", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-37", "feedGuid": "f", "trackGuid": "h-37", "title": "h-37", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-36", "feedGuid": "f", "trackGuid": "h-36", "title": "h-36", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-35", "feedGuid": "f", "trackGuid": "h-35", "title": "h-35", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-34", "feedGuid": "f", "trackGuid": "h-34", "title": "h-34", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-33", "feedGuid": "f", "trackGuid": "h-33", "title": "h-33", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-32", "feedGuid": "f", "trackGuid": "h-32", "title": "h-32", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-31", "feedGuid": "f", "trackGuid": "h-31", "title": "h-31", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-30", "feedGuid": "f", "trackGuid": "h-30", "title": "h-30", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-29", "feedGuid": "f", "trackGuid": "h-29", "title": "h-29", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-28", "feedGuid": "f", "trackGuid": "h-28", "title": "h-28", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-27", "feedGuid": "f", "trackGuid": "h-27", "title": "h-27", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-26", "feedGuid": "f", "trackGuid": "h-26", "title": "h-26", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-25", "feedGuid": "f", "trackGuid": "h-25", "title": "h-25", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-24", "feedGuid": "f", "trackGuid": "h-24", "title": "h-24", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-23", "feedGuid": "f", "trackGuid": "h-23", "title": "h-23", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-22", "feedGuid": "f", "trackGuid": "h-22", "title": "h-22", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-21", "feedGuid": "f", "trackGuid": "h-21", "title": "h-21", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-20", "feedGuid": "f", "trackGuid": "h-20", "title": "h-20", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-19", "feedGuid": "f", "trackGuid": "h-19", "title": "h-19", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-18", "feedGuid": "f", "trackGuid": "h-18", "title": "h-18", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-17", "feedGuid": "f", "trackGuid": "h-17", "title": "h-17", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-16", "feedGuid": "f", "trackGuid": "h-16", "title": "h-16", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-15", "feedGuid": "f", "trackGuid": "h-15", "title": "h-15", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-14", "feedGuid": "f", "trackGuid": "h-14", "title": "h-14", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-13", "feedGuid": "f", "trackGuid": "h-13", "title": "h-13", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-12", "feedGuid": "f", "trackGuid": "h-12", "title": "h-12", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-11", "feedGuid": "f", "trackGuid": "h-11", "title": "h-11", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-10", "feedGuid": "f", "trackGuid": "h-10", "title": "h-10", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-9", "feedGuid": "f", "trackGuid": "h-9", "title": "h-9", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-8", "feedGuid": "f", "trackGuid": "h-8", "title": "h-8", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-7", "feedGuid": "f", "trackGuid": "h-7", "title": "h-7", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-6", "feedGuid": "f", "trackGuid": "h-6", "title": "h-6", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-5", "feedGuid": "f", "trackGuid": "h-5", "title": "h-5", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-4", "feedGuid": "f", "trackGuid": "h-4", "title": "h-4", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-3", "feedGuid": "f", "trackGuid": "h-3", "title": "h-3", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "h-2", "feedGuid": "f", "trackGuid": "h-2", "title": "h-2", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Earlier play", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+                {"item": {"id": "oldest", "feedGuid": "f", "trackGuid": "oldest", "title": "oldest", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7}
+              ],
+              "resumeSeconds": 0.0,
+              "contextPosition": 0,
+              "current": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"},
+          "rows": [
+            {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "history:49", "section": "history", "index": 0, "item_id": "same"},
+            {"id": "history:48", "section": "history", "index": 1, "item_id": "h-48"},
+            {"id": "history:47", "section": "history", "index": 2, "item_id": "h-47"},
+            {"id": "history:46", "section": "history", "index": 3, "item_id": "h-46"},
+            {"id": "history:45", "section": "history", "index": 4, "item_id": "h-45"},
+            {"id": "history:44", "section": "history", "index": 5, "item_id": "h-44"},
+            {"id": "history:43", "section": "history", "index": 6, "item_id": "h-43"},
+            {"id": "history:42", "section": "history", "index": 7, "item_id": "h-42"},
+            {"id": "history:41", "section": "history", "index": 8, "item_id": "h-41"},
+            {"id": "history:40", "section": "history", "index": 9, "item_id": "h-40"},
+            {"id": "history:39", "section": "history", "index": 10, "item_id": "h-39"},
+            {"id": "history:38", "section": "history", "index": 11, "item_id": "h-38"},
+            {"id": "history:37", "section": "history", "index": 12, "item_id": "h-37"},
+            {"id": "history:36", "section": "history", "index": 13, "item_id": "h-36"},
+            {"id": "history:35", "section": "history", "index": 14, "item_id": "h-35"},
+            {"id": "history:34", "section": "history", "index": 15, "item_id": "h-34"},
+            {"id": "history:33", "section": "history", "index": 16, "item_id": "h-33"},
+            {"id": "history:32", "section": "history", "index": 17, "item_id": "h-32"},
+            {"id": "history:31", "section": "history", "index": 18, "item_id": "h-31"},
+            {"id": "history:30", "section": "history", "index": 19, "item_id": "h-30"},
+            {"id": "history:29", "section": "history", "index": 20, "item_id": "h-29"},
+            {"id": "history:28", "section": "history", "index": 21, "item_id": "h-28"},
+            {"id": "history:27", "section": "history", "index": 22, "item_id": "h-27"},
+            {"id": "history:26", "section": "history", "index": 23, "item_id": "h-26"},
+            {"id": "history:25", "section": "history", "index": 24, "item_id": "h-25"},
+            {"id": "history:24", "section": "history", "index": 25, "item_id": "h-24"},
+            {"id": "history:23", "section": "history", "index": 26, "item_id": "h-23"},
+            {"id": "history:22", "section": "history", "index": 27, "item_id": "h-22"},
+            {"id": "history:21", "section": "history", "index": 28, "item_id": "h-21"},
+            {"id": "history:20", "section": "history", "index": 29, "item_id": "h-20"},
+            {"id": "history:19", "section": "history", "index": 30, "item_id": "h-19"},
+            {"id": "history:18", "section": "history", "index": 31, "item_id": "h-18"},
+            {"id": "history:17", "section": "history", "index": 32, "item_id": "h-17"},
+            {"id": "history:16", "section": "history", "index": 33, "item_id": "h-16"},
+            {"id": "history:15", "section": "history", "index": 34, "item_id": "h-15"},
+            {"id": "history:14", "section": "history", "index": 35, "item_id": "h-14"},
+            {"id": "history:13", "section": "history", "index": 36, "item_id": "h-13"},
+            {"id": "history:12", "section": "history", "index": 37, "item_id": "h-12"},
+            {"id": "history:11", "section": "history", "index": 38, "item_id": "h-11"},
+            {"id": "history:10", "section": "history", "index": 39, "item_id": "h-10"},
+            {"id": "history:9", "section": "history", "index": 40, "item_id": "h-9"},
+            {"id": "history:8", "section": "history", "index": 41, "item_id": "h-8"},
+            {"id": "history:7", "section": "history", "index": 42, "item_id": "h-7"},
+            {"id": "history:6", "section": "history", "index": 43, "item_id": "h-6"},
+            {"id": "history:5", "section": "history", "index": 44, "item_id": "h-5"},
+            {"id": "history:4", "section": "history", "index": 45, "item_id": "h-4"},
+            {"id": "history:3", "section": "history", "index": 46, "item_id": "h-3"},
+            {"id": "history:2", "section": "history", "index": 47, "item_id": "h-2"},
+            {"id": "history:1", "section": "history", "index": 48, "item_id": "same"},
+            {"id": "history:0", "section": "history", "index": 49, "item_id": "oldest"}
+          ],
+          "selection": {
+            "input": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "history:1", "state": {"type": "not_in_library"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["history:1", "history:0"],
+              "count_text": "2 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": false},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          }
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {
+            "type": "play",
+            "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+          },
+          "rows": [
+            {"id": "up_next:b", "section": "up_next", "index": 0, "item_id": "b"},
+            {"id": "history:50", "section": "history", "index": 0, "item_id": "intro"},
+            {"id": "history:49", "section": "history", "index": 1, "item_id": "same"},
+            {"id": "history:48", "section": "history", "index": 2, "item_id": "h-48"},
+            {"id": "history:47", "section": "history", "index": 3, "item_id": "h-47"},
+            {"id": "history:46", "section": "history", "index": 4, "item_id": "h-46"},
+            {"id": "history:45", "section": "history", "index": 5, "item_id": "h-45"},
+            {"id": "history:44", "section": "history", "index": 6, "item_id": "h-44"},
+            {"id": "history:43", "section": "history", "index": 7, "item_id": "h-43"},
+            {"id": "history:42", "section": "history", "index": 8, "item_id": "h-42"},
+            {"id": "history:41", "section": "history", "index": 9, "item_id": "h-41"},
+            {"id": "history:40", "section": "history", "index": 10, "item_id": "h-40"},
+            {"id": "history:39", "section": "history", "index": 11, "item_id": "h-39"},
+            {"id": "history:38", "section": "history", "index": 12, "item_id": "h-38"},
+            {"id": "history:37", "section": "history", "index": 13, "item_id": "h-37"},
+            {"id": "history:36", "section": "history", "index": 14, "item_id": "h-36"},
+            {"id": "history:35", "section": "history", "index": 15, "item_id": "h-35"},
+            {"id": "history:34", "section": "history", "index": 16, "item_id": "h-34"},
+            {"id": "history:33", "section": "history", "index": 17, "item_id": "h-33"},
+            {"id": "history:32", "section": "history", "index": 18, "item_id": "h-32"},
+            {"id": "history:31", "section": "history", "index": 19, "item_id": "h-31"},
+            {"id": "history:30", "section": "history", "index": 20, "item_id": "h-30"},
+            {"id": "history:29", "section": "history", "index": 21, "item_id": "h-29"},
+            {"id": "history:28", "section": "history", "index": 22, "item_id": "h-28"},
+            {"id": "history:27", "section": "history", "index": 23, "item_id": "h-27"},
+            {"id": "history:26", "section": "history", "index": 24, "item_id": "h-26"},
+            {"id": "history:25", "section": "history", "index": 25, "item_id": "h-25"},
+            {"id": "history:24", "section": "history", "index": 26, "item_id": "h-24"},
+            {"id": "history:23", "section": "history", "index": 27, "item_id": "h-23"},
+            {"id": "history:22", "section": "history", "index": 28, "item_id": "h-22"},
+            {"id": "history:21", "section": "history", "index": 29, "item_id": "h-21"},
+            {"id": "history:20", "section": "history", "index": 30, "item_id": "h-20"},
+            {"id": "history:19", "section": "history", "index": 31, "item_id": "h-19"},
+            {"id": "history:18", "section": "history", "index": 32, "item_id": "h-18"},
+            {"id": "history:17", "section": "history", "index": 33, "item_id": "h-17"},
+            {"id": "history:16", "section": "history", "index": 34, "item_id": "h-16"},
+            {"id": "history:15", "section": "history", "index": 35, "item_id": "h-15"},
+            {"id": "history:14", "section": "history", "index": 36, "item_id": "h-14"},
+            {"id": "history:13", "section": "history", "index": 37, "item_id": "h-13"},
+            {"id": "history:12", "section": "history", "index": 38, "item_id": "h-12"},
+            {"id": "history:11", "section": "history", "index": 39, "item_id": "h-11"},
+            {"id": "history:10", "section": "history", "index": 40, "item_id": "h-10"},
+            {"id": "history:9", "section": "history", "index": 41, "item_id": "h-9"},
+            {"id": "history:8", "section": "history", "index": 42, "item_id": "h-8"},
+            {"id": "history:7", "section": "history", "index": 43, "item_id": "h-7"},
+            {"id": "history:6", "section": "history", "index": 44, "item_id": "h-6"},
+            {"id": "history:5", "section": "history", "index": 45, "item_id": "h-5"},
+            {"id": "history:4", "section": "history", "index": 46, "item_id": "h-4"},
+            {"id": "history:3", "section": "history", "index": 47, "item_id": "h-3"},
+            {"id": "history:2", "section": "history", "index": 48, "item_id": "h-2"},
+            {"id": "history:1", "section": "history", "index": 49, "item_id": "same"}
+          ],
+          "selection": {
+            "input": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "history:1", "state": {"type": "not_in_library"}}
+            ],
+            "language": "en",
+            "expected": {
+              "rows": ["history:1"],
+              "count_text": "1 selected",
+              "remove": {"action": "remove", "label": "Remove", "active": false},
+              "actions": [
+                {"action": "play_next", "label": "Play Next", "active": true},
+                {"action": "add_to_queue", "label": "Add to Queue", "active": true},
+                {"action": "add_to_playlist", "label": "Add to Playlist…", "active": true},
+                {"action": "add_to_library", "label": "Add to Library", "active": true},
+                {"action": "download", "label": "Download", "active": true}
+              ],
+              "actions_active": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_playlist",
+            "rows": [
+              {"id": "history:0", "state": {"type": "not_in_library"}},
+              {"id": "history:1", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "add_to_playlist"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "add_to_playlist",
+            "items": [
+              {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Earlier play", "audioURL": "", "candidates": []}
+            ]
+          }
+        },
+        {
+          "event": {"type": "roundtrip"},
+          "result": {"type": "none"},
+          "rows": [
+            {"id": "up_next:b", "section": "up_next", "index": 0, "item_id": "b"},
+            {"id": "history:49", "section": "history", "index": 0, "item_id": "intro"},
+            {"id": "history:48", "section": "history", "index": 1, "item_id": "same"},
+            {"id": "history:47", "section": "history", "index": 2, "item_id": "h-48"},
+            {"id": "history:46", "section": "history", "index": 3, "item_id": "h-47"},
+            {"id": "history:45", "section": "history", "index": 4, "item_id": "h-46"},
+            {"id": "history:44", "section": "history", "index": 5, "item_id": "h-45"},
+            {"id": "history:43", "section": "history", "index": 6, "item_id": "h-44"},
+            {"id": "history:42", "section": "history", "index": 7, "item_id": "h-43"},
+            {"id": "history:41", "section": "history", "index": 8, "item_id": "h-42"},
+            {"id": "history:40", "section": "history", "index": 9, "item_id": "h-41"},
+            {"id": "history:39", "section": "history", "index": 10, "item_id": "h-40"},
+            {"id": "history:38", "section": "history", "index": 11, "item_id": "h-39"},
+            {"id": "history:37", "section": "history", "index": 12, "item_id": "h-38"},
+            {"id": "history:36", "section": "history", "index": 13, "item_id": "h-37"},
+            {"id": "history:35", "section": "history", "index": 14, "item_id": "h-36"},
+            {"id": "history:34", "section": "history", "index": 15, "item_id": "h-35"},
+            {"id": "history:33", "section": "history", "index": 16, "item_id": "h-34"},
+            {"id": "history:32", "section": "history", "index": 17, "item_id": "h-33"},
+            {"id": "history:31", "section": "history", "index": 18, "item_id": "h-32"},
+            {"id": "history:30", "section": "history", "index": 19, "item_id": "h-31"},
+            {"id": "history:29", "section": "history", "index": 20, "item_id": "h-30"},
+            {"id": "history:28", "section": "history", "index": 21, "item_id": "h-29"},
+            {"id": "history:27", "section": "history", "index": 22, "item_id": "h-28"},
+            {"id": "history:26", "section": "history", "index": 23, "item_id": "h-27"},
+            {"id": "history:25", "section": "history", "index": 24, "item_id": "h-26"},
+            {"id": "history:24", "section": "history", "index": 25, "item_id": "h-25"},
+            {"id": "history:23", "section": "history", "index": 26, "item_id": "h-24"},
+            {"id": "history:22", "section": "history", "index": 27, "item_id": "h-23"},
+            {"id": "history:21", "section": "history", "index": 28, "item_id": "h-22"},
+            {"id": "history:20", "section": "history", "index": 29, "item_id": "h-21"},
+            {"id": "history:19", "section": "history", "index": 30, "item_id": "h-20"},
+            {"id": "history:18", "section": "history", "index": 31, "item_id": "h-19"},
+            {"id": "history:17", "section": "history", "index": 32, "item_id": "h-18"},
+            {"id": "history:16", "section": "history", "index": 33, "item_id": "h-17"},
+            {"id": "history:15", "section": "history", "index": 34, "item_id": "h-16"},
+            {"id": "history:14", "section": "history", "index": 35, "item_id": "h-15"},
+            {"id": "history:13", "section": "history", "index": 36, "item_id": "h-14"},
+            {"id": "history:12", "section": "history", "index": 37, "item_id": "h-13"},
+            {"id": "history:11", "section": "history", "index": 38, "item_id": "h-12"},
+            {"id": "history:10", "section": "history", "index": 39, "item_id": "h-11"},
+            {"id": "history:9", "section": "history", "index": 40, "item_id": "h-10"},
+            {"id": "history:8", "section": "history", "index": 41, "item_id": "h-9"},
+            {"id": "history:7", "section": "history", "index": 42, "item_id": "h-8"},
+            {"id": "history:6", "section": "history", "index": 43, "item_id": "h-7"},
+            {"id": "history:5", "section": "history", "index": 44, "item_id": "h-6"},
+            {"id": "history:4", "section": "history", "index": 45, "item_id": "h-5"},
+            {"id": "history:3", "section": "history", "index": 46, "item_id": "h-4"},
+            {"id": "history:2", "section": "history", "index": 47, "item_id": "h-3"},
+            {"id": "history:1", "section": "history", "index": 48, "item_id": "h-2"},
+            {"id": "history:0", "section": "history", "index": 49, "item_id": "same"}
+          ],
+          "stored": {
+            "context": [
+              {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []}
+            ],
+            "contextID": 7,
+            "upNext": [
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "historyEntries": [
+              {"item": {"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Later play", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-48", "feedGuid": "f", "trackGuid": "h-48", "title": "h-48", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-47", "feedGuid": "f", "trackGuid": "h-47", "title": "h-47", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-46", "feedGuid": "f", "trackGuid": "h-46", "title": "h-46", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-45", "feedGuid": "f", "trackGuid": "h-45", "title": "h-45", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-44", "feedGuid": "f", "trackGuid": "h-44", "title": "h-44", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-43", "feedGuid": "f", "trackGuid": "h-43", "title": "h-43", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-42", "feedGuid": "f", "trackGuid": "h-42", "title": "h-42", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-41", "feedGuid": "f", "trackGuid": "h-41", "title": "h-41", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-40", "feedGuid": "f", "trackGuid": "h-40", "title": "h-40", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-39", "feedGuid": "f", "trackGuid": "h-39", "title": "h-39", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-38", "feedGuid": "f", "trackGuid": "h-38", "title": "h-38", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-37", "feedGuid": "f", "trackGuid": "h-37", "title": "h-37", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-36", "feedGuid": "f", "trackGuid": "h-36", "title": "h-36", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-35", "feedGuid": "f", "trackGuid": "h-35", "title": "h-35", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-34", "feedGuid": "f", "trackGuid": "h-34", "title": "h-34", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-33", "feedGuid": "f", "trackGuid": "h-33", "title": "h-33", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-32", "feedGuid": "f", "trackGuid": "h-32", "title": "h-32", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-31", "feedGuid": "f", "trackGuid": "h-31", "title": "h-31", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-30", "feedGuid": "f", "trackGuid": "h-30", "title": "h-30", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-29", "feedGuid": "f", "trackGuid": "h-29", "title": "h-29", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-28", "feedGuid": "f", "trackGuid": "h-28", "title": "h-28", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-27", "feedGuid": "f", "trackGuid": "h-27", "title": "h-27", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-26", "feedGuid": "f", "trackGuid": "h-26", "title": "h-26", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-25", "feedGuid": "f", "trackGuid": "h-25", "title": "h-25", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-24", "feedGuid": "f", "trackGuid": "h-24", "title": "h-24", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-23", "feedGuid": "f", "trackGuid": "h-23", "title": "h-23", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-22", "feedGuid": "f", "trackGuid": "h-22", "title": "h-22", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-21", "feedGuid": "f", "trackGuid": "h-21", "title": "h-21", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-20", "feedGuid": "f", "trackGuid": "h-20", "title": "h-20", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-19", "feedGuid": "f", "trackGuid": "h-19", "title": "h-19", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-18", "feedGuid": "f", "trackGuid": "h-18", "title": "h-18", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-17", "feedGuid": "f", "trackGuid": "h-17", "title": "h-17", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-16", "feedGuid": "f", "trackGuid": "h-16", "title": "h-16", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-15", "feedGuid": "f", "trackGuid": "h-15", "title": "h-15", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-14", "feedGuid": "f", "trackGuid": "h-14", "title": "h-14", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-13", "feedGuid": "f", "trackGuid": "h-13", "title": "h-13", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-12", "feedGuid": "f", "trackGuid": "h-12", "title": "h-12", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-11", "feedGuid": "f", "trackGuid": "h-11", "title": "h-11", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-10", "feedGuid": "f", "trackGuid": "h-10", "title": "h-10", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-9", "feedGuid": "f", "trackGuid": "h-9", "title": "h-9", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-8", "feedGuid": "f", "trackGuid": "h-8", "title": "h-8", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-7", "feedGuid": "f", "trackGuid": "h-7", "title": "h-7", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-6", "feedGuid": "f", "trackGuid": "h-6", "title": "h-6", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-5", "feedGuid": "f", "trackGuid": "h-5", "title": "h-5", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-4", "feedGuid": "f", "trackGuid": "h-4", "title": "h-4", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-3", "feedGuid": "f", "trackGuid": "h-3", "title": "h-3", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "h-2", "feedGuid": "f", "trackGuid": "h-2", "title": "h-2", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7},
+              {"item": {"id": "same", "feedGuid": "f", "trackGuid": "same", "title": "Earlier play", "audioURL": "", "candidates": []}, "origin": "context", "contextPosition": 0, "contextID": 7}
+            ],
+            "resumeSeconds": 0.0,
+            "contextPosition": 0,
+            "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+            "currentOrigin": "upNext"
+          }
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {
+            "type": "play",
+            "item": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+          },
+          "rows": [
+            {"id": "history:50", "section": "history", "index": 0, "item_id": "a"},
+            {"id": "history:49", "section": "history", "index": 1, "item_id": "intro"},
+            {"id": "history:48", "section": "history", "index": 2, "item_id": "same"},
+            {"id": "history:47", "section": "history", "index": 3, "item_id": "h-48"},
+            {"id": "history:46", "section": "history", "index": 4, "item_id": "h-47"},
+            {"id": "history:45", "section": "history", "index": 5, "item_id": "h-46"},
+            {"id": "history:44", "section": "history", "index": 6, "item_id": "h-45"},
+            {"id": "history:43", "section": "history", "index": 7, "item_id": "h-44"},
+            {"id": "history:42", "section": "history", "index": 8, "item_id": "h-43"},
+            {"id": "history:41", "section": "history", "index": 9, "item_id": "h-42"},
+            {"id": "history:40", "section": "history", "index": 10, "item_id": "h-41"},
+            {"id": "history:39", "section": "history", "index": 11, "item_id": "h-40"},
+            {"id": "history:38", "section": "history", "index": 12, "item_id": "h-39"},
+            {"id": "history:37", "section": "history", "index": 13, "item_id": "h-38"},
+            {"id": "history:36", "section": "history", "index": 14, "item_id": "h-37"},
+            {"id": "history:35", "section": "history", "index": 15, "item_id": "h-36"},
+            {"id": "history:34", "section": "history", "index": 16, "item_id": "h-35"},
+            {"id": "history:33", "section": "history", "index": 17, "item_id": "h-34"},
+            {"id": "history:32", "section": "history", "index": 18, "item_id": "h-33"},
+            {"id": "history:31", "section": "history", "index": 19, "item_id": "h-32"},
+            {"id": "history:30", "section": "history", "index": 20, "item_id": "h-31"},
+            {"id": "history:29", "section": "history", "index": 21, "item_id": "h-30"},
+            {"id": "history:28", "section": "history", "index": 22, "item_id": "h-29"},
+            {"id": "history:27", "section": "history", "index": 23, "item_id": "h-28"},
+            {"id": "history:26", "section": "history", "index": 24, "item_id": "h-27"},
+            {"id": "history:25", "section": "history", "index": 25, "item_id": "h-26"},
+            {"id": "history:24", "section": "history", "index": 26, "item_id": "h-25"},
+            {"id": "history:23", "section": "history", "index": 27, "item_id": "h-24"},
+            {"id": "history:22", "section": "history", "index": 28, "item_id": "h-23"},
+            {"id": "history:21", "section": "history", "index": 29, "item_id": "h-22"},
+            {"id": "history:20", "section": "history", "index": 30, "item_id": "h-21"},
+            {"id": "history:19", "section": "history", "index": 31, "item_id": "h-20"},
+            {"id": "history:18", "section": "history", "index": 32, "item_id": "h-19"},
+            {"id": "history:17", "section": "history", "index": 33, "item_id": "h-18"},
+            {"id": "history:16", "section": "history", "index": 34, "item_id": "h-17"},
+            {"id": "history:15", "section": "history", "index": 35, "item_id": "h-16"},
+            {"id": "history:14", "section": "history", "index": 36, "item_id": "h-15"},
+            {"id": "history:13", "section": "history", "index": 37, "item_id": "h-14"},
+            {"id": "history:12", "section": "history", "index": 38, "item_id": "h-13"},
+            {"id": "history:11", "section": "history", "index": 39, "item_id": "h-12"},
+            {"id": "history:10", "section": "history", "index": 40, "item_id": "h-11"},
+            {"id": "history:9", "section": "history", "index": 41, "item_id": "h-10"},
+            {"id": "history:8", "section": "history", "index": 42, "item_id": "h-9"},
+            {"id": "history:7", "section": "history", "index": 43, "item_id": "h-8"},
+            {"id": "history:6", "section": "history", "index": 44, "item_id": "h-7"},
+            {"id": "history:5", "section": "history", "index": 45, "item_id": "h-6"},
+            {"id": "history:4", "section": "history", "index": 46, "item_id": "h-5"},
+            {"id": "history:3", "section": "history", "index": 47, "item_id": "h-4"},
+            {"id": "history:2", "section": "history", "index": 48, "item_id": "h-3"},
+            {"id": "history:1", "section": "history", "index": 49, "item_id": "h-2"}
+          ]
+        }
+      ]
+    }
+  ]
+}

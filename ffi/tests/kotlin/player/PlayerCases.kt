@@ -84,6 +84,30 @@ private fun action(v: String) = when (v) {
 }
 private fun origin(v: QueueOrigin) = when (v) { QueueOrigin.CONTEXT -> "context"; QueueOrigin.UP_NEXT -> "upNext"; QueueOrigin.HISTORY -> "history" }
 private fun indices(v: JSONArray) = (0 until v.length()).map { v.getInt(it).toUInt() }
+private fun queueSelectedRow(value: JSONObject): QueueSelectedRow {
+    val input = value.getJSONObject("state")
+    val state = when (input.getString("type")) {
+        "not_in_library" -> LibraryItemState.NotInLibrary
+        "in_library" -> LibraryItemState.InLibrary
+        "queued" -> LibraryItemState.Queued
+        "downloading" -> LibraryItemState.Downloading(input.getDouble("fraction"))
+        "partly" -> LibraryItemState.Partly(input.getLong("downloaded").toUInt(), input.getLong("of").toUInt())
+        "downloaded" -> LibraryItemState.Downloaded
+        "failed" -> LibraryItemState.Failed
+        else -> error("Unknown Library item state.")
+    }
+    return QueueSelectedRow(value.getString("id"), state)
+}
+private fun queueRowJson(row: QueueRow) = obj(
+    "id" to row.id, "section" to row.section.name.lowercase(), "index" to row.index.toLong(), "item_id" to row.item.id,
+)
+private fun queueBatchItemJson(item: QueueBatchItem) = obj(
+    "action" to item.action.name.lowercase(), "label" to item.label, "active" to item.active,
+)
+private fun queueSelectionJson(value: QueueSelection) = obj(
+    "rows" to value.rows, "count_text" to value.countText, "remove" to queueBatchItemJson(value.remove),
+    "actions" to value.actions.map(::queueBatchItemJson), "actions_active" to value.actionsActive,
+)
 private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
     "start_context" -> QueueEvent.StartContext(v.getJSONArray("items").objects().map(::item), v.getInt("index").toUInt(), v.optionalString("title"))
     "play_next" -> QueueEvent.PlayNext(v.getJSONArray("items").objects().map(::item))
@@ -96,6 +120,10 @@ private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
     "next" -> QueueEvent.Next(action(v.getString("end_action")), v.getBoolean("has_station"))
     "set_resume_seconds" -> QueueEvent.SetResumeSeconds(v.getDouble("seconds"))
     "play_row" -> QueueEvent.PlayRow(QueueSection.valueOf(v.getString("section").uppercase()), v.getInt("index").toUInt())
+    "batch" -> QueueEvent.Batch(
+        QueueBatchAction.valueOf(v.getString("action").uppercase()),
+        v.getJSONArray("rows").objects().map(::queueSelectedRow), v.getString("copy_id"),
+    )
     else -> error("Unknown queue event")
 }
 private fun queueResult(v: QueueResult): JSONObject = when (v) {
@@ -106,6 +134,8 @@ private fun queueResult(v: QueueResult): JSONObject = when (v) {
     is QueueResult.PlayStation -> obj("type" to "play_station")
     is QueueResult.Cue -> obj("type" to "cue", "item" to itemJson(v.item))
     is QueueResult.EndOfQueue -> obj("type" to "end_of_queue")
+    is QueueResult.Copied -> obj("type" to "copied", "place" to v.place.name.lowercase(), "tracks" to v.tracks.toLong())
+    is QueueResult.RunBatch -> obj("type" to "run_batch", "action" to v.action.name.lowercase(), "items" to v.items.map(::itemJson))
 }
 private fun queueView(v: QueueView) = obj(
     "context" to v.context.map(::itemJson), "context_title" to v.contextTitle, "context_position" to v.contextPosition?.toLong(),
@@ -171,7 +201,7 @@ fun main(args: Array<String>) {
     screenCases(root)
     limitsCases(root)
     var count = 0
-    for (subject in listOf("queue", "end-action", "on-demand", "log", "launch-source")) {
+    for (subject in listOf("queue", "queue-select", "end-action", "on-demand", "log", "launch-source")) {
         val cases = JSONObject(File(root, "$subject-cases.json").readText()).getJSONArray("cases").objects()
         for (case in cases) {
             count++
@@ -207,7 +237,7 @@ fun main(args: Array<String>) {
                 val type = ev.getString("type")
                 val at = "$label step $index"
                 var result: Any? = obj("type" to "none")
-                if (subject == "queue") {
+                if (subject == "queue" || subject == "queue-select") {
                     when (type) {
                         "read" -> queue = PlaybackQueue.read(bytes(ev, root))
                         "bad_read" -> {
@@ -215,10 +245,23 @@ fun main(args: Array<String>) {
                             result = obj("error" to (queueReadError(data) != null))
                             check(queueView(PlaybackQueue.read(data).view()), queueView(PlaybackQueue().view()), "$at fallback")
                         }
-                        "roundtrip" -> queue = PlaybackQueue.read(queue.toJson())
+                        "roundtrip" -> {
+                            val stored = queue.toJson()
+                            queue = PlaybackQueue.read(stored)
+                            check(queue.toJson().contentEquals(stored), true, "$at roundtrip bytes")
+                        }
                         else -> result = queueResult(queue.update(queueEvent(ev)))
                     }
-                    check(queueView(queue.view()), step.get("view"), "$at view")
+                    if (step.has("view")) check(queueView(queue.view()), step.get("view"), "$at view")
+                    if (step.has("rows")) check(queue.rows().map(::queueRowJson), step.get("rows"), "$at rows")
+                    step.optJSONObject("selection")?.let { selection ->
+                        val input = selection.getJSONArray("input").objects().map(::queueSelectedRow)
+                        val actual = queue.selection(input, selection.getString("language"))
+                        check(queueSelectionJson(actual), selection.get("expected"), "$at selection")
+                    }
+                    if (step.has("stored")) {
+                        check(JSONObject(queue.toJson().decodeToString()), step.get("stored"), "$at stored")
+                    }
                 } else if (subject == "on-demand") {
                     result = if (type == "threshold") boostThresholdSeconds(ev.optionalDouble("duration_seconds"), ev.getLong("minimum_play_seconds"))
                         else plays.update(onDemandEvent(ev)).map(::onDemandResult)

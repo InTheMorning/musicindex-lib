@@ -99,6 +99,19 @@ impl TrackRowAction {
     }
 }
 
+impl LibraryItemState {
+    pub(crate) fn can_add_to_library(&self) -> bool {
+        *self == Self::NotInLibrary
+    }
+
+    pub(crate) fn can_download(&self) -> bool {
+        match self {
+            Self::Queued | Self::Downloading { .. } | Self::Downloaded => false,
+            Self::NotInLibrary | Self::InLibrary | Self::Failed | Self::Partly { .. } => true,
+        }
+    }
+}
+
 /// Gives the menu and slide actions for a track
 ///
 /// The player state icon has a menu only (musicindex ADR 0126 R-LIBRARY-6).
@@ -114,16 +127,12 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
         return TrackRowActions::default();
     }
 
-    let download = match input.state {
-        LibraryItemState::Queued
-        | LibraryItemState::Downloading { .. }
-        | LibraryItemState::Downloaded => RemoveDownload,
-        LibraryItemState::NotInLibrary
-        | LibraryItemState::InLibrary
-        | LibraryItemState::Failed
-        | LibraryItemState::Partly { .. } => Download,
+    let download = if input.state.can_download() {
+        Download
+    } else {
+        RemoveDownload
     };
-    let library = if input.state == LibraryItemState::NotInLibrary {
+    let library = if input.state.can_add_to_library() {
         AddToLibrary
     } else {
         RemoveFromLibrary
