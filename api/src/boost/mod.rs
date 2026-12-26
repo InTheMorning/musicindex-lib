@@ -41,7 +41,7 @@ pub use pairing::BoostPairing;
 pub use plan::{BoostDecision, BoostPart, BoostShare, BoostSkipReason, ManualBoostTarget};
 pub use play_values::{PlayValue, PlayValues};
 pub use record::{
-    BoostAction, BoostContext, BoostSender, BoostShow, BoostShowSource, BoostTlvRecord,
+    BoostAction, BoostContext, BoostFeed, BoostSender, BoostShow, BoostShowSource, BoostTlvRecord,
     DEFAULT_APP_NAME, RECORD_TYPE, boost_record_json, boost_show, boost_tlv_records,
     kept_show_title,
 };

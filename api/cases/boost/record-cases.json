@@ -506,7 +506,7 @@
       ]
     },
     {
-      "name": "sender_text_keeps_spaces",
+      "name": "sender_text_loses_outer_spaces",
       "owner": "Rainbrook ADR 0023 \u00a7The boost record",
       "source": "Rainbrook/Core/BoostRecord.swift",
       "steps": [
@@ -556,11 +556,11 @@
             }
           },
           "expected": {
-            "json": "{\"action\":\"boost\",\"app_name\":\" App \",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"message\":\"  Hello \\n\",\"sender_name\":\" Listener \",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "json": "{\"action\":\"boost\",\"app_name\":\" App \",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"message\":\"Hello\",\"sender_name\":\"Listener\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
             "tlv_records": [
               {
                 "tlv_type": "7629169",
-                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a222041707020222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c226d657373616765223a22202048656c6c6f205c6e222c2273656e6465725f6e616d65223a22204c697374656e657220222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a222041707020222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c226d657373616765223a2248656c6c6f222c2273656e6465725f6e616d65223a224c697374656e6572222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
               }
             ]
           }
@@ -2850,6 +2850,785 @@
               {
                 "tlv_type": "7629169",
                 "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574204c495645206f6e20486f6d6567726f776e2048697473222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "episode_with_position_feed_url_and_app_version",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Episode",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "podcast",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook",
+              "app_version": " 2.8.1 "
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Show",
+                "source": "episode"
+              },
+              "position_seconds": 754.9,
+              "feed": {
+                "key": "feed-1",
+                "url": "HTTPS://Feeds.Example.org:443/show.xml?kind=RSS"
+              }
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"app_version\":\" 2.8.1 \",\"block_guid\":\"block-1\",\"episode\":\"Episode\",\"event_guid\":\"event-1\",\"ts\":754,\"url\":\"HTTPS://Feeds.Example.org:443/show.xml?kind=RSS\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c226170705f76657273696f6e223a2220322e382e3120222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22457069736f6465222c226576656e745f67756964223a226576656e742d31222c227473223a3735342c2275726c223a2248545450533a2f2f46656564732e4578616d706c652e6f72673a3434332f73686f772e786d6c3f6b696e643d525353222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "track_at_position_zero",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "position_seconds": 0
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track\",\"event_guid\":\"event-1\",\"ts\":0,\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b222c226576656e745f67756964223a226576656e742d31222c227473223a302c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "live_item_with_feed_url_and_app_version",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook",
+              "app_version": "2.8.1"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Live show",
+                "source": "live_item"
+              },
+              "position_seconds": 32.9,
+              "feed": {
+                "key": "feed-1",
+                "url": "HTTPS://Feeds.Example.org:443/show.xml?kind=RSS"
+              }
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"app_version\":\"2.8.1\",\"block_guid\":\"block-1\",\"episode\":\"Track LIVE on Live show\",\"event_guid\":\"event-1\",\"url\":\"HTTPS://Feeds.Example.org:443/show.xml?kind=RSS\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c226170705f76657273696f6e223a22322e382e31222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b204c495645206f6e204c6976652073686f77222c226576656e745f67756964223a226576656e742d31222c2275726c223a2248545450533a2f2f46656564732e4578616d706c652e6f72673a3434332f73686f772e786d6c3f6b696e643d525353222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "station_and_show_payload_omit_position",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Station",
+                "source": "station"
+              },
+              "position_seconds": 30
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track on Station\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b206f6e2053746174696f6e222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Live show",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "podcast",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Live show",
+                "source": "show_payload"
+              },
+              "position_seconds": 30
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Live show\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224c6976652073686f77222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "song_in_episode_omits_position",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Episode",
+                "source": "episode"
+              },
+              "position_seconds": 754.9
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track on Episode\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b206f6e20457069736f6465222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "blank_url_and_app_version",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook",
+              "app_version": "\u200b "
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "feed": {
+                "key": "feed-1",
+                "url": " \t"
+              }
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "private_feed_url",
+      "owner": "musicindex ADR 0124 R-PRIVATE-3 item 2",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "feed": {
+                "key": "private:feed-1",
+                "url": "https://feeds.example.org/private.xml?token=private"
+              }
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "feed_url_requires_http_and_no_credentials",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "feed": {
+                "key": "feed-1",
+                "url": "https://:secret@feeds.example.org/show.xml"
+              }
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "feed": {
+                "key": "feed-1",
+                "url": "http://user@feeds.example.org/show.xml"
+              }
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "feed": {
+                "key": "feed-1",
+                "url": "file:///show.xml"
+              }
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "negative_position",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "position_seconds": -0.5
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "feed_url_with_http",
+      "owner": "Rainbrook ADR 0047 \u00a7The payment and ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Cases",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100
+              },
+              "msat": 10000
+            },
+            "payload": {
+              "title": "Track",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 10,
+            "sender": {
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "feed": {
+                "key": "feed-1",
+                "url": "http://feeds.example.org/show.xml"
+              }
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Track\",\"event_guid\":\"event-1\",\"url\":\"http://feeds.example.org/show.xml\",\"uuid\":\"abcdef-1234\",\"value_msat\":10000,\"value_msat_total\":10000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22547261636b222c226576656e745f67756964223a226576656e742d31222c2275726c223a22687474703a2f2f66656564732e6578616d706c652e6f72672f73686f772e786d6c222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a31303030302c2276616c75655f6d7361745f746f74616c223a31303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sender_text_inner_spaces_stay",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Boost Fields Task 001 \u00a7Sender texts",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": "autoboost from  Rainbrook ",
+              "sender_name": "\u200b\u00a0A  Listener\t\u200b",
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": null,
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"message\":\"autoboost from  Rainbrook\",\"sender_name\":\"A  Listener\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c226d657373616765223a226175746f626f6f73742066726f6d20205261696e62726f6f6b222c2273656e6465725f6e616d65223a224120204c697374656e6572222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
               }
             ]
           }

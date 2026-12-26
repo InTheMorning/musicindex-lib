@@ -275,6 +275,16 @@ impl State {
                     !record_json.contains("\"remote_"),
                     "ADR 0146 R-BOOSTSONG-3: a boost record has no remote key; remove it from boost_record_json"
                 );
+                let record: Value = serde_json::from_str(&record_json).unwrap();
+                for key in ["sender_id", "boost_link"] {
+                    assert!(record.get(key).is_none(), "Unexpected record key `{key}`");
+                }
+                if let Some(feed) = &context.feed
+                    && musicindex_api::is_private_key(&feed.key)
+                {
+                    assert!(record.get("url").is_none());
+                    assert!(!record_json.contains(&feed.url));
+                }
                 json!({"json": record_json, "tlv_records": record::boost_tlv_records(&part, &payload, int(e, "total_sats"), &sender, &context).into_iter().map(|r| json!({"tlv_type": r.tlv_type.to_string(), "value": r.value})).collect::<Vec<_>>()})
             }
             "split" => {
@@ -1381,11 +1391,14 @@ fn episode_boost_case(
         uuid: "uuid".into(),
         show,
         song_feed_title: None,
+        feed: None,
+        position_seconds: None,
     };
     let sender = BoostSender {
         message: None,
         sender_name: None,
         app_name: "Rainbrook".into(),
+        app_version: None,
     };
     let record: Value = serde_json::from_str(&record::boost_record_json(
         &parts[0], payload, amount, &sender, &context,

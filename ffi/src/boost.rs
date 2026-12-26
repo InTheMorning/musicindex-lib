@@ -1368,6 +1368,8 @@ pub struct BoostSender {
     pub message: Option<String>,
     pub sender_name: Option<String>,
     pub app_name: String,
+    /// The version of the app.
+    pub app_version: Option<String>,
 }
 impl From<BoostSender> for record::BoostSender {
     fn from(value: BoostSender) -> Self {
@@ -1375,6 +1377,7 @@ impl From<BoostSender> for record::BoostSender {
             message: value.message,
             sender_name: value.sender_name,
             app_name: value.app_name,
+            app_version: value.app_version,
         }
     }
 }
@@ -1432,6 +1435,22 @@ impl From<record::BoostShow> for BoostShow {
         }
     }
 }
+/// The feed that the record names
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct BoostFeed {
+    /// The feed key of the phone. A private feed has a private key.
+    pub key: String,
+    /// The RSS URL of the feed.
+    pub url: String,
+}
+impl From<BoostFeed> for record::BoostFeed {
+    fn from(value: BoostFeed) -> Self {
+        Self {
+            key: value.key,
+            url: value.url,
+        }
+    }
+}
 /// The values shared by each part and retry of one boost.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct BoostContext {
@@ -1441,6 +1460,10 @@ pub struct BoostContext {
     pub show: Option<BoostShow>,
     /// The index feed title of the song payload, kept by its feed GUID (R-BOOSTSONG-3 item 2).
     pub song_feed_title: Option<String>,
+    /// The feed that the record names. For a song, this is the feed of the song.
+    pub feed: Option<BoostFeed>,
+    /// The playback position in seconds. The app gives none for a live stream and for a song in an episode.
+    pub position_seconds: Option<f64>,
 }
 impl From<BoostContext> for record::BoostContext {
     fn from(value: BoostContext) -> Self {
@@ -1449,6 +1472,8 @@ impl From<BoostContext> for record::BoostContext {
             uuid: value.uuid,
             show: value.show.map(Into::into),
             song_feed_title: value.song_feed_title,
+            feed: value.feed.map(Into::into),
+            position_seconds: value.position_seconds,
         }
     }
 }

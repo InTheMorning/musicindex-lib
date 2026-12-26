@@ -33,13 +33,17 @@ func payload(_ v: Any?) -> RelayValuePayload? {
     guard let v=v as? Object else { return nil }
     return try! decodeLiveValue(body:data(v))
 }
+func boostSender(_ v: Object) -> BoostSender {
+    BoostSender(message:v["message"] as? String,senderName:v["sender_name"] as? String,appName:text(v,"app_name"),appVersion:v["app_version"] as? String)
+}
 func boostContext(_ c: Object, auto: Bool) -> BoostContext {
     var show: BoostShow? = nil
     if let v=c["show"] as? Object {
         let source: BoostShowSource = text(v,"source")=="live_item" ? .liveItem : text(v,"source")=="show_payload" ? .showPayload : text(v,"source")=="episode" ? .episode : .station
         show=BoostShow(title:text(v,"title"),source:source)
     }
-    return BoostContext(action:auto ? .auto : .boost,uuid:text(c,"uuid"),show:show,songFeedTitle:c["song_feed_title"] as? String)
+    let feed=(c["feed"] as? Object).map { BoostFeed(key:text($0,"key"),url:text($0,"url")) }
+    return BoostContext(action:auto ? .auto : .boost,uuid:text(c,"uuid"),show:show,songFeedTitle:c["song_feed_title"] as? String,feed:feed,positionSeconds:(c["position_seconds"] as? NSNumber)?.doubleValue)
 }
 func showJSON(_ s: BoostShow?) -> Any {
     guard let s else { return null }
@@ -121,7 +125,7 @@ func lightningStep(_ e: Object) -> Any {
         case "bolt11_amount":return nullable(bolt11AmountMsat(invoice:text(e,"invoice")))
         case "comment":
             let v=e["sender"] as! Object
-            return lightningAddressComment(sender:BoostSender(message:v["message"] as? String,senderName:v["sender_name"] as? String,appName:text(v,"app_name")))
+            return lightningAddressComment(sender:boostSender(v))
         case "decode_keysend":
             let v=try lightningAddressDecodeKeysend(body:bytes)
             return ["pubkey":v.pubkey,"records":v.records.map { ["tlv_type":String($0.tlvType),"value":$0.value] as Object }] as Object
@@ -254,7 +258,7 @@ final class State {
             destination.customValue=d["customValue"] as? String
             let part=BoostPart(destination:destination,msat:int(partValue,"msat"))
             let sv=e["sender"] as! Object,cv=e["context"] as! Object
-            let sender=BoostSender(message:sv["message"] as? String,senderName:sv["sender_name"] as? String,appName:text(sv,"app_name"))
+            let sender=boostSender(sv)
             let context=boostContext(cv,auto:text(cv,"action")=="auto")
             let records=boostTlvRecords(part:part,payload:p,totalSats:int(e,"total_sats"),sender:sender,context:context)
             return ["json":boostRecordJson(part:part,payload:p,totalSats:int(e,"total_sats"),sender:sender,context:context),"tlv_records":records.map { ["tlv_type":String($0.tlvType),"value":$0.value] as Object }] as Object
@@ -352,7 +356,7 @@ func payerStep(_ e: Object) -> Object {
             return BoostPart(destination:destination,msat:int(p,"msat"))
         }
         let s=e["sender"] as! Object,c=e["context"] as! Object
-        payer=BoostPayer.pay(parts:parts,payload:payload(e["payload"])!,totalSats:int(e,"total_sats"),sender:BoostSender(message:s["message"] as? String,senderName:s["sender_name"] as? String,appName:text(s,"app_name")),context:boostContext(c,auto:text(c,"action") != "boost"))
+        payer=BoostPayer.pay(parts:parts,payload:payload(e["payload"])!,totalSats:int(e,"total_sats"),sender:boostSender(s),context:boostContext(c,auto:text(c,"action") != "boost"))
     } else { payer=BoostPayer.retry(parts:(e["parts"] as! [Object]).map(payerPart)) }
     var effect=payer.start(),requests:[String]=[],calls:[[Object]]=[]
     for _ in 0..<100 {
@@ -556,8 +560,8 @@ func episodeBoostStep(_ songs: EpisodeSongs, _ event: Object) -> Any {
             fatalError("The automatic boost has no payable parts")
         }
         precondition(parts == automatic)
-        let context = BoostContext(action:.boost,uuid:"uuid",show:show,songFeedTitle:nil)
-        let sender = BoostSender(message:nil,senderName:nil,appName:"Rainbrook")
+        let context = BoostContext(action:.boost,uuid:"uuid",show:show,songFeedTitle:nil,feed:nil,positionSeconds:nil)
+        let sender = BoostSender(message:nil,senderName:nil,appName:"Rainbrook",appVersion:nil)
         let json = boostRecordJson(part:parts[0],payload:payload,totalSats:amount,sender:sender,context:context)
         let record = try! JSONSerialization.jsonObject(with:Data(json.utf8)) as! Object
         let shareRows: [[Any]] = shares.map { [nullable($0.destination.name),$0.percent,$0.msat] }

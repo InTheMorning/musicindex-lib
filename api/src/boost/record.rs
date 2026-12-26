@@ -1,8 +1,10 @@
 //! Keysend boost records (Rainbrook ADR 0023 and musicindex ADR 0146).
 use super::plan::BoostPart;
+use crate::url::is_private_key;
 use musicindex_relay_client::live_value::{LiveValuePayload, PayloadKind};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use url::Url;
 
 /// The bLIP-10 record type.
 pub const RECORD_TYPE: u64 = 7_629_169;
@@ -23,6 +25,8 @@ pub struct BoostSender {
     pub message: Option<String>,
     pub sender_name: Option<String>,
     pub app_name: String,
+    /// The version of the app.
+    pub app_version: Option<String>,
 }
 
 /// The source of the show of a boost (musicindex ADR 0146 R-BOOSTSONG-2 item 1).
@@ -46,8 +50,17 @@ pub struct BoostShow {
     pub source: BoostShowSource,
 }
 
-/// The values shared by each part and retry of one boost.
+/// The feed that the record names
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BoostFeed {
+    /// The feed key of the phone. A private feed has a private key.
+    pub key: String,
+    /// The RSS URL of the feed.
+    pub url: String,
+}
+
+/// The values shared by each part and retry of one boost.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct BoostContext {
     pub action: BoostAction,
     pub uuid: String,
@@ -56,6 +69,10 @@ pub struct BoostContext {
     /// The index feed title of the song payload, kept by its feed GUID
     /// (musicindex ADR 0146 R-BOOSTSONG-3 item 2).
     pub song_feed_title: Option<String>,
+    /// The feed that the record names. For a song, this is the feed of the song.
+    pub feed: Option<BoostFeed>,
+    /// The playback position in seconds. The app gives none for a live stream and for a song in an episode.
+    pub position_seconds: Option<f64>,
 }
 
 /// Gives the show of a boost: the first source with a title
@@ -156,6 +173,11 @@ pub(crate) fn nonblank(text: &str) -> Option<&str> {
     (!text.chars().all(is_space)).then_some(text)
 }
 
+/// Gives the text without the white space at its start and its end, or `None` for a blank text.
+fn trimmed(text: &str) -> Option<&str> {
+    nonblank(text.trim_matches(is_space))
+}
+
 /// Reads a custom key as the iPhone `UInt64(String)` reads it. A `+` sign
 /// is permitted. A `-` sign is permitted only before a zero value.
 fn custom_type(key: &str) -> Option<u64> {
@@ -163,6 +185,39 @@ fn custom_type(key: &str) -> Option<u64> {
         Some(rest) if !rest.is_empty() && rest.bytes().all(|b| b == b'0') => Some(0),
         Some(_) => None,
         None => key.parse().ok(),
+    }
+}
+
+/// Gives `url`. The URL of a private feed is never in a record (musicindex ADR 0124 R-PRIVATE-3).
+fn public_feed_url(feed: &BoostFeed) -> Option<&str> {
+    if is_private_key(&feed.key) {
+        return None;
+    }
+    let text = nonblank(&feed.url)?;
+    let url = Url::parse(text).ok()?;
+    (matches!(url.scheme(), "http" | "https")
+        && url.username().is_empty()
+        && url.password().is_none())
+    .then_some(text)
+}
+
+/// Gives `ts`: the position in whole seconds. A live source gives none. A song in an episode
+/// gives none, because the position is in the episode and the record names the song.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the value is finite and not negative, and the cast removes only the fraction"
+)]
+fn record_position(payload: &LiveValuePayload, context: &BoostContext) -> Option<u64> {
+    let position = context
+        .position_seconds
+        .filter(|value| value.is_finite() && *value >= 0.0)?;
+    match context.show.as_ref().map(|show| show.source) {
+        Some(
+            BoostShowSource::LiveItem | BoostShowSource::ShowPayload | BoostShowSource::Station,
+        ) => None,
+        Some(BoostShowSource::Episode) if payload.kind() == PayloadKind::Song => None,
+        Some(BoostShowSource::Episode) | None => Some(position as u64),
     }
 }
 
@@ -191,15 +246,23 @@ pub fn boost_record_json(
         ("podcast", podcast.as_deref()),
         ("guid", payload.feed_guid.as_deref()),
         ("episode_guid", payload.item_guid.as_deref()),
-        ("message", sender.message.as_deref().and_then(nonblank)),
+        ("message", sender.message.as_deref().and_then(trimmed)),
         (
             "sender_name",
-            sender.sender_name.as_deref().and_then(nonblank),
+            sender.sender_name.as_deref().and_then(trimmed),
         ),
+        (
+            "app_version",
+            sender.app_version.as_deref().and_then(nonblank),
+        ),
+        ("url", context.feed.as_ref().and_then(public_feed_url)),
     ] {
         if let Some(value) = value {
             object[key] = json!(value);
         }
+    }
+    if let Some(position) = record_position(payload, context) {
+        object["ts"] = json!(position);
     }
     object.to_string()
 }
@@ -247,8 +310,7 @@ mod tests {
     use super::*;
     use musicindex_relay_client::live_value::decode_live_value;
 
-    #[test]
-    fn total_saturates_without_a_panic() {
+    fn record_inputs() -> (LiveValuePayload, BoostPart, BoostSender, BoostContext) {
         let payload = decode_live_value(br#"{"title":"Song","eventGuid":"event","blockGuid":"block","value":{"destinations":[{"type":"node","address":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","split":100}]}}"#).unwrap().unwrap();
         let part = BoostPart {
             destination: payload.destinations[0].clone(),
@@ -258,13 +320,22 @@ mod tests {
             message: None,
             sender_name: None,
             app_name: String::new(),
+            app_version: None,
         };
         let context = BoostContext {
             action: BoostAction::Boost,
             uuid: String::new(),
             show: None,
             song_feed_title: None,
+            feed: None,
+            position_seconds: None,
         };
+        (payload, part, sender, context)
+    }
+
+    #[test]
+    fn total_saturates_without_a_panic() {
+        let (payload, part, sender, context) = record_inputs();
         for total in [i64::MAX, i64::MIN] {
             let records = boost_tlv_records(&part, &payload, total, &sender, &context);
             assert_eq!(records.len(), 1);
@@ -273,6 +344,18 @@ mod tests {
             ))
             .unwrap();
             assert_eq!(value["value_msat_total"], total.saturating_mul(1000));
+        }
+    }
+
+    #[test]
+    fn record_omits_nonfinite_positions() {
+        let (payload, part, sender, mut context) = record_inputs();
+        for position in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            context.position_seconds = Some(position);
+            let value: serde_json::Value =
+                serde_json::from_str(&boost_record_json(&part, &payload, 1, &sender, &context))
+                    .unwrap();
+            assert!(value.get("ts").is_none());
         }
     }
 }

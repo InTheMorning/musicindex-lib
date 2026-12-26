@@ -24,9 +24,12 @@ private fun equal(a:Any?,b:Any?):Boolean {
 }
 private fun track(v:JSONObject?) = v?.let { decodeTrackDisplay(obj("track" to it).toString().toByteArray()) }
 private fun payload(v:JSONObject?) = v?.let { decodeLiveValue(it.toString().toByteArray()) }
+private fun boostSender(v:JSONObject) =
+    BoostSender(v.stringOrNull("message"),v.stringOrNull("sender_name"),v.getString("app_name"),v.stringOrNull("app_version"))
 private fun boostContext(c:JSONObject,auto:Boolean):BoostContext {
     val show=if(c.isNull("show")) null else c.getJSONObject("show").let { BoostShow(it.getString("title"),when(it.getString("source")) { "live_item" -> BoostShowSource.LIVE_ITEM;"show_payload" -> BoostShowSource.SHOW_PAYLOAD;"episode" -> BoostShowSource.EPISODE;else -> BoostShowSource.STATION }) }
-    return BoostContext(if(auto) BoostAction.AUTO else BoostAction.BOOST,c.getString("uuid"),show,c.stringOrNull("song_feed_title"))
+    val feed=c.optJSONObject("feed")?.let { BoostFeed(it.getString("key"),it.getString("url")) }
+    return BoostContext(if(auto) BoostAction.AUTO else BoostAction.BOOST,c.getString("uuid"),show,c.stringOrNull("song_feed_title"),feed,c.doubleOrNull("position_seconds"))
 }
 private fun showJson(s:BoostShow?):Any? = s?.let { obj("title" to it.title,"source" to when(it.source) { BoostShowSource.LIVE_ITEM -> "live_item";BoostShowSource.SHOW_PAYLOAD -> "show_payload";BoostShowSource.STATION -> "station";BoostShowSource.EPISODE -> "episode" }) }
 private fun trackJson(t:RelayTrackDisplay?):Any? = t?.let { obj("artist" to it.artist,"title" to it.title,"block" to it.value?.blockGuid,"song_line" to it.songLine) }
@@ -79,7 +82,7 @@ private fun lightningStep(e:JSONObject):Any? {
             "keysend_url" -> lightningAddressKeysendUrl(e.getString("name"),e.getString("host"))
             "pay_request_url" -> lightningAddressPayRequestUrl(e.getString("name"),e.getString("host"))
             "bolt11_amount" -> bolt11AmountMsat(e.getString("invoice"))
-            "comment" -> { val v=e.getJSONObject("sender");lightningAddressComment(BoostSender(v.stringOrNull("message"),v.stringOrNull("sender_name"),v.getString("app_name"))) }
+            "comment" -> lightningAddressComment(boostSender(e.getJSONObject("sender")))
             "decode_keysend" -> { val v=lightningAddressDecodeKeysend(bytes);obj("pubkey" to v.pubkey,"records" to v.records.map { obj("tlv_type" to it.tlvType.toString(),"value" to it.value) }) }
             "decode_pay_request" -> { val v=lightningAddressDecodePayRequest(bytes);obj("callback" to v.callback,"min_sendable" to v.minSendable,"max_sendable" to v.maxSendable,"comment_allowed" to v.commentAllowed.toLong(),"accepts_payer_name" to v.acceptsPayerName) }
             "callback_url" -> lightningAddressCallbackUrl(lightningAddressDecodePayRequest(bytes),e.getLong("amount_msat"),e.getString("comment"),e.stringOrNull("payer_name"))
@@ -163,7 +166,7 @@ private class State {
                 val destination=p.destinations[0].copy(name=d.stringOrNull("name"),customKey=d.stringOrNull("customKey"),customValue=d.stringOrNull("customValue"))
                 val part=BoostPart(destination,partValue.getLong("msat"))
                 val sv=e.getJSONObject("sender");val cv=e.getJSONObject("context")
-                val sender=BoostSender(sv.stringOrNull("message"),sv.stringOrNull("sender_name"),sv.getString("app_name"))
+                val sender=boostSender(sv)
                 val context=boostContext(cv,cv.getString("action")=="auto")
                 val records=boostTlvRecords(part,p,e.getLong("total_sats"),sender,context)
                 obj("json" to boostRecordJson(part,p,e.getLong("total_sats"),sender,context),"tlv_records" to records.map { obj("tlv_type" to it.tlvType.toString(),"value" to it.value) })
@@ -279,7 +282,7 @@ private fun payerStep(e:JSONObject):JSONObject {
             BoostPart(destination,p.getLong("msat"))
         }
         val s=e.getJSONObject("sender");val c=e.getJSONObject("context")
-        BoostPayer.pay(parts,payload(e.getJSONObject("payload"))!!,e.getLong("total_sats"),BoostSender(s.stringOrNull("message"),s.stringOrNull("sender_name"),s.getString("app_name")),boostContext(c,c.getString("action")!="boost"))
+        BoostPayer.pay(parts,payload(e.getJSONObject("payload"))!!,e.getLong("total_sats"),boostSender(s),boostContext(c,c.getString("action")!="boost"))
     } else BoostPayer.retry(e.getJSONArray("parts").objects().map(::payerPart))
     var effect=payer.start();val requests=mutableListOf<String>();val calls=mutableListOf<List<JSONObject>>()
     repeat(100) {
@@ -449,8 +452,8 @@ private fun episodeBoostStep(songs: EpisodeSongs, event: JSONObject): Any {
             val limit = SpendingLimit(DailyLimit.NoLimit, 0, "day")
             val automatic = boostDecideOnDemand(true, AutoBoostAmount.Amount(amount), payload, emptyList(), limit, "day", moment, 0, null)
             check(parts == (automatic as BoostDecision.Pay).parts)
-            val context = BoostContext(BoostAction.BOOST, "uuid", boost.show, null)
-            val sender = BoostSender(null, null, "Rainbrook")
+            val context = BoostContext(BoostAction.BOOST, "uuid", boost.show, null, null, null)
+            val sender = BoostSender(null, null, "Rainbrook", null)
             val record = JSONObject(boostRecordJson(parts[0], payload, amount, sender, context))
             obj("title" to payload.title, "note" to boost.note,
                 "shares" to shares.map { listOf(it.destination.name, it.percent, it.msat) },

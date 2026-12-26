@@ -86,6 +86,7 @@ No app uses `boost::overrides::on_demand_permitted` at this time. Rainbrook ADR 
 The app reads the boost value, waits for the read and pays.
 For boost payments, the app makes each request and wallet call and records the spending.
 The app keeps the boost stores, settings keys, kept show title and feed title.
+The app gives its version, the playback position and the feed of the record. The record has no URL of a private feed.
 
 ## Downloads and Library
 
