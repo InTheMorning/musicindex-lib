@@ -57,6 +57,11 @@ Each song in a batch counts as one read.
 A 429 response pauses the reads until the wake time.
 musicindex ADR 0106 R-PODCAST-3 item 6 and Stophammer ADR 0127 own the reads.
 
+When the index does not have the track of a split, the row shows the chapter title that the node gives.
+The status text then names the episode chapters as the source.
+The row keeps its link to the named feed.
+musicindex ADR 0019 item 4 owns the row, and Stophammer ADR 0136 §6 owns the field.
+
 ## Player and boosts
 
 The app supplies identities and times. It keeps the files, settings store, audio player and clock.

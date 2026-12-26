@@ -7,7 +7,7 @@ use crate::feed_page::{
 };
 use crate::generated::{
     FeedDetailPage, FeedResponse, RouteResponse, SourceContributorClaimResponse,
-    SourceEntityLinkResponse, TrackDetailPage, TrackResponse, ValueBlockResponse,
+    SourceEntityLinkResponse, TrackDetailPage, TrackResponse, ValueBlockResponse, VtsResponse,
 };
 use crate::request::{ListFailure, PagedRequest, Requests, Response};
 use crate::url::{feed_path, in_group, is_private_key, njump_url, track_path, url};
@@ -543,6 +543,7 @@ fn block_label(
 #[derive(Debug)]
 struct RemoteSplit {
     title: Option<String>,
+    chapter_title: Option<String>,
     title_message: Option<Message>,
     artist: Option<String>,
     image_url: Option<String>,
@@ -614,6 +615,14 @@ struct Split {
     kind: Option<String>,
     method: Option<String>,
     recipients: SplitRecipients,
+}
+
+fn split_chapter_title(split: &VtsResponse) -> Option<String> {
+    split
+        .chapter_title
+        .as_ref()
+        .filter(|title| !title.is_empty() && split.remote_track_title.is_none())
+        .cloned()
 }
 
 #[expect(
@@ -689,6 +698,7 @@ fn track_splits(track: &TrackResponse, group: MediumGroup) -> Vec<Split> {
                 method: split.value_method.clone(),
                 recipients: SplitRecipients::Remote(RemoteSplit {
                     title,
+                    chapter_title: split_chapter_title(split),
                     title_message,
                     artist: split.remote_release_artist.clone(),
                     image_url: split
@@ -762,11 +772,29 @@ impl Split {
                 routes: payment_routes(recipients, language),
             },
             SplitRecipients::Remote(remote) => {
-                let status_text = remote.status.map(|status| language.text(status, &[]));
+                let chapter_title = remote
+                    .chapter_title
+                    .as_ref()
+                    .filter(|_| remote.status == Some(Message::RowTrackNotIndexed));
+                let status_text = remote.status.map(|status| {
+                    let state = language.text(status, &[]);
+                    if chapter_title.is_some() {
+                        language.text(
+                            Message::InformationFromChapters,
+                            &[("state", Value::Text(&state))],
+                        )
+                    } else {
+                        state
+                    }
+                });
                 InformationSplitRecipients::Remote {
-                    title: remote
-                        .title_message
-                        .map(|message| language.text(message, &[]))
+                    title: chapter_title
+                        .cloned()
+                        .or_else(|| {
+                            remote
+                                .title_message
+                                .map(|message| language.text(message, &[]))
+                        })
                         .or_else(|| remote.title.clone())
                         .or_else(|| status_text.clone())
                         .unwrap_or_default(),

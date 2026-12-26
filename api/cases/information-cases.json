@@ -6670,6 +6670,925 @@
           }
         }
       ]
+    },
+    {
+      "name": "A chapter title identifies a missing track on an indexed release",
+      "owner": "musicindex ADR 0019 item 4",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "music"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Show",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "value_time_splits": [
+                  {
+                    "start_time": 1,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100,
+                    "chapter_title": "Chapter song",
+                    "remote_percentage": 75,
+                    "remote_feed_title": "Album",
+                    "remote_release_artist": "Artist",
+                    "remote_feed_image_url": "https://covers.example/album"
+                  },
+                  {
+                    "start_time": 2,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "two",
+                    "split": 100,
+                    "chapter_title": null,
+                    "remote_feed_title": "Album",
+                    "remote_release_artist": "Artist",
+                    "remote_feed_image_url": "https://covers.example/album"
+                  },
+                  {
+                    "start_time": 3,
+                    "start_time_secs": 3,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "three",
+                    "split": 100,
+                    "chapter_title": "",
+                    "remote_feed_title": "Album",
+                    "remote_release_artist": "Artist",
+                    "remote_feed_image_url": "https://covers.example/album"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Chapter song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "75.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "From the episode chapters. Track not indexed",
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "album",
+                        "title": "Album"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Track not indexed",
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "album",
+                        "title": "Album"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 3.0,
+                    "range_text": "From 0:03",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "Track not indexed",
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "album",
+                        "title": "Album"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A chapter title identifies a track with no indexed release",
+      "owner": "musicindex ADR 0019 item 4",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "music"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Show",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "value_time_splits": [
+                  {
+                    "start_time": 1,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100,
+                    "chapter_title": "Chapter song"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Chapter song",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "From the episode chapters. Track not indexed",
+                      "target": null
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The row keeps the indexed track title",
+      "owner": "musicindex ADR 0019 item 4",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "music"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Show",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "value_time_splits": [
+                  {
+                    "start_time": 1,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100,
+                    "chapter_title": "Chapter song",
+                    "remote_track_guid": "one",
+                    "remote_track_title": "Indexed song",
+                    "remote_feed_title": "Album",
+                    "remote_release_artist": "Artist",
+                    "remote_feed_image_url": "https://covers.example/album"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Indexed song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "Indexed song",
+                        "track_guid": "one"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The podcast sheet uses the chapter title after a track lookup finds no match",
+      "owner": "musicindex ADR 0019 item 4",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Show",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "value_time_splits": [
+                  {
+                    "start_time": 1,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "missing",
+                    "split": 100,
+                    "chapter_title": "Chapter song"
+                  },
+                  {
+                    "start_time": 2,
+                    "start_time_secs": 2,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "found",
+                    "split": 100,
+                    "chapter_title": "A different chapter title"
+                  },
+                  {
+                    "start_time": 3,
+                    "start_time_secs": 3,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "",
+                    "split": 100,
+                    "chapter_title": "A chapter with no item"
+                  },
+                  {
+                    "start_time": 4,
+                    "start_time_secs": 4,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "failed",
+                    "split": 100,
+                    "chapter_title": "A chapter with a failed read"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/album/tracks/missing"
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "",
+                        "track_guid": "missing"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "",
+                        "track_guid": "found"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 3.0,
+                    "range_text": "From 0:03",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Release",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "album",
+                        "title": ""
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 4.0,
+                    "range_text": "From 0:04",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "",
+                        "track_guid": "failed"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 404,
+            "now_ms": 0,
+            "body_text": ""
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/album/tracks/found"
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "track_guid": "found",
+                "title": "Indexed song",
+                "feed_title": "Album",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "track_image_url": "https://covers.example/found"
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/album/tracks/failed"
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 4
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/feeds/album"
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "album",
+                "title": "Album",
+                "feed_url": "https://rss.example/feed",
+                "copy_count": 0,
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "release_artist": "Artist",
+                "image_url": "https://covers.example/album"
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Chapter song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "From the episode chapters. Track not indexed",
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "album",
+                        "title": "Album"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 2.0,
+                    "range_text": "From 0:02",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Indexed song",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/found",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "Indexed song",
+                        "track_guid": "found"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 3.0,
+                    "range_text": "From 0:03",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Album",
+                      "artist": "Artist",
+                      "image_url": "https://covers.example/album",
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "release",
+                        "feed_guid": "album",
+                        "title": "Album"
+                      }
+                    }
+                  },
+                  {
+                    "start_time": 4.0,
+                    "range_text": "From 0:04",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Track",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": null,
+                      "target": {
+                        "kind": "track",
+                        "feed_guid": "album",
+                        "title": "",
+                        "track_guid": "failed"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The sheet gives the chapter source and the status in French",
+      "owner": "musicindex ADR 0019 item 4",
+      "model": "track",
+      "language": "fr",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "music"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Show",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "value_time_splits": [
+                  {
+                    "start_time": 1,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100,
+                    "chapter_title": "Chanson du chapitre"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "À partir de 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Chanson du chapitre",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100,0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "D’après les chapitres de l’épisode. Piste non indexée",
+                      "target": null
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A chapter title identifies a missing episode of an indexed show",
+      "owner": "musicindex ADR 0019 item 4",
+      "model": "track",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feed_guid": "show",
+            "track_guid": "episode",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/show/tracks/episode?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "show",
+                "track_guid": "episode",
+                "title": "Episode",
+                "feed_title": "Show",
+                "explicit": false,
+                "created_at": 0,
+                "updated_at": 0,
+                "value_time_splits": [
+                  {
+                    "start_time": 1,
+                    "start_time_secs": 1,
+                    "remote_feed_guid": "album",
+                    "remote_item_guid": "one",
+                    "split": 100,
+                    "chapter_title": "Chapter song",
+                    "remote_feed_title": "Other show"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode",
+              "payments": {
+                "splits": [
+                  {
+                    "start_time": 1.0,
+                    "range_text": "From 0:01",
+                    "block_label": null,
+                    "recipients": {
+                      "kind": "remote",
+                      "title": "Chapter song",
+                      "artist": null,
+                      "image_url": null,
+                      "percentage_text": "100.0 %",
+                      "remote_start_time": null,
+                      "remote_start_text": null,
+                      "status_text": "From the episode chapters. Track not indexed",
+                      "target": {
+                        "kind": "show",
+                        "feed_guid": "album",
+                        "title": "Other show"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

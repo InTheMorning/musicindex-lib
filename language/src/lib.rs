@@ -343,6 +343,7 @@ messages! {
     InformationRemoteStart => "information-remote-start",
     InformationEnd => "information-end",
     InformationFeedNotIndexed => "information-feed-not-indexed",
+    InformationFromChapters => "information-from-chapters",
     InformationTryAgain => "information-try-again",
     InformationType => "information-type",
     InformationCustomKey => "information-custom-key",

@@ -343,6 +343,7 @@ information-from-time = From { $time }
 information-remote-start = Starts at { $time }
 information-end = end
 information-feed-not-indexed = Feed not indexed
+information-from-chapters = From the episode chapters. { $state }
 information-try-again = Try Again
 information-type = Type
 information-custom-key = Custom key

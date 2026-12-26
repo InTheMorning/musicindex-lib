@@ -344,6 +344,7 @@ information-from-time = À partir de { $time }
 information-remote-start = Début à { $time }
 information-end = fin
 information-feed-not-indexed = Flux non indexé
+information-from-chapters = D’après les chapitres de l’épisode. { $state }
 information-try-again = Réessayer
 information-type = Type
 information-custom-key = Clé personnalisée
