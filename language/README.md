@@ -25,10 +25,10 @@ musicindex ADR 0162 R-LANG-10 owns the list and the rules for its names.
 The function `find_group` finds the group of the list for the group text of a feed.
 It finds "Video Post-Production" for `video-post-production`. An app uses it and does not compare group names itself.
 
-The operator has two open choices.
+A French name uses a neutral form where possible, for example "Batterie" (item 9).
+Other names give the full pair, for example "Invité / Invitée". An app shows the pair as one name.
 
-- In English, a listed role uses the capitals of its name in the list (item 4).
-- The French names are masculine (item 9).
+One item is open for the operator: in English, a listed role uses the capitals of its name in the list (item 4).
 
 ## Open choices
 

@@ -7883,28 +7883,28 @@
               "credits": [
                 [
                   "First",
-                  "Monteur",
+                  "Montage",
                   "Filled",
                   null,
                   null
                 ],
                 [
                   "Second",
-                  "Chanteur · rôle variable",
+                  "Vocaliste · rôle variable",
                   "Hollow",
                   null,
                   null
                 ],
                 [
                   "Third",
-                  "Chanteur · revendication",
+                  "Vocaliste · revendication",
                   "HollowWithClaim",
                   null,
                   null
                 ],
                 [
                   "Fourth",
-                  "Chanteur",
+                  "Vocaliste",
                   "None",
                   {
                     "kind": "search",
@@ -8054,28 +8054,28 @@
               "credits": [
                 [
                   "First",
-                  "Monteur",
+                  "Montage",
                   "Filled",
                   null,
                   null
                 ],
                 [
                   "Second",
-                  "Chanteur · rôle variable",
+                  "Vocaliste · rôle variable",
                   "Hollow",
                   null,
                   null
                 ],
                 [
                   "Third",
-                  "Chanteur · revendication",
+                  "Vocaliste · revendication",
                   "HollowWithClaim",
                   null,
                   null
                 ],
                 [
                   "Fourth",
-                  "Chanteur",
+                  "Vocaliste",
                   "None",
                   {
                     "kind": "search",

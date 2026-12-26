@@ -286,7 +286,7 @@ pub fn groups_of(role: &str) -> Vec<&'static RoleGroup> {
 ///
 /// assert_eq!(
 ///     role_name("editor", Some("video post-production"), Language::Fr),
-///     "Monteur"
+///     "Montage"
 /// );
 /// ```
 #[must_use]

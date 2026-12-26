@@ -79,4 +79,6 @@ Visual, for a person who reads French: the names are correct, and they fit in th
 
 1. A listed role shows its list name in English also, for example "Vocalist" for `vocalist` (R-LANG-10 item 4). The choice
    is in `role_name`.
-2. The masculine form of the French names (R-LANG-10 item 9). The choice is only in the two French files.
+
+Operator choice, 2026-12-26: a French role name uses a neutral form where possible. It gives the full pair only where no
+neutral form exists, for example "Invité / Invitée" (R-LANG-10 item 9, musicindex `3ce9222`).

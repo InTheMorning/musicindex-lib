@@ -37,13 +37,12 @@ boost-unknown-episode-song = L’application ne peut pas payer ce morceau. Le bo
 
 ## Credit role and group names (musicindex ADR 0162 R-LANG-10).
 
-credit-role-assistant-director = Assistant à la réalisation
-credit-role-announcer = Annonceur
-credit-role-script-coordinator = Coordonnateur de scénario
+credit-role-assistant-director = Assistance à la réalisation
+credit-role-announcer = Annonceur / Annonceuse
 credit-role-researcher = Recherchiste
-credit-role-studio-coordinator = Coordonnateur de studio
-credit-role-production-coordinator = Coordonnateur de production
+credit-role-production-assistant = Assistance à la production
 credit-role-marketing-manager = Responsable du marketing
 credit-role-social-media-manager = Responsable des médias sociaux
-credit-role-lighting-designer = Concepteur d’éclairage
-credit-role-assistant-editor = Assistant au montage
+credit-role-lighting-designer = Conception d’éclairage
+credit-role-assistant-camera = Assistance à la caméra
+credit-role-assistant-editor = Assistance au montage

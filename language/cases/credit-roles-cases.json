@@ -6,8 +6,8 @@
       "group": "music",
       "names": {
         "en": "Vocalist",
-        "fr": "Chanteur",
-        "fr-CA": "Chanteur"
+        "fr": "Vocaliste",
+        "fr-CA": "Vocaliste"
       }
     },
     {
@@ -16,8 +16,8 @@
       "group": "  cReAtIvE   dIrEcTiOn ",
       "names": {
         "en": "Assistant Director",
-        "fr": "Assistant réalisateur",
-        "fr-CA": "Assistant à la réalisation"
+        "fr": "Assistanat à la réalisation",
+        "fr-CA": "Assistance à la réalisation"
       }
     },
     {
@@ -46,8 +46,8 @@
       "group": "writing",
       "names": {
         "en": "Editor",
-        "fr": "Réviseur",
-        "fr-CA": "Réviseur"
+        "fr": "Révision",
+        "fr-CA": "Révision"
       }
     },
     {
@@ -56,8 +56,8 @@
       "group": "video post-production",
       "names": {
         "en": "Editor",
-        "fr": "Monteur",
-        "fr-CA": "Monteur"
+        "fr": "Montage",
+        "fr-CA": "Montage"
       }
     },
     {
@@ -66,8 +66,8 @@
       "group": "  VIDEO   POST-PRODUCTION  ",
       "names": {
         "en": "Editor",
-        "fr": "Monteur",
-        "fr-CA": "Monteur"
+        "fr": "Montage",
+        "fr-CA": "Montage"
       }
     },
     {
@@ -76,8 +76,8 @@
       "group": null,
       "names": {
         "en": "Editor",
-        "fr": "Réviseur",
-        "fr-CA": "Réviseur"
+        "fr": "Révision",
+        "fr-CA": "Révision"
       }
     },
     {
@@ -86,8 +86,8 @@
       "group": "unknown",
       "names": {
         "en": "Editor",
-        "fr": "Réviseur",
-        "fr-CA": "Réviseur"
+        "fr": "Révision",
+        "fr-CA": "Révision"
       }
     },
     {
@@ -96,8 +96,8 @@
       "group": "cast",
       "names": {
         "en": "Editor",
-        "fr": "Réviseur",
-        "fr-CA": "Réviseur"
+        "fr": "Révision",
+        "fr-CA": "Révision"
       }
     },
     {
@@ -106,8 +106,8 @@
       "group": "video-post-production",
       "names": {
         "en": "Editor",
-        "fr": "Monteur",
-        "fr-CA": "Monteur"
+        "fr": "Montage",
+        "fr-CA": "Montage"
       }
     },
     {
@@ -116,8 +116,8 @@
       "group": "Video-Post-Production",
       "names": {
         "en": "Editor",
-        "fr": "Monteur",
-        "fr-CA": "Monteur"
+        "fr": "Montage",
+        "fr-CA": "Montage"
       }
     },
     {
@@ -126,8 +126,8 @@
       "group": "video post production",
       "names": {
         "en": "Editor",
-        "fr": "Monteur",
-        "fr-CA": "Monteur"
+        "fr": "Montage",
+        "fr-CA": "Montage"
       }
     },
     {
@@ -136,8 +136,18 @@
       "group": "audio-production",
       "names": {
         "en": "Audio Engineer",
-        "fr": "Ingénieur du son",
-        "fr-CA": "Ingénieur du son"
+        "fr": "Prise de son",
+        "fr-CA": "Prise de son"
+      }
+    },
+    {
+      "owner": "musicindex ADR 0162 R-LANG-10",
+      "role": "guest",
+      "group": "cast",
+      "names": {
+        "en": "Guest",
+        "fr": "Invité / Invitée",
+        "fr-CA": "Invité / Invitée"
       }
     }
   ],
