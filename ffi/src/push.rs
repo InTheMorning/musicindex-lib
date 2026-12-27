@@ -279,7 +279,12 @@ impl From<PushTarget> for registration::PushTarget {
 /// The binding of an event from the app.
 #[derive(Clone, Eq, PartialEq, uniffi::Enum)]
 pub enum PushRegistrationEvent {
+    /// Applies the supplied target before it permits a retry.
+    ///
+    /// With `None`, the view uses the last target.
+    /// The model waits for a target before it sends HTTP requests or queues a delete.
     Start {
+        target: Option<PushTarget>,
         now_ms: u64,
         unix_secs: i64,
     },
@@ -317,7 +322,15 @@ impl From<PushRegistrationEvent> for registration::PushRegistrationEvent {
     fn from(value: PushRegistrationEvent) -> Self {
         use PushRegistrationEvent as Event;
         match value {
-            Event::Start { now_ms, unix_secs } => Self::Start { now_ms, unix_secs },
+            Event::Start {
+                target,
+                now_ms,
+                unix_secs,
+            } => Self::Start {
+                target: target.map(Into::into),
+                now_ms,
+                unix_secs,
+            },
             Event::Target {
                 target,
                 now_ms,

@@ -83,6 +83,7 @@ pub struct PushView {
     /// One entry for each feed of the push sender.
     pub notified_feeds: Vec<PushFeed>,
     /// The list is ready for registration.
+    /// This value is `false` while `PushInputs.node_has_push` is `false`.
     pub feeds_known: bool,
 }
 
@@ -191,7 +192,9 @@ impl PushChoices {
             node_has_push: self.inputs.node_has_push,
             stations_on,
             artists_on,
-            feeds_known: self.has_inputs && (!artists_on || self.inputs.artist_feeds_known),
+            feeds_known: self.has_inputs
+                && self.inputs.node_has_push
+                && (!artists_on || self.inputs.artist_feeds_known),
             notified_feeds: if enabled {
                 let mut seen = HashSet::new();
                 self.notified_feeds(stations_on, artists_on)

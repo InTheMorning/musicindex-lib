@@ -28,7 +28,7 @@
         {
           "event": {"type": "inputs", "node_has_push": false, "is_allowed": false, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": []},
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
           "bells": {"unknown": null},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -36,7 +36,7 @@
         {
           "event": {"type": "inputs", "node_has_push": false, "is_allowed": true, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": []},
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
           "bells": {"unknown": null},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -80,7 +80,7 @@
         {
           "event": {"type": "inputs", "node_has_push": false, "is_allowed": true, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": []},
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
           "bells": {"marked": null},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"marked\":{\"on\":true,\"group\":\"podcast\"}}}"

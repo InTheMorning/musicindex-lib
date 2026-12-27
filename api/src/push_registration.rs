@@ -52,8 +52,12 @@ pub struct PushTarget {
 /// An event from the app.
 #[derive(Clone, Eq, PartialEq)]
 pub enum PushRegistrationEvent {
-    /// The app opened. Each failed HTTP request can occur again.
+    /// Applies the supplied target before it permits a retry.
+    ///
+    /// With `None`, the view uses the last target.
+    /// The model waits for a target before it sends HTTP requests or queues a delete.
     Start {
+        target: Option<PushTarget>,
         now_ms: u64,
         unix_secs: i64,
     },
@@ -91,7 +95,9 @@ pub enum PushRegistrationEvent {
 impl PushRegistrationEvent {
     fn times(&self) -> (u64, i64) {
         match *self {
-            Self::Start { now_ms, unix_secs }
+            Self::Start {
+                now_ms, unix_secs, ..
+            }
             | Self::Target {
                 now_ms, unix_secs, ..
             }
@@ -323,6 +329,7 @@ struct Code {
 pub struct PushRegistration {
     platform: PushPlatform,
     started: bool,
+    target_current: bool,
     target: Option<PushTarget>,
     stored: Stored,
     next_request: u64,
@@ -342,6 +349,7 @@ impl PushRegistration {
         Self {
             platform,
             started: false,
+            target_current: false,
             target: None,
             stored: Stored::default(),
             next_request: 1,
@@ -393,14 +401,15 @@ impl PushRegistration {
         let before = self.stored.json();
         let mut effects = Vec::new();
         match event {
-            Event::Start { .. } => self.start(),
-            Event::Target { mut target, .. } => {
-                let mut seen = HashSet::new();
-                target
-                    .feed_guids
-                    .retain(|guid| valid_guid(guid) && seen.insert(guid.clone()));
-                self.target = Some(target);
+            Event::Start { target, .. } => {
+                if let Some(target) = target {
+                    self.set_target(target);
+                } else {
+                    self.target_current = false;
+                }
+                self.start();
             }
+            Event::Target { target, .. } => self.set_target(target),
             Event::Code { id, code, .. } => self.keep_code(id, code),
             Event::Response {
                 status,
@@ -430,6 +439,8 @@ impl PushRegistration {
 
         if self.started {
             self.expire_deletes(unix_secs);
+        }
+        if self.started && self.target_current {
             // An open request does not delay this step, because a later target can hide the reason for the delete.
             self.queue_delete();
             if self.in_flight.is_none() {
@@ -507,6 +518,15 @@ impl PushRegistration {
             .registration
             .as_ref()
             .filter(|r| r.credentials.base == base)
+    }
+
+    fn set_target(&mut self, mut target: PushTarget) {
+        let mut seen = HashSet::new();
+        target
+            .feed_guids
+            .retain(|guid| valid_guid(guid) && seen.insert(guid.clone()));
+        self.target = Some(target);
+        self.target_current = true;
     }
 
     fn start(&mut self) {
@@ -588,9 +608,6 @@ impl PushRegistration {
     }
 
     fn advance(&mut self, now_ms: u64, unix_secs: i64, effects: &mut Vec<PushRegistrationEffect>) {
-        if self.target.is_none() {
-            return;
-        }
         if self.paused_until.is_some_and(|until| now_ms < until) {
             return;
         }

@@ -19,21 +19,21 @@ private fun address(value: JSONObject): DeviceAddress = when (value.getString("t
     else -> error("Invalid case address.")
 }
 
+private fun target(value: JSONObject): PushTarget {
+    val feeds = value.getJSONArray("feed_guids")
+    return PushTarget(
+        value.stringOrNull("base"), value.optJSONObject("address")?.let(::address),
+        (0 until feeds.length()).map(feeds::getString), value.getBoolean("feeds_known"),
+    )
+}
+
 private fun event(value: JSONObject): PushRegistrationEvent {
     val now = value.getLong("now_ms").toULong()
     val unix = value.getLong("unix_secs")
     return when (value.getString("type")) {
-        "start" -> PushRegistrationEvent.Start(now, unix)
+        "start" -> PushRegistrationEvent.Start(value.optJSONObject("target")?.let(::target), now, unix)
         "clock" -> PushRegistrationEvent.Clock(now, unix)
-        "target" -> {
-            val fields = value.getJSONObject("target")
-            val feeds = fields.getJSONArray("feed_guids")
-            val target = PushTarget(
-                fields.stringOrNull("base"), fields.optJSONObject("address")?.let(::address),
-                (0 until feeds.length()).map(feeds::getString), fields.getBoolean("feeds_known"),
-            )
-            PushRegistrationEvent.Target(target, now, unix)
-        }
+        "target" -> PushRegistrationEvent.Target(target(value.getJSONObject("target")), now, unix)
         "code" -> PushRegistrationEvent.Code(value.getString("id"), value.getString("code"), now, unix)
         "response" -> {
             val body = if (value.isNull("body")) "" else value.get("body").toString()

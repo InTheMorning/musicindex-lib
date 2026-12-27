@@ -26,20 +26,24 @@ func address(_ value: Object) -> DeviceAddress {
     }
 }
 
+func target(_ value: Object) -> PushTarget {
+    PushTarget(
+        base: value["base"] as? String,
+        address: (value["address"] as? Object).map(address),
+        feedGuids: value["feed_guids"] as! [String],
+        feedsKnown: value["feeds_known"] as! Bool
+    )
+}
+
 func event(_ value: Object) -> PushRegistrationEvent {
     let now = (value["now_ms"] as! NSNumber).uint64Value
     let unix = (value["unix_secs"] as! NSNumber).int64Value
     switch text(value, "type") {
-    case "start": return .start(nowMs: now, unixSecs: unix)
+    case "start":
+        return .start(target: (value["target"] as? Object).map(target), nowMs: now, unixSecs: unix)
     case "clock": return .clock(nowMs: now, unixSecs: unix)
     case "target":
-        let target = value["target"] as! Object
-        return .target(target: PushTarget(
-            base: target["base"] as? String,
-            address: (target["address"] as? Object).map(address),
-            feedGuids: target["feed_guids"] as! [String],
-            feedsKnown: target["feeds_known"] as! Bool
-        ), nowMs: now, unixSecs: unix)
+        return .target(target: target(value["target"] as! Object), nowMs: now, unixSecs: unix)
     case "code":
         return .code(id: text(value, "id"), code: text(value, "code"), nowMs: now, unixSecs: unix)
     case "response":

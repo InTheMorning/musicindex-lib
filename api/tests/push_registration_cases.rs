@@ -26,27 +26,32 @@ fn string(v: &Value, key: &str) -> String {
     v[key].as_str().unwrap().to_owned()
 }
 
+fn target(v: &Value) -> PushTarget {
+    PushTarget {
+        base: v["base"].as_str().map(str::to_owned),
+        address: address(&v["address"]),
+        feed_guids: serde_json::from_value(v["feed_guids"].clone()).unwrap(),
+        feeds_known: v["feeds_known"].as_bool().unwrap(),
+    }
+}
+
 fn event(v: &Value) -> PushRegistrationEvent {
     use PushRegistrationEvent as Event;
     let now_ms = v["now_ms"].as_u64().unwrap();
     let unix_secs = v["unix_secs"].as_i64().unwrap();
     let request = || v["request"].as_u64().unwrap();
     match v["type"].as_str().unwrap() {
-        "start" => Event::Start { now_ms, unix_secs },
+        "start" => Event::Start {
+            target: v.get("target").filter(|v| !v.is_null()).map(target),
+            now_ms,
+            unix_secs,
+        },
         "clock" => Event::Clock { now_ms, unix_secs },
-        "target" => {
-            let t = &v["target"];
-            Event::Target {
-                target: PushTarget {
-                    base: t["base"].as_str().map(str::to_owned),
-                    address: address(&t["address"]),
-                    feed_guids: serde_json::from_value(t["feed_guids"].clone()).unwrap(),
-                    feeds_known: t["feeds_known"].as_bool().unwrap(),
-                },
-                now_ms,
-                unix_secs,
-            }
-        }
+        "target" => Event::Target {
+            target: target(&v["target"]),
+            now_ms,
+            unix_secs,
+        },
         "code" => Event::Code {
             id: string(v, "id"),
             code: string(v, "code"),
