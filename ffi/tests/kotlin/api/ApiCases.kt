@@ -198,7 +198,7 @@ private fun expectedView(step: JSONObject, podcasts: Boolean): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 18) { "Give the eighteen API case files." }
+    check(args.size == 19) { "Give the nineteen API case files." }
     check(scopes.map { searchScopeTitle(it.second, language = "en") } ==
         listOf("Releases", "Tracks", "Artists", "Backstage", "Podcasts"))
     val tabs = browseTabs()
@@ -483,6 +483,7 @@ private fun runListCases(path: String) {
     if (path.contains("feed-page")) runLibraryTracks(File(File(path).parentFile, "library-track-cases.json").path)
     if (path.contains("playlists-cases")) { runPlaylists028(path); return }
     if (path.contains("private-feed-cases")) { runPrivate028(path); return }
+    if (path.contains("start-time-cases")) { runStartTimeCases(path); return }
     if (path.contains("pill-cases")) { runPillCases(path); return }
     if (path.contains("letter-rail")) { runRailCases(path); return }
     if (path.contains("station-cases")) { runStationCases(path); return }
@@ -1046,25 +1047,27 @@ private fun runRailCases(path: String) {
 // musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4.
 private fun JSONObject.unsigned(key: String) = get(key).toString().toULong()
 private fun ULong.jsonNumber() = java.math.BigInteger(toString())
+private fun undoPillTime(value: JSONObject): UndoPillTime = when (value.text("type")) {
+    "usual" -> UndoPillTime.Usual
+    "at_least" -> UndoPillTime.AtLeast(value.unsigned("ms"))
+    "until_next_action" -> UndoPillTime.UntilNextAction
+    else -> error("Unknown pill time")
+}
 private fun pillEvent(value: JSONObject): PillEvent = when (value.text("type")) {
     "removed" -> {
         val removal = value.getJSONObject("removal")
-        val time = value.getJSONObject("time")
-        val duration = when (time.text("type")) {
-            "usual" -> UndoPillTime.Usual
-            "at_least" -> UndoPillTime.AtLeast(time.unsigned("ms"))
-            "until_next_action" -> UndoPillTime.UntilNextAction
-            else -> error("unknown pill time")
-        }
         PillEvent.Removed(value.unsigned("undo"),
             Removal(RemovedItem.valueOf(removal.text("item").uppercase()), removal.text("title"),
-                    removal.getLong("count").toUInt()), duration, value.unsigned("now_ms"))
+                    removal.getLong("count").toUInt()),
+            undoPillTime(value.getJSONObject("time")), value.unsigned("now_ms"))
     }
+    "bell_on" -> PillEvent.BellOn(value.unsigned("undo"), value.text("title"),
+        undoPillTime(value.getJSONObject("time")), value.unsigned("now_ms"))
     "added_to_up_next" -> PillEvent.AddedToUpNext(UpNextPlace.valueOf(value.text("place").uppercase()),
         value.getLong("tracks").toUInt(), value.unsigned("now_ms"))
     "clock" -> PillEvent.Clock(value.unsigned("now_ms"))
     "action" -> PillEvent.Action
-    "undo" -> PillEvent.Undo(value.unsigned("undo"))
+    "undo" -> PillEvent.Undo(value.unsigned("undo"), value.unsigned("now_ms"))
     "background" -> PillEvent.Background
     else -> error("unknown pill event")
 }
@@ -1097,6 +1100,22 @@ private fun runPillCases(path: String) {
         model.close()
     }
     println("Kotlin binding: ${cases.size} pill cases pass.")
+}
+
+private fun runStartTimeCases(path: String) {
+    val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
+    check(cases.isNotEmpty())
+    for (c in cases) {
+        val input = c.getJSONObject("start")
+        val start = StartTime(
+            startUnix = input.getLong("start_unix"), nowUnix = input.getLong("now_unix"),
+            startOffsetSeconds = input.getInt("start_offset_seconds"),
+            nowOffsetSeconds = input.getInt("now_offset_seconds"),
+            clock = input.text("clock"), date = input.text("date"))
+        val actual = startTimeText(start = start, language = c.text("language"))
+        check(actual == c.text("expected")) { "${c.text("name")}: $actual" }
+    }
+    println("Kotlin binding: ${cases.size} start time cases pass.")
 }
 
 private fun liveSegment(text: String) = when (text) {

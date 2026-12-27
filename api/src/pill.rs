@@ -69,6 +69,17 @@ pub enum UndoPillTime {
     UntilNextAction,
 }
 
+impl UndoPillTime {
+    fn ends_at_ms(self, now_ms: u64) -> Option<u64> {
+        let duration = match self {
+            Self::Usual => UNDO_PILL_MS,
+            Self::AtLeast { ms } => ms.max(UNDO_PILL_MS),
+            Self::UntilNextAction => return None,
+        };
+        Some(now_ms.saturating_add(duration))
+    }
+}
+
 /// The position of added tracks in Up Next
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -108,12 +119,19 @@ pub enum PillEvent {
         tracks: u32,
         now_ms: u64,
     },
+    /// A bell changes to on. The app gives each bell and removal a different `undo` number.
+    BellOn {
+        undo: u64,
+        title: String,
+        time: UndoPillTime,
+        now_ms: u64,
+    },
     /// The app sends it at `ends_at_ms` of the pill.
     Clock { now_ms: u64 },
-    /// An action that is not a removal, an addition to Up Next or an undo.
+    /// Closes a pill that has no end time.
     Action,
     /// **Undo** in the pill, or the system undo after the pill leaves.
-    Undo { undo: u64 },
+    Undo { undo: u64, now_ms: u64 },
     /// The app goes to the background. The undo ends.
     Background,
 }
@@ -135,9 +153,9 @@ pub struct Pill {
     pub number: u64,
     /// The result text without a period at its end.
     pub text: String,
-    /// The removal number, or `None` for a short pill.
+    /// The undo number of the pill on the screen, if it has one.
     pub undo: Option<u64>,
-    /// The text on the undo button, or `None` for a short pill.
+    /// The text on the undo button, if the pill has one.
     pub undo_word: Option<String>,
     /// The end time, or `None` until the next action.
     pub ends_at_ms: Option<u64>,
@@ -148,7 +166,7 @@ pub struct Pill {
 pub struct PillView {
     /// The pill on the screen, if one exists.
     pub pill: Option<Pill>,
-    /// The pending undo, also after its pill leaves.
+    /// The pending removal undo, also after its pill leaves.
     pub undo: Option<u64>,
 }
 
@@ -156,6 +174,7 @@ pub struct PillView {
 enum PillContent {
     Removed { removal: Removal, undo: u64 },
     AddedToUpNext { place: UpNextPlace, tracks: u32 },
+    BellOn { title: String, undo: u64 },
 }
 
 #[derive(Debug)]
@@ -179,6 +198,11 @@ impl PendingPill {
                     Some(language.text(label, &[])),
                 )
             }
+            PillContent::BellOn { title, undo } => (
+                language.text(Message::PillBellOn, &[("title", Value::Text(title))]),
+                Some(*undo),
+                Some(language.text(Message::PillUndo, &[])),
+            ),
             PillContent::AddedToUpNext { place, tracks } => {
                 (place.text(*tracks, language), None, None)
             }
@@ -213,7 +237,7 @@ enum State {
         undo: u64,
         pill: Option<PendingPill>,
     },
-    Short {
+    Overlay {
         pill: PendingPill,
         pending: Option<PendingUndo>,
     },
@@ -224,7 +248,7 @@ impl State {
         match self {
             Self::Empty => None,
             Self::Undo { pill, .. } => pill.as_ref(),
-            Self::Short { pill, .. } => Some(pill),
+            Self::Overlay { pill, .. } => Some(pill),
         }
     }
 
@@ -232,12 +256,12 @@ impl State {
         match self {
             Self::Empty => None,
             Self::Undo { undo, .. } => Some(*undo),
-            Self::Short { pending, .. } => pending.as_ref().map(|pending| pending.undo),
+            Self::Overlay { pending, .. } => pending.as_ref().map(|pending| pending.undo),
         }
     }
 }
 
-/// The state of one pending undo, with no clock or timer
+/// The pill model with the pending removal undo
 ///
 /// # Examples
 /// ```
@@ -270,14 +294,9 @@ impl PillModel {
                 now_ms,
             } => {
                 let result = self.state.undo().map(|undo| UndoEnd::Discard { undo });
-                let duration = match time {
-                    UndoPillTime::Usual => Some(UNDO_PILL_MS),
-                    UndoPillTime::AtLeast { ms } => Some(ms.max(UNDO_PILL_MS)),
-                    UndoPillTime::UntilNextAction => None,
-                };
                 let pill = self.pill(
                     PillContent::Removed { removal, undo },
-                    duration.map(|ms| now_ms.saturating_add(ms)),
+                    time.ends_at_ms(now_ms),
                 );
                 self.state = State::Undo {
                     undo,
@@ -289,25 +308,21 @@ impl PillModel {
                 place,
                 tracks,
                 now_ms,
-            } => {
-                let pending = match std::mem::take(&mut self.state) {
-                    State::Empty => None,
-                    State::Short { pending, .. } => pending,
-                    State::Undo { undo, pill } => Some(PendingUndo {
-                        undo,
-                        covered: pill.and_then(|pill| {
-                            let remaining_ms =
-                                pill.ends_at_ms.map(|end| end.saturating_sub(now_ms));
-                            (remaining_ms != Some(0)).then_some(CoveredPill { pill, remaining_ms })
-                        }),
-                    }),
-                };
-                let pill = self.pill(
-                    PillContent::AddedToUpNext { place, tracks },
-                    Some(now_ms.saturating_add(SHORT_PILL_MS)),
-                );
-                self.state = State::Short { pill, pending };
-            }
+            } => self.show_overlay(
+                PillContent::AddedToUpNext { place, tracks },
+                Some(now_ms.saturating_add(SHORT_PILL_MS)),
+                now_ms,
+            ),
+            PillEvent::BellOn {
+                undo,
+                title,
+                time,
+                now_ms,
+            } => self.show_overlay(
+                PillContent::BellOn { title, undo },
+                time.ends_at_ms(now_ms),
+                now_ms,
+            ),
             PillEvent::Clock { now_ms } => {
                 if self
                     .state
@@ -315,35 +330,30 @@ impl PillModel {
                     .and_then(|pill| pill.ends_at_ms)
                     .is_some_and(|end| now_ms >= end)
                 {
-                    self.state = match std::mem::take(&mut self.state) {
-                        State::Short {
-                            pending: Some(PendingUndo { undo, covered }),
-                            ..
-                        } => State::Undo {
-                            undo,
-                            pill: covered.map(|CoveredPill { pill, remaining_ms }| PendingPill {
-                                ends_at_ms: remaining_ms.map(|ms| now_ms.saturating_add(ms)),
-                                ..pill
-                            }),
-                        },
-                        State::Undo { undo, .. } => State::Undo { undo, pill: None },
-                        State::Empty | State::Short { pending: None, .. } => State::Empty,
-                    };
+                    self.finish_pill(Some(now_ms));
                 }
             }
             PillEvent::Action => {
-                if let State::Undo { pill, .. } = &mut self.state {
-                    pill.take_if(|pill| pill.ends_at_ms.is_none());
+                if self.state.pill().is_some_and(|pill| pill.ends_at_ms.is_none()) {
+                    self.finish_pill(None);
                 }
             }
-            PillEvent::Undo { undo } if self.state.undo() == Some(undo) => {
+            PillEvent::Undo { undo, .. } if self.state.undo() == Some(undo) => {
                 self.state = match std::mem::take(&mut self.state) {
-                    State::Short { pill, .. } => State::Short {
+                    State::Overlay { pill, .. } => State::Overlay {
                         pill,
                         pending: None,
                     },
                     _ => State::Empty,
                 };
+                return Some(UndoEnd::PutBack { undo });
+            }
+            PillEvent::Undo { undo, now_ms }
+                if self.state.pill().is_some_and(|pill| {
+                    matches!(pill.content, PillContent::BellOn { undo: bell, .. } if bell == undo)
+                }) =>
+            {
+                self.finish_pill(Some(now_ms));
                 return Some(UndoEnd::PutBack { undo });
             }
             PillEvent::Undo { .. } => {}
@@ -363,6 +373,48 @@ impl PillModel {
             pill: self.state.pill().map(|pill| pill.view(language)),
             undo: self.state.undo(),
         }
+    }
+
+    fn show_overlay(&mut self, content: PillContent, ends_at_ms: Option<u64>, now_ms: u64) {
+        let pending = match std::mem::take(&mut self.state) {
+            State::Empty => None,
+            State::Overlay { pending, .. } => pending,
+            State::Undo { undo, pill } => Some(PendingUndo {
+                undo,
+                covered: pill.and_then(|pill| {
+                    let remaining_ms = pill.ends_at_ms.map(|end| end.saturating_sub(now_ms));
+                    (remaining_ms != Some(0)).then_some(CoveredPill { pill, remaining_ms })
+                }),
+            }),
+        };
+        let pill = self.pill(content, ends_at_ms);
+        self.state = State::Overlay { pill, pending };
+    }
+
+    fn finish_pill(&mut self, now_ms: Option<u64>) {
+        self.state = match std::mem::take(&mut self.state) {
+            State::Overlay {
+                pending: Some(PendingUndo { undo, covered }),
+                ..
+            } => State::Undo {
+                undo,
+                pill: covered.and_then(
+                    |CoveredPill {
+                         mut pill,
+                         remaining_ms,
+                     }| {
+                        pill.ends_at_ms = match (remaining_ms, now_ms) {
+                            (Some(ms), Some(now_ms)) => Some(now_ms.saturating_add(ms)),
+                            (None, _) => None,
+                            (Some(_), None) => return None,
+                        };
+                        Some(pill)
+                    },
+                ),
+            },
+            State::Undo { undo, .. } => State::Undo { undo, pill: None },
+            State::Empty | State::Overlay { pending: None, .. } => State::Empty,
+        };
     }
 
     fn pill(&mut self, content: PillContent, ends_at_ms: Option<u64>) -> PendingPill {

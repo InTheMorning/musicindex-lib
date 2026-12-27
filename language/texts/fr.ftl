@@ -458,6 +458,13 @@ pill-up-next-add = { PLURAL($count) ->
     }
 pill-undo-remove-all = Annuler la suppression
 pill-undo = Annuler
+pill-bell-on = Notifications activées pour { $title }
+start-time-today = { $minutes ->
+    [omit] Aujourd’hui { $clock }
+   *[other] Aujourd’hui { $clock } · dans { NUMBER($minutes) } min
+    }
+start-time-tomorrow = Demain { $clock }
+start-time-date = { $date } { $clock }
 request-no-podcasts = Cet index n’a aucun podcast.
 request-unavailable = musicindex n’est pas disponible
 request-cannot-run-search = musicindex ne peut pas effectuer cette recherche

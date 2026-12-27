@@ -1,0 +1,355 @@
+{
+  "cases": [
+    {
+      "name": "Same local day",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798912800,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00"
+    },
+    {
+      "name": "Same local day with minutes",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798917600,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00 · in 40 min"
+    },
+    {
+      "name": "Next local day",
+      "language": "en",
+      "start": {
+        "start_unix": 1798912800,
+        "now_unix": 1798833600,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "18:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Tomorrow 18:00"
+    },
+    {
+      "name": "Different local day",
+      "language": "en",
+      "start": {
+        "start_unix": 1798923600,
+        "now_unix": 1798747200,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "21:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Sat 2 Jan 21:00"
+    },
+    {
+      "name": "Same local day",
+      "language": "fr",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798912800,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "sam. 2 janv."
+      },
+      "expected": "Aujourd’hui 20:00"
+    },
+    {
+      "name": "Same local day with minutes",
+      "language": "fr",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798917600,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "sam. 2 janv."
+      },
+      "expected": "Aujourd’hui 20:00 · dans 40 min"
+    },
+    {
+      "name": "Next local day",
+      "language": "fr",
+      "start": {
+        "start_unix": 1798912800,
+        "now_unix": 1798833600,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "18:00",
+        "date": "sam. 2 janv."
+      },
+      "expected": "Demain 18:00"
+    },
+    {
+      "name": "Different local day",
+      "language": "fr",
+      "start": {
+        "start_unix": 1798923600,
+        "now_unix": 1798747200,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "21:00",
+        "date": "sam. 2 janv."
+      },
+      "expected": "sam. 2 janv. 21:00"
+    },
+    {
+      "name": "3600 seconds remain",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798916400,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00"
+    },
+    {
+      "name": "3599 seconds remain",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798916401,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00 · in 59 min"
+    },
+    {
+      "name": "119 seconds remain",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798919881,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00 · in 1 min"
+    },
+    {
+      "name": "59 seconds remain",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798919941,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00 · in 1 min"
+    },
+    {
+      "name": "1 seconds remain",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798919999,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00 · in 1 min"
+    },
+    {
+      "name": "0 seconds remain",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798920000,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00"
+    },
+    {
+      "name": "-1 seconds remain",
+      "language": "en",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798920001,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 20:00"
+    },
+    {
+      "name": "Midnight in less than one hour",
+      "language": "en",
+      "start": {
+        "start_unix": 1798935600,
+        "now_unix": 1798933500,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "00:20",
+        "date": "Sun 3 Jan"
+      },
+      "expected": "Tomorrow 00:20"
+    },
+    {
+      "name": "Previous day",
+      "language": "en",
+      "start": {
+        "start_unix": 1798933200,
+        "now_unix": 1798934700,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "23:40",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Sat 2 Jan 23:40"
+    },
+    {
+      "name": "Two days later",
+      "language": "en",
+      "start": {
+        "start_unix": 1799096400,
+        "now_unix": 1798920000,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "21:00",
+        "date": "Mon 4 Jan"
+      },
+      "expected": "Mon 4 Jan 21:00"
+    },
+    {
+      "name": "Next day in a different year",
+      "language": "en",
+      "start": {
+        "start_unix": 1798762800,
+        "now_unix": 1798760700,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "00:20",
+        "date": "Fri 1 Jan"
+      },
+      "expected": "Tomorrow 00:20"
+    },
+    {
+      "name": "Different year and more than one day later",
+      "language": "en",
+      "start": {
+        "start_unix": 1830456000,
+        "now_unix": 1798916400,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sun 2 Jan"
+      },
+      "expected": "Sun 2 Jan 20:00"
+    },
+    {
+      "name": "Negative offset keeps the same local day",
+      "language": "en",
+      "start": {
+        "start_unix": 1798935600,
+        "now_unix": 1798933500,
+        "start_offset_seconds": -18000,
+        "now_offset_seconds": -18000,
+        "clock": "19:20",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Today 19:20 · in 35 min"
+    },
+    {
+      "name": "Clock changes to summer time",
+      "language": "en",
+      "start": {
+        "start_unix": 1805008800,
+        "now_unix": 1805006700,
+        "start_offset_seconds": -14400,
+        "now_offset_seconds": -18000,
+        "clock": "03:20",
+        "date": "Sun 14 Mar"
+      },
+      "expected": "Today 03:20 · in 35 min"
+    },
+    {
+      "name": "Earlier local day before the epoch",
+      "language": "en",
+      "start": {
+        "start_unix": -1,
+        "now_unix": 0,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "23:59",
+        "date": "Wed 31 Dec"
+      },
+      "expected": "Wed 31 Dec 23:59"
+    },
+    {
+      "name": "Positive offset at the maximum Unix time",
+      "language": "en",
+      "start": {
+        "start_unix": 9223372036854775807,
+        "now_unix": 9223372036854775806,
+        "start_offset_seconds": 3600,
+        "now_offset_seconds": 3600,
+        "clock": "12:00",
+        "date": "Sun 1 Jan"
+      },
+      "expected": "Today 12:00 · in 1 min"
+    },
+    {
+      "name": "Negative offset at the minimum Unix time",
+      "language": "en",
+      "start": {
+        "start_unix": -9223372036854775807,
+        "now_unix": -9223372036854775808,
+        "start_offset_seconds": -3600,
+        "now_offset_seconds": -3600,
+        "clock": "12:00",
+        "date": "Sun 1 Jan"
+      },
+      "expected": "Today 12:00 · in 1 min"
+    },
+    {
+      "name": "The current offset keeps the local day before the clock change",
+      "language": "en",
+      "start": {
+        "start_unix": 1805008800,
+        "now_unix": 1804998600,
+        "start_offset_seconds": -14400,
+        "now_offset_seconds": -18000,
+        "clock": "03:20",
+        "date": "Sun 14 Mar"
+      },
+      "expected": "Tomorrow 03:20"
+    },
+    {
+      "name": "The start offset puts the show after midnight",
+      "language": "en",
+      "start": {
+        "start_unix": 1806273000,
+        "now_unix": 1806193800,
+        "start_offset_seconds": 7200,
+        "now_offset_seconds": 3600,
+        "clock": "00:30",
+        "date": "Mon 29 Mar"
+      },
+      "expected": "Tomorrow 00:30"
+    }
+  ]
+}

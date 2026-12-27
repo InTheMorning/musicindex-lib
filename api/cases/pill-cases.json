@@ -740,7 +740,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 2
+            "undo": 2,
+            "now_ms": 10100
           },
           "result": null,
           "view": {
@@ -751,7 +752,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 10100
           },
           "result": {
             "type": "put_back",
@@ -765,7 +767,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 10100
           },
           "result": null,
           "view": {
@@ -838,7 +841,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 200
           },
           "result": null,
           "view": {
@@ -855,7 +859,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 2
+            "undo": 2,
+            "now_ms": 200
           },
           "result": {
             "type": "put_back",
@@ -1484,7 +1489,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 9
+            "undo": 9,
+            "now_ms": 1000
           },
           "result": null,
           "view": {
@@ -1501,7 +1507,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 1000
           },
           "result": {
             "type": "put_back",
@@ -1521,7 +1528,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 1000
           },
           "result": null,
           "view": {
@@ -1661,7 +1669,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 53000
           },
           "result": {
             "type": "put_back",
@@ -1804,7 +1813,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 50000
           },
           "result": null,
           "view": {
@@ -1872,7 +1882,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 50000
           },
           "result": null,
           "view": {
@@ -1951,7 +1962,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 50000
           },
           "result": null,
           "view": {
@@ -2038,7 +2050,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 50000
           },
           "result": null,
           "view": {
@@ -2096,7 +2109,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 50000
           },
           "result": null,
           "view": {
@@ -2183,7 +2197,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 50000
           },
           "result": null,
           "view": {
@@ -2266,7 +2281,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 2
+            "undo": 2,
+            "now_ms": 100
           },
           "result": {
             "type": "put_back",
@@ -2633,7 +2649,8 @@
         {
           "event": {
             "type": "undo",
-            "undo": 1
+            "undo": 1,
+            "now_ms": 100
           },
           "result": {
             "type": "put_back",
@@ -2764,6 +2781,1302 @@
               "undo_word": null,
               "ends_at_ms": 3100
             },
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bell text and end time",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 0
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 10000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 9999
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 10000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 10001
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bell text and end time",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "fr",
+      "steps": [
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 0
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications activées pour Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Annuler",
+              "ends_at_ms": 10000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 9999
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications activées pour Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Annuler",
+              "ends_at_ms": 10000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 10001
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Undo the bell",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 0
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 10000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 1000
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 2
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 1001
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "The removal pill returns after the bell pill ends",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 12100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 12100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 20100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 20100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "The removal pill returns after undo of the bell",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 12100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 3000
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 2
+          },
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 11000
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Undo the covered removal",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 12100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1,
+            "now_ms": 3000
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 1
+          },
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 12100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 12100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A second bell replaces the first bell pill",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 12100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 3,
+            "title": "Night Radio",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 3000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Notifications on for Night Radio",
+              "undo": 3,
+              "undo_word": "Undo",
+              "ends_at_ms": 13000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 3100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Notifications on for Night Radio",
+              "undo": 3,
+              "undo_word": "Undo",
+              "ends_at_ms": 13000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 13000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 21000
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Up Next replaces the bell pill",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 12100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "end",
+            "tracks": 1,
+            "now_ms": 3000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Added to Queue",
+              "undo": null,
+              "undo_word": null,
+              "ends_at_ms": 6000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 3500
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Added to Queue",
+              "undo": null,
+              "undo_word": null,
+              "ends_at_ms": 6000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 6000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 14000
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "A removal replaces the bell pill",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 12100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "removed",
+            "undo": 3,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 3000
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Removed \"Night Drive\"",
+              "undo": 3,
+              "undo_word": "Undo",
+              "ends_at_ms": 13000
+            },
+            "undo": 3
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 3500
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Removed \"Night Drive\"",
+              "undo": 3,
+              "undo_word": "Undo",
+              "ends_at_ms": 13000
+            },
+            "undo": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "An action closes the bell pill with no end time",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "until_next_action"
+            },
+            "now_ms": 0
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": null
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 11000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": null
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 12000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "An action keeps the timed bell pill",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 0
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 10000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 10000
+            },
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "An action restores the removal pill with no end time",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "until_next_action"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "until_next_action"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "An action keeps only the timed removal undo",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "until_next_action"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1,
+            "now_ms": 3500
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Going to the background clears the bell pill",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 0
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 10000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 11000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Going to the background discards the covered removal",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 2100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 12100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2,
+            "now_ms": 3500
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1,
+            "now_ms": 3501
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "The accessibility time extends the bell pill",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "at_least",
+              "ms": 20000
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 20100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 20100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 20100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "The accessibility time has a minimum of ten seconds",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Live push task 006",
+      "language": "en",
+      "steps": [
+        {
+          "event": {
+            "type": "bell_on",
+            "undo": 2,
+            "title": "Homegrown Hits",
+            "time": {
+              "type": "at_least",
+              "ms": 5000
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Notifications on for Homegrown Hits",
+              "undo": 2,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
             "undo": null
           }
         }

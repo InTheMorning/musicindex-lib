@@ -196,7 +196,7 @@ func expectedView(_ step: Object, podcasts: Bool) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 19, "Give the eighteen API case files.")
+precondition(CommandLine.arguments.count == 20, "Give the nineteen API case files.")
 precondition(scopes.map { searchScopeTitle(scope: $0.1, language: "en") } ==
     ["Releases", "Tracks", "Artists", "Backstage", "Podcasts"])
 let tabs = browseTabs()
@@ -515,6 +515,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
     if path.contains("playlists-cases") { try runPlaylists028(path); continue }
     if path.contains("private-feed-cases") { try runPrivate028(path); continue }
     if path.contains("station-cases") { try runStationCases(path); continue }
+    if path.contains("start-time-cases") { try runStartTimeCases(path); continue }
     if path.contains("pill-cases") { try runPillCases(path); continue }
     if path.contains("letter-rail") { try runRailCases(path); continue }
     if path.contains("page-header") { try runPageHeader(path); continue }
@@ -1139,6 +1140,15 @@ func runRailCases(_ path: String) throws {
     print("Swift binding: letter-rail-cases.json passes.")
 }
 
+func undoPillTime(_ value: Object) -> UndoPillTime {
+    switch text(value, "type") {
+    case "usual": return .usual
+    case "at_least": return .atLeast(ms: number(value, "ms"))
+    case "until_next_action": return .untilNextAction
+    default: fatalError("Unknown pill time")
+    }
+}
+
 // musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4.
 func pillEvent(_ value: Object) -> PillEvent {
     switch text(value, "type") {
@@ -1146,25 +1156,20 @@ func pillEvent(_ value: Object) -> PillEvent {
         let removal = value["removal"] as! Object
         let items: [String: RemovedItem] = ["track": .track, "release": .release, "artist": .artist,
             "download": .download, "playlist": .playlist, "station": .station, "all_downloads": .allDownloads, "heard": .heard]
-        let time = value["time"] as! Object
-        let duration: UndoPillTime
-        switch text(time, "type") {
-        case "usual": duration = .usual
-        case "at_least": duration = .atLeast(ms: number(time, "ms"))
-        case "until_next_action": duration = .untilNextAction
-        default: fatalError("unknown pill time")
-        }
         return .removed(undo: number(value, "undo"),
             removal: Removal(item: items[text(removal, "item")]!, title: text(removal, "title"),
                              count: UInt32(number(removal, "count"))),
-            time: duration, nowMs: number(value, "now_ms"))
+            time: undoPillTime(value["time"] as! Object), nowMs: number(value, "now_ms"))
+    case "bell_on":
+        return .bellOn(undo: number(value, "undo"), title: text(value, "title"),
+            time: undoPillTime(value["time"] as! Object), nowMs: number(value, "now_ms"))
     case "added_to_up_next":
         let places: [String: UpNextPlace] = ["next": .next, "end": .end]
         return .addedToUpNext(place: places[text(value, "place")]!, tracks: UInt32(number(value, "tracks")),
                               nowMs: number(value, "now_ms"))
     case "clock": return .clock(nowMs: number(value, "now_ms"))
     case "action": return .action
-    case "undo": return .undo(undo: number(value, "undo"))
+    case "undo": return .undo(undo: number(value, "undo"), nowMs: number(value, "now_ms"))
     case "background": return .background
     default: fatalError("unknown pill event")
     }
@@ -1201,6 +1206,24 @@ func runPillCases(_ path: String) throws {
         }
     }
     print("Swift binding: \(cases.count) pill cases pass.")
+}
+
+func runStartTimeCases(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let cases = file["cases"] as! [Object]
+    precondition(!cases.isEmpty)
+    for c in cases {
+        let input = c["start"] as! Object
+        let start = StartTime(
+            startUnix: (input["start_unix"] as! NSNumber).int64Value,
+            nowUnix: (input["now_unix"] as! NSNumber).int64Value,
+            startOffsetSeconds: (input["start_offset_seconds"] as! NSNumber).int32Value,
+            nowOffsetSeconds: (input["now_offset_seconds"] as! NSNumber).int32Value,
+            clock: text(input, "clock"), date: text(input, "date"))
+        let actual = startTimeText(start: start, language: text(c, "language"))
+        precondition(actual == text(c, "expected"), "\(text(c, "name")): \(actual)")
+    }
+    print("Swift binding: \(cases.count) start time cases pass.")
 }
 
 func liveSegment(_ text: String) -> LiveSegment {

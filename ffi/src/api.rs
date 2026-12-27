@@ -4306,12 +4306,19 @@ pub enum PillEvent {
         tracks: u32,
         now_ms: u64,
     },
+    /// A bell changes to on. The app gives each bell and removal a different `undo` number.
+    BellOn {
+        undo: u64,
+        title: String,
+        time: UndoPillTime,
+        now_ms: u64,
+    },
     /// The app sends it at `ends_at_ms` of the pill.
     Clock { now_ms: u64 },
-    /// An action that is not a removal, an addition to Up Next or an undo.
+    /// Closes a pill that has no end time.
     Action,
     /// **Undo** in the pill, or the system undo after the pill leaves.
-    Undo { undo: u64 },
+    Undo { undo: u64, now_ms: u64 },
     /// The app goes to the background. The undo ends.
     Background,
 }
@@ -4340,9 +4347,9 @@ pub struct Pill {
     /// The app announces the pill one time for each number. A pill that comes back keeps its number.
     pub number: u64,
     pub text: String,
-    /// The removal number, or no value for a short pill.
+    /// The undo number of the pill on the screen, if it has one.
     pub undo: Option<u64>,
-    /// The text on the undo button, or no value for a short pill.
+    /// The text on the undo button, if the pill has one.
     pub undo_word: Option<String>,
     /// The end time, or no value for a pill that stays until the next action.
     pub ends_at_ms: Option<u64>,
@@ -4352,7 +4359,7 @@ pub struct Pill {
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PillView {
     pub pill: Option<Pill>,
-    /// The pending undo, also after its pill leaves.
+    /// The pending removal undo, also after its pill leaves.
     pub undo: Option<u64>,
 }
 
@@ -4413,9 +4420,20 @@ impl From<PillEvent> for api::PillEvent {
                 tracks,
                 now_ms,
             },
+            PillEvent::BellOn {
+                undo,
+                title,
+                time,
+                now_ms,
+            } => Self::BellOn {
+                undo,
+                title,
+                time: time.into(),
+                now_ms,
+            },
             PillEvent::Clock { now_ms } => Self::Clock { now_ms },
             PillEvent::Action => Self::Action,
-            PillEvent::Undo { undo } => Self::Undo { undo },
+            PillEvent::Undo { undo, now_ms } => Self::Undo { undo, now_ms },
             PillEvent::Background => Self::Background,
         }
     }
@@ -4491,6 +4509,41 @@ impl PillModel {
             .view(Language::from_tag(&language))
             .into()
     }
+}
+
+/// The times, UTC offsets and formatted text for a row of **Starting soon**
+#[derive(Debug, uniffi::Record)]
+pub struct StartTime {
+    /// The start time in Unix seconds.
+    pub start_unix: i64,
+    /// The current time in Unix seconds.
+    pub now_unix: i64,
+    /// The local offset from UTC at the start time, in seconds.
+    pub start_offset_seconds: i32,
+    /// The local offset from UTC at the current time, in seconds.
+    pub now_offset_seconds: i32,
+    /// The local start time in the language of the app.
+    pub clock: String,
+    /// The local start date in the language of the app.
+    pub date: String,
+}
+
+/// Gives the text for a row of **Starting soon**
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn start_time_text(start: StartTime, language: String) -> String {
+    api::start_time_text(
+        &api::StartTime {
+            start_unix: start.start_unix,
+            now_unix: start.now_unix,
+            start_offset_seconds: start.start_offset_seconds,
+            now_offset_seconds: start.now_offset_seconds,
+            clock: start.clock,
+            date: start.date,
+        },
+        Language::from_tag(&language),
+    )
 }
 
 /// The binding of `page_metadata_text` (musicindex ADR 0166 R-PAGEHEADER-5 item 4)
