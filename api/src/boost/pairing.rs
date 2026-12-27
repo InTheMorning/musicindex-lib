@@ -138,7 +138,10 @@ impl BoostPairing {
     pub fn clear(&mut self) {
         *self = Self::default();
     }
-    /// Finds a payable payload by block, then by key, then by title
+    /// Finds a payable payload by the block GUID, or by the key when the track has no block GUID
+    ///
+    /// The key is the song line, or else "artist - title". The title of the track is not a second key, because two
+    /// songs can have the same title.
     #[must_use]
     pub fn payload(&self, track: &TrackDisplay) -> Option<LiveValuePayload> {
         if let Some(value) = &track.value {
@@ -149,15 +152,10 @@ impl BoostPairing {
                 .filter(|p| p.is_payable)
                 .cloned();
         }
-        for text in [key(track), normalize(&track.title)] {
-            if let Some(p) = self
-                .payloads
-                .iter()
-                .find(|p| p.is_payable && normalize(&p.title) == text)
-            {
-                return Some(p.clone());
-            }
-        }
-        None
+        let text = key(track);
+        self.payloads
+            .iter()
+            .find(|p| p.is_payable && normalize(&p.title) == text)
+            .cloned()
     }
 }

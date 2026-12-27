@@ -60,7 +60,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "Pharaoh's Dance",
+              "title": "Miles Davis - Pharaoh's Dance",
               "eventGuid": "event-1",
               "blockGuid": "older-block",
               "feedGuid": "feed-1",
@@ -92,7 +92,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "PHARAOH'S DANCE",
+              "title": "MILES DAVIS - PHARAOH'S DANCE",
               "eventGuid": "event-1",
               "blockGuid": "newer-block",
               "feedGuid": "feed-1",
@@ -200,7 +200,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "Pharaoh's Dance",
+              "title": "Miles Davis - Pharaoh's Dance",
               "eventGuid": "event-1",
               "blockGuid": "block-1",
               "feedGuid": "feed-1",
@@ -244,7 +244,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "Pharaoh's Dance",
+              "title": "Artist - Pharaoh's Dance",
               "eventGuid": "event-1",
               "blockGuid": "older-block",
               "feedGuid": "feed-1",
@@ -513,7 +513,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "Pharaoh's Dance",
+              "title": "Artist - Pharaoh's Dance",
               "eventGuid": "event-1",
               "blockGuid": "older-block",
               "feedGuid": "feed-1",
@@ -545,7 +545,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "PHARAOH'S DANCE",
+              "title": "ARTIST - PHARAOH'S DANCE",
               "eventGuid": "event-1",
               "blockGuid": "newer-block",
               "feedGuid": "feed-1",
@@ -936,7 +936,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "First Title",
+              "title": "Artist - First Title",
               "eventGuid": "event-1",
               "blockGuid": "block-1",
               "feedGuid": "feed-1",
@@ -968,7 +968,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "Second Title",
+              "title": "Artist - Second Title",
               "eventGuid": "event-1",
               "blockGuid": "block-1",
               "feedGuid": "feed-1",
@@ -1037,7 +1037,7 @@
             "op": "receive",
             "track": null,
             "payload": {
-              "title": "Pharaoh's Dance",
+              "title": "Miles Davis - Pharaoh's Dance",
               "eventGuid": "event-1",
               "blockGuid": "older-block",
               "feedGuid": "feed-1",
@@ -4374,8 +4374,8 @@
           "expected": {
             "next_audio_time": null,
             "dead": false,
-            "payload": "title-only",
-            "manual": "title-only"
+            "payload": null,
+            "manual": null
           }
         },
         {
@@ -4783,6 +4783,285 @@
           "expected": {
             "block": "show",
             "song_feed": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "The title alone gives no payment",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing",
+      "source": "operator decision, 2026-12-27: no boost pairing by the title alone",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "Current Song",
+              "eventGuid": "event",
+              "blockGuid": "title-only",
+              "feedGuid": "other-album",
+              "itemGuid": "item-title-only",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Another Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "title-only"
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "title-only",
+            "manual": "title-only"
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "songLine": "Current Song"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "title-only",
+            "manual": "title-only"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "Another Artist - Current Song",
+              "eventGuid": "event",
+              "blockGuid": "other-artist",
+              "feedGuid": "other-album",
+              "itemGuid": "item-other-artist",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Another Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "other-artist",
+            "manual": "other-artist"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "The Artist - Current Song",
+              "eventGuid": "event",
+              "blockGuid": "full",
+              "feedGuid": "other-album",
+              "itemGuid": "item-full",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "Current Song",
+              "eventGuid": "event",
+              "blockGuid": "newer-title-only",
+              "feedGuid": "other-album",
+              "itemGuid": "item-newer-title-only",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "full",
+            "manual": "full"
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": "full",
+            "song_feed": "other-album"
           }
         }
       ]
