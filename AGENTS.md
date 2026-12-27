@@ -91,6 +91,7 @@ The queue plays a tapped row of Up Next, the context or the history (musicindex 
 It gives each row an identity and does one action for all the selected rows (musicindex ADR 0171).
 A track that the batch cannot use does not stop the other tracks, and the result names it (musicindex ADR 0171).
 It gives the feeds that send a live now push, with the state of each bell and switch (musicindex ADR 0172).
+It also gives the list of the shows with the bell on and the spoken name of the bell (musicindex ADR 0172).
 It gives the pill of a bell with its undo, and the start time text of a show (musicindex ADR 0172).
 It also gives the steps that make, confirm, renew and delete the push registration of the phone (musicindex ADR 0172).
 The player gives the page and the color of the artist line and the album line (musicindex ADR 0173).

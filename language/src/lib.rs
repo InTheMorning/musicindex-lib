@@ -408,6 +408,7 @@ messages! {
     PillUndoRemoveAll => "pill-undo-remove-all",
     PillUndo => "pill-undo",
     PillBellOn => "pill-bell-on",
+    PushBellLabel => "push-bell-label",
     StartTimeToday => "start-time-today",
     StartTimeTomorrow => "start-time-tomorrow",
     StartTimeDate => "start-time-date",

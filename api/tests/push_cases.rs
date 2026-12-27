@@ -1,7 +1,8 @@
 //! Runs the shared push cases (musicindex ADR 0172 R-PUSH-7).
 
 use musicindex_api::{
-    MediumGroup, PushChoices, PushEvent, PushFeed, PushInputs, StationList, push_station_feeds,
+    MediumGroup, PushChoices, PushEvent, PushFeed, PushInputs, StationList, push_bell_label,
+    push_station_feeds,
 };
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -43,6 +44,7 @@ fn event(value: &Value, stations: &[PushFeed]) -> PushEvent {
             feed_guid: value["feed_guid"].as_str().unwrap().to_owned(),
             on: on(),
             group: group(&value["group"]),
+            title: value["title"].as_str().unwrap().to_owned(),
         },
         other => panic!("Unknown push event: {other}"),
     }
@@ -55,6 +57,11 @@ fn check(model: &PushChoices, expected: &Value, name: &str) {
         .iter()
         .map(|feed| json!({"feed_guid": feed.feed_guid, "group": feed.group}))
         .collect();
+    let bells: Vec<_> = view
+        .bells
+        .iter()
+        .map(|bell| json!({"feed_guid": bell.feed_guid, "group": bell.group, "title": bell.title}))
+        .collect();
     assert_eq!(
         json!({
             "node_has_push": view.node_has_push,
@@ -62,6 +69,7 @@ fn check(model: &PushChoices, expected: &Value, name: &str) {
             "artists_on": view.artists_on,
             "feeds_known": view.feeds_known,
             "notified_feeds": feeds,
+            "bells": bells,
         }),
         expected["view"],
         "{name}"
@@ -82,6 +90,11 @@ fn check(model: &PushChoices, expected: &Value, name: &str) {
 #[test]
 fn push_cases() {
     let file: Value = serde_json::from_str(include_str!("../cases/push-cases.json")).unwrap();
+    for label in file["labels"].as_array().unwrap() {
+        let language = Language::from_tag(label["language"].as_str().unwrap());
+        let text = push_bell_label(label["title"].as_str().unwrap(), language);
+        assert_eq!(json!(text), label["expected"]);
+    }
     for case in file["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let model = case["stored"]
@@ -105,6 +118,10 @@ fn push_cases() {
                 "{name}"
             );
             check(&model, step, &name);
+            if step["read_saved"] == true {
+                let saved = PushChoices::read(&model.to_json()).unwrap();
+                check(&saved, step, &name);
+            }
         }
     }
 }

@@ -29,7 +29,9 @@ private fun event(value: JSONObject, stations: List<PushFeed>): PushEvent = when
     ))
     "set_stations" -> PushEvent.SetStations(value.getBoolean("on"))
     "set_artists" -> PushEvent.SetArtists(value.getBoolean("on"))
-    "set_bell" -> PushEvent.SetBell(value.getString("feed_guid"), value.getBoolean("on"), group(value.getString("group")))
+    "set_bell" -> PushEvent.SetBell(
+        value.getString("feed_guid"), value.getBoolean("on"), group(value.getString("group")), value.getString("title"),
+    )
     else -> error("Unknown push event.")
 }
 
@@ -41,6 +43,9 @@ private fun checkModel(model: PushChoices, expected: JSONObject, name: String) {
         artistsOn = view.getBoolean("artists_on"),
         notifiedFeeds = view.getJSONArray("notified_feeds").objects().map(::feed),
         feedsKnown = view.getBoolean("feeds_known"),
+        bells = view.getJSONArray("bells").objects().map {
+            PushBell(it.getString("feed_guid"), group(it.getString("group")), it.getString("title"))
+        },
     )) { name }
     val bells = expected.getJSONObject("bells")
     for (guid in bells.keys()) {
@@ -54,7 +59,13 @@ private fun checkModel(model: PushChoices, expected: JSONObject, name: String) {
 }
 
 fun main(args: Array<String>) {
-    val cases = JSONObject(File(args[0]).readText()).getJSONArray("cases").objects()
+    val file = JSONObject(File(args[0]).readText())
+    val cases = file.getJSONArray("cases").objects()
+    val labels = file.getJSONArray("labels").objects()
+    for (label in labels) {
+        val text = pushBellLabel(label.getString("title"), label.getString("language"))
+        check(text == label.getString("expected")) { text }
+    }
     for (item in cases) {
         val name = item.getString("name")
         val model = try {
@@ -75,8 +86,11 @@ fun main(args: Array<String>) {
                 val label = "$name, step $index"
                 check(model.update(event(step.getJSONObject("event"), stations)) == step.getBoolean("save")) { label }
                 checkModel(model, step, label)
+                if (step.optBoolean("read_saved")) {
+                    PushChoices.read(model.toJson()).use { checkModel(it, step, label) }
+                }
             }
         }
     }
-    println("Push cases passed (${cases.size}).")
+    println("Push cases passed (${cases.size} cases and ${labels.size} labels).")
 }

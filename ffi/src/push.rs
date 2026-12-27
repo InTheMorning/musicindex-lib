@@ -4,6 +4,7 @@ use crate::library::LibraryPushFeed;
 use crate::station::{MediumGroup, StationRow};
 use musicindex_api::push as api;
 use musicindex_api::push_registration as registration;
+use musicindex_language::Language;
 use std::sync::Mutex;
 
 /// The binding of `PushFeed`
@@ -11,6 +12,34 @@ use std::sync::Mutex;
 pub struct PushFeed {
     pub feed_guid: String,
     pub group: MediumGroup,
+}
+
+/// Gives the spoken name of the bell button
+///
+/// The name does not give the state. The app gives the state to the system as a selected state.
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn push_bell_label(title: String, language: String) -> String {
+    api::push_bell_label(&title, Language::from_tag(&language))
+}
+
+/// The binding of `PushBell`
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct PushBell {
+    pub feed_guid: String,
+    pub group: MediumGroup,
+    pub title: String,
+}
+
+impl From<api::PushBell> for PushBell {
+    fn from(value: api::PushBell) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            group: value.group.into(),
+            title: value.title,
+        }
+    }
 }
 
 impl From<PushFeed> for api::PushFeed {
@@ -88,6 +117,7 @@ pub enum PushEvent {
         feed_guid: String,
         on: bool,
         group: MediumGroup,
+        title: String,
     },
 }
 
@@ -103,10 +133,12 @@ impl From<PushEvent> for api::PushEvent {
                 feed_guid,
                 on,
                 group,
+                title,
             } => Self::SetBell {
                 feed_guid,
                 on,
                 group: group.into(),
+                title,
             },
         }
     }
@@ -125,6 +157,12 @@ pub struct PushView {
     pub artists_on: bool,
     pub notified_feeds: Vec<PushFeed>,
     pub feeds_known: bool,
+    /// The shows with the bell on.
+    ///
+    /// For **Remove**, send `PushEvent::SetBell` with `on` set to `false`.
+    /// Use the feed GUID, group and title of the row.
+    /// This selection overrides the station and artist switches.
+    pub bells: Vec<PushBell>,
 }
 
 impl From<api::PushView> for PushView {
@@ -135,6 +173,7 @@ impl From<api::PushView> for PushView {
             artists_on: value.artists_on,
             notified_feeds: value.notified_feeds.into_iter().map(Into::into).collect(),
             feeds_known: value.feeds_known,
+            bells: value.bells.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -190,7 +229,7 @@ impl PushChoices {
         crate::lock(&self.choices).update(event.into())
     }
 
-    /// Gives the state of the switches and the notified feeds
+    /// Gives the switches, notified feeds and shows with the bell on
     #[must_use]
     pub fn view(&self) -> PushView {
         crate::lock(&self.choices).view().into()

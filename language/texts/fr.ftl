@@ -459,6 +459,7 @@ pill-up-next-add = { PLURAL($count) ->
 pill-undo-remove-all = Annuler la suppression
 pill-undo = Annuler
 pill-bell-on = Notifications activées pour { $title }
+push-bell-label = Notifications pour { $title }
 start-time-today = { $minutes ->
     [omit] Aujourd’hui { $clock }
    *[other] Aujourd’hui { $clock } · dans { NUMBER($minutes) } min

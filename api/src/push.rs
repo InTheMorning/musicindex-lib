@@ -3,6 +3,8 @@
 use crate::library::LibraryPushFeed;
 use crate::station::{MediumGroup, StationKind, StationRow};
 use crate::url::is_private_key;
+use musicindex_language::{Language, Message, Value};
+use musicindex_search::name_order::sort_key;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 
@@ -11,6 +13,14 @@ use std::collections::{BTreeMap, HashSet};
 pub struct PushFeed {
     pub feed_guid: String,
     pub group: MediumGroup,
+}
+
+/// A show with its bell on
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PushBell {
+    pub feed_guid: String,
+    pub group: MediumGroup,
+    pub title: String,
 }
 
 /// Gives the feed stations in row sequence
@@ -25,6 +35,14 @@ pub fn push_station_feeds(rows: &[StationRow]) -> Vec<PushFeed> {
             StationKind::Typed => None,
         })
         .collect()
+}
+
+/// Gives the spoken name of the bell button
+///
+/// The name does not give the state. The app gives the state to the system as a selected state.
+#[must_use]
+pub fn push_bell_label(title: &str, language: Language) -> String {
+    language.text(Message::PushBellLabel, &[("title", Value::Text(title))])
 }
 
 /// The data that the other models and the phone give
@@ -66,6 +84,7 @@ pub enum PushEvent {
         feed_guid: String,
         on: bool,
         group: MediumGroup,
+        title: String,
     },
 }
 
@@ -85,6 +104,12 @@ pub struct PushView {
     /// The list is ready for registration.
     /// This value is `false` while `PushInputs.node_has_push` is `false`.
     pub feeds_known: bool,
+    /// The shows with the bell on.
+    ///
+    /// For **Remove**, send `PushEvent::SetBell` with `on` set to `false`.
+    /// Use the feed GUID, group and title of the row.
+    /// This selection overrides the station and artist switches.
+    pub bells: Vec<PushBell>,
 }
 
 /// The stored push choices are unreadable
@@ -103,6 +128,8 @@ impl std::error::Error for PushReadError {}
 struct BellChoice {
     on: bool,
     group: MediumGroup,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    title: String,
 }
 
 #[derive(Debug, Default, Deserialize, Serialize)]
@@ -170,8 +197,9 @@ impl PushChoices {
                 feed_guid,
                 on,
                 group,
+                title,
             } if valid_guid(&feed_guid) => {
-                let choice = BellChoice { on, group };
+                let choice = BellChoice { on, group, title };
                 if self.choices.bells.get(&feed_guid) == Some(&choice) {
                     return false;
                 }
@@ -182,7 +210,7 @@ impl PushChoices {
         }
     }
 
-    /// Gives the state of the switches and the notified feeds
+    /// Gives the switches, notified feeds and shows with the bell on
     #[must_use]
     pub fn view(&self) -> PushView {
         let enabled = self.inputs.node_has_push && self.inputs.is_allowed;
@@ -209,7 +237,29 @@ impl PushChoices {
             } else {
                 Vec::new()
             },
+            bells: self.bells(),
         }
+    }
+
+    fn bells(&self) -> Vec<PushBell> {
+        let mut bells: Vec<_> = self
+            .choices
+            .bells
+            .iter()
+            .filter(|(_, bell)| bell.on)
+            .map(|(guid, bell)| PushBell {
+                feed_guid: guid.clone(),
+                group: self.group(guid).unwrap_or(bell.group),
+                title: if bell.title.trim().is_empty() {
+                    guid.clone()
+                } else {
+                    bell.title.clone()
+                },
+            })
+            .collect();
+        // The stable sort keeps the feed GUID sequence for equal keys.
+        bells.sort_by_cached_key(|bell| sort_key(&bell.title));
+        bells
     }
 
     /// Gives the bell state, or no value when the row has no bell

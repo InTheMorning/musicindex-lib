@@ -1,9 +1,13 @@
 {
+  "labels": [
+    {"title": "Homegrown Hits", "language": "en", "expected": "Notifications for Homegrown Hits"},
+    {"title": "Homegrown Hits", "language": "fr", "expected": "Notifications pour Homegrown Hits"}
+  ],
   "cases": [
     {
       "name": "The defaults and the first input",
       "initial": {
-        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": []},
         "bells": {"unknown": null},
         "groups": {"unknown": null},
         "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -12,7 +16,7 @@
         {
           "event": {"type": "set_stations", "on": false},
           "save": false,
-          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": []},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -20,7 +24,7 @@
         {
           "event": {"type": "set_artists", "on": false},
           "save": false,
-          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": []},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -28,7 +32,7 @@
         {
           "event": {"type": "inputs", "node_has_push": false, "is_allowed": false, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": []},
           "bells": {"unknown": null},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -36,7 +40,7 @@
         {
           "event": {"type": "inputs", "node_has_push": false, "is_allowed": true, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": []},
           "bells": {"unknown": null},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -44,7 +48,7 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": false, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": []},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [], "bells": []},
           "bells": {"unknown": false},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -52,7 +56,7 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": []},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [], "bells": []},
           "bells": {"unknown": false},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -63,7 +67,7 @@
       "name": "Permission and artist feed completeness",
       "stored": "{\"artists\":true,\"bells\":{\"marked\":{\"on\":true,\"group\":\"podcast\"}}}",
       "initial": {
-        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "marked", "group": "podcast", "title": "marked"}]},
         "bells": {},
         "groups": {"marked": "podcast"},
         "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"marked\":{\"on\":true,\"group\":\"podcast\"}}}"
@@ -72,7 +76,7 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": false, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": []},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [], "bells": [{"feed_guid": "marked", "group": "podcast", "title": "marked"}]},
           "bells": {"marked": false},
           "groups": {"marked": "podcast"},
           "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"marked\":{\"on\":true,\"group\":\"podcast\"}}}"
@@ -80,7 +84,7 @@
         {
           "event": {"type": "inputs", "node_has_push": false, "is_allowed": true, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "marked", "group": "podcast", "title": "marked"}]},
           "bells": {"marked": null},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"marked\":{\"on\":true,\"group\":\"podcast\"}}}"
@@ -88,7 +92,7 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": false, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": false, "notified_feeds": [{"feed_guid": "marked", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": false, "notified_feeds": [{"feed_guid": "marked", "group": "podcast"}], "bells": [{"feed_guid": "marked", "group": "podcast", "title": "marked"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"marked\":{\"on\":true,\"group\":\"podcast\"}}}"
@@ -96,7 +100,7 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "marked", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "marked", "group": "podcast"}], "bells": [{"feed_guid": "marked", "group": "podcast", "title": "marked"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"marked\":{\"on\":true,\"group\":\"podcast\"}}}"
@@ -106,7 +110,7 @@
     {
       "name": "Bell choices and the source sequence",
       "initial": {
-        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": []},
         "bells": {},
         "groups": {},
         "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
@@ -115,63 +119,63 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "artist_feeds": [{"feed_guid": "artist-only", "group": "podcast", "explicit": null}, {"feed_guid": "override", "group": "podcast", "explicit": true}, {"feed_guid": "hidden", "group": "music", "explicit": true}, {"feed_guid": "shared", "group": "music", "explicit": true}, {"feed_guid": "blocked", "group": "music", "explicit": null}, {"feed_guid": "clean", "group": "music", "explicit": false}, {"feed_guid": "private:artist", "group": "music", "explicit": null}], "station_feeds": [{"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "blocked", "group": "podcast"}, {"feed_guid": "private:station", "group": "music"}, {"feed_guid": "extra", "group": "music"}]},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": []},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [], "bells": []},
           "bells": {"shared": false, "": null, "private:station": null, "private:artist": null},
           "groups": {"shared": "podcast", "blocked": "podcast", "artist-only": "podcast", "override": "podcast", "hidden": "music", "unknown": null},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
         },
         {
-          "event": {"type": "set_bell", "feed_guid": "override", "on": true, "group": "music"},
+          "event": {"type": "set_bell", "feed_guid": "override", "on": true, "group": "music", "title": ""},
           "save": true,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}]},
           "bells": {"override": true},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"override\":{\"on\":true,\"group\":\"music\"}}}"
         },
         {
-          "event": {"type": "set_bell", "feed_guid": "override", "on": true, "group": "podcast"},
+          "event": {"type": "set_bell", "feed_guid": "override", "on": true, "group": "podcast", "title": ""},
           "save": true,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"override\":{\"on\":true,\"group\":\"podcast\"}}}"
         },
         {
-          "event": {"type": "set_bell", "feed_guid": "override", "on": true, "group": "podcast"},
+          "event": {"type": "set_bell", "feed_guid": "override", "on": true, "group": "podcast", "title": ""},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"override\":{\"on\":true,\"group\":\"podcast\"}}}"
         },
         {
-          "event": {"type": "set_bell", "feed_guid": "shared", "on": true, "group": "music"},
+          "event": {"type": "set_bell", "feed_guid": "shared", "on": true, "group": "music", "title": ""},
           "save": true,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}, {"feed_guid": "shared", "group": "podcast", "title": "shared"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"override\":{\"on\":true,\"group\":\"podcast\"},\"shared\":{\"on\":true,\"group\":\"music\"}}}"
         },
         {
-          "event": {"type": "set_bell", "feed_guid": "blocked", "on": false, "group": "music"},
+          "event": {"type": "set_bell", "feed_guid": "blocked", "on": false, "group": "music", "title": ""},
           "save": true,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}, {"feed_guid": "shared", "group": "podcast", "title": "shared"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"blocked\":{\"on\":false,\"group\":\"music\"},\"override\":{\"on\":true,\"group\":\"podcast\"},\"shared\":{\"on\":true,\"group\":\"music\"}}}"
         },
         {
-          "event": {"type": "set_bell", "feed_guid": "private:station", "on": true, "group": "music"},
+          "event": {"type": "set_bell", "feed_guid": "private:station", "on": true, "group": "music", "title": ""},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}, {"feed_guid": "shared", "group": "podcast", "title": "shared"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"blocked\":{\"on\":false,\"group\":\"music\"},\"override\":{\"on\":true,\"group\":\"podcast\"},\"shared\":{\"on\":true,\"group\":\"music\"}}}"
         },
         {
-          "event": {"type": "set_bell", "feed_guid": "", "on": true, "group": "music"},
+          "event": {"type": "set_bell", "feed_guid": "", "on": true, "group": "music", "title": ""},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}, {"feed_guid": "shared", "group": "podcast", "title": "shared"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"blocked\":{\"on\":false,\"group\":\"music\"},\"override\":{\"on\":true,\"group\":\"podcast\"},\"shared\":{\"on\":true,\"group\":\"music\"}}}"
@@ -179,7 +183,7 @@
         {
           "event": {"type": "set_artists", "on": true},
           "save": true,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "artist-only", "group": "podcast"}, {"feed_guid": "clean", "group": "music"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "artist-only", "group": "podcast"}, {"feed_guid": "clean", "group": "music"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}, {"feed_guid": "shared", "group": "podcast", "title": "shared"}]},
           "bells": {"shared": true, "hidden": false, "blocked": false, "private:artist": null},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"blocked\":{\"on\":false,\"group\":\"music\"},\"override\":{\"on\":true,\"group\":\"podcast\"},\"shared\":{\"on\":true,\"group\":\"music\"}}}"
@@ -187,7 +191,7 @@
         {
           "event": {"type": "set_stations", "on": true},
           "save": true,
-          "view": {"node_has_push": true, "stations_on": true, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "extra", "group": "music"}, {"feed_guid": "artist-only", "group": "podcast"}, {"feed_guid": "clean", "group": "music"}]},
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "extra", "group": "music"}, {"feed_guid": "artist-only", "group": "podcast"}, {"feed_guid": "clean", "group": "music"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}, {"feed_guid": "shared", "group": "podcast", "title": "shared"}]},
           "bells": {"blocked": false, "extra": true},
           "groups": {"shared": "podcast", "blocked": "podcast", "artist-only": "podcast", "override": "podcast", "hidden": "music", "unknown": null},
           "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"blocked\":{\"on\":false,\"group\":\"music\"},\"override\":{\"on\":true,\"group\":\"podcast\"},\"shared\":{\"on\":true,\"group\":\"music\"}}}"
@@ -195,7 +199,7 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": true, "artist_feeds_known": true, "artist_feeds": [{"feed_guid": "artist-only", "group": "podcast", "explicit": null}, {"feed_guid": "override", "group": "podcast", "explicit": true}, {"feed_guid": "hidden", "group": "music", "explicit": true}, {"feed_guid": "shared", "group": "music", "explicit": true}, {"feed_guid": "blocked", "group": "music", "explicit": null}, {"feed_guid": "clean", "group": "music", "explicit": false}, {"feed_guid": "private:artist", "group": "music", "explicit": null}], "station_feeds": [{"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "blocked", "group": "podcast"}, {"feed_guid": "private:station", "group": "music"}, {"feed_guid": "extra", "group": "music"}]},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": true, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "extra", "group": "music"}, {"feed_guid": "artist-only", "group": "podcast"}, {"feed_guid": "hidden", "group": "music"}, {"feed_guid": "clean", "group": "music"}]},
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "override", "group": "podcast"}, {"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "extra", "group": "music"}, {"feed_guid": "artist-only", "group": "podcast"}, {"feed_guid": "hidden", "group": "music"}, {"feed_guid": "clean", "group": "music"}], "bells": [{"feed_guid": "override", "group": "podcast", "title": "override"}, {"feed_guid": "shared", "group": "podcast", "title": "shared"}]},
           "bells": {},
           "groups": {},
           "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"blocked\":{\"on\":false,\"group\":\"music\"},\"override\":{\"on\":true,\"group\":\"podcast\"},\"shared\":{\"on\":true,\"group\":\"music\"}}}"
@@ -206,7 +210,7 @@
       "name": "An explicit artist feed can use its station group with the station switch off",
       "stored": "{\"stations\":false,\"artists\":true,\"bells\":{\"quiet\":{\"on\":false,\"group\":\"podcast\"}}}",
       "initial": {
-        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": []},
         "bells": {},
         "groups": {"quiet": "podcast"},
         "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"quiet\":{\"on\":false,\"group\":\"podcast\"}}}"
@@ -215,7 +219,7 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "artist_feeds": [{"feed_guid": "shared", "group": "music", "explicit": true}], "station_feeds": [{"feed_guid": "shared", "group": "podcast"}]},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "shared", "group": "podcast"}]},
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "shared", "group": "podcast"}], "bells": []},
           "bells": {"shared": true, "quiet": false},
           "groups": {"quiet": "podcast"},
           "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"quiet\":{\"on\":false,\"group\":\"podcast\"}}}"
@@ -227,7 +231,7 @@
       "stored": "{\"stations\":true,\"artists\":false,\"bells\":{}}",
       "stations": "[{\"id\":\"p\",\"kind\":\"feed\",\"group\":\"podcast\",\"feedGuid\":\"talk\",\"liveItemGuid\":\"talk-live\",\"title\":\"Talk\"},{\"id\":\"typed\",\"name\":\"Radio\",\"stream\":\"https://stream.example/radio.mp3\"},{\"id\":\"m\",\"kind\":\"feed\",\"group\":\"music\",\"feedGuid\":\"show\",\"liveItemGuid\":\"show-live\",\"title\":\"Show\"}]",
       "initial": {
-        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": []},
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": []},
         "bells": {},
         "groups": {},
         "json": "{\"stations\":true,\"artists\":false,\"bells\":{}}"
@@ -236,10 +240,104 @@
         {
           "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "artist_feeds": []},
           "save": false,
-          "view": {"node_has_push": true, "stations_on": true, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "talk", "group": "podcast"}, {"feed_guid": "show", "group": "music"}]},
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "talk", "group": "podcast"}, {"feed_guid": "show", "group": "music"}], "bells": []},
           "bells": {"talk": true, "show": true, "typed": false},
           "groups": {"talk": "podcast", "show": "music", "typed": null},
           "json": "{\"stations\":true,\"artists\":false,\"bells\":{}}"
+        }
+      ]
+    },
+    {
+      "name": "Titles set the sequence and feed GUIDs break ties",
+      "stored": "{\"stations\":false,\"artists\":false,\"bells\":{\"a\":{\"on\":true,\"group\":\"music\",\"title\":\"The A Show\"},\"b\":{\"on\":true,\"group\":\"podcast\",\"title\":\"bee\"},\"z\":{\"on\":true,\"group\":\"music\",\"title\":\"bee\"}}}",
+      "initial": {
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "b", "group": "podcast", "title": "bee"}, {"feed_guid": "z", "group": "music", "title": "bee"}, {"feed_guid": "a", "group": "music", "title": "The A Show"}]},
+        "bells": {},
+        "groups": {},
+        "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"a\":{\"on\":true,\"group\":\"music\",\"title\":\"The A Show\"},\"b\":{\"on\":true,\"group\":\"podcast\",\"title\":\"bee\"},\"z\":{\"on\":true,\"group\":\"music\",\"title\":\"bee\"}}}"
+      },
+      "steps": [
+        {
+          "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "artist_feeds": [{"feed_guid": "a", "group": "podcast", "explicit": true}], "station_feeds": []},
+          "save": false,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "a", "group": "podcast"}, {"feed_guid": "b", "group": "podcast"}, {"feed_guid": "z", "group": "music"}], "bells": [{"feed_guid": "b", "group": "podcast", "title": "bee"}, {"feed_guid": "z", "group": "music", "title": "bee"}, {"feed_guid": "a", "group": "podcast", "title": "The A Show"}]},
+          "bells": {"a": true},
+          "groups": {},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"a\":{\"on\":true,\"group\":\"music\",\"title\":\"The A Show\"},\"b\":{\"on\":true,\"group\":\"podcast\",\"title\":\"bee\"},\"z\":{\"on\":true,\"group\":\"music\",\"title\":\"bee\"}}}"
+        }
+      ]
+    },
+    {
+      "name": "Remove clears a bell with both switches on",
+      "stored": "{\"stations\":true,\"artists\":true,\"bells\":{\"shared\":{\"on\":true,\"group\":\"music\",\"title\":\"Shared Show\"}}}",
+      "initial": {
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "shared", "group": "music", "title": "Shared Show"}]},
+        "bells": {},
+        "groups": {},
+        "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"shared\":{\"on\":true,\"group\":\"music\",\"title\":\"Shared Show\"}}}"
+      },
+      "steps": [
+        {
+          "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "artist_feeds": [{"feed_guid": "shared", "group": "music", "explicit": false}, {"feed_guid": "artist-only", "group": "podcast", "explicit": false}], "station_feeds": [{"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "station-only", "group": "music"}]},
+          "save": false,
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "shared", "group": "podcast"}, {"feed_guid": "station-only", "group": "music"}, {"feed_guid": "artist-only", "group": "podcast"}], "bells": [{"feed_guid": "shared", "group": "podcast", "title": "Shared Show"}]},
+          "bells": {},
+          "groups": {},
+          "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"shared\":{\"on\":true,\"group\":\"music\",\"title\":\"Shared Show\"}}}"
+        },
+        {
+          "event": {"type": "set_bell", "feed_guid": "shared", "on": false, "group": "podcast", "title": "Shared Show"},
+          "save": true,
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "station-only", "group": "music"}, {"feed_guid": "artist-only", "group": "podcast"}], "bells": []},
+          "bells": {"shared": false, "station-only": true, "artist-only": true},
+          "groups": {},
+          "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"shared\":{\"on\":false,\"group\":\"podcast\",\"title\":\"Shared Show\"}}}"
+        }
+      ]
+    },
+    {
+      "name": "A saved title replaces the feed GUID and stays after a read",
+      "stored": "{\"stations\":false,\"artists\":false,\"bells\":{\"old\":{\"on\":true,\"group\":\"podcast\"}}}",
+      "initial": {
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "old", "group": "podcast", "title": "old"}]},
+        "bells": {},
+        "groups": {},
+        "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"old\":{\"on\":true,\"group\":\"podcast\"}}}"
+      },
+      "steps": [
+        {
+          "event": {"type": "set_bell", "feed_guid": "old", "on": true, "group": "podcast", "title": "  Old Show  "},
+          "save": true,
+          "read_saved": true,
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "old", "group": "podcast", "title": "  Old Show  "}]},
+          "bells": {},
+          "groups": {},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"old\":{\"on\":true,\"group\":\"podcast\",\"title\":\"  Old Show  \"}}}"
+        },
+        {
+          "event": {"type": "set_bell", "feed_guid": "old", "on": true, "group": "podcast", "title": "  Old Show  "},
+          "save": false,
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "old", "group": "podcast", "title": "  Old Show  "}]},
+          "bells": {},
+          "groups": {},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"old\":{\"on\":true,\"group\":\"podcast\",\"title\":\"  Old Show  \"}}}"
+        },
+        {
+          "event": {"type": "set_bell", "feed_guid": "old", "on": true, "group": "podcast", "title": "New Title"},
+          "save": true,
+          "read_saved": true,
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "old", "group": "podcast", "title": "New Title"}]},
+          "bells": {},
+          "groups": {},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"old\":{\"on\":true,\"group\":\"podcast\",\"title\":\"New Title\"}}}"
+        },
+        {
+          "event": {"type": "set_bell", "feed_guid": "old", "on": true, "group": "podcast", "title": " \t "},
+          "save": true,
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "old", "group": "podcast", "title": "old"}]},
+          "bells": {},
+          "groups": {},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"old\":{\"on\":true,\"group\":\"podcast\",\"title\":\" \\t \"}}}"
         }
       ]
     },
