@@ -246,7 +246,9 @@ pub fn info_menu_state(input: &InfoMenuInput, language: Language) -> InfoMenuSta
             groups.push(InfoMenuGroup { title, entries });
         }
     };
-    if let Some(song) = &input.song {
+    if let Some(song) = &input.song
+        && !is_private_key(&song.feed_guid)
+    {
         push(
             language.text(Message::InfoSong, &[("name", Value::Text(&song.title))]),
             vec![entry(

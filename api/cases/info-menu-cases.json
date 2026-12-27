@@ -1218,6 +1218,71 @@
           }
         }
       ]
+    },
+    {
+      "name": "A private song has no Open Release entry",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": {
+              "feed_guid": "private:local",
+              "item_guid": "private:song",
+              "title": "Song",
+              "group": "music"
+            },
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": {
+              "feed_guid": "private:local",
+              "item_guid": "private:song",
+              "title": "Song",
+              "group": "music"
+            },
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [
+              {
+                "url": "https://fund.example/",
+                "label": null
+              }
+            ],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Support links",
+                "entries": [
+                  {
+                    "label": "fund.example",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://fund.example/"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "live push task 005"
     }
   ]
 }
