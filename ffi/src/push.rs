@@ -125,6 +125,12 @@ pub enum PushEvent {
     RemoveBell {
         feed_guid: String,
     },
+    /// Restores the bell selection from before `SetBell`
+    ///
+    /// The app sends this input after `UndoEnd::PutBack` with the number of a bell pill.
+    UndoBell {
+        feed_guid: String,
+    },
 }
 
 impl From<PushEvent> for api::PushEvent {
@@ -147,6 +153,7 @@ impl From<PushEvent> for api::PushEvent {
                 title,
             },
             PushEvent::RemoveBell { feed_guid } => Self::RemoveBell { feed_guid },
+            PushEvent::UndoBell { feed_guid } => Self::UndoBell { feed_guid },
         }
     }
 }
