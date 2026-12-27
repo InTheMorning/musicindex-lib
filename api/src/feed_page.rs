@@ -446,11 +446,13 @@ pub struct FeedPageView {
     pub works: Option<PageWorks>,
 }
 
-/// The publisher rows of a release: the `music_to_publisher` rows of the feed.
-fn release_publishers(feed: &FeedResponse) -> Vec<ReleasePublisherRow> {
-    feed.publisher
+/// Gives the `music_to_publisher` rows of the feed.
+pub(crate) fn release_publishers(
+    publisher: Option<&[PublisherResponse]>,
+) -> Vec<ReleasePublisherRow> {
+    publisher
+        .unwrap_or_default()
         .iter()
-        .flatten()
         .filter(|row| row.direction == "music_to_publisher")
         .map(|row| ReleasePublisherRow {
             feed_guid: row.publisher_feed_guid.clone(),
@@ -477,7 +479,7 @@ fn credit_state(feed: &FeedResponse, fallback: bool) -> Option<LinkState> {
     let Some(guid) = feed.publisher_feed_guid.as_deref() else {
         return link_state(None);
     };
-    release_publishers(feed)
+    release_publishers(feed.publisher.as_deref())
         .iter()
         .find(|row| row.feed_guid == guid)
         .and_then(ReleasePublisherRow::link_state)
@@ -1335,7 +1337,7 @@ impl OpenPage {
             type_word: self.type_word(feed, language),
             release_artist: feed.release_artist.clone(),
             release_artist_source: feed.release_artist_source.clone(),
-            publishers: release_publishers(feed),
+            publishers: release_publishers(feed.publisher.as_deref()),
         })
     }
     fn header(

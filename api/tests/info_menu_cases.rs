@@ -97,6 +97,7 @@ fn menu(event: &Value) -> Value {
             website_url: optional(&event["feed"], "website_url"),
             npub: optional(&event["feed"], "npub"),
             feed_url: optional(&event["feed"], "feed_url"),
+            ..PlayFeed::default()
         }),
         support_links: event["support_links"]
             .as_array()

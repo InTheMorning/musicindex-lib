@@ -208,6 +208,7 @@ fun main(args: Array<String>) {
     runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
     runPlayFeed(searchCaseFile.resolveSibling("play-feed-cases.json"))
     runInfoMenu(searchCaseFile.resolveSibling("info-menu-cases.json"))
+    runPlayerLines(searchCaseFile.resolveSibling("player-line-cases.json"))
     runReportCases(searchCaseFile.resolveSibling("report-cases.json"))
     val file = JSONObject(searchCaseFile.readText())
     val baseUrl = file.text("base_url")
@@ -1546,6 +1547,51 @@ private fun runPlayFeed(file: File) {
         }
     }
     println("Kotlin binding: ${cases.size} cases of play-feed-cases.json pass.")
+}
+
+/** Runs the player line cases through the Kotlin binding. */
+private fun runPlayerLines(file: File) {
+    val cases = JSONObject(file.readText()).getJSONArray("cases").objects()
+    check(cases.isNotEmpty()) { "The case list is empty." }
+    fun groupText(value: MediumGroup) = if (value == MediumGroup.PODCAST) "podcast" else "music"
+    fun routeJson(route: LibraryArtistRoute): JSONObject = when (route) {
+        is LibraryArtistRoute.Name -> obj("Name" to obj("key" to route.key, "name" to route.name))
+        is LibraryArtistRoute.Publisher ->
+            obj("Publisher" to obj("feed_guid" to route.feedGuid, "name" to route.name))
+    }
+    for (c in cases) {
+        val name = c.text("name")
+        val queue = c.optJSONObject("queue")?.let {
+            QueueItem(false, if (it.text("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,
+                "id", it.text("feed_guid"), it.text("track_guid"), it.text("title"), null, null, "",
+                emptyList(), emptyList(), null)
+        }
+        val payload = c.optJSONObject("payload")?.let {
+            checkNotNull(decodeLiveValue(it.toString().toByteArray())) { "No payload in $name." }
+        }
+        val song = playerSongFeed(queue, payload)
+        val actualSong = song?.let { obj("feed_guid" to it.feedGuid, "group" to groupText(it.group)) }
+        check(json(actualSong) == json(c.get("expected_song"))) { "Song feed differs in $name." }
+
+        val feed = c.optJSONObject("feed_body")?.let { readPlayFeed(it.toString().toByteArray()) }
+        if (c.has("expected_feed")) {
+            val actualFeed = feed?.let {
+                val artist = it.artist?.let { obj("route" to routeJson(it.route), "names" to JSONArray(it.names)) }
+                obj("title" to it.title, "website_url" to it.websiteUrl, "npub" to it.npub,
+                    "feed_url" to it.feedUrl, "feed_guid" to it.feedGuid, "artist" to artist)
+            }
+            check(json(actualFeed) == json(c.get("expected_feed"))) { "Feed answer differs in $name." }
+        }
+        val lines = playerLines(PlayerLinesInput(song, c.text("title"), c.text("artist_text"),
+            c.getBoolean("is_live_stream"), feed))
+        val release = lines.release?.let {
+            obj("feed_guid" to it.feedGuid, "title" to it.title, "group" to groupText(it.group))
+        }
+        val actual = obj("artist" to lines.artist?.let(::routeJson), "artist_accent" to lines.artistAccent,
+            "release" to release, "release_accent" to lines.releaseAccent)
+        check(json(actual) == json(c.get("expected_lines"))) { "Player lines differ in $name." }
+    }
+    println("Kotlin binding passes ${cases.size} player line cases.")
 }
 
 /** Runs api/cases/artwork-cases.json (api task 069). */

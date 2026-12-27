@@ -2,6 +2,7 @@
 
 mod end_action;
 mod limits;
+pub mod lines;
 mod log;
 mod on_demand;
 mod queue;
@@ -14,6 +15,10 @@ pub use limits::{
     CHIME_DELAY_SECONDS, CHIME_LIMIT_SECONDS, DROP_LIMIT_SECONDS, LimitsAction, LimitsEvent,
     LimitsPhase, LimitsView, PAUSE_LIMIT_SECONDS, PlaybackLimits, STALL_BUDGET_SECONDS,
     drop_limit_message, stall_budget_message,
+};
+pub use lines::{
+    PlayerLines, PlayerLinesInput, PlayerReleaseRoute, PlayerSongFeed, player_lines,
+    player_song_feed,
 };
 pub use log::{LogEntry, LogEvent, PlaybackLog};
 pub use on_demand::{

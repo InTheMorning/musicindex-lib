@@ -1080,6 +1080,16 @@ impl From<core::LibraryArtistRoute> for LibraryArtistRoute {
         }
     }
 }
+impl From<LibraryArtistRoute> for core::LibraryArtistRoute {
+    fn from(value: LibraryArtistRoute) -> Self {
+        match value {
+            LibraryArtistRoute::Name { key, name } => Self::Name { key, name },
+            LibraryArtistRoute::Publisher { feed_guid, name } => {
+                Self::Publisher { feed_guid, name }
+            }
+        }
+    }
+}
 /// One Library search row
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum LibrarySearchRow {

@@ -92,6 +92,7 @@ It gives each row an identity and does one action for all the selected rows (mus
 A track that the batch cannot use does not stop the other tracks, and the result names it (musicindex ADR 0171).
 It gives the feeds that send a live now push, with the state of each bell and switch (musicindex ADR 0172).
 It also gives the steps that make, confirm, renew and delete the push registration of the phone (musicindex ADR 0172).
+The player gives the page and the color of the artist line and the album line (musicindex ADR 0173).
 The station list stores the selected bandwidth for a typed station. Owners are musicindex ADR 0140 and ADR 0165.
 `api-codegen/` writes its response
 types from the stophammer OpenAPI document. Some choices are open for the operator, and the README lists them. Owners:

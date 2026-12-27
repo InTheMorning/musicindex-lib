@@ -52,7 +52,7 @@ pub use info_menu::{
     TrackSong, info_menu_state, info_menu_support_links, payload_group, track_song_select,
 };
 pub use node_options::{NodeOptions, node_options, node_options_url};
-pub use play_feed::{PlayFeed, play_feed_url, read_play_feed};
+pub use play_feed::{PlayFeed, PlayFeedArtist, play_feed_url, read_play_feed};
 pub use recent_feeds::{
     PublisherLink, RecentFeedRow, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
     RecentFeedsView, ReleaseFilter, ReleaseFilterOption,

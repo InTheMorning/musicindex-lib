@@ -23,22 +23,31 @@ pub struct TrackSong {
     pub group: MediumGroup,
 }
 
-impl TrackSong {
-    fn new(
-        feed_guid: Option<&str>,
-        item_guid: Option<&str>,
-        title: &str,
-        group: MediumGroup,
-    ) -> Option<Self> {
-        let feed_guid = feed_guid.filter(|guid| !guid.is_empty())?;
-        let item_guid = item_guid.filter(|guid| !guid.is_empty())?;
-        Some(Self {
-            feed_guid: feed_guid.to_owned(),
-            item_guid: item_guid.to_owned(),
-            title: title.to_owned(),
-            group,
-        })
-    }
+pub(crate) struct SongSource<'a> {
+    pub feed_guid: &'a str,
+    pub item_guid: Option<&'a str>,
+    pub group: MediumGroup,
+}
+
+pub(crate) fn song_source<'a>(
+    queue: Option<&'a QueueItem>,
+    payload: Option<&'a LiveValuePayload>,
+) -> Option<SongSource<'a>> {
+    let source = if let Some(queue) = queue {
+        SongSource {
+            feed_guid: &queue.feed_guid,
+            item_guid: Some(&queue.track_guid),
+            group: queue.group,
+        }
+    } else {
+        let payload = payload.filter(|payload| !payload.is_dead_block)?;
+        SongSource {
+            feed_guid: payload.feed_guid.as_deref()?,
+            item_guid: payload.item_guid.as_deref(),
+            group: payload_group(payload),
+        }
+    };
+    (!source.feed_guid.is_empty()).then_some(source)
 }
 
 /// Selects the song that plays (Rainbrook ADR 0048 item 51).
@@ -54,21 +63,14 @@ pub fn track_song_select(
     title: &str,
     payload: Option<&LiveValuePayload>,
 ) -> Option<TrackSong> {
-    if let Some(queue) = queue {
-        return TrackSong::new(
-            Some(&queue.feed_guid),
-            Some(&queue.track_guid),
-            &queue.title,
-            queue.group,
-        );
-    }
-    let payload = payload.filter(|payload| !payload.is_dead_block)?;
-    TrackSong::new(
-        payload.feed_guid.as_deref(),
-        payload.item_guid.as_deref(),
-        title,
-        payload_group(payload),
-    )
+    let source = song_source(queue, payload)?;
+    let item_guid = source.item_guid.filter(|guid| !guid.is_empty())?;
+    Some(TrackSong {
+        feed_guid: source.feed_guid.to_owned(),
+        item_guid: item_guid.to_owned(),
+        title: queue.map_or(title, |queue| &queue.title).to_owned(),
+        group: source.group,
+    })
 }
 
 /// Gives the medium group of a relay value payload (musicindex ADR 0149 R-PODSEARCH-5 item 5).

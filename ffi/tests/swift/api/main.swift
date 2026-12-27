@@ -208,6 +208,7 @@ let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
 try runStoredGroups(searchCaseURL.deletingLastPathComponent().appendingPathComponent("stored-group-cases.json"))
 try runPlayFeed(searchCaseURL.deletingLastPathComponent().appendingPathComponent("play-feed-cases.json"))
 try runInfoMenu(searchCaseURL.deletingLastPathComponent().appendingPathComponent("info-menu-cases.json"))
+try runPlayerLines(searchCaseURL.deletingLastPathComponent().appendingPathComponent("player-line-cases.json"))
 try runReportCases(searchCaseURL.deletingLastPathComponent().appendingPathComponent("report-cases.json"))
 let data = try Data(contentsOf: searchCaseURL)
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -1691,6 +1692,60 @@ func runPlayFeed(_ url: URL) throws {
         }
     }
     print("Swift binding: \(cases.count) cases of play-feed-cases.json pass.")
+}
+
+/// Runs the player line cases through the Swift binding.
+func runPlayerLines(_ url: URL) throws {
+    let cases = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object)["cases"] as! [Object]
+    precondition(!cases.isEmpty, "The case list is empty.")
+    func groupText(_ value: MediumGroup) -> String { value == .podcast ? "podcast" : "music" }
+    func routeJSON(_ route: LibraryArtistRoute) -> Object {
+        switch route {
+        case .name(let key, let name): ["Name": ["key": key, "name": name]]
+        case .publisher(let guid, let name): ["Publisher": ["feed_guid": guid, "name": name]]
+        }
+    }
+    for c in cases {
+        let name = text(c, "name")
+        let queue = (c["queue"] as? Object).map {
+            QueueItem(isExplicit: false, group: text($0, "group") == "podcast" ? .podcast : .music,
+                      id: "id", feedGuid: text($0, "feed_guid"), trackGuid: text($0, "track_guid"),
+                      title: text($0, "title"), artist: nil, imageUrl: nil, audioUrl: "",
+                      candidates: [], versions: [], durationSeconds: nil)
+        }
+        var payload: RelayValuePayload? = nil
+        if let body = c["payload"] as? Object {
+            payload = try decodeLiveValue(body: JSONSerialization.data(withJSONObject: body))
+            precondition(payload != nil, "No payload in \(name).")
+        }
+        let song = playerSongFeed(queue: queue, payload: payload)
+        let actualSong = song.map { ["feed_guid": $0.feedGuid, "group": groupText($0.group)] }
+        precondition(equal(nullable(actualSong), c["expected_song"]!), "Song feed differs in \(name).")
+
+        var feed: PlayFeed? = nil
+        if let body = c["feed_body"] as? Object {
+            feed = readPlayFeed(body: try JSONSerialization.data(withJSONObject: body))
+        }
+        if let expectedFeed = c["expected_feed"] {
+            let actualFeed = feed.map { feed -> Object in
+                let artist = feed.artist.map { ["route": routeJSON($0.route), "names": $0.names] as Object }
+                return ["title": nullable(feed.title), "website_url": nullable(feed.websiteUrl),
+                        "npub": nullable(feed.npub), "feed_url": nullable(feed.feedUrl),
+                        "feed_guid": nullable(feed.feedGuid), "artist": nullable(artist)]
+            }
+            precondition(equal(nullable(actualFeed), expectedFeed), "Feed answer differs in \(name).")
+        }
+        let lines = playerLines(input: PlayerLinesInput(
+            song: song, title: text(c, "title"), artistText: text(c, "artist_text"),
+            isLiveStream: flag(c, "is_live_stream"), feed: feed))
+        let release = lines.release.map {
+            ["feed_guid": $0.feedGuid, "title": $0.title, "group": groupText($0.group)]
+        }
+        let actual: Object = ["artist": nullable(lines.artist.map(routeJSON)), "artist_accent": lines.artistAccent,
+                              "release": nullable(release), "release_accent": lines.releaseAccent]
+        precondition(equal(actual, c["expected_lines"]!), "Player lines differ in \(name).")
+    }
+    print("Swift binding passes \(cases.count) player line cases.")
 }
 
 /// Runs api/cases/artwork-cases.json (api task 069).

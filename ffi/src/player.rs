@@ -1,11 +1,90 @@
 //! Playback binding types. The crate owns the rules (musicindex ADR 0117).
-use crate::api::UpNextPlace;
+use crate::api::{PlayFeed, UpNextPlace};
 use crate::boost::EpisodeSongRange;
 use crate::download::LibraryItemState;
+use crate::library::LibraryArtistRoute;
+use crate::relay::RelayValuePayload;
+use crate::station::MediumGroup;
 use crate::stream::{HlsPlayback, HlsVariant};
 use musicindex_api::player as api;
 use musicindex_language::Language;
 use std::sync::{Arc, Mutex};
+
+/// The feed of the current song.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PlayerSongFeed {
+    pub feed_guid: String,
+    pub group: MediumGroup,
+}
+
+/// Gives the feed of the queue item or live song.
+#[uniffi::export]
+#[must_use]
+pub fn player_song_feed(
+    queue: Option<QueueItem>,
+    payload: Option<RelayValuePayload>,
+) -> Option<PlayerSongFeed> {
+    let queue = queue.map(Into::into);
+    let payload = payload.map(Into::into);
+    api::player_song_feed(queue.as_ref(), payload.as_ref()).map(|song| PlayerSongFeed {
+        feed_guid: song.feed_guid,
+        group: song.group.into(),
+    })
+}
+
+/// The values that determine the routes of the player lines.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PlayerLinesInput {
+    pub song: Option<PlayerSongFeed>,
+    pub title: String,
+    pub artist_text: String,
+    pub is_live_stream: bool,
+    /// The result of `read_play_feed` for an HTTP 200 response.
+    pub feed: Option<PlayFeed>,
+}
+
+/// The values that open a release page.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PlayerReleaseRoute {
+    pub feed_guid: String,
+    pub title: String,
+    pub group: MediumGroup,
+}
+
+/// The route and accent flag of each player line.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PlayerLines {
+    pub artist: Option<LibraryArtistRoute>,
+    pub artist_accent: bool,
+    pub release: Option<PlayerReleaseRoute>,
+    pub release_accent: bool,
+}
+
+/// Gives the routes and accent flags for the current song.
+#[uniffi::export]
+#[must_use]
+pub fn player_lines(input: PlayerLinesInput) -> PlayerLines {
+    let result = api::player_lines(&api::PlayerLinesInput {
+        song: input.song.map(|song| api::PlayerSongFeed {
+            feed_guid: song.feed_guid,
+            group: song.group.into(),
+        }),
+        title: input.title,
+        artist_text: input.artist_text,
+        is_live_stream: input.is_live_stream,
+        feed: input.feed.map(Into::into),
+    });
+    PlayerLines {
+        artist: result.artist.map(Into::into),
+        artist_accent: result.artist_accent,
+        release: result.release.map(|release| PlayerReleaseRoute {
+            feed_guid: release.feed_guid,
+            title: release.title,
+            group: release.group.into(),
+        }),
+        release_accent: result.release_accent,
+    }
+}
 
 /// The app uses this `QueueItem` value
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]

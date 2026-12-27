@@ -7,6 +7,7 @@ use std::sync::Mutex;
 use musicindex_api as api;
 
 use crate::download::LibraryItemState;
+use crate::library::LibraryArtistRoute;
 use crate::publisher::{RowDotColor, SearchRowEntity};
 use crate::search::{ReleaseKind, SearchNote, SearchPlanOptions};
 
@@ -1949,6 +1950,21 @@ pub struct PlayFeed {
     pub npub: Option<String>,
     /// `data.feed_url`, the RSS URL of the feed.
     pub feed_url: Option<String>,
+    /// `data.feed_guid`.
+    #[uniffi(default = None)]
+    pub feed_guid: Option<String>,
+    /// The artist of the release when the answer gives one artist.
+    #[uniffi(default = None)]
+    pub artist: Option<PlayFeedArtist>,
+}
+
+/// The route and names of one release artist.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct PlayFeedArtist {
+    /// The artist page to open.
+    pub route: LibraryArtistRoute,
+    /// The names of this artist.
+    pub names: Vec<String>,
 }
 
 impl From<PlayFeed> for api::PlayFeed {
@@ -1958,6 +1974,11 @@ impl From<PlayFeed> for api::PlayFeed {
             website_url: v.website_url,
             npub: v.npub,
             feed_url: v.feed_url,
+            feed_guid: v.feed_guid,
+            artist: v.artist.map(|artist| api::PlayFeedArtist {
+                route: artist.route.into(),
+                names: artist.names,
+            }),
         }
     }
 }
@@ -1993,6 +2014,11 @@ pub fn read_play_feed(body: Vec<u8>) -> Option<PlayFeed> {
         website_url: feed.website_url,
         npub: feed.npub,
         feed_url: feed.feed_url,
+        feed_guid: feed.feed_guid,
+        artist: feed.artist.map(|artist| PlayFeedArtist {
+            route: artist.route.into(),
+            names: artist.names,
+        }),
     })
 }
 

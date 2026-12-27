@@ -1,0 +1,778 @@
+{
+  "owner": "musicindex ADR 0173 R-PLAYERLINK-1, R-PLAYERLINK-2 and R-PLAYERLINK-4",
+  "cases": [
+    {
+      "name": "The indexed track has a release route before its answer",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": null,
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false}
+    },
+    {
+      "name": "The indexed track uses the publisher title as the route name",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "The Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            }
+          ],
+          "release_artist": "Artist Credit",
+          "release_artist_source": "itunes_author"
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {
+        "artist": {
+          "Publisher": {
+            "feed_guid": "artist",
+            "name": "The Artist"
+          }
+        },
+        "artist_accent": false,
+        "release": {
+          "feed_guid": "album",
+          "title": "Current song",
+          "group": "music"
+        },
+        "release_accent": false
+      },
+      "expected_feed": {
+        "title": "Feed title",
+        "website_url": null,
+        "npub": null,
+        "feed_url": null,
+        "feed_guid": "album",
+        "artist": {
+          "route": {
+            "Publisher": {
+              "feed_guid": "artist",
+              "name": "The Artist"
+            }
+          },
+          "names": [
+            "The Artist",
+            "Artist Credit"
+          ]
+        }
+      }
+    },
+    {
+      "name": "The release credit also matches the publisher route",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "Artist Credit",
+      "is_live_stream": false,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "The Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            }
+          ],
+          "release_artist": "Artist Credit",
+          "release_artist_source": "itunes_author"
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {
+        "artist": {
+          "Publisher": {
+            "feed_guid": "artist",
+            "name": "The Artist"
+          }
+        },
+        "artist_accent": false,
+        "release": {
+          "feed_guid": "album",
+          "title": "Current song",
+          "group": "music"
+        },
+        "release_accent": false
+      }
+    },
+    {
+      "name": "The indexed track has a name route",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {
+        "artist": {
+          "Name": {
+            "key": "the artist",
+            "name": "The Artist"
+          }
+        },
+        "artist_accent": false,
+        "release": {
+          "feed_guid": "album",
+          "title": "Current song",
+          "group": "music"
+        },
+        "release_accent": false
+      },
+      "expected_feed": {
+        "title": "Feed title",
+        "website_url": null,
+        "npub": null,
+        "feed_url": null,
+        "feed_guid": "album",
+        "artist": {
+          "route": {
+            "Name": {
+              "key": "the artist",
+              "name": "The Artist"
+            }
+          },
+          "names": [
+            "The Artist"
+          ]
+        }
+      }
+    },
+    {
+      "name": "The podcast group gives only a release route",
+      "queue": {"feed_guid": "album", "group": "podcast", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
+      "expected_song": {"feed_guid": "album", "group": "podcast"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "podcast"}, "release_accent": false}
+    },
+    {
+      "name": "The private feed GUID gives no page",
+      "queue": {"feed_guid": "private:album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": null,
+      "expected_song": {"feed_guid": "private:album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The live song has two accent flags",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music", "itemGuid": "relay-track"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "The Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            }
+          ],
+          "release_artist": "Artist Credit",
+          "release_artist_source": "itunes_author"
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {
+        "artist": {
+          "Publisher": {
+            "feed_guid": "artist",
+            "name": "The Artist"
+          }
+        },
+        "artist_accent": true,
+        "release": {
+          "feed_guid": "album",
+          "title": "Current song",
+          "group": "music"
+        },
+        "release_accent": true
+      }
+    },
+    {
+      "name": "The live song with a guest name has only a release accent flag",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "Guest",
+      "is_live_stream": true,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "The Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            }
+          ],
+          "release_artist": "Artist Credit",
+          "release_artist_source": "itunes_author"
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true}
+    },
+    {
+      "name": "The live song before its answer has no route",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": null,
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The live song ignores a late answer",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "previous", "release_artist": "The Artist"}},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The live song ignores an answer without a feed GUID",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"data": {"title": "Feed title", "release_artist": "The Artist"}},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false},
+      "expected_feed": {
+        "title": "Feed title",
+        "website_url": null,
+        "npub": null,
+        "feed_url": null,
+        "feed_guid": null,
+        "artist": {
+          "route": {
+            "Name": {
+              "key": "the artist",
+              "name": "The Artist"
+            }
+          },
+          "names": [
+            "The Artist"
+          ]
+        }
+      }
+    },
+    {
+      "name": "The live song ignores an error body",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"error": "Not found"},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The song without a feed GUID has no route",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": null, "type": "music", "itemGuid": "relay-track"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": null,
+      "expected_song": null,
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The song with a feed GUID and no item GUID uses its payload group",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music", "group": "podcast"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
+      "expected_song": {"feed_guid": "album", "group": "podcast"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "podcast"}, "release_accent": true}
+    },
+    {
+      "name": "The dead block has no song feed",
+      "queue": null,
+      "payload": {"title": "No V4V track playing", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music", "itemGuid": "relay-track"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
+      "expected_song": null,
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The show payload has no song feed",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "podcast", "itemGuid": "relay-track"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
+      "expected_song": null,
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The payload without a type or an item GUID has no song feed",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": null},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
+      "expected_song": null,
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The queue item applies before the relay payload",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "relay-album", "type": "music", "group": "podcast"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": null,
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false}
+    },
+    {
+      "name": "An empty queue feed GUID does not fall back to the payload",
+      "queue": {"feed_guid": "", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": null,
+      "expected_song": null,
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+    },
+    {
+      "name": "The release with two artists has no artist route",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "The Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            },
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "other-artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "other-artist",
+              "remote_feed_title": "Other Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            }
+          ]
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false},
+      "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": null, "feed_guid": "album", "artist": null}
+    },
+    {
+      "name": "An artist name matches with different capitals and spaces",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "  THE artist  ",
+      "is_live_stream": false,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {
+        "artist": {
+          "Name": {
+            "key": "the artist",
+            "name": "The Artist"
+          }
+        },
+        "artist_accent": false,
+        "release": {
+          "feed_guid": "album",
+          "title": "Current song",
+          "group": "music"
+        },
+        "release_accent": false
+      }
+    },
+    {
+      "name": "An empty artist line has no artist route",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "",
+      "is_live_stream": false,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false}
+    },
+    {
+      "name": "A placeholder credit has no name route",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist", "release_artist_source": "placeholder"}},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false},
+      "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": null, "feed_guid": "album", "artist": null}
+    },
+    {
+      "name": "A placeholder credit does not match a confirmed artist route",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "Artist Credit",
+      "is_live_stream": false,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "The Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            }
+          ],
+          "release_artist": "Artist Credit",
+          "release_artist_source": "placeholder"
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false},
+      "expected_feed": {
+        "title": "Feed title",
+        "website_url": null,
+        "npub": null,
+        "feed_url": null,
+        "feed_guid": "album",
+        "artist": {
+          "route": {
+            "Publisher": {
+              "feed_guid": "artist",
+              "name": "The Artist"
+            }
+          },
+          "names": [
+            "The Artist"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A publisher route can use the release credit as its only name",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": null,
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            }
+          ],
+          "release_artist": "The Artist"
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {
+        "artist": {
+          "Publisher": {
+            "feed_guid": "artist",
+            "name": "The Artist"
+          }
+        },
+        "artist_accent": false,
+        "release": {
+          "feed_guid": "album",
+          "title": "Current song",
+          "group": "music"
+        },
+        "release_accent": false
+      },
+      "expected_feed": {
+        "title": "Feed title",
+        "website_url": null,
+        "npub": null,
+        "feed_url": null,
+        "feed_guid": "album",
+        "artist": {
+          "route": {
+            "Publisher": {
+              "feed_guid": "artist",
+              "name": "The Artist"
+            }
+          },
+          "names": [
+            "The Artist"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Conflicting titles for one publisher give no artist route",
+      "queue": {"feed_guid": "album", "group": "music", "track_guid": "queue-track", "title": "Queue title"},
+      "payload": null,
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": false,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "The Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            },
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "Other Title",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            }
+          ]
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false},
+      "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": null, "feed_guid": "album", "artist": null}
+    },
+    {
+      "name": "An unreadable publisher row affects only the artist",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {
+        "data": {
+          "title": "Feed title",
+          "feed_guid": "album",
+          "publisher": [
+            {
+              "direction": "music_to_publisher",
+              "music_feed_guid": "album",
+              "music_names_publisher": true,
+              "publisher_feed_guid": "artist",
+              "publisher_link_resolution": "feed_guid",
+              "publisher_lists_music": true,
+              "reciprocal_declared": true,
+              "remote_feed_guid": "artist",
+              "remote_feed_title": "The Artist",
+              "role_source": "music_rel",
+              "two_way_validated": true,
+              "role_agreement": "both",
+              "publisher_rel": "artist",
+              "music_rel": "artist"
+            },
+            {
+              "direction": "music_to_publisher",
+              "two_way_validated": "true"
+            }
+          ],
+          "release_artist": "The Artist",
+          "feed_url": "https://feed.example/rss"
+        }
+      },
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true},
+      "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": "https://feed.example/rss", "feed_guid": "album", "artist": null}
+    },
+    {
+      "name": "An artist field with the wrong type affects only the artist",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist", "release_artist_source": true}},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true},
+      "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": null, "feed_guid": "album", "artist": null}
+    },
+    {
+      "name": "A feed GUID with the wrong type gives no live route",
+      "queue": null,
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "title": "Current song",
+      "artist_text": "The Artist",
+      "is_live_stream": true,
+      "feed_body": {"data": {"title": "Feed title", "feed_guid": 123, "release_artist": "The Artist"}},
+      "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false},
+      "expected_feed": {
+        "title": "Feed title",
+        "website_url": null,
+        "npub": null,
+        "feed_url": null,
+        "feed_guid": null,
+        "artist": {
+          "route": {
+            "Name": {
+              "key": "the artist",
+              "name": "The Artist"
+            }
+          },
+          "names": [
+            "The Artist"
+          ]
+        }
+      }
+    }
+  ]
+}
