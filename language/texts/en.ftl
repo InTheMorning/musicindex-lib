@@ -202,7 +202,12 @@ player-source-video = Video
 player-source-height = { $height }p
 player-source-bitrate = { NUMBER($rate) } kbps
 player-drop-limit = The network did not come back within { NUMBER($minutes) } minutes. Tap Play to continue.
-player-stall-budget = The stream did not respond within { NUMBER($seconds) } seconds. Check your connection, then tap Play.
+player-stall-budget = { PLURAL($seconds) ->
+    [one] The stream did not respond within { NUMBER($seconds) } second. Check your connection, then tap Play.
+   *[other] The stream did not respond within { NUMBER($seconds) } seconds. Check your connection, then tap Play.
+    }
+player-could-not-play = The stream could not play. Check the URL, network connection, and stream format.
+player-stream-ended = The live stream ended. Tap Play to connect again.
 player-behind-live = { $duration } behind live
 player-songs = Songs
 player-song-number = Song { NUMBER($number) } of { NUMBER($total) }

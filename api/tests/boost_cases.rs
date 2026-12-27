@@ -13,7 +13,7 @@ use musicindex_api::{
             self, AutoBoostAmount, BoostOverride, BoostOverrideChoice, BoostOverrideTarget,
         },
         pairing::BoostPairing,
-        plan::{self, BoostDecision, ManualBoostTarget},
+        plan::{self, BoostDecision, BoostSkipReason, ManualBoostTarget},
         play_values::{PlayValue, PlayValues},
         record::{self, BoostContext, BoostSender},
         settings,
@@ -211,6 +211,7 @@ impl State {
                 &read(&e["reason"]),
                 Language::En
             )),
+            "skip_log_name" => json!(read::<BoostSkipReason>(&e["reason"]).log_name()),
             "no_wallet" => json!(status_text::boost_no_wallet_text(Language::En)),
             "keysend_url" => json!(lightning_address::keysend_url(
                 &text(e, "name"),

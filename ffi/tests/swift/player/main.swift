@@ -329,12 +329,22 @@ do {
     }
     print("Swift player: \(cases.count) on-demand transport cases passed")
 }
-for subject in ["transport","play-time","screen"] {
+for subject in ["transport","stream-start-error","play-time","screen"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent("\(subject)-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {
         var actual: Any
-        if subject == "play-time" {
+        if subject == "stream-start-error" {
+            let input = c["error"] as! Object
+            let error: StreamStartError
+            switch text(input, "type") {
+            case "could_not_play": error = .couldNotPlay
+            case "no_response": error = .noResponse(seconds: uint(input, "seconds"))
+            case "ended": error = .ended
+            default: fatalError("Unknown stream start error")
+            }
+            actual = streamStartErrorMessage(error: error, language: text(c, "language"))
+        } else if subject == "play-time" {
             let n=screenNumber(c["seconds"]!)
             actual=["text":playTimeText(seconds:n),"behind_live":playTimeBehindLive(seconds:n, language: "en"),"spoken":playTimeSpoken(seconds:n, language: "en")]
         } else if subject == "transport" {

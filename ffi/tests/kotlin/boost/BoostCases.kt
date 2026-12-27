@@ -151,6 +151,7 @@ private class State {
             }
             "spent_sats" -> boostSpentSats(result(e.getJSONObject("result")))
             "skip_text" -> boostSkipText(reason(e.getJSONObject("reason")),"en")
+            "skip_log_name" -> boostSkipLogName(reason(e.getJSONObject("reason")))
             "no_wallet" -> boostNoWalletText("en")
             "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount" -> lightningStep(e)
             "default_app_name" -> boostDefaultAppName()

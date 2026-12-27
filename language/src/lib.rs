@@ -276,6 +276,8 @@ messages! {
     PlayerSourceBitrate => "player-source-bitrate",
     PlayerDropLimit => "player-drop-limit",
     PlayerStallBudget => "player-stall-budget",
+    PlayerCouldNotPlay => "player-could-not-play",
+    PlayerStreamEnded => "player-stream-ended",
     PlayerBehindLive => "player-behind-live",
     PlayerSongs => "player-songs",
     PlayerSongNumber => "player-song-number",

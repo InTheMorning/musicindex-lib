@@ -200,7 +200,12 @@ player-source-video = Vidéo
 player-source-height = { $height }p
 player-source-bitrate = { NUMBER($rate) } kbit/s
 player-drop-limit = Le réseau n’est pas revenu en { NUMBER($minutes) } minutes. Touchez Lire pour continuer.
-player-stall-budget = Le flux audio n’a pas répondu en { NUMBER($seconds) } secondes. Vérifiez votre connexion, puis touchez Lire.
+player-stall-budget = { PLURAL($seconds) ->
+    [one] Le flux audio n’a pas répondu en { NUMBER($seconds) } seconde. Vérifiez votre connexion, puis touchez Lire.
+   *[other] Le flux audio n’a pas répondu en { NUMBER($seconds) } secondes. Vérifiez votre connexion, puis touchez Lire.
+    }
+player-could-not-play = Impossible de lire le flux audio. Vérifiez l’URL, la connexion réseau et le format du flux audio.
+player-stream-ended = Le flux en direct est terminé. Touchez Lire pour vous reconnecter.
 player-behind-live = { $duration } de retard sur le direct
 player-songs = Morceaux
 player-song-number = Morceau { NUMBER($number) } sur { NUMBER($total) }

@@ -234,6 +234,7 @@ final class State {
             return ["text":boostStatusText(result:r,language:"en"),"retry":boostRetryText(result:r,language:"en"),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r, language:"en")] as Object
         case "spent_sats":return boostSpentSats(result:result(e["result"] as! Object))
         case "skip_text":return nullable(boostSkipText(reason:reason(e["reason"] as! Object),language:"en"))
+        case "skip_log_name":return boostSkipLogName(reason:reason(e["reason"] as! Object))
         case "no_wallet":return boostNoWalletText(language:"en")
         case "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount":return lightningStep(e)
         case "default_app_name":return boostDefaultAppName()

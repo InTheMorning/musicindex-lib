@@ -1,6 +1,172 @@
 {
   "cases": [
     {
+      "name": "skip_log_name_disabled",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "disabled"
+            }
+          },
+          "expected": "disabled"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_no_track",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "no_track"
+            }
+          },
+          "expected": "noTrack"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_no_payload",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "no_payload"
+            }
+          },
+          "expected": "noPayload"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_already_paid",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "already_paid"
+            }
+          },
+          "expected": "alreadyPaid"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_out_of_scope",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "out_of_scope"
+            }
+          },
+          "expected": "outOfScope"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_song_paid_today",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "song_paid_today"
+            }
+          },
+          "expected": "songPaidToday"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_too_short",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "too_short",
+              "minimum_seconds": 60
+            }
+          },
+          "expected": "tooShort"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_over_daily_limit",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 40
+            }
+          },
+          "expected": "overDailyLimit"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_nothing_to_pay",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "nothing_to_pay"
+            }
+          },
+          "expected": "nothingToPay"
+        }
+      ]
+    },
+    {
+      "name": "skip_log_name_never",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "error-names-task-001",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_log_name",
+            "reason": {
+              "type": "never",
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              }
+            }
+          },
+          "expected": "never"
+        }
+      ]
+    },
+    {
       "name": "testAllPartsPaid",
       "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
       "source": "BoostStatusTextTests.testAllPartsPaid",

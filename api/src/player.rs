@@ -36,6 +36,7 @@ pub mod play_time;
 pub mod quality;
 mod screen;
 pub mod source_selection;
+mod start_error;
 mod transport;
 pub use quality::Quality;
 pub use screen::{
@@ -46,6 +47,7 @@ pub use source_selection::{
     QualityEntry, SelectionItem, SelectionStart, SourceEntry, SourceGroup, SourceSelection,
     selection_start, source_selection,
 };
+pub use start_error::StreamStartError;
 pub use transport::{
     LockCommand, MainControl, PlaybackState, PreviousNext, RESTART_THRESHOLD_SECONDS,
     SKIP_BACKWARD_SECONDS, SKIP_FORWARD_SECONDS, SeekRange, TransportSource,

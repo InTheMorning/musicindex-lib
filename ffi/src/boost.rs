@@ -1009,6 +1009,13 @@ pub fn boost_skip_text(reason: BoostSkipReason, language: String) -> Option<Stri
     status_text::boost_skip_text(&reason.into(), Language::from_tag(&language))
 }
 
+/// Gives the log name for a boost skip
+#[uniffi::export]
+#[must_use]
+pub fn boost_skip_log_name(reason: BoostSkipReason) -> String {
+    plan::BoostSkipReason::from(reason).log_name().to_owned()
+}
+
 /// Calls the crate rule `boost_no_wallet_text`
 #[uniffi::export]
 #[must_use]

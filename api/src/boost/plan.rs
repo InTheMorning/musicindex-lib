@@ -167,6 +167,26 @@ pub enum BoostSkipReason {
     OverDailyLimit { remaining_sats: i64 },
     NothingToPay,
 }
+
+impl BoostSkipReason {
+    /// Gives the log name
+    #[must_use]
+    pub const fn log_name(&self) -> &'static str {
+        match self {
+            Self::Disabled => "disabled",
+            Self::NoTrack => "noTrack",
+            Self::NoPayload => "noPayload",
+            Self::AlreadyPaid => "alreadyPaid",
+            Self::OutOfScope => "outOfScope",
+            Self::SongPaidToday => "songPaidToday",
+            Self::TooShort { .. } => "tooShort",
+            Self::OverDailyLimit { .. } => "overDailyLimit",
+            Self::NothingToPay => "nothingToPay",
+            Self::Never { .. } => "never",
+        }
+    }
+}
+
 /// A payload and parts to pay, or a skip reason
 #[derive(Clone, Debug, PartialEq)]
 #[expect(

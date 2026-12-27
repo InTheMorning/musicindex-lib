@@ -308,10 +308,20 @@ private fun screenCases(root: String) {
         check(source.name.lowercase(),c.getString("expected"),c.getString("name"))
     }
     println("Kotlin player: ${onDemand.size} on-demand transport cases passed")
-    for (subject in listOf("transport","play-time","screen")) {
+    for (subject in listOf("transport","stream-start-error","play-time","screen")) {
         val cases=JSONObject(File(root,"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for (c in cases) {
             val actual=when {
+                subject == "stream-start-error" -> {
+                    val input = c.getJSONObject("error")
+                    val error = when (input.getString("type")) {
+                        "could_not_play" -> StreamStartError.CouldNotPlay
+                        "no_response" -> StreamStartError.NoResponse(input.getLong("seconds").toUInt())
+                        "ended" -> StreamStartError.Ended
+                        else -> error("Unknown stream start error")
+                    }
+                    streamStartErrorMessage(error, c.getString("language"))
+                }
                 subject=="play-time" -> { val n=screenNumber(c.get("seconds")); obj("text" to playTimeText(n),"behind_live" to playTimeBehindLive(n, language = "en"),"spoken" to playTimeSpoken(n, language = "en")) }
                 subject=="transport" -> {
                     val source=transportSource(c.getString("source")); val state=playbackState(c.getJSONObject("state"))

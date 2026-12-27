@@ -1753,6 +1753,28 @@ pub fn playback_can_stop(state: PlaybackState) -> bool {
 pub fn playback_error_message(state: PlaybackState, language: String) -> Option<String> {
     api::PlaybackState::from(state).error_message(Language::from_tag(&language))
 }
+
+/// The cause of a stream start error
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum StreamStartError {
+    CouldNotPlay,
+    NoResponse { seconds: u32 },
+    Ended,
+}
+
+/// Gives the stream start error message in the selected language
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn stream_start_error_message(error: StreamStartError, language: String) -> String {
+    let error = match error {
+        StreamStartError::CouldNotPlay => api::StreamStartError::CouldNotPlay,
+        StreamStartError::NoResponse { seconds } => api::StreamStartError::NoResponse { seconds },
+        StreamStartError::Ended => api::StreamStartError::Ended,
+    };
+    error.message(Language::from_tag(&language))
+}
+
 /// Gives the transport source of an on-demand item (Rainbrook ADR 0035 §The
 /// sources). `private_medium` is the medium of a private feed, and an item of the
 /// node does not read it. An unknown `has_songs` gives `Episode`.

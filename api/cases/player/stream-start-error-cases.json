@@ -1,0 +1,90 @@
+{
+  "cases": [
+    {
+      "name": "could_not_play en",
+      "error": {
+        "type": "could_not_play"
+      },
+      "language": "en",
+      "expected": "The stream could not play. Check the URL, network connection, and stream format."
+    },
+    {
+      "name": "no_response 1 en",
+      "error": {
+        "type": "no_response",
+        "seconds": 1
+      },
+      "language": "en",
+      "expected": "The stream did not respond within 1 second. Check your connection, then tap Play."
+    },
+    {
+      "name": "no_response 20 en",
+      "error": {
+        "type": "no_response",
+        "seconds": 20
+      },
+      "language": "en",
+      "expected": "The stream did not respond within 20 seconds. Check your connection, then tap Play."
+    },
+    {
+      "name": "no_response 60 en",
+      "error": {
+        "type": "no_response",
+        "seconds": 60
+      },
+      "language": "en",
+      "expected": "The stream did not respond within 60 seconds. Check your connection, then tap Play."
+    },
+    {
+      "name": "ended en",
+      "error": {
+        "type": "ended"
+      },
+      "language": "en",
+      "expected": "The live stream ended. Tap Play to connect again."
+    },
+    {
+      "name": "could_not_play fr",
+      "error": {
+        "type": "could_not_play"
+      },
+      "language": "fr",
+      "expected": "Impossible de lire le flux audio. Vérifiez l’URL, la connexion réseau et le format du flux audio."
+    },
+    {
+      "name": "no_response 1 fr",
+      "error": {
+        "type": "no_response",
+        "seconds": 1
+      },
+      "language": "fr",
+      "expected": "Le flux audio n’a pas répondu en 1 seconde. Vérifiez votre connexion, puis touchez Lire."
+    },
+    {
+      "name": "no_response 20 fr",
+      "error": {
+        "type": "no_response",
+        "seconds": 20
+      },
+      "language": "fr",
+      "expected": "Le flux audio n’a pas répondu en 20 secondes. Vérifiez votre connexion, puis touchez Lire."
+    },
+    {
+      "name": "no_response 60 fr",
+      "error": {
+        "type": "no_response",
+        "seconds": 60
+      },
+      "language": "fr",
+      "expected": "Le flux audio n’a pas répondu en 60 secondes. Vérifiez votre connexion, puis touchez Lire."
+    },
+    {
+      "name": "ended fr",
+      "error": {
+        "type": "ended"
+      },
+      "language": "fr",
+      "expected": "Le flux en direct est terminé. Touchez Lire pour vous reconnecter."
+    }
+  ]
+}

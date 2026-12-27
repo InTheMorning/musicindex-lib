@@ -2,8 +2,8 @@
 
 use musicindex_api::player::{
     LastSource, LaunchShown, OnDemandEvent, OnDemandPlays, PlaybackLog, PlaybackQueue,
-    QueueEndAction, QueueEvent, QueueSelectedRow, boost_threshold_seconds, launch_shown,
-    queue_end_action_setting,
+    QueueEndAction, QueueEvent, QueueSelectedRow, StreamStartError, boost_threshold_seconds,
+    launch_shown, queue_end_action_setting,
 };
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -441,6 +441,20 @@ fn limits_cases() {
         }
     }
 }
+#[test]
+fn stream_start_error_cases() {
+    for case in cases("stream-start-error") {
+        let error: StreamStartError = serde_json::from_value(case["error"].clone()).unwrap();
+        let language = Language::from_tag(case["language"].as_str().unwrap());
+        assert_eq!(
+            error.message(language),
+            case["expected"].as_str().unwrap(),
+            "{}",
+            case["name"]
+        );
+    }
+}
+
 #[test]
 fn on_demand_transport_cases() {
     use musicindex_api::player::TransportSource;

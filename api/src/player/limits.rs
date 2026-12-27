@@ -39,10 +39,10 @@ pub fn drop_limit_message(language: Language) -> String {
 /// The error text at the end of the stall budget (Rainbrook ADR 0021 §The stall budget)
 #[must_use]
 pub fn stall_budget_message(language: Language) -> String {
-    language.text(
-        Message::PlayerStallBudget,
-        &[("seconds", Value::Count(i64::from(STALL_BUDGET_SECONDS)))],
-    )
+    super::StreamStartError::NoResponse {
+        seconds: STALL_BUDGET_SECONDS,
+    }
+    .message(language)
 }
 
 /// An event that the app sends with its time in seconds
