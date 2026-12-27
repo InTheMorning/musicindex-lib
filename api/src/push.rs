@@ -270,6 +270,6 @@ impl PushChoices {
     }
 }
 
-fn valid_guid(guid: &str) -> bool {
+pub(crate) fn valid_guid(guid: &str) -> bool {
     !guid.is_empty() && !is_private_key(guid)
 }

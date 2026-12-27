@@ -1864,6 +1864,7 @@ dependencies = [
  "percent-encoding",
  "serde",
  "serde_json",
+ "sha2",
  "stophammer-parser",
  "unicode-normalization",
  "unicode-segmentation",

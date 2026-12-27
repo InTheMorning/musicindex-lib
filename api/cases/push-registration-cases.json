@@ -1,0 +1,832 @@
+{
+  "cases": [
+    {
+      "name": "Android first registration with early codes",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[],"view":{"state":"waiting","node_has_push":true,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":47,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"drop-first"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-old"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"unrelated","code":"code-new"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"unrelated","code":"last-other"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}}},{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":101,"request":3,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":101}}}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}}
+      ]
+    },
+    {
+      "name": "Apple first registration with a late code",
+      "platform": {"type":"apple","bundle_id":"org.example.app"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"apns","token":"apns-token","environment":"sandbox"},"feed_guids":[],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}],"view":{"state":"off","node_has_push":false,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.app"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.app","read_at":100}}}],"view":{"state":"off","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":null,"feed_guids":["feed-1"],"feeds_known":true}},"effects":[],"view":{"state":"needs_address","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"apns","token":"apns-token","environment":"sandbox"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"apns","token":"apns-token","environment":"sandbox"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.app","read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c81d64c41cf394c21e785c04df2810e8dc7197308848ce47e1e8965eea25101e","last_good":100}}}],"view":{"state":"waiting","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"unrelated","code":"code-new"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.app","read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c81d64c41cf394c21e785c04df2810e8dc7197308848ce47e1e8965eea25101e","last_good":100}}}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}}
+      ]
+    },
+    {
+      "name": "Apple topic absent",
+      "platform": {"type":"apple","bundle_id":"org.example.app"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"apns","token":"apns-token","environment":"production"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}}],"view":{"state":"off","node_has_push":false,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"apns","token":"apns-token","environment":"production"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]}
+      ]
+    },
+    {
+      "name": "Apple topic org.example.other",
+      "platform": {"type":"apple","bundle_id":"org.example.app"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"apns","token":"apns-token","environment":"production"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.other"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.other","read_at":100}}}],"view":{"state":"off","node_has_push":false,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"apns","token":"apns-token","environment":"production"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]}
+      ]
+    },
+    {
+      "name": "Changes during POST and PUT and before confirmation",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"bearer":null,"body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-1"]},"method":"POST","request":1,"type":"send","url":"https://one.example/push/v1/push/registrations"}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":true}},"type":"save"},{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-2"]},"method":"PUT","request":2,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":200,"body":{"confirm":true}},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":true}},"type":"save"},{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-3"]},"method":"PUT","request":3,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":200,"body":{"confirm":true}},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"9f79960d28fecdd4a39078b6524f1a4f689bbe546148a313324689fe21faa60e","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":true}},"type":"save"},{"bearer":"secret-1","body":{"code":"code-new"},"method":"POST","request":4,"type":"send","url":"https://one.example/push/v1/push/registrations/id1/confirm"}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":204,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"9f79960d28fecdd4a39078b6524f1a4f689bbe546148a313324689fe21faa60e","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"},{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-1"]},"method":"PUT","request":5,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":5,"status":200,"body":{"confirm":false}},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}]}
+      ]
+    },
+    {
+      "name": "Renewal after seven days and key age boundary",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":604900,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":604901},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":604901,"request":1,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":604901},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}}},{"type":"send","request":2,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":604901,"request":2,"status":200,"body":{"confirm":false}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":604901},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":604901}}}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":691301,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":3,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":691301,"request":3,"status":200,"body":{"confirm":false}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":604901},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":691301}}}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":691302,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"],"feeds_known":true}},"effects":[{"type":"send","request":4,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":691302,"request":4,"status":503,"body":null},"effects":[{"type":"send","request":5,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"]},"bearer":"secret-1"}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"response","now_ms":0,"unix_secs":691302,"request":5,"status":503,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":604901,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":691301,"secret":"secret-1","waits_for_code":false}},"type":"save"}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":691302,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2","feed-3"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":691302},"effects":[{"type":"send","request":6,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":691302,"request":6,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":691302},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"","last_good":691301}}},{"type":"send","request":7,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2","feed-3"]},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "New address with code",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/changed","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/changed","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"new-device"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"fb091551ceaa9b5c7cd02c32c06fc738e43c5800fc5a8f5db11019a5c8720752","last_good":100}}},{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"new-device"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":103,"request":2,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"fb091551ceaa9b5c7cd02c32c06fc738e43c5800fc5a8f5db11019a5c8720752","last_good":103}}}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}}
+      ]
+    },
+    {
+      "name": "Restart before a new address code",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"fb091551ceaa9b5c7cd02c32c06fc738e43c5800fc5a8f5db11019a5c8720752","last_good":100}},
+      "steps": [
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/changed","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/changed","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"fb091551ceaa9b5c7cd02c32c06fc738e43c5800fc5a8f5db11019a5c8720752","last_good":100}}}]}
+      ]
+    },
+    {
+      "name": "Filter and order GUIDs before applying the feed limit",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":2,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["","feed-3","private:ignore","feed-3","feed-2","feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3","feed-2"]},"bearer":null}],"view":{"state":"waiting","node_has_push":true,"vapid_key":"key-demo","max_feeds":2,"left_out":1}},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":2,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"20dd60a309640776dcc3766169af9c26ecb343664fb0a659f182fdb1b6a4b64c","last_good":100}}}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":2,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"20dd60a309640776dcc3766169af9c26ecb343664fb0a659f182fdb1b6a4b64c","last_good":100}}}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2","feed-3","feed-1"],"feeds_known":true}},"effects":[],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":2,"left_out":1}}
+      ]
+    },
+    {
+      "name": "422 refresh with shorter list",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3","feed-2","feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3","feed-2","feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":422,"body":null},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":200,"body":{"vapid_key":"key-demo","max_feeds":2}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":2,"apns_topic":null,"read_at":100}}},{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3","feed-2"]},"bearer":null}],"view":{"state":"waiting","node_has_push":true,"vapid_key":"key-demo","max_feeds":2,"left_out":1}},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":2,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"20dd60a309640776dcc3766169af9c26ecb343664fb0a659f182fdb1b6a4b64c","last_good":100}}}]}
+      ]
+    },
+    {
+      "name": "422 refresh with same limit",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1","feed-2","feed-3"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1","feed-2","feed-3"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":422,"body":null},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":3,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":200,"body":{"confirm":false}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]}
+      ]
+    },
+    {
+      "name": "422 refresh with failed key read",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1","feed-2","feed-3"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1","feed-2","feed-3"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":422,"body":null},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":503,"body":null},"effects":[],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":3,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":200,"body":{"vapid_key":"key-demo","max_feeds":2}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":2,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}}},{"type":"send","request":4,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":200,"body":{"confirm":false}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":2,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]}
+      ]
+    },
+    {
+      "name": "Three automatic 422 repeats",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":5,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["a","b","c","d","e"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["a","b","c","d","e"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":422,"body":null},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":200,"body":{"vapid_key":"key-demo","max_feeds":4}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":4,"apns_topic":null,"read_at":100}}},{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["a","b","c","d"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":422,"body":null},"effects":[{"type":"send","request":4,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":5,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["a","b","c"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":5,"status":422,"body":null},"effects":[{"type":"send","request":6,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":6,"status":200,"body":{"vapid_key":"key-demo","max_feeds":2}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":2,"apns_topic":null,"read_at":100}}},{"type":"send","request":7,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["a","b"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":7,"status":422,"body":null},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":2,"left_out":3}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["z"],"feeds_known":true}},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":2,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":8,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":8,"status":200,"body":{"vapid_key":"key-demo","max_feeds":1}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":1,"apns_topic":null,"read_at":100}}},{"type":"send","request":9,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["z"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "Three automatic 404 repeats",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":404,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":404,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":4,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":5,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":5,"status":404,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":6,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":6,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":7,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":7,"status":404,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"],"feeds_known":true}},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":8,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "Three automatic 409 repeats",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":409,"body":null},"effects":[{"type":"send","request":3,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":200,"body":{"confirm":true}},"effects":[{"type":"send","request":4,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":409,"body":null},"effects":[{"type":"send","request":5,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":5,"status":200,"body":{"confirm":true}},"effects":[{"type":"send","request":6,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":6,"status":409,"body":null},"effects":[{"type":"send","request":7,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":7,"status":200,"body":{"confirm":true}},"effects":[{"type":"send","request":8,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":8,"status":409,"body":null},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":9,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":9,"status":200,"body":{"confirm":false}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}}
+      ]
+    },
+    {
+      "name": "POST refused with 400 and PUT refused with 413",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":400,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"refused":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e"}}}],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100},"refused":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e"}}}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":400,"body":null},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"next"},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":4,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"next"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100},"refused":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e"}}}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"],"feeds_known":true}},"effects":[{"type":"send","request":5,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":5,"status":413,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100},"refused":{"base":"https://one.example/push","digest":"9f79960d28fecdd4a39078b6524f1a4f689bbe546148a313324689fe21faa60e"}}}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1","feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":6,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1","feed-2"]},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "503 on POST and PUT get one next Start try",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":503,"body":null},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"],"feeds_known":true}},"effects":[{"type":"send","request":4,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":503,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":5,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "Unknown feeds preserve registration and known empty feeds delete it",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":false}},"effects":[],"view":{"state":"off","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":691300},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":1,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":410,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}}]}
+      ]
+    },
+    {
+      "name": "Last feed removed while POST is open",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}}]}
+      ]
+    },
+    {
+      "name": "Old POST answer applies to the old node",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://two.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":3,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":404,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":4,"method":"GET","url":"https://two.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://two.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":5,"method":"POST","url":"https://two.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "Failed old delete permits work at the new node",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://two.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":1,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"network_failed","now_ms":0,"unix_secs":100,"request":1},"effects":[{"type":"send","request":2,"method":"GET","url":"https://two.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://two.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":3,"method":"POST","url":"https://two.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":503,"body":null},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":4,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":503,"body":null},"effects":[{"type":"send","request":5,"method":"POST","url":"https://two.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "Old PUT answer is saved for deletion at its own base",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://two.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"],"feeds_known":true}},"effects":[{"json":{"deletes":[{"base":"https://one.example/push","first_try":null,"id":"id1","secret":"secret-1"}],"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"}},"type":"save"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":3,"method":"GET","url":"https://two.example/push/v1/push/key","body":null,"bearer":null}]}
+      ]
+    },
+    {
+      "name": "Registration failure still permits deletion",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":503,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}}]}
+      ]
+    },
+    {
+      "name": "APNs production address",
+      "platform": {"type":"apple","bundle_id":"org.example.app"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.app","read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"apns","token":"apns-token","environment":"production"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"apns","token":"apns-token","environment":"production"},"feed_guids":["feed-1"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "Stored failed delete retries and expires at ninety days",
+      "platform": {"type":"android"},
+      "stored": {"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":7689700},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":7689700,"target":{"base":null,"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}],"view":{"state":"off","node_has_push":false,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"response","now_ms":0,"unix_secs":7689700,"request":1,"status":503,"body":null},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":7776099},"effects":[{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"network_failed","now_ms":0,"unix_secs":7776099,"request":2},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":7776100},"effects":[{"type":"save","json":null}]}
+      ]
+    },
+    {
+      "name": "Stored delete can expire before the first target",
+      "platform": {"type":"android"},
+      "stored": {"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":7776100},"effects":[{"type":"save","json":null}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":7776100,"target":{"base":null,"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[]}
+      ]
+    },
+    {
+      "name": "Stored refused digest survives restart",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"refused":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e"}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "Apple restored registration waits for its topic",
+      "platform": {"type":"apple","bundle_id":"org.example.app"},
+      "stored": {"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c81d64c41cf394c21e785c04df2810e8dc7197308848ce47e1e8965eea25101e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"apns","token":"apns-token","environment":"sandbox"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}],"view":{"state":"off","node_has_push":false,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.app"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":"org.example.app","read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c81d64c41cf394c21e785c04df2810e8dc7197308848ce47e1e8965eea25101e","last_good":100}}}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}}
+      ]
+    },
+    {
+      "name": "429 holds all requests and uses the current target",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":500,"unix_secs":100,"request":1,"status":429,"body":null,"retry_after":"2"},"effects":[{"type":"wake_at","at_ms":2500}]},
+        {"event":{"type":"target","now_ms":600,"unix_secs":100,"target":{"base":"https://two.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"],"feeds_known":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":null}]}}]},
+        {"event":{"type":"start","now_ms":2000,"unix_secs":100},"effects":[]},
+        {"event":{"type":"clock","now_ms":2499,"unix_secs":100},"effects":[]},
+        {"event":{"type":"response","now_ms":2500,"unix_secs":100,"request":1,"status":200,"body":{"confirm":false}},"effects":[]},
+        {"event":{"type":"clock","now_ms":2500,"unix_secs":100},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":2600,"unix_secs":100,"request":2,"status":429,"body":null,"retry_after":"bad"},"effects":[{"type":"wake_at","at_ms":32600}]},
+        {"event":{"type":"clock","now_ms":32600,"unix_secs":100},"effects":[{"type":"send","request":3,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":32601,"unix_secs":100,"request":3,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":4,"method":"GET","url":"https://two.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":32602,"unix_secs":100,"request":4,"status":429,"body":null,"retry_after":"0"},"effects":[{"type":"wake_at","at_ms":33602}]},
+        {"event":{"type":"start","now_ms":33602,"unix_secs":100},"effects":[{"type":"send","request":5,"method":"GET","url":"https://two.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":33603,"unix_secs":100,"request":5,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://two.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":6,"method":"POST","url":"https://two.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-3"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":33604,"unix_secs":100,"request":6,"status":429,"body":null,"retry_after":"1"},"effects":[{"type":"wake_at","at_ms":34604}]},
+        {"event":{"type":"target","now_ms":34500,"unix_secs":100,"target":{"base":"https://two.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"clock","now_ms":34604,"unix_secs":100},"effects":[{"type":"send","request":7,"method":"POST","url":"https://two.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":34605,"unix_secs":100,"request":7,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://two.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://two.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]},
+        {"event":{"type":"code","now_ms":34606,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":8,"method":"POST","url":"https://two.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":34607,"unix_secs":100,"request":8,"status":429,"body":null,"retry_after":"1"},"effects":[{"type":"wake_at","at_ms":35607}]},
+        {"event":{"type":"clock","now_ms":35607,"unix_secs":100},"effects":[{"type":"send","request":9,"method":"POST","url":"https://two.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":35608,"unix_secs":100,"request":9,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://two.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://two.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f","last_good":100}}}]}
+      ]
+    },
+    {
+      "name": "Invalid key or response bodies wait for Start",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[],"view":{"state":"off","node_has_push":true,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"max_feeds":3}},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":200,"body":{"vapid_key":"key-demo","max_feeds":0}},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":null,"max_feeds":null,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":3,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":200,"body":{"vapid_key":"key-demo","max_feeds":3}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}}},{"type":"send","request":4,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":201,"body":"not JSON"},"effects":[],"view":{"state":"failed","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":5,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":5,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}}}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":6,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":6,"status":204,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}}}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":7,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":7,"status":200,"body":{}},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}],"view":{"state":"on","node_has_push":true,"vapid_key":"key-demo","max_feeds":3,"left_out":0}},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":8,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "Oldest code drops when the buffer holds more than four",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"other-0","code":"code-new"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"other-1","code":"code-new"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"other-2","code":"code-new"},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"other-3","code":"code-new"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":201,"body":{"id":"id1","secret":"secret-1"}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}}}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"replacement"},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"replacement"},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "GET with 400",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":400,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]}
+      ]
+    },
+    {
+      "name": "GET with 404",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":404,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]}
+      ]
+    },
+    {
+      "name": "GET with 409",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":409,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]}
+      ]
+    },
+    {
+      "name": "GET with 413",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":413,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]}
+      ]
+    },
+    {
+      "name": "GET with 422",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":422,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]}
+      ]
+    },
+    {
+      "name": "GET with 503",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":503,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]}
+      ]
+    },
+    {
+      "name": "GET with no answer",
+      "platform": {"type":"android"},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]},
+        {"event":{"type":"network_failed","now_ms":0,"unix_secs":100,"request":1},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"GET","url":"https://one.example/push/v1/push/key","body":null,"bearer":null}]}
+      ]
+    },
+    {
+      "name": "POST with 404",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":404,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "POST with 409",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":409,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "POST with 413",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":413,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"refused":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e"}}}]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]}
+      ]
+    },
+    {
+      "name": "POST with no answer",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]},
+        {"event":{"type":"network_failed","now_ms":0,"unix_secs":100,"request":1},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":null}]}
+      ]
+    },
+    {
+      "name": "PUT with 400",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":400,"body":null},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100},"refused":{"base":"https://one.example/push","digest":"ae474652f0c3fbb111fadf6477e9510b548bb15f44df12e2ab15800399325c9f"}}}]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]}
+      ]
+    },
+    {
+      "name": "PUT with 409",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":409,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "PUT with no answer",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]},
+        {"event":{"type":"network_failed","now_ms":0,"unix_secs":100,"request":1},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"]},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "confirm with 413",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":413,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":3,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "confirm with 422",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":422,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "confirm with 503",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":503,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "confirm with no answer",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"type":"send","request":1,"method":"PUT","url":"https://one.example/push/v1/push/registrations/id1","body":{"address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"]},"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[{"type":"send","request":2,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]},
+        {"event":{"type":"network_failed","now_ms":0,"unix_secs":100,"request":2},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":3,"method":"POST","url":"https://one.example/push/v1/push/registrations/id1/confirm","body":{"code":"code-new"},"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "DELETE with 400",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":1,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":400,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "DELETE with 409",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":1,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":409,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "DELETE with 413",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":1,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":413,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "DELETE with 422",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[{"type":"save","json":{"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]}},{"type":"send","request":1,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":422,"body":null},"effects":[]},
+        {"event":{"type":"clock","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"type":"send","request":2,"method":"DELETE","url":"https://one.example/push/v1/push/registrations/id1","body":null,"bearer":"secret-1"}]}
+      ]
+    },
+    {
+      "name": "Known empty feeds queue a delete during another delete",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://two.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://two.example/push","id":"id2","secret":"secret-2","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100},"deletes":[{"base":"https://one.example/push","id":"id1","secret":"secret-1","first_try":100}]},
+      "steps": [
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://two.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"bearer":"secret-1","body":null,"method":"DELETE","request":1,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://two.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":true}},"effects":[{"json":{"deletes":[{"base":"https://one.example/push","first_try":100,"id":"id1","secret":"secret-1"},{"base":"https://two.example/push","first_try":null,"id":"id2","secret":"secret-2"}],"key":{"apns_topic":null,"base":"https://two.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"}},"type":"save"}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://two.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":[],"feeds_known":false}},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":204,"body":null},"effects":[{"json":{"deletes":[{"base":"https://two.example/push","first_try":100,"id":"id2","secret":"secret-2"}],"key":{"apns_topic":null,"base":"https://two.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"}},"type":"save"},{"bearer":"secret-2","body":null,"method":"DELETE","request":2,"type":"send","url":"https://two.example/push/v1/push/registrations/id2"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":204,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://two.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"}},"type":"save"}],"view":{"left_out":0,"max_feeds":3,"node_has_push":true,"state":"off","vapid_key":"key-demo"}}
+      ]
+    },
+    {
+      "name": "PUT with no answer and a return to the earlier feeds",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":false,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-2"],"feeds_known":true}},"effects":[{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-2"]},"method":"PUT","request":1,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"network_failed","now_ms":0,"unix_secs":100,"request":1},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-1"]},"method":"PUT","request":2,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":200,"body":{"confirm":false}},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}],"view":{"left_out":0,"max_feeds":3,"node_has_push":true,"state":"on","vapid_key":"key-demo"}}
+      ]
+    },
+    {
+      "name": "Failed PUT permits confirm with a code",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-1"]},"method":"PUT","request":1,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":503,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":true}},"type":"save"},{"bearer":"secret-1","body":{"code":"code-new"},"method":"POST","request":2,"type":"send","url":"https://one.example/push/v1/push/registrations/id1/confirm"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":204,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-1"]},"method":"PUT","request":3,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":200,"body":{"confirm":false}},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}],"view":{"left_out":0,"max_feeds":3,"node_has_push":true,"state":"on","vapid_key":"key-demo"}}
+      ]
+    },
+    {
+      "name": "409 keeps a newer code",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100},"registration":{"base":"https://one.example/push","id":"id1","secret":"secret-1","waits_for_code":true,"digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","last_good":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":{"type":"webpush","endpoint":"https://push.example/device","p256dh":"p256dh-demo","auth":"auth-demo"},"feed_guids":["feed-1"],"feeds_known":true}},"effects":[{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-1"]},"method":"PUT","request":1,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":1,"status":200,"body":{"confirm":true}},"effects":[]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"old"},"effects":[{"bearer":"secret-1","body":{"code":"old"},"method":"POST","request":2,"type":"send","url":"https://one.example/push/v1/push/registrations/id1/confirm"}]},
+        {"event":{"type":"code","now_ms":0,"unix_secs":100,"id":"id1","code":"code-new"},"effects":[]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":2,"status":409,"body":null},"effects":[{"bearer":"secret-1","body":{"address":{"auth":"auth-demo","endpoint":"https://push.example/device","p256dh":"p256dh-demo","type":"webpush"},"feed_guids":["feed-1"]},"method":"PUT","request":3,"type":"send","url":"https://one.example/push/v1/push/registrations/id1"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":3,"status":200,"body":{"confirm":true}},"effects":[{"bearer":"secret-1","body":{"code":"code-new"},"method":"POST","request":4,"type":"send","url":"https://one.example/push/v1/push/registrations/id1/confirm"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":100,"request":4,"status":204,"body":null},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":100,"vapid_key":"key-demo"},"registration":{"base":"https://one.example/push","digest":"c0bd425469c8ba8675947769fede9cc654f17b90486919a86ac498052a7b8d5e","id":"id1","last_good":100,"secret":"secret-1","waits_for_code":false}},"type":"save"}],"view":{"left_out":0,"max_feeds":3,"node_has_push":true,"state":"on","vapid_key":"key-demo"}}
+      ]
+    },
+    {
+      "name": "Android reads an old key again with no address",
+      "platform": {"type":"android"},
+      "stored": {"key":{"base":"https://one.example/push","vapid_key":"key-demo","max_feeds":3,"apns_topic":null,"read_at":100}},
+      "steps": [
+        {"event":{"type":"start","now_ms":0,"unix_secs":100},"effects":[]},
+        {"event":{"type":"target","now_ms":0,"unix_secs":100,"target":{"base":"https://one.example/push","address":null,"feed_guids":["feed-1"],"feeds_known":true}},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":86500},"effects":[]},
+        {"event":{"type":"start","now_ms":0,"unix_secs":86501},"effects":[{"bearer":null,"body":null,"method":"GET","request":1,"type":"send","url":"https://one.example/push/v1/push/key"}]},
+        {"event":{"type":"response","now_ms":0,"unix_secs":86501,"request":1,"status":200,"body":{"vapid_key":"key-new","max_feeds":3}},"effects":[{"json":{"key":{"apns_topic":null,"base":"https://one.example/push","max_feeds":3,"read_at":86501,"vapid_key":"key-new"}},"type":"save"}],"view":{"left_out":0,"max_feeds":3,"node_has_push":true,"state":"needs_address","vapid_key":"key-new"}}
+      ]
+    },
+    {
+      "name": "Unreadable stored text",
+      "platform": {"type":"android"},
+      "stored": "{",
+      "read_error": true,
+      "steps": []
+    }
+  ],
+  "messages": [
+    {"name":"Code message","text":"{\"type\":\"code\",\"id\":\"id1\",\"code\":\"code-new\"}","message":{"type":"code","id":"id1","code":"code-new"}},
+    {"name":"APNs code message","text":"{\"type\":\"code\",\"id\":\"id1\",\"code\":\"code-new\",\"aps\":{\"alert\":{\"loc-key\":\"push.code.body\"}}}","message":{"type":"code","id":"id1","code":"code-new"}},
+    {"name":"Live message","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"feed_title\":\"Feed title\",\"live_item_title\":\"Live title\"}","message":{"type":"live","feed_guid":"feed-1","live_item_guid":"item-1","feed_title":"Feed title","live_item_title":"Live title"}},
+    {"name":"APNs live message","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"feed_title\":\"Feed title\",\"live_item_title\":\"Live title\",\"aps\":{\"alert\":{\"title\":\"Feed title\"}}}","message":{"type":"live","feed_guid":"feed-1","live_item_guid":"item-1","feed_title":"Feed title","live_item_title":"Live title"}},
+    {"name":"Unknown type","text":"{\"type\":\"other\"}","message":null},
+    {"name":"Invalid JSON","text":"{","message":null},
+    {"name":"Code field absent","text":"{\"type\":\"code\",\"id\":\"id1\"}","message":null},
+    {"name":"Code field null","text":"{\"type\":\"code\",\"id\":\"id1\",\"code\":null}","message":null},
+    {"name":"Live item GUID absent","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"feed_title\":\"Feed title\",\"live_item_title\":\"Live title\"}","message":{"type":"live","feed_guid":"feed-1","live_item_guid":null,"feed_title":"Feed title","live_item_title":"Live title"}},
+    {"name":"Live item GUID null","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":null,\"feed_title\":\"Feed title\",\"live_item_title\":\"Live title\"}","message":{"type":"live","feed_guid":"feed-1","live_item_guid":null,"feed_title":"Feed title","live_item_title":"Live title"}},
+    {"name":"feed_guid absent","text":"{\"type\":\"live\",\"live_item_guid\":\"item-1\",\"feed_title\":\"Feed title\",\"live_item_title\":\"Live title\"}","message":null},
+    {"name":"feed_guid null","text":"{\"type\":\"live\",\"feed_guid\":null,\"live_item_guid\":\"item-1\",\"feed_title\":\"Feed title\",\"live_item_title\":\"Live title\"}","message":null},
+    {"name":"feed_title absent","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"live_item_title\":\"Live title\"}","message":null},
+    {"name":"feed_title null","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"feed_title\":null,\"live_item_title\":\"Live title\"}","message":null},
+    {"name":"live_item_title absent","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"feed_title\":\"Feed title\"}","message":null},
+    {"name":"live_item_title null","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"feed_title\":\"Feed title\",\"live_item_title\":null}","message":null},
+    {"name":"Live item title empty","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"feed_title\":\"Feed title\",\"live_item_title\":\"\"}","message":{"type":"live","feed_guid":"feed-1","live_item_guid":"item-1","feed_title":"Feed title","live_item_title":""}},
+    {"name":"Feed title empty","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"feed_title\":\"\",\"live_item_title\":\"Live title\"}","message":{"type":"live","feed_guid":"feed-1","live_item_guid":"item-1","feed_title":"","live_item_title":"Live title"}},
+    {"name":"Both titles empty","text":"{\"type\":\"live\",\"feed_guid\":\"feed-1\",\"live_item_guid\":\"item-1\",\"feed_title\":\"\",\"live_item_title\":\"\"}","message":{"type":"live","feed_guid":"feed-1","live_item_guid":"item-1","feed_title":"","live_item_title":""}}
+  ]
+}
