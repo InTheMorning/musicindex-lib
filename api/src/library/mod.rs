@@ -688,6 +688,7 @@ impl LibraryModel {
                     });
                 }
                 if !self.follows.is_followed(follow.kind, &follow.key) {
+                    self.followed.follow_added(&follow);
                     self.follows.follows.push(follow);
                     follows_changed = true;
                 }

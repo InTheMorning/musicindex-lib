@@ -94,35 +94,35 @@ impl<'de> Deserialize<'de> for ArtistFeed {
 #[derive(Debug)]
 struct Current {
     follow: Follow,
+    scope: Scope,
     page: PagedRequest,
     read: Read,
     pending: VecDeque<Read>,
     live_feeds: Vec<String>,
     push_feeds: Option<Vec<LibraryPushFeed>>,
-    filtered: bool,
     result: FollowRead,
 }
 
 impl Current {
-    fn new(follow: Follow, read: Read) -> Self {
-        let live_feeds = if follow.kind == FollowKind::ArtistName {
-            Vec::new()
-        } else {
+    fn new(follow: Follow, read: Read, scope: Scope) -> Self {
+        let live_feeds = if scope == Scope::Full && follow.kind != FollowKind::ArtistName {
             vec![follow.key.clone()]
+        } else {
+            Vec::new()
         };
-        let unfiltered = match &read {
+        let reads_push_feeds = match &read {
             Read::PushArtist | Read::Publisher => follow.gives_push_feeds(),
             Read::ArtistName(params) => params.is_empty(),
             _ => false,
         };
         Self {
             follow,
+            scope,
             page: PagedRequest::new(true).with_page_limit(None),
             read,
             pending: VecDeque::new(),
             live_feeds,
-            push_feeds: unfiltered.then(Vec::new),
-            filtered: !unfiltered,
+            push_feeds: reads_push_feeds.then(Vec::new),
             result: FollowRead::default(),
         }
     }
@@ -227,8 +227,13 @@ impl Current {
                 link.direction.as_str(),
                 "publisher_to_music" | "publisher_to_playlist"
             ) {
-                self.add_live_feed(&guid);
                 self.add_push_feed(&guid, link.remote_explicit, kind);
+                if self.scope == Scope::Full {
+                    self.add_live_feed(&guid);
+                }
+            }
+            if self.scope == Scope::PushOnly {
+                continue;
             }
             match (self.follow.kind, link.direction.as_str()) {
                 (FollowKind::ArtistPublisher, "publisher_to_music")
@@ -318,7 +323,7 @@ pub(super) struct Followed {
     current: Option<Current>,
     active: Option<Scope>,
     push_artists: bool,
-    filtered: Vec<Follow>,
+    push_read_candidates: Vec<Follow>,
     push_done: Vec<Follow>,
     failed: Vec<Follow>,
     pub read_at: Option<i64>,
@@ -397,7 +402,7 @@ impl Followed {
             .retain(|(f, _)| follows.iter().any(|other| same(f, other)));
         self.done
             .retain(|f| follows.iter().any(|other| same(f, other)));
-        self.filtered
+        self.push_read_candidates
             .retain(|f| follows.iter().any(|other| same(f, other)));
         self.push_done
             .retain(|f| follows.iter().any(|other| same(f, other)));
@@ -409,6 +414,12 @@ impl Followed {
             .is_some_and(|c| !follows.iter().any(|f| same(f, &c.follow)))
         {
             self.current = None;
+        }
+        if self.active == Some(Scope::PushOnly)
+            && self.current.is_none()
+            && self.next_push_follow().is_none()
+        {
+            self.active = None;
         }
     }
 
@@ -422,7 +433,7 @@ impl Followed {
             self.done.clear();
             self.current = None;
             self.failed.clear();
-            self.filtered.clear();
+            self.push_read_candidates.clear();
             self.push_done.clear();
             self.active = Some(Scope::Full);
             self.start = self.unix_secs;
@@ -436,6 +447,7 @@ impl Followed {
     pub fn closed(&mut self) {
         self.current = None;
         self.active = None;
+        self.push_done.clone_from(&self.push_read_candidates);
     }
 
     pub fn pause(&mut self) {
@@ -531,16 +543,19 @@ impl Followed {
             return false;
         }
         let current = self.current.take().expect("The follow read is complete");
+        if current.scope == Scope::Full
+            && current.follow.gives_push_feeds()
+            && current.push_feeds.is_none()
+        {
+            self.push_read_candidates.push(current.follow.clone());
+        }
         let push_changed = current
             .push_feeds
             .is_some_and(|feeds| follows.record_push_feeds(&current.follow, feeds));
-        if matches!(current.read, Read::PushArtist) {
+        if current.scope == Scope::PushOnly {
             self.failed.retain(|follow| !same(follow, &current.follow));
             self.push_done.push(current.follow);
             return push_changed;
-        }
-        if current.follow.kind == FollowKind::ArtistName && current.filtered {
-            self.filtered.push(current.follow.clone());
         }
         let changed = follows.record(&current.follow, current.result, self.start);
         self.cache(&current.follow, current.live_feeds);
@@ -551,7 +566,7 @@ impl Followed {
     fn fail(&mut self) {
         if let Some(current) = self.current.take() {
             self.failed.push(current.follow.clone());
-            if matches!(current.read, Read::PushArtist) {
+            if current.scope == Scope::PushOnly {
                 self.push_done.push(current.follow);
             } else {
                 self.done.push(current.follow);
@@ -568,6 +583,13 @@ impl Followed {
         self.push_artists
     }
 
+    pub fn follow_added(&mut self, follow: &Follow) {
+        if self.push_artists && follow.gives_push_feeds() && self.active != Some(Scope::Full) {
+            self.push_read_candidates.push(follow.clone());
+            self.active = Some(Scope::PushOnly);
+        }
+    }
+
     pub fn set_push_artists(
         &mut self,
         on: bool,
@@ -579,9 +601,12 @@ impl Followed {
             if self
                 .current
                 .as_ref()
-                .is_some_and(|current| matches!(current.read, Read::PushArtist))
+                .is_some_and(|current| current.scope == Scope::PushOnly)
             {
                 self.current = None;
+            }
+            if self.active == Some(Scope::PushOnly) {
+                self.active = None;
             }
             return false;
         }
@@ -594,7 +619,10 @@ impl Followed {
         let needs_full_read = follows.follows.iter().any(|follow| {
             follow.gives_push_feeds()
                 && follows.push_feeds(follow).is_none()
-                && !self.filtered.iter().any(|filtered| same(filtered, follow))
+                && !self
+                    .push_read_candidates
+                    .iter()
+                    .any(|candidate| same(candidate, follow))
         });
         if needs_full_read {
             return self.start(true, effects);
@@ -609,10 +637,9 @@ impl Followed {
     fn next_push_follow(&self) -> Option<&Follow> {
         self.push_artists
             .then(|| {
-                self.filtered.iter().find(|follow| {
-                    follow.gives_push_feeds()
-                        && !self.push_done.iter().any(|done| same(follow, done))
-                })
+                self.push_read_candidates
+                    .iter()
+                    .find(|follow| !self.push_done.iter().any(|done| same(follow, done)))
             })
             .flatten()
     }
@@ -625,7 +652,12 @@ impl Followed {
             .filter(|_| self.current.is_none() && self.requests.app_is_active())
         {
             if let Some(follow) = self.next_push_follow() {
-                self.current = Some(Current::new(follow.clone(), Read::PushArtist));
+                let read = if follow.kind == FollowKind::ArtistPublisher {
+                    Read::Publisher
+                } else {
+                    Read::PushArtist
+                };
+                self.current = Some(Current::new(follow.clone(), read, Scope::PushOnly));
                 break;
             }
             let next = (scope == Scope::Full)
@@ -655,7 +687,7 @@ impl Followed {
                     let Some(filters) = filters else {
                         self.cache(&follow, Vec::new());
                         if follow.gives_push_feeds() {
-                            self.filtered.push(follow.clone());
+                            self.push_read_candidates.push(follow.clone());
                         }
                         self.done.push(follow);
                         continue;
@@ -677,7 +709,7 @@ impl Followed {
                 self.done.push(follow);
                 continue;
             }
-            self.current = Some(Current::new(follow, read));
+            self.current = Some(Current::new(follow, read, Scope::Full));
         }
         if let Some(current) = &mut self.current {
             self.requests.send(
