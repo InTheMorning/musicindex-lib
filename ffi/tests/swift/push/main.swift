@@ -73,6 +73,8 @@ let labels = file["labels"] as! [Object]
 for label in labels {
     let text = pushBellLabel(title: label["title"] as! String, language: label["language"] as! String)
     precondition(text == label["expected"] as! String, text)
+    let remove = pushBellRemoveLabel(title: label["title"] as! String, language: label["language"] as! String)
+    precondition(remove == label["remove"] as! String, remove)
 }
 for item in cases {
     let name = item["name"] as! String

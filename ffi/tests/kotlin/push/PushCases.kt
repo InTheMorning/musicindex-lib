@@ -67,6 +67,8 @@ fun main(args: Array<String>) {
     for (label in labels) {
         val text = pushBellLabel(label.getString("title"), label.getString("language"))
         check(text == label.getString("expected")) { text }
+        val remove = pushBellRemoveLabel(label.getString("title"), label.getString("language"))
+        check(remove == label.getString("remove")) { remove }
     }
     for (item in cases) {
         val name = item.getString("name")

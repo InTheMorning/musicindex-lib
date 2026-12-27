@@ -2,7 +2,7 @@
 
 use musicindex_api::{
     MediumGroup, PushChoices, PushEvent, PushFeed, PushInputs, StationList, push_bell_label,
-    push_station_feeds,
+    push_bell_remove_label, push_station_feeds,
 };
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -98,8 +98,12 @@ fn push_cases() {
     let file: Value = serde_json::from_str(include_str!("../cases/push-cases.json")).unwrap();
     for label in file["labels"].as_array().unwrap() {
         let language = Language::from_tag(label["language"].as_str().unwrap());
-        let text = push_bell_label(label["title"].as_str().unwrap(), language);
-        assert_eq!(json!(text), label["expected"]);
+        let title = label["title"].as_str().unwrap();
+        assert_eq!(json!(push_bell_label(title, language)), label["expected"]);
+        assert_eq!(
+            json!(push_bell_remove_label(title, language)),
+            label["remove"]
+        );
     }
     for case in file["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();

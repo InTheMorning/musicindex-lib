@@ -45,6 +45,15 @@ pub fn push_bell_label(title: &str, language: Language) -> String {
     language.text(Message::PushBellLabel, &[("title", Value::Text(title))])
 }
 
+/// Gives the spoken name of **Remove** in the list of the shows with the bell on
+#[must_use]
+pub fn push_bell_remove_label(title: &str, language: Language) -> String {
+    language.text(
+        Message::PushBellRemoveLabel,
+        &[("title", Value::Text(title))],
+    )
+}
+
 /// The data that the other models and the phone give
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 #[expect(
@@ -71,28 +80,31 @@ pub enum PushEvent {
     Inputs {
         inputs: PushInputs,
     },
-    /// The app asks for system permission first. After a refusal, the app sends no event.
+    /// Before a change to on, the app asks for system permission. After a refusal, the app sends no event.
+    /// A change to off needs no permission.
     SetStations {
         on: bool,
     },
-    /// The app asks for system permission first. After a refusal, the app sends no event.
+    /// Before a change to on, the app asks for system permission. After a refusal, the app sends no event.
+    /// A change to off needs no permission.
     SetArtists {
         on: bool,
     },
     /// Sets a bell selection that overrides the station and artist switches
     ///
-    /// The app asks for system permission first. After a refusal, the app sends no event.
+    /// Before a change to on, the app asks for system permission. After a refusal, the app sends no event.
+    /// A change to off needs no permission.
     SetBell {
         feed_guid: String,
         on: bool,
         group: MediumGroup,
         title: String,
     },
-    /// Removes the stored bell selection for this feed
+    /// Removes the stored bell selection for this feed. It needs no permission.
     RemoveBell {
         feed_guid: String,
     },
-    /// Restores the bell selection from before `SetBell`
+    /// Restores the bell selection from before the last `SetBell` with `on` as `true`
     ///
     /// The app sends this input after [`UndoEnd::PutBack`](crate::UndoEnd::PutBack) with the number of a bell pill.
     UndoBell {

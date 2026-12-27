@@ -460,6 +460,7 @@ pill-undo-remove-all = Undo remove all
 pill-undo = Undo
 pill-bell-on = Notifications on for { $title }
 push-bell-label = Notifications for { $title }
+push-bell-remove-label = Remove notifications for { $title }
 start-time-today = { $minutes ->
     [omit] Today { $clock }
    *[other] Today { $clock } · in { NUMBER($minutes) } min

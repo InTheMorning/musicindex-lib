@@ -1,7 +1,7 @@
 {
   "labels": [
-    {"title": "Homegrown Hits", "language": "en", "expected": "Notifications for Homegrown Hits"},
-    {"title": "Homegrown Hits", "language": "fr", "expected": "Notifications pour Homegrown Hits"}
+    {"title": "Homegrown Hits", "language": "en", "expected": "Notifications for Homegrown Hits", "remove": "Remove notifications for Homegrown Hits"},
+    {"title": "Homegrown Hits", "language": "fr", "expected": "Notifications pour Homegrown Hits", "remove": "Retirer les notifications pour Homegrown Hits"}
   ],
   "cases": [
     {

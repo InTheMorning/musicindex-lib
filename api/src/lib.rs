@@ -97,7 +97,7 @@ pub mod player;
 pub mod push;
 pub use push::{
     PushBell, PushChoices, PushEvent, PushFeed, PushInputs, PushReadError, PushView,
-    push_bell_label, push_station_feeds,
+    push_bell_label, push_bell_remove_label, push_station_feeds,
 };
 
 pub mod push_registration;
