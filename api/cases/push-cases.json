@@ -268,7 +268,7 @@
       ]
     },
     {
-      "name": "Remove clears a bell with both switches on",
+      "name": "A bell that changes to off is stronger than both switches",
       "stored": "{\"stations\":true,\"artists\":true,\"bells\":{\"shared\":{\"on\":true,\"group\":\"music\",\"title\":\"Shared Show\"}}}",
       "initial": {
         "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "shared", "group": "music", "title": "Shared Show"}]},
@@ -338,6 +338,175 @@
           "bells": {},
           "groups": {},
           "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"old\":{\"on\":true,\"group\":\"podcast\",\"title\":\" \\t \"}}}"
+        }
+      ]
+    },
+    {
+      "name": "The station switch controls the feed after removal",
+      "stored": "{\"stations\":true,\"artists\":false,\"bells\":{\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}",
+      "initial": {
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "station", "group": "music", "title": "Station Show"}]},
+        "bells": {"station": null},
+        "groups": {"station": "music"},
+        "json": "{\"stations\":true,\"artists\":false,\"bells\":{\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}"
+      },
+      "steps": [
+        {
+          "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "station_feeds": [{"feed_guid": "station", "group": "music"}], "artist_feeds": []},
+          "save": false,
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "station", "group": "music"}], "bells": [{"feed_guid": "station", "group": "music", "title": "Station Show"}]},
+          "bells": {"station": true},
+          "groups": {"station": "music"},
+          "json": "{\"stations\":true,\"artists\":false,\"bells\":{\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "station"},
+          "save": true,
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "station", "group": "music"}], "bells": []},
+          "bells": {"station": true, "unknown": false},
+          "groups": {"station": "music", "unknown": null},
+          "json": "{\"stations\":true,\"artists\":false,\"bells\":{}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "station"},
+          "save": false,
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "station", "group": "music"}], "bells": []},
+          "bells": {"station": true, "unknown": false},
+          "groups": {"station": "music", "unknown": null},
+          "json": "{\"stations\":true,\"artists\":false,\"bells\":{}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "unknown"},
+          "save": false,
+          "view": {"node_has_push": true, "stations_on": true, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "station", "group": "music"}], "bells": []},
+          "bells": {"station": true, "unknown": false},
+          "groups": {"station": "music", "unknown": null},
+          "json": "{\"stations\":true,\"artists\":false,\"bells\":{}}"
+        }
+      ]
+    },
+    {
+      "name": "The artist switch controls the feeds after removal",
+      "stored": "{\"stations\":false,\"artists\":true,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"blocked\":{\"on\":false,\"group\":\"podcast\",\"title\":\"Blocked Show\"}}}",
+      "initial": {
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}]},
+        "bells": {"artist": null, "blocked": null},
+        "groups": {"artist": "podcast", "blocked": "podcast"},
+        "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"blocked\":{\"on\":false,\"group\":\"podcast\",\"title\":\"Blocked Show\"}}}"
+      },
+      "steps": [
+        {
+          "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "station_feeds": [], "artist_feeds": [{"feed_guid": "artist", "group": "podcast", "explicit": false}, {"feed_guid": "blocked", "group": "podcast", "explicit": false}]},
+          "save": false,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "artist", "group": "podcast"}], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}]},
+          "bells": {"artist": true, "blocked": false},
+          "groups": {"artist": "podcast", "blocked": "podcast"},
+          "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"blocked\":{\"on\":false,\"group\":\"podcast\",\"title\":\"Blocked Show\"}}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "artist"},
+          "save": true,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "artist", "group": "podcast"}], "bells": []},
+          "bells": {"artist": true, "blocked": false},
+          "groups": {"artist": "podcast", "blocked": "podcast"},
+          "json": "{\"stations\":false,\"artists\":true,\"bells\":{\"blocked\":{\"on\":false,\"group\":\"podcast\",\"title\":\"Blocked Show\"}}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "blocked"},
+          "save": true,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": true, "feeds_known": true, "notified_feeds": [{"feed_guid": "artist", "group": "podcast"}, {"feed_guid": "blocked", "group": "podcast"}], "bells": []},
+          "bells": {"artist": true, "blocked": true},
+          "groups": {"artist": "podcast", "blocked": "podcast"},
+          "json": "{\"stations\":false,\"artists\":true,\"bells\":{}}"
+        }
+      ]
+    },
+    {
+      "name": "Removal turns the bell off when both switches are off",
+      "stored": "{\"stations\":false,\"artists\":false,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"solo\":{\"on\":true,\"group\":\"music\",\"title\":\"Solo Show\"},\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}",
+      "initial": {
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}, {"feed_guid": "solo", "group": "music", "title": "Solo Show"}, {"feed_guid": "station", "group": "music", "title": "Station Show"}]},
+        "bells": {"artist": null, "solo": null, "station": null},
+        "groups": {"artist": "podcast", "solo": "music", "station": "music"},
+        "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"solo\":{\"on\":true,\"group\":\"music\",\"title\":\"Solo Show\"},\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}"
+      },
+      "steps": [
+        {
+          "event": {"type": "inputs", "node_has_push": true, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "station_feeds": [{"feed_guid": "station", "group": "music"}], "artist_feeds": [{"feed_guid": "artist", "group": "podcast", "explicit": false}]},
+          "save": false,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "artist", "group": "podcast"}, {"feed_guid": "solo", "group": "music"}, {"feed_guid": "station", "group": "music"}], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}, {"feed_guid": "solo", "group": "music", "title": "Solo Show"}, {"feed_guid": "station", "group": "music", "title": "Station Show"}]},
+          "bells": {"artist": true, "solo": true, "station": true},
+          "groups": {"artist": "podcast", "solo": "music", "station": "music"},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"solo\":{\"on\":true,\"group\":\"music\",\"title\":\"Solo Show\"},\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "solo"},
+          "save": true,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "artist", "group": "podcast"}, {"feed_guid": "station", "group": "music"}], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}, {"feed_guid": "station", "group": "music", "title": "Station Show"}]},
+          "bells": {"artist": true, "solo": false, "station": true},
+          "groups": {"artist": "podcast", "solo": null, "station": "music"},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "station"},
+          "save": true,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [{"feed_guid": "artist", "group": "podcast"}], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}]},
+          "bells": {"artist": true, "solo": false, "station": false},
+          "groups": {"artist": "podcast", "solo": null, "station": "music"},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"}}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "artist"},
+          "save": true,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [], "bells": []},
+          "bells": {"artist": false, "solo": false, "station": false},
+          "groups": {"artist": "podcast", "solo": null, "station": "music"},
+          "json": "{\"stations\":false,\"artists\":false,\"bells\":{}}"
+        }
+      ]
+    },
+    {
+      "name": "Removal clears the stored choice without a push sender or permission",
+      "stored": "{\"stations\":true,\"artists\":true,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}",
+      "initial": {
+        "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}, {"feed_guid": "station", "group": "music", "title": "Station Show"}]},
+        "bells": {"artist": null, "station": null},
+        "groups": {"artist": "podcast", "station": "music"},
+        "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}"
+      },
+      "steps": [
+        {
+          "event": {"type": "inputs", "node_has_push": false, "is_allowed": true, "show_explicit": false, "artist_feeds_known": true, "station_feeds": [], "artist_feeds": []},
+          "save": false,
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}, {"feed_guid": "station", "group": "music", "title": "Station Show"}]},
+          "bells": {"artist": null, "station": null},
+          "groups": {"artist": "podcast", "station": "music"},
+          "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"},\"station\":{\"on\":true,\"group\":\"music\",\"title\":\"Station Show\"}}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "station"},
+          "save": true,
+          "read_saved": true,
+          "view": {"node_has_push": false, "stations_on": false, "artists_on": false, "feeds_known": false, "notified_feeds": [], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}]},
+          "bells": {"artist": null, "station": null},
+          "groups": {"artist": "podcast", "station": null},
+          "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"}}}"
+        },
+        {
+          "event": {"type": "inputs", "node_has_push": true, "is_allowed": false, "show_explicit": false, "artist_feeds_known": true, "station_feeds": [{"feed_guid": "station", "group": "music"}], "artist_feeds": [{"feed_guid": "artist", "group": "podcast", "explicit": false}]},
+          "save": false,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [], "bells": [{"feed_guid": "artist", "group": "podcast", "title": "Artist Show"}]},
+          "bells": {"artist": false, "station": false},
+          "groups": {"artist": "podcast", "station": "music"},
+          "json": "{\"stations\":true,\"artists\":true,\"bells\":{\"artist\":{\"on\":true,\"group\":\"podcast\",\"title\":\"Artist Show\"}}}"
+        },
+        {
+          "event": {"type": "remove_bell", "feed_guid": "artist"},
+          "save": true,
+          "view": {"node_has_push": true, "stations_on": false, "artists_on": false, "feeds_known": true, "notified_feeds": [], "bells": []},
+          "bells": {"artist": false, "station": false},
+          "groups": {"artist": "podcast", "station": "music"},
+          "json": "{\"stations\":true,\"artists\":true,\"bells\":{}}"
         }
       ]
     },

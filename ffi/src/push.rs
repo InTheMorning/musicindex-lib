@@ -112,12 +112,18 @@ pub enum PushEvent {
     SetArtists {
         on: bool,
     },
+    /// Sets a bell selection that overrides the station and artist switches
+    ///
     /// The app asks for system permission first. After a refusal, the app sends no event.
     SetBell {
         feed_guid: String,
         on: bool,
         group: MediumGroup,
         title: String,
+    },
+    /// Removes the stored bell selection for this feed
+    RemoveBell {
+        feed_guid: String,
     },
 }
 
@@ -140,6 +146,7 @@ impl From<PushEvent> for api::PushEvent {
                 group: group.into(),
                 title,
             },
+            PushEvent::RemoveBell { feed_guid } => Self::RemoveBell { feed_guid },
         }
     }
 }
@@ -159,9 +166,8 @@ pub struct PushView {
     pub feeds_known: bool,
     /// The shows with the bell on.
     ///
-    /// For **Remove**, send `PushEvent::SetBell` with `on` set to `false`.
-    /// Use the feed GUID, group and title of the row.
-    /// This selection overrides the station and artist switches.
+    /// For **Remove**, send `PushEvent::RemoveBell` with the feed GUID of the row.
+    /// The station and artist switches then control the show again.
     pub bells: Vec<PushBell>,
 }
 

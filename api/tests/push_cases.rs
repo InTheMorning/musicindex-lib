@@ -46,6 +46,9 @@ fn event(value: &Value, stations: &[PushFeed]) -> PushEvent {
             group: group(&value["group"]),
             title: value["title"].as_str().unwrap().to_owned(),
         },
+        "remove_bell" => PushEvent::RemoveBell {
+            feed_guid: value["feed_guid"].as_str().unwrap().to_owned(),
+        },
         other => panic!("Unknown push event: {other}"),
     }
 }

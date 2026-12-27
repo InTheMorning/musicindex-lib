@@ -32,6 +32,7 @@ private fun event(value: JSONObject, stations: List<PushFeed>): PushEvent = when
     "set_bell" -> PushEvent.SetBell(
         value.getString("feed_guid"), value.getBoolean("on"), group(value.getString("group")), value.getString("title"),
     )
+    "remove_bell" -> PushEvent.RemoveBell(value.getString("feed_guid"))
     else -> error("Unknown push event.")
 }
 
