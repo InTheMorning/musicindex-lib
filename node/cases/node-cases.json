@@ -287,6 +287,10 @@
     }
   ],
   "list_cases": [
+    {"body":"{\"version\":1,\"index\":\"https://api.musicindex.org\",\"push\":\"https://push.example/sender/\"}","list":{"index":"https://api.musicindex.org","push":"https://push.example/sender"}},
+    {"body":"{\"version\":1,\"index\":\"https://api.musicindex.org\",\"push\":null}","list":{"index":"https://api.musicindex.org","push":null}},
+    {"body":"{\"version\":1,\"index\":\"https://api.musicindex.org\",\"push\":\"https://push.example/sender?key=value\"}","error":"base","service":"push","address_error":"form"},
+    {"body":"{\"version\":1,\"index\":\"https://api.musicindex.org\",\"push\":3}","error":"base","service":"push","address_error":"form"},
     {
       "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"image_cache\":\"https://musicindex.org/art\"}",
       "list": {
@@ -421,6 +425,8 @@
     }
   ],
   "services_cases": [
+    {"node":"https://node.example/roots/","response":{"body":"{\"version\":1,\"index\":\"https://api.musicindex.org\",\"push\":\"https://push.example/sender/\",\"image_cache\":\"https://img.example/\",\"lyrics\":\"https://lyrics.example/\",\"relay\":\"https://relay.example/\"}"},"overrides":{"index":"https://other-index.example/","image_cache":"https://other-img.example/","lyrics":"https://other-lyrics.example/","relay":"https://other-relay.example/"},"services":{"index":"https://other-index.example","image_cache":"https://other-img.example","lyrics":"https://other-lyrics.example","relay":"https://other-relay.example","push":"https://push.example/sender"}},
+    {"node":"https://node.example/roots/","response":"not_found","overrides":{},"services":{"index":"https://node.example/roots","relay":"https://node.example/roots","push":null}},
     {
       "node": "https://node.example/roots/",
       "response": "not_found",

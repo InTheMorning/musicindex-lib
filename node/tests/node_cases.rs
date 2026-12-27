@@ -28,6 +28,7 @@ fn service(case: &Value) -> Service {
         "image_cache" => Service::ImageCache,
         "lyrics" => Service::Lyrics,
         "relay" => Service::Relay,
+        "push" => Service::Push,
         code => panic!("Unknown service {code}."),
     }
 }
@@ -87,6 +88,7 @@ fn node_cases() {
                 image_cache: optional_base(list, "image_cache"),
                 lyrics: optional_base(list, "lyrics"),
                 relay: optional_base(list, "relay"),
+                push: optional_base(list, "push"),
             })
         };
         assert_eq!(
@@ -118,6 +120,7 @@ fn node_cases() {
                 image_cache: optional_base(services, "image_cache"),
                 lyrics: optional_base(services, "lyrics"),
                 relay: text(services, "relay").to_owned(),
+                push: optional_base(services, "push"),
             })
         };
         assert_eq!(

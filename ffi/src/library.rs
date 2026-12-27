@@ -396,6 +396,34 @@ impl From<core::LibraryFollowFeeds> for LibraryFollowFeeds {
         }
     }
 }
+/// The binding of a followed artist feed for the push
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryPushFeed {
+    pub feed_guid: String,
+    pub explicit: Option<bool>,
+    pub group: crate::station::MediumGroup,
+}
+
+impl From<core::LibraryPushFeed> for LibraryPushFeed {
+    fn from(value: core::LibraryPushFeed) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            explicit: value.explicit,
+            group: value.group.into(),
+        }
+    }
+}
+
+impl From<LibraryPushFeed> for core::LibraryPushFeed {
+    fn from(value: LibraryPushFeed) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            explicit: value.explicit,
+            group: value.group.into(),
+        }
+    }
+}
+
 impl From<core::Follow> for Follow {
     fn from(value: core::Follow) -> Self {
         Self {
@@ -446,6 +474,12 @@ pub enum LibraryEvent {
     },
     /// Sets the public playlist filter toggle.
     PublicPlaylistsFilter { on: bool },
+    /// Sets the artist push switch.
+    PushArtists {
+        on: bool,
+        now_ms: u64,
+        unix_secs: i64,
+    },
     /// Starts a due read or an explicit refresh.
     ReadFollowedFeeds {
         now_ms: u64,
@@ -566,6 +600,15 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
                 filter: filter.map(crate::api::ListFilter::into_core),
             },
             LibraryEvent::PublicPlaylistsFilter { on } => Self::PublicPlaylistsFilter { on },
+            LibraryEvent::PushArtists {
+                on,
+                now_ms,
+                unix_secs,
+            } => Self::PushArtists {
+                on,
+                now_ms,
+                unix_secs,
+            },
             LibraryEvent::ReadFollowedFeeds {
                 now_ms,
                 unix_secs,
@@ -694,6 +737,8 @@ pub struct LibraryView {
     pub followed_feeds: Vec<String>,
     /// The followed feed GUIDs of each follow with a cached read, in the sequence of the follows.
     pub followed_feeds_by_follow: Vec<LibraryFollowFeeds>,
+    pub artist_push_feeds: Vec<LibraryPushFeed>,
+    pub artist_push_feeds_known: bool,
     /// The followed feed read state.
     pub followed_feeds_state: crate::api::ListState,
     /// The start time of the last full read, in Unix seconds.
@@ -727,6 +772,8 @@ impl LibraryView {
                 .into_iter()
                 .map(Into::into)
                 .collect(),
+            artist_push_feeds: view.artist_push_feeds.into_iter().map(Into::into).collect(),
+            artist_push_feeds_known: view.artist_push_feeds_known,
             followed_feeds_state: view.followed_feeds_state.into(),
             followed_feeds_read_at: view.followed_feeds_read_at,
             followed_feeds_is_due: view.followed_feeds_is_due,

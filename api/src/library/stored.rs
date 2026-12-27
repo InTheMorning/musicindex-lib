@@ -1,5 +1,7 @@
 //! The iPhone stored form (Rainbrook ADR 0044 item 4).
 
+use crate::url::is_private_key;
+
 use super::new_items::{FollowRead, KnownGuids, NewItems};
 use crate::MediumGroup;
 use musicindex_feed::MediaCandidate;
@@ -326,6 +328,34 @@ pub enum FollowKind {
     Release,
 }
 
+/// One feed of a followed artist for the push (musicindex ADR 0172 R-PUSH-7)
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LibraryPushFeed {
+    pub feed_guid: String,
+    pub explicit: Option<bool>,
+    pub group: crate::MediumGroup,
+}
+
+pub(super) fn merge_push_feed(
+    feeds: &mut Vec<LibraryPushFeed>,
+    guid: &str,
+    explicit: Option<bool>,
+    group: crate::MediumGroup,
+) {
+    if guid.is_empty() || is_private_key(guid) {
+        return;
+    }
+    if let Some(feed) = feeds.iter_mut().find(|feed| feed.feed_guid == guid) {
+        feed.explicit = feed.explicit.max(explicit);
+    } else {
+        feeds.push(LibraryPushFeed {
+            feed_guid: guid.to_owned(),
+            explicit,
+            group,
+        });
+    }
+}
+
 /// A follow identified by its kind and key
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Follow {
@@ -337,26 +367,38 @@ pub struct Follow {
     pub name: String,
 }
 
+impl Follow {
+    pub(super) fn gives_push_feeds(&self) -> bool {
+        matches!(
+            self.kind,
+            FollowKind::ArtistName | FollowKind::ArtistPublisher
+        ) && !is_private_key(&self.key)
+    }
+}
+
 /// The follows in add sequence
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FollowList {
     /// The stored follows.
     pub follows: Vec<Follow>,
     known_guids: HashMap<(FollowKind, String), KnownGuids>,
+    push_feeds: HashMap<(FollowKind, String), Vec<LibraryPushFeed>>,
     pub(super) new_items: NewItems,
 }
 
 #[derive(Serialize, Deserialize)]
-struct StoredFollow<F, K> {
+struct StoredFollow<F, K, P> {
     #[serde(flatten)]
     follow: F,
     #[serde(rename = "knownGuids", skip_serializing_if = "Option::is_none")]
     known_guids: Option<K>,
+    #[serde(rename = "pushFeeds", skip_serializing_if = "Option::is_none")]
+    push_feeds: Option<P>,
 }
 
 #[derive(Serialize, Deserialize)]
-struct StoredFollows<F, K, N> {
-    follows: Vec<StoredFollow<F, K>>,
+struct StoredFollows<F, K, P, N> {
+    follows: Vec<StoredFollow<F, K, P>>,
     #[serde(rename = "newItems", skip_serializing_if = "Option::is_none")]
     new_items: Option<N>,
 }
@@ -377,6 +419,7 @@ impl Serialize for FollowList {
                 .map(|follow| StoredFollow {
                     follow,
                     known_guids: self.known_guids(follow),
+                    push_feeds: self.push_feeds(follow).filter(|feeds| !feeds.is_empty()),
                 })
                 .collect(),
             new_items: (!self.new_items.is_empty()).then_some(&self.new_items),
@@ -387,7 +430,7 @@ impl Serialize for FollowList {
 
 impl<'de> Deserialize<'de> for FollowList {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let stored = StoredFollows::<Follow, Value, Value>::deserialize(deserializer)?;
+        let stored = StoredFollows::<Follow, Value, Value, Value>::deserialize(deserializer)?;
         let mut list = Self {
             new_items: stored.new_items.and_then(read_object).unwrap_or_default(),
             ..Self::default()
@@ -395,11 +438,27 @@ impl<'de> Deserialize<'de> for FollowList {
         for StoredFollow {
             follow,
             known_guids,
+            push_feeds,
         } in stored.follows
         {
             if let Some(known) = known_guids.and_then(read_object) {
                 list.known_guids
                     .insert((follow.kind, follow.key.clone()), known);
+            }
+            if follow.gives_push_feeds()
+                && let Some(feeds) = push_feeds
+                    .and_then(|value| serde_json::from_value::<Vec<LibraryPushFeed>>(value).ok())
+            {
+                let mut public_feeds = Vec::new();
+                for feed in feeds {
+                    merge_push_feed(
+                        &mut public_feeds,
+                        &feed.feed_guid,
+                        feed.explicit,
+                        feed.group,
+                    );
+                }
+                list.record_push_feeds(&follow, public_feeds);
             }
             list.follows.push(follow);
         }
@@ -427,6 +486,44 @@ impl LibraryContents {
 }
 
 impl FollowList {
+    pub(super) fn push_feeds(&self, follow: &Follow) -> Option<&[LibraryPushFeed]> {
+        self.push_feeds
+            .get(&(follow.kind, follow.key.clone()))
+            .map(Vec::as_slice)
+    }
+
+    pub(super) fn artist_push_feeds(&self) -> (Vec<LibraryPushFeed>, bool) {
+        let mut result = Vec::new();
+        let mut known = true;
+        for follow in self
+            .follows
+            .iter()
+            .filter(|follow| follow.gives_push_feeds())
+        {
+            if let Some(feeds) = self.push_feeds(follow) {
+                for feed in feeds {
+                    merge_push_feed(&mut result, &feed.feed_guid, feed.explicit, feed.group);
+                }
+            } else {
+                known = false;
+            }
+        }
+        (result, known)
+    }
+
+    pub(super) fn record_push_feeds(
+        &mut self,
+        follow: &Follow,
+        feeds: Vec<LibraryPushFeed>,
+    ) -> bool {
+        if self.push_feeds(follow) == Some(&feeds) {
+            return false;
+        }
+        self.push_feeds
+            .insert((follow.kind, follow.key.clone()), feeds);
+        true
+    }
+
     pub(super) fn known_guids(&self, follow: &Follow) -> Option<&KnownGuids> {
         self.known_guids.get(&(follow.kind, follow.key.clone()))
     }
@@ -449,7 +546,9 @@ impl FollowList {
         self.follows.retain(|follow| {
             let keep = follow.kind != kind || !same_key(&follow.key, key);
             if !keep {
-                self.known_guids.remove(&(follow.kind, follow.key.clone()));
+                let key = (follow.kind, follow.key.clone());
+                self.known_guids.remove(&key);
+                self.push_feeds.remove(&key);
             }
             keep
         });

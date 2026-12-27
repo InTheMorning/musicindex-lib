@@ -1,16 +1,18 @@
 //! The followed feed read (Rainbrook ADR 0037 and musicindex ADR 0155).
 
 use super::new_items::{CuratorItem, FollowRead, KnownGuids, NewRelease, ReadTrack};
-use super::stored::same_key;
-use super::{Follow, FollowKind, FollowList};
-use crate::ListEffect;
-use crate::generated::{FeedDetailPage, FeedResponse, RecentFeedsPage};
+use super::stored::{merge_push_feed, same_key};
+use super::{Follow, FollowKind, FollowList, LibraryPushFeed};
+use crate::generated::{FeedDetailPage, FeedResponse, Pagination, ResponseMeta};
 use crate::list_filter::filtered_request;
 use crate::recent_feeds::FeedRowKind;
-use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
+use crate::request::{ListFailure, Page, PagedRequest, RequestState, Requests, Response};
 use crate::url::{feed_path, is_private_key, url};
+use crate::{ListEffect, MediumGroup};
 use musicindex_search::saved_filter::ListRoute;
 use musicindex_search::{plan::IndexFilters, request::index_filter_pairs};
+use serde::Deserialize;
+use serde_json::Value;
 use std::collections::{BTreeSet, VecDeque};
 
 /// The time between full reads, in seconds
@@ -19,6 +21,7 @@ pub const FOLLOWED_READ_INTERVAL_SECS: i64 = 900;
 #[derive(Debug)]
 enum Read {
     ArtistName(Vec<(&'static str, String)>),
+    PushArtist,
     Publisher,
     Tracks {
         guid: String,
@@ -35,11 +38,56 @@ impl Read {
                 pairs.extend(params.iter().cloned());
                 return ("/v1/feeds/by-name".into(), pairs);
             }
+            Self::PushArtist => return Self::ArtistName(Vec::new()).path_and_params(key),
             Self::Publisher => (key, "publisher"),
             Self::Tracks { guid, .. } => (guid.as_str(), "tracks"),
             Self::Playlist(guid) => (guid.as_str(), "remote_items"),
         };
         (feed_path(guid), vec![("include", include.into())])
+    }
+}
+
+#[derive(Deserialize)]
+struct ArtistPage<T> {
+    data: T,
+    #[serde(rename = "meta")]
+    _meta: ResponseMeta,
+    pagination: Pagination,
+}
+
+impl Page for ArtistPage<Vec<ArtistFeed>> {
+    type Row = ArtistFeed;
+
+    fn into_parts(self) -> (Vec<ArtistFeed>, Pagination) {
+        (self.data, self.pagination)
+    }
+}
+
+impl Page for ArtistPage<ArtistFeed> {
+    type Row = ArtistFeed;
+
+    fn into_parts(self) -> (Vec<ArtistFeed>, Pagination) {
+        (vec![self.data], self.pagination)
+    }
+}
+
+struct ArtistFeed {
+    row: FeedResponse,
+    explicit: Option<bool>,
+}
+
+impl<'de> Deserialize<'de> for ArtistFeed {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let mut value = Value::deserialize(deserializer)?;
+        let explicit = value.get("explicit").and_then(Value::as_bool);
+        // The generated feed type requires a Boolean.
+        if let Some(flag) = value.get_mut("explicit")
+            && flag.is_null()
+        {
+            *flag = Value::Bool(false);
+        }
+        let row = serde_json::from_value(value).map_err(serde::de::Error::custom)?;
+        Ok(Self { row, explicit })
     }
 }
 
@@ -50,6 +98,8 @@ struct Current {
     read: Read,
     pending: VecDeque<Read>,
     live_feeds: Vec<String>,
+    push_feeds: Option<Vec<LibraryPushFeed>>,
+    filtered: bool,
     result: FollowRead,
 }
 
@@ -60,12 +110,19 @@ impl Current {
         } else {
             vec![follow.key.clone()]
         };
+        let unfiltered = match &read {
+            Read::PushArtist | Read::Publisher => follow.gives_push_feeds(),
+            Read::ArtistName(params) => params.is_empty(),
+            _ => false,
+        };
         Self {
             follow,
             page: PagedRequest::new(true).with_page_limit(None),
             read,
             pending: VecDeque::new(),
             live_feeds,
+            push_feeds: unfiltered.then(Vec::new),
+            filtered: !unfiltered,
             result: FollowRead::default(),
         }
     }
@@ -76,10 +133,24 @@ impl Current {
         }
     }
 
-    fn read_row(&mut self, row: FeedResponse, known: Option<&KnownGuids>, start: i64) {
+    fn add_push_feed(&mut self, guid: &str, explicit: Option<bool>, kind: FeedRowKind) {
+        if let Some(feeds) = &mut self.push_feeds {
+            let group = if kind == FeedRowKind::Podcast {
+                MediumGroup::Podcast
+            } else {
+                MediumGroup::Music
+            };
+            merge_push_feed(feeds, guid, explicit, group);
+        }
+    }
+
+    fn read_row(&mut self, feed: ArtistFeed, known: Option<&KnownGuids>, start: i64) {
+        let ArtistFeed { row, explicit } = feed;
         let kind = FeedRowKind::of(row.raw_medium.as_deref());
         match &self.read {
+            Read::PushArtist => self.add_push_feed(&row.feed_guid, explicit, kind),
             Read::ArtistName(_) => {
+                self.add_push_feed(&row.feed_guid, explicit, kind);
                 self.add_live_feed(&row.feed_guid);
                 if kind == FeedRowKind::MusicRelease
                     && self.result.feeds.insert(row.feed_guid.clone())
@@ -96,7 +167,11 @@ impl Current {
                     }
                 }
             }
-            Read::Publisher => self.read_links(row, known),
+            Read::Publisher => {
+                let key = self.follow.key.clone();
+                self.add_push_feed(&key, explicit, kind);
+                self.read_links(row, known);
+            }
             Read::Tracks { guid, updated_at } => {
                 if kind == FeedRowKind::MusicRelease {
                     self.result
@@ -147,13 +222,14 @@ impl Current {
     fn read_links(&mut self, row: FeedResponse, known: Option<&KnownGuids>) {
         for link in row.publisher.unwrap_or_default() {
             let guid = link.music_feed_guid;
+            let kind = FeedRowKind::of(link.remote_feed_medium.as_deref());
             if matches!(
                 link.direction.as_str(),
                 "publisher_to_music" | "publisher_to_playlist"
             ) {
                 self.add_live_feed(&guid);
+                self.add_push_feed(&guid, link.remote_explicit, kind);
             }
-            let kind = FeedRowKind::of(link.remote_feed_medium.as_deref());
             match (self.follow.kind, link.direction.as_str()) {
                 (FollowKind::ArtistPublisher, "publisher_to_music")
                     if kind == FeedRowKind::MusicRelease
@@ -226,6 +302,12 @@ impl Current {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Scope {
+    Full,
+    PushOnly,
+}
+
 #[derive(Debug, Default)]
 pub(super) struct Followed {
     pub base_url: String,
@@ -234,7 +316,10 @@ pub(super) struct Followed {
     values: Vec<(Follow, Vec<String>)>,
     done: Vec<Follow>,
     current: Option<Current>,
-    active: bool,
+    active: Option<Scope>,
+    push_artists: bool,
+    filtered: Vec<Follow>,
+    push_done: Vec<Follow>,
     failed: Vec<Follow>,
     pub read_at: Option<i64>,
     read_at_ms: Option<u64>,
@@ -266,7 +351,7 @@ impl Followed {
                     RequestState::Failed {
                         failure: ListFailure::Unavailable,
                     }
-                } else if self.active {
+                } else if self.is_active() {
                     RequestState::Loading
                 } else {
                     RequestState::Idle
@@ -312,6 +397,10 @@ impl Followed {
             .retain(|(f, _)| follows.iter().any(|other| same(f, other)));
         self.done
             .retain(|f| follows.iter().any(|other| same(f, other)));
+        self.filtered
+            .retain(|f| follows.iter().any(|other| same(f, other)));
+        self.push_done
+            .retain(|f| follows.iter().any(|other| same(f, other)));
         self.failed
             .retain(|f| follows.iter().any(|other| same(f, other)));
         if self
@@ -324,15 +413,18 @@ impl Followed {
     }
 
     pub fn is_active(&self) -> bool {
-        self.active
+        self.active.is_some()
     }
 
     pub fn start(&mut self, refresh: bool, effects: &mut Vec<ListEffect>) -> bool {
-        if !self.active && (refresh || self.due()) {
+        // A full read replaces an open push read, because it reads the same feeds again.
+        if self.active != Some(Scope::Full) && (refresh || self.due()) {
             self.done.clear();
             self.current = None;
             self.failed.clear();
-            self.active = true;
+            self.filtered.clear();
+            self.push_done.clear();
+            self.active = Some(Scope::Full);
             self.start = self.unix_secs;
             self.start_ms = self.now_ms;
             self.requests.wake(true, effects);
@@ -343,7 +435,7 @@ impl Followed {
 
     pub fn closed(&mut self) {
         self.current = None;
-        self.active = false;
+        self.active = None;
     }
 
     pub fn pause(&mut self) {
@@ -351,11 +443,13 @@ impl Followed {
     }
 
     pub fn resume(&mut self, effects: &mut Vec<ListEffect>) {
-        self.requests.resume(self.now_ms, self.active, effects);
+        self.requests
+            .resume(self.now_ms, self.active.is_some(), effects);
     }
 
     pub fn clock(&mut self, effects: &mut Vec<ListEffect>) {
-        self.requests.clock(self.now_ms, self.active, effects);
+        self.requests
+            .clock(self.now_ms, self.active.is_some(), effects);
     }
 
     pub fn network_failed(&mut self, request: u64) {
@@ -378,20 +472,37 @@ impl Followed {
         let Some(current) = self.current.as_mut().filter(|c| c.page.sending(request)) else {
             return false;
         };
-        let rows = if matches!(current.read, Read::ArtistName(_)) {
-            self.requests.response::<RecentFeedsPage>(
+        let rows = match current.read {
+            Read::ArtistName(_) | Read::PushArtist => {
+                self.requests.response::<ArtistPage<Vec<ArtistFeed>>>(
+                    &mut current.page,
+                    response,
+                    ListFailure::Unavailable,
+                    effects,
+                )
+            }
+            Read::Publisher => self.requests.response::<ArtistPage<ArtistFeed>>(
                 &mut current.page,
                 response,
                 ListFailure::Unavailable,
                 effects,
-            )
-        } else {
-            self.requests.response::<FeedDetailPage>(
-                &mut current.page,
-                response,
-                ListFailure::Unavailable,
-                effects,
-            )
+            ),
+            Read::Tracks { .. } | Read::Playlist(_) => self
+                .requests
+                .response::<FeedDetailPage>(
+                    &mut current.page,
+                    response,
+                    ListFailure::Unavailable,
+                    effects,
+                )
+                .map(|rows| {
+                    rows.into_iter()
+                        .map(|row| ArtistFeed {
+                            explicit: Some(row.explicit),
+                            row,
+                        })
+                        .collect()
+                }),
         };
         let Some(rows) = rows else {
             if matches!(
@@ -420,16 +531,31 @@ impl Followed {
             return false;
         }
         let current = self.current.take().expect("The follow read is complete");
+        let push_changed = current
+            .push_feeds
+            .is_some_and(|feeds| follows.record_push_feeds(&current.follow, feeds));
+        if matches!(current.read, Read::PushArtist) {
+            self.failed.retain(|follow| !same(follow, &current.follow));
+            self.push_done.push(current.follow);
+            return push_changed;
+        }
+        if current.follow.kind == FollowKind::ArtistName && current.filtered {
+            self.filtered.push(current.follow.clone());
+        }
         let changed = follows.record(&current.follow, current.result, self.start);
         self.cache(&current.follow, current.live_feeds);
         self.done.push(current.follow);
-        changed
+        changed || push_changed
     }
 
     fn fail(&mut self) {
         if let Some(current) = self.current.take() {
             self.failed.push(current.follow.clone());
-            self.done.push(current.follow);
+            if matches!(current.read, Read::PushArtist) {
+                self.push_done.push(current.follow);
+            } else {
+                self.done.push(current.follow);
+            }
         }
     }
 
@@ -438,16 +564,80 @@ impl Followed {
         self.values.push((follow.clone(), values));
     }
 
-    pub fn drive(&mut self, follows: &[Follow], effects: &mut Vec<ListEffect>) {
+    pub fn push_artists(&self) -> bool {
+        self.push_artists
+    }
+
+    pub fn set_push_artists(
+        &mut self,
+        on: bool,
+        follows: &FollowList,
+        effects: &mut Vec<ListEffect>,
+    ) -> bool {
+        self.push_artists = on;
+        if !on {
+            if self
+                .current
+                .as_ref()
+                .is_some_and(|current| matches!(current.read, Read::PushArtist))
+            {
+                self.current = None;
+            }
+            return false;
+        }
+        self.push_done = follows
+            .follows
+            .iter()
+            .filter(|follow| follows.push_feeds(follow).is_some())
+            .cloned()
+            .collect();
+        let needs_full_read = follows.follows.iter().any(|follow| {
+            follow.gives_push_feeds()
+                && follows.push_feeds(follow).is_none()
+                && !self.filtered.iter().any(|filtered| same(filtered, follow))
+        });
+        if needs_full_read {
+            return self.start(true, effects);
+        }
+        if !self.is_active() && self.next_push_follow().is_some() {
+            self.active = Some(Scope::PushOnly);
+            self.requests.wake(true, effects);
+        }
+        false
+    }
+
+    fn next_push_follow(&self) -> Option<&Follow> {
+        self.push_artists
+            .then(|| {
+                self.filtered.iter().find(|follow| {
+                    follow.gives_push_feeds()
+                        && !self.push_done.iter().any(|done| same(follow, done))
+                })
+            })
+            .flatten()
+    }
+
+    pub fn drive(&mut self, follows: &FollowList, effects: &mut Vec<ListEffect>) {
+        let follows = &follows.follows;
         self.retain(follows);
-        while self.active && self.current.is_none() && self.requests.app_is_active() {
-            let Some(follow) = follows
-                .iter()
-                .find(|f| !self.done.iter().any(|d| same(f, d)))
-                .cloned()
-            else {
-                self.active = false;
-                if self.failed.is_empty() {
+        while let Some(scope) = self
+            .active
+            .filter(|_| self.current.is_none() && self.requests.app_is_active())
+        {
+            if let Some(follow) = self.next_push_follow() {
+                self.current = Some(Current::new(follow.clone(), Read::PushArtist));
+                break;
+            }
+            let next = (scope == Scope::Full)
+                .then(|| {
+                    follows
+                        .iter()
+                        .find(|f| !self.done.iter().any(|d| same(f, d)))
+                })
+                .flatten();
+            let Some(follow) = next.cloned() else {
+                self.active = None;
+                if scope == Scope::Full && self.failed.is_empty() {
                     self.read_at = Some(self.start);
                     self.read_at_ms = Some(self.start_ms);
                 }
@@ -464,6 +654,9 @@ impl Followed {
                         filtered_request(&IndexFilters::default(), self.filter.as_ref(), &fields);
                     let Some(filters) = filters else {
                         self.cache(&follow, Vec::new());
+                        if follow.gives_push_feeds() {
+                            self.filtered.push(follow.clone());
+                        }
                         self.done.push(follow);
                         continue;
                     };
@@ -526,7 +719,9 @@ mod tests {
             };
             let mut effects = Vec::new();
             followed.start(true, &mut effects);
-            followed.drive(std::slice::from_ref(&follow), &mut effects);
+            let mut follows = FollowList::default();
+            follows.follows.push(follow.clone());
+            followed.drive(&follows, &mut effects);
             assert_eq!(effects.len(), 0);
             assert_eq!(followed.feeds(&[follow]), ["earlier-feed"]);
             assert_eq!(followed.read_at, Some(10));
@@ -560,7 +755,9 @@ mod tests {
         };
         let mut effects = Vec::new();
         followed.start(true, &mut effects);
-        followed.drive(std::slice::from_ref(&follow), &mut effects);
+        let mut follows = FollowList::default();
+        follows.follows.push(follow.clone());
+        followed.drive(&follows, &mut effects);
         assert!(effects.is_empty(), "a blocked filter sends no request");
         assert_eq!(followed.feeds(&[follow]).len(), 0);
         assert_eq!(

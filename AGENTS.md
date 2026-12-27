@@ -56,7 +56,8 @@ musicindex ADR 0092 and ADR 0136.
 It also gives the address of a cover copy, with the module `web/cover-address.mjs`. Owners: musicindex ADR 0101, ADR
 0124, ADR 0150, ADR 0161 and ADR 0165.
 
-`node/` checks a node address and gives the service bases of a client. Owner: musicindex ADR 0157.
+`node/` checks a node address and gives the service bases of a client, with the base of the push sender. Owners:
+musicindex ADR 0157 and ADR 0172.
 
 `runner-common/` gives the shared code of the server runners. The cover runner uses it, and HitIt uses its file
 writer. It is not a client crate, and its license has no app store permission. Owners: musicindex ADR 0160 and ADR
@@ -89,6 +90,7 @@ The player gives the Quality menu and keeps the selection for stations and live 
 The queue plays a tapped row of Up Next, the context or the history (musicindex ADR 0170).
 It gives each row an identity and does one action for all the selected rows (musicindex ADR 0171).
 A track that the batch cannot use does not stop the other tracks, and the result names it (musicindex ADR 0171).
+It gives the feeds that send a live now push, with the state of each bell and switch (musicindex ADR 0172).
 The station list stores the selected bandwidth for a typed station. Owners are musicindex ADR 0140 and ADR 0165.
 `api-codegen/` writes its response
 types from the stophammer OpenAPI document. Some choices are open for the operator, and the README lists them. Owners:

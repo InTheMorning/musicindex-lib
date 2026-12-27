@@ -255,6 +255,23 @@ impl From<api::StationState> for StationState {
         }
     }
 }
+impl From<StationState> for api::StationState {
+    fn from(value: StationState) -> Self {
+        match value {
+            StationState::Unread => Self::Unread,
+            StationState::Loading => Self::Loading,
+            StationState::Ready {
+                live_item_guid,
+                status,
+            } => Self::Ready {
+                live_item_guid,
+                status,
+            },
+            StationState::OffAir => Self::OffAir,
+            StationState::Failed { text } => Self::Failed { text },
+        }
+    }
+}
 /// The binding of `FeedStationState`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct FeedStationState {
@@ -595,6 +612,17 @@ impl From<api::StationKind> for StationKind {
         }
     }
 }
+impl From<StationKind> for api::StationKind {
+    fn from(value: StationKind) -> Self {
+        match value {
+            StationKind::Feed { group, feed_guid } => Self::Feed {
+                group: group.into(),
+                feed_guid,
+            },
+            StationKind::Typed => Self::Typed,
+        }
+    }
+}
 /// The binding of `StationRow`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct StationRow {
@@ -631,6 +659,25 @@ impl From<api::StationRow> for StationRow {
                     protocol: v.protocol,
                 })
                 .collect(),
+            stream: value.stream,
+            alternate_stream: value.alternate_stream,
+            track_info: value.track_info,
+            can_play: value.can_play,
+            shows_live_dot: value.shows_live_dot,
+        }
+    }
+}
+impl From<StationRow> for api::StationRow {
+    fn from(value: StationRow) -> Self {
+        Self {
+            id: value.id,
+            kind: value.kind.into(),
+            name: value.name,
+            image_url: value.image_url,
+            state: value.state.into(),
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
+            live_values: value.live_values.into_iter().map(Into::into).collect(),
             stream: value.stream,
             alternate_stream: value.alternate_stream,
             track_info: value.track_info,

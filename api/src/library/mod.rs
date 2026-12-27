@@ -39,7 +39,7 @@ pub use lists::{
 };
 pub use stored::{
     APPLE_EPOCH_OFFSET, Follow, FollowKind, FollowList, LibraryArtistInputs, LibraryContents,
-    LibraryPublisher, LibraryRelease, LibraryTrack,
+    LibraryPublisher, LibraryPushFeed, LibraryRelease, LibraryTrack,
 };
 
 use musicindex_language::{Language, Message};
@@ -85,6 +85,12 @@ pub enum LibraryEvent {
     Filter { filter: Option<crate::ListFilter> },
     /// Sets the public playlist filter toggle.
     PublicPlaylistsFilter { on: bool },
+    /// Sets the artist push switch.
+    PushArtists {
+        on: bool,
+        now_ms: u64,
+        unix_secs: i64,
+    },
     /// Starts a due read or an explicit refresh.
     ReadFollowedFeeds {
         now_ms: u64,
@@ -195,6 +201,10 @@ pub struct LibraryView {
     pub followed_feeds: Vec<String>,
     /// The followed feed GUIDs of each follow with a cached read, in the sequence of the follows.
     pub followed_feeds_by_follow: Vec<LibraryFollowFeeds>,
+    /// The feeds of the followed artists for the push.
+    pub artist_push_feeds: Vec<LibraryPushFeed>,
+    /// Each public artist follow has a complete push feed read.
+    pub artist_push_feeds_known: bool,
     /// The followed feed read state.
     pub followed_feeds_state: crate::ListState,
     /// The start time of the last full read, in Unix seconds.
@@ -225,6 +235,8 @@ impl Default for LibraryView {
             public_filter: crate::FilterState::Off,
             followed_feeds: Vec::new(),
             followed_feeds_by_follow: Vec::new(),
+            artist_push_feeds: Vec::new(),
+            artist_push_feeds_known: true,
             followed_feeds_state: crate::ListState::Idle,
             followed_feeds_read_at: None,
             followed_feeds_is_due: true,
@@ -421,6 +433,22 @@ impl LibraryModel {
                 self.followed.unix_secs = *unix_secs;
             }
             LibraryEvent::Filter { filter } => self.followed.filter.clone_from(filter),
+            LibraryEvent::PushArtists { on, .. } if *on == self.followed.push_artists() => {}
+            LibraryEvent::PushArtists {
+                on,
+                now_ms,
+                unix_secs,
+            } => {
+                self.followed.now_ms = *now_ms;
+                self.followed.unix_secs = *unix_secs;
+                self.followed.clock(&mut requests);
+                if self
+                    .followed
+                    .set_push_artists(*on, &self.follows, &mut requests)
+                {
+                    self.new_add.start();
+                }
+            }
             LibraryEvent::ReadFollowedFeeds {
                 now_ms,
                 unix_secs,
@@ -474,7 +502,7 @@ impl LibraryModel {
             LibraryEvent::AppResumed => self.followed.resume(&mut requests),
             _ => return None,
         }
-        self.followed.drive(&self.follows.follows, &mut requests);
+        self.followed.drive(&self.follows, &mut requests);
         let mut effects = Vec::new();
         if saved {
             effects.push(LibraryEffect::SaveFollows {
@@ -677,6 +705,7 @@ impl LibraryModel {
             | LibraryEvent::Filter { .. }
             | LibraryEvent::PublicPlaylistsFilter { .. }
             | LibraryEvent::ReadFollowedFeeds { .. }
+            | LibraryEvent::PushArtists { .. }
             | LibraryEvent::Response { .. }
             | LibraryEvent::NetworkFailed { .. }
             | LibraryEvent::Clock { .. }
@@ -739,7 +768,7 @@ impl LibraryModel {
     fn drive_follows(&mut self, effects: &mut Vec<LibraryEffect>) {
         let mut requests = Vec::new();
         self.followed.clock(&mut requests);
-        self.followed.drive(&self.follows.follows, &mut requests);
+        self.followed.drive(&self.follows, &mut requests);
         effects.extend(self.route_effects(0, requests));
         self.drive_new_add(effects);
     }
@@ -830,6 +859,7 @@ impl LibraryModel {
     /// Gives all rows in Library sequence, with Unix dates
     #[must_use]
     pub fn view(&self, language: Language) -> LibraryView {
+        let (artist_push_feeds, artist_push_feeds_known) = self.follows.artist_push_feeds();
         let mut view = LibraryView {
             explicit_unknown: false,
             private_feeds: self
@@ -851,6 +881,8 @@ impl LibraryModel {
             public_filter: self.remote.public_filter(),
             followed_feeds: self.followed.feeds(&self.follows.follows),
             followed_feeds_by_follow: self.followed.feeds_by_follow(&self.follows.follows),
+            artist_push_feeds,
+            artist_push_feeds_known,
             followed_feeds_state: self.followed.state().view(language),
             followed_feeds_read_at: self.followed.read_at,
             followed_feeds_is_due: self.followed.due(),

@@ -18,6 +18,7 @@ func service(_ item: Object) -> Service {
     case "image_cache": return .imageCache
     case "lyrics": return .lyrics
     case "relay": return .relay
+    case "push": return .push
     default: preconditionFailure("Unknown service.")
     }
 }
@@ -86,7 +87,8 @@ for item in lists {
         expected = .success(ServiceList(index: list["index"] as! String,
                                         imageCache: list["image_cache"] as? String,
                                         lyrics: list["lyrics"] as? String,
-                                        relay: list["relay"] as? String))
+                                        relay: list["relay"] as? String,
+                                        push: list["push"] as? String))
     }
     try check(item, expected) { try parseServiceList(bytes: Data((item["body"] as! String).utf8)) }
 }
@@ -112,7 +114,8 @@ for item in serviceCases {
         expected = .success(Services(index: result["index"] as! String,
                                      imageCache: result["image_cache"] as? String,
                                      lyrics: result["lyrics"] as? String,
-                                     relay: result["relay"] as! String))
+                                     relay: result["relay"] as! String,
+                                     push: result["push"] as? String))
     }
     try check(item, expected) {
         try nodeServices(node: item["node"] as! String, response: response, overrides: overrides)

@@ -216,6 +216,7 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
             }))
     })
     "public_playlists_filter" -> LibraryEvent.PublicPlaylistsFilter(v.getBoolean("on"))
+    "push_artists" -> LibraryEvent.PushArtists(v.getBoolean("on"), v.getLong("now_ms").toULong(), v.getLong("unix_secs"))
     "read_followed_feeds" -> LibraryEvent.ReadFollowedFeeds(v.getLong("now_ms").toULong(), v.getLong("unix_secs"), v.getBoolean("refresh"))
     "response" -> LibraryEvent.Response(v.getLong("request").toULong(), v.getInt("status").toUShort(), v.optional("retry_after") as? String, v.getJSONObject("body").toString().toByteArray(), v.getLong("now_ms").toULong())
     "network_failed" -> LibraryEvent.NetworkFailed(v.getLong("request").toULong())
@@ -241,6 +242,10 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     "app_resumed" -> LibraryEvent.AppResumed
     else -> error("Unknown Library event: $v")
 }
+private fun removePushFeeds(stored: JSONObject) {
+    stored.getJSONArray("follows").objects().forEach { it.remove("pushFeeds") }
+}
+
 private fun obj(e: LibraryEffect): JSONObject = when (e) {
     is LibraryEffect.Send -> JSONObject().put("type", "send").put("request", e.request.toLong()).put("url", e.url)
     is LibraryEffect.WakeAt -> JSONObject().put("type", "wake_at").put("at_ms", e.atMs.toLong())
@@ -344,7 +349,14 @@ fun main(args: Array<String>) {
         LibraryModel.withBaseUrl("https://node.example").use { model ->
             var previous: LibraryView? = null
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
-                val effects = JSONArray(model.update(event(step.getJSONObject("event"), file.parentFile)).map(::obj))
+                val expected = step.getJSONObject("view")
+                val effects = JSONArray(model.update(event(step.getJSONObject("event"), file.parentFile)).map { effect ->
+                    obj(effect).also {
+                        if (!expected.has("artist_push_feeds") && effect is LibraryEffect.SaveFollows) {
+                            removePushFeeds(it.getJSONObject("json"))
+                        }
+                    }
+                })
                 val v = model.view(language = "en")
                 step.optJSONArray("public_marks")?.let { marks ->
                     check(!v.explicitUnknown)
@@ -363,6 +375,15 @@ fun main(args: Array<String>) {
                 if (step.getJSONObject("view").has("followed_feeds_by_follow")) {
                     actual.put("followed_feeds_by_follow", JSONArray(v.followedFeedsByFollow.map { JSONObject().put("kind", kindText(it.kind)).put("key", it.key).put("feed_guids", JSONArray(it.feedGuids)) }))
                 }
+                if (expected.has("artist_push_feeds")) {
+                    actual.put("artist_push_feeds", JSONArray(v.artistPushFeeds.map {
+                        JSONObject().put("feed_guid", it.feedGuid).put("explicit", it.explicit ?: JSONObject.NULL)
+                            .put("group", if (it.group == MediumGroup.PODCAST) "podcast" else "music")
+                    }))
+                }
+                if (expected.has("artist_push_feeds_known")) {
+                    actual.put("artist_push_feeds_known", v.artistPushFeedsKnown)
+                }
                 if (step.getJSONObject("view").has("followed_feeds")) {
                     actual.put("followed_feeds", JSONArray(v.followedFeeds)).put("followed_feeds_state", state(v.followedFeedsState))
                         .put("followed_feeds_read_at", v.followedFeedsReadAt ?: JSONObject.NULL).put("followed_feeds_is_due", v.followedFeedsIsDue)
@@ -375,7 +396,6 @@ fun main(args: Array<String>) {
                 if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
                 if (step.getJSONObject("view").has("podcasts")) actual.put("podcasts", podcasts(model, v))
                 check(normalized(effects) == normalized(step.getJSONArray("effects"))) { "${c.getString("name")} step $index effects: $effects" }
-                val expected = step.getJSONObject("view")
                 expected.optJSONObject("lists")?.getJSONArray("artists")?.objects()?.forEach { row ->
                     if (!row.has("cover_image_urls")) row.put("cover_image_urls", JSONArray())
                 }
@@ -540,6 +560,7 @@ private fun runNewCases(file: File) {
         val name = c.getString("name")
         LibraryModel.withBaseUrl("https://node.example").use { model ->
             var stored = c.getJSONObject("follows")
+            var storedWithoutPush = normalized(JSONObject(stored.toString()).also(::removePushFeeds))
             val loaded = model.update(LibraryEvent.Load(c.optJSONObject("library")?.toString()?.toByteArray(),
                 stored.toString().toByteArray()))
             check(loaded.isEmpty()) { name }
@@ -580,8 +601,13 @@ private fun runNewCases(file: File) {
                         is LibraryEffect.Send -> check(requests.put(effect.url, effect.request) == null) { name }
                         is LibraryEffect.SaveLibrary -> librarySaves += 1
                         is LibraryEffect.SaveFollows -> {
-                            stored = JSONObject(String(effect.json))
-                            saves += 1
+                            val next = JSONObject(String(effect.json))
+                            val nextWithoutPush = normalized(JSONObject(next.toString()).also(::removePushFeeds))
+                            if (normalized(stored) == normalized(next) || storedWithoutPush != nextWithoutPush) {
+                                saves += 1
+                            }
+                            stored = next
+                            storedWithoutPush = nextWithoutPush
                         }
                         is LibraryEffect.WakeAt -> Unit
                     }
@@ -589,7 +615,9 @@ private fun runNewCases(file: File) {
             }
             check(requests.isEmpty()) { "$name: $requests" }
             check(saves == c.getInt("saves") && librarySaves == c.optInt("library_saves")) { name }
-            c.optJSONObject("expect")?.let { check(normalized(stored) == normalized(it)) { "$name: $stored" } }
+            c.optJSONObject("expect")?.let {
+                check(storedWithoutPush == normalized(it)) { "$name: $stored" }
+            }
             val v = model.view(language = "en")
             check(v.lists.segments.first() == LibrarySegment.NEW) { name }
             check(v.releases.map { it.feedGuid } == c.strings("library_releases")) { name }

@@ -105,6 +105,7 @@ pub enum Service {
     ImageCache,
     Lyrics,
     Relay,
+    Push,
 }
 
 /// The checked bases of a service list (R-NODE-2).
@@ -114,6 +115,7 @@ pub struct ServiceList {
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
     pub relay: Option<String>,
+    pub push: Option<String>,
 }
 
 /// The cause of a bad service list (R-NODE-2 item 5).
@@ -157,6 +159,7 @@ pub fn parse_service_list(bytes: &[u8]) -> Result<ServiceList, ServiceListError>
         image_cache: base("image_cache", Service::ImageCache)?,
         lyrics: base("lyrics", Service::Lyrics)?,
         relay: base("relay", Service::Relay)?,
+        push: base("push", Service::Push)?,
     })
 }
 
@@ -185,6 +188,8 @@ pub struct Services {
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
     pub relay: String,
+    /// ADR 0172 R-PUSH-2 item 4 gives no override for this base.
+    pub push: Option<String>,
 }
 
 /// The cause when the function gives no bases. With `Request`, the app keeps its last good bases.
@@ -227,6 +232,7 @@ pub fn node_services(
             image_cache: None,
             lyrics: None,
             relay: None,
+            push: None,
         },
         ListResponse::Failed => return Err(ServicesError::Request),
     };
@@ -237,5 +243,6 @@ pub fn node_services(
         image_cache: image_cache.or(list.image_cache),
         lyrics: lyrics.or(list.lyrics),
         relay,
+        push: list.push,
     })
 }

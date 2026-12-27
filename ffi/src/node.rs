@@ -40,6 +40,7 @@ pub enum Service {
     ImageCache,
     Lyrics,
     Relay,
+    Push,
 }
 
 impl From<node::Service> for Service {
@@ -49,6 +50,7 @@ impl From<node::Service> for Service {
             node::Service::ImageCache => Self::ImageCache,
             node::Service::Lyrics => Self::Lyrics,
             node::Service::Relay => Self::Relay,
+            node::Service::Push => Self::Push,
         }
     }
 }
@@ -59,6 +61,7 @@ pub struct ServiceList {
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
     pub relay: Option<String>,
+    pub push: Option<String>,
 }
 
 impl From<node::ServiceList> for ServiceList {
@@ -68,6 +71,7 @@ impl From<node::ServiceList> for ServiceList {
             image_cache: list.image_cache,
             lyrics: list.lyrics,
             relay: list.relay,
+            push: list.push,
         }
     }
 }
@@ -147,6 +151,8 @@ pub struct Services {
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
     pub relay: String,
+    /// ADR 0172 R-PUSH-2 item 4 gives no override for this base.
+    pub push: Option<String>,
 }
 
 impl From<node::Services> for Services {
@@ -156,6 +162,7 @@ impl From<node::Services> for Services {
             image_cache: services.image_cache,
             lyrics: services.lyrics,
             relay: services.relay,
+            push: services.push,
         }
     }
 }

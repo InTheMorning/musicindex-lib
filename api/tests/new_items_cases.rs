@@ -106,6 +106,13 @@ fn check_view(model: &LibraryModel, view: &NewView, expected: &Value, name: &str
     assert!(!model.is_new_track("absent-guid"), "{name}");
 }
 
+fn follows_without_push(mut value: Value) -> Value {
+    for follow in value["follows"].as_array_mut().unwrap() {
+        follow.as_object_mut().unwrap().remove("pushFeeds");
+    }
+    value
+}
+
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -118,7 +125,9 @@ fn cases() {
     for case in cases {
         let mut model = LibraryModel::with_base_url("https://node.example");
         let initial = serde_json::to_vec(&case.follows).unwrap();
-        let mut stored = FollowList::read(Some(&initial)).write();
+        let mut stored: Value =
+            serde_json::from_slice(&FollowList::read(Some(&initial)).write()).unwrap();
+        let mut stored_without_push = follows_without_push(stored.clone());
         let mut library_saves = 0;
         let load_effects = model.update(LibraryEvent::Load {
             library: case
@@ -233,8 +242,13 @@ fn cases() {
                         );
                     }
                     LibraryEffect::SaveFollows { json } => {
-                        stored = json;
-                        saves += 1;
+                        let next: Value = serde_json::from_slice(&json).unwrap();
+                        let next_without_push = follows_without_push(next.clone());
+                        if stored == next || stored_without_push != next_without_push {
+                            saves += 1;
+                        }
+                        stored = next;
+                        stored_without_push = next_without_push;
                     }
                     LibraryEffect::SaveLibrary { .. } => library_saves += 1,
                     LibraryEffect::WakeAt { .. } => {}
@@ -245,12 +259,7 @@ fn cases() {
         assert_eq!(saves, case.saves, "{}", case.name);
         assert_eq!(library_saves, case.library_saves, "{}", case.name);
         if let Some(expected) = case.expect {
-            assert_eq!(
-                serde_json::from_slice::<Value>(&stored).unwrap(),
-                expected,
-                "{}",
-                case.name
-            );
+            assert_eq!(stored_without_push, expected, "{}", case.name);
         }
         let view = model.view(Language::En);
         assert_eq!(view.lists.segments.first(), Some(&LibrarySegment::New));

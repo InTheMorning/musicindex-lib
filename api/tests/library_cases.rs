@@ -44,6 +44,11 @@ fn event(value: &Value) -> LibraryEvent {
         "public_playlists_filter" => LibraryEvent::PublicPlaylistsFilter {
             on: value["on"].as_bool().unwrap(),
         },
+        "push_artists" => LibraryEvent::PushArtists {
+            on: value["on"].as_bool().unwrap(),
+            now_ms: value["now_ms"].as_u64().unwrap(),
+            unix_secs: value["unix_secs"].as_i64().unwrap(),
+        },
         "read_followed_feeds" => LibraryEvent::ReadFollowedFeeds {
             now_ms: value["now_ms"].as_u64().unwrap(),
             unix_secs: value["unix_secs"].as_i64().unwrap(),
@@ -179,7 +184,12 @@ fn library_cases() {
                         LibraryEffect::SaveLibrary { json } => ("save_library", json),
                         LibraryEffect::SaveFollows { json } => ("save_follows", json),
                     };
-                    let payload: Value = serde_json::from_slice(&bytes).unwrap();
+                    let mut payload: Value = serde_json::from_slice(&bytes).unwrap();
+                    if kind == "save_follows" && step["view"].get("artist_push_feeds").is_none() {
+                        for follow in payload["follows"].as_array_mut().unwrap() {
+                            follow.as_object_mut().unwrap().remove("pushFeeds");
+                        }
+                    }
                     assert!(!bytes.contains(&b'\n'));
                     json!({"type": kind, "json": payload})
                 })
@@ -229,6 +239,12 @@ fn library_cases() {
             }
             if step["view"].get("followed_feeds_by_follow").is_some() {
                 actual["followed_feeds_by_follow"] = json!(view.followed_feeds_by_follow);
+            }
+            if step["view"].get("artist_push_feeds").is_some() {
+                actual["artist_push_feeds"] = json!(view.artist_push_feeds);
+            }
+            if step["view"].get("artist_push_feeds_known").is_some() {
+                actual["artist_push_feeds_known"] = json!(view.artist_push_feeds_known);
             }
             if step["view"].get("has_artist_facts").is_some() {
                 actual["has_artist_facts"] = json!(view.has_artist_facts);

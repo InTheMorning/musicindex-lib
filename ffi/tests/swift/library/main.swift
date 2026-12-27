@@ -221,6 +221,7 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
         }
         return .filter(filter: filter)
     case "public_playlists_filter": return .publicPlaylistsFilter(on: v["on"] as! Bool)
+    case "push_artists": return .pushArtists(on: v["on"] as! Bool, nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value)
     case "read_followed_feeds": return .readFollowedFeeds(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value, refresh: v["refresh"] as! Bool)
     case "response": return .response(request: (v["request"] as! NSNumber).uint64Value, status: (v["status"] as! NSNumber).uint16Value, retryAfter: v["retry_after"] as? String, body: try! JSONSerialization.data(withJSONObject: v["body"]!), nowMs: (v["now_ms"] as! NSNumber).uint64Value)
     case "network_failed": return .networkFailed(request: (v["request"] as! NSNumber).uint64Value)
@@ -247,6 +248,14 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
     default: fatalError("Unknown Library event: \(v)")
     }
 }
+func followsWithoutPush(_ stored: Object) -> Object {
+    var result = stored
+    result["follows"] = (stored["follows"] as! [Object]).map { follow in
+        follow.filter { $0.key != "pushFeeds" }
+    }
+    return result
+}
+
 func object(_ e: LibraryEffect) -> Object {
     switch e {
     case .send(let request, let url): return ["type": "send", "request": request, "url": url]
@@ -346,7 +355,14 @@ for c in cases {
     let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
     var previous: LibraryView?
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
-        let effects = try model.update(event: event(step["event"] as! Object, path.deletingLastPathComponent())).map(object)
+        let expectedView = step["view"] as! Object
+        let effects = try model.update(event: event(step["event"] as! Object, path.deletingLastPathComponent())).map { effect in
+            var result = object(effect)
+            if expectedView["artist_push_feeds"] == nil, result["type"] as? String == "save_follows" {
+                result["json"] = followsWithoutPush(result["json"] as! Object)
+            }
+            return result
+        }
         let v = model.view(language: "en")
         if let marks = step["public_marks"] as? [Any] {
             precondition(!v.explicitUnknown)
@@ -367,6 +383,15 @@ for c in cases {
                               "follows": v.follows.map(object), "allTracks": v.allTracks.map(object)]
         if (step["view"] as! Object)["followed_feeds_by_follow"] != nil {
             actual["followed_feeds_by_follow"] = v.followedFeedsByFollow.map { ["kind": kindText($0.kind), "key": $0.key, "feed_guids": $0.feedGuids] as Object }
+        }
+        if expectedView["artist_push_feeds"] != nil {
+            actual["artist_push_feeds"] = v.artistPushFeeds.map {
+                ["feed_guid": $0.feedGuid, "explicit": $0.explicit.map { $0 as Any } ?? NSNull(),
+                 "group": $0.group == .podcast ? "podcast" : "music"] as Object
+            }
+        }
+        if expectedView["artist_push_feeds_known"] != nil {
+            actual["artist_push_feeds_known"] = v.artistPushFeedsKnown
         }
         if (step["view"] as! Object)["followed_feeds"] != nil {
             actual["followed_feeds"] = v.followedFeeds
@@ -576,7 +601,8 @@ func runNewCases(_ path: URL) throws {
     for c in cases {
         let name = text(c, "name")
         let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
-        var stored = c["follows"]!
+        var stored = c["follows"] as! Object
+        var storedWithoutPush = followsWithoutPush(stored)
         let loaded = try model.update(event: .load(library: opaque(c["library"]).map { Data($0.utf8) },
                                                    follows: Data(opaque(stored)!.utf8)))
         precondition(loaded.isEmpty, name)
@@ -625,8 +651,13 @@ func runNewCases(_ path: URL) throws {
                 case .saveLibrary:
                     librarySaves += 1
                 case .saveFollows(let data):
-                    stored = try JSONSerialization.jsonObject(with: data)
-                    saves += 1
+                    let next = try JSONSerialization.jsonObject(with: data) as! Object
+                    let nextWithoutPush = followsWithoutPush(next)
+                    if equalJson(stored, next) || !equalJson(storedWithoutPush, nextWithoutPush) {
+                        saves += 1
+                    }
+                    stored = next
+                    storedWithoutPush = nextWithoutPush
                 case .wakeAt:
                     break
                 }
@@ -634,7 +665,9 @@ func runNewCases(_ path: URL) throws {
         }
         precondition(requests.isEmpty, "\(name): \(requests)")
         precondition(saves == c["saves"] as! Int && librarySaves == (c["library_saves"] as? Int ?? 0), name)
-        if let expected = c["expect"] { precondition(equalJson(stored, expected), "\(name): \(stored)") }
+        if let expected = c["expect"] {
+            precondition(equalJson(storedWithoutPush, expected), "\(name): \(stored)")
+        }
         let v = model.view(language: "en")
         precondition(v.lists.segments.first == .new, name)
         precondition(v.releases.map(\.feedGuid) == (c["library_releases"] as? [String] ?? []), name)
