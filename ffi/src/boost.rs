@@ -634,6 +634,17 @@ impl BoostPairing {
             .manual_payload(&track.into(), value_ended)
             .map(Into::into)
     }
+    /// Gives the payload for the player lines while the track value is active.
+    #[must_use]
+    pub fn song_payload(
+        &self,
+        track: RelayTrackDisplay,
+        value_ended: bool,
+    ) -> Option<RelayValuePayload> {
+        crate::lock(&self.inner)
+            .song_payload(&track.into(), value_ended)
+            .map(Into::into)
+    }
     /// Removes each payload and the heard audio state
     pub fn clear(&self) {
         crate::lock(&self.inner).clear();

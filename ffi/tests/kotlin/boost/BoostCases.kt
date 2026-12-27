@@ -121,6 +121,12 @@ private class State {
                 val t=track(e.optJSONObject("track"))
                 obj("next_audio_time" to pairing.nextAudioTime(),"dead" to pairing.deadBlockIsHeard(),"payload" to t?.let { pairing.payload(it)?.blockGuid },"manual" to t?.let { pairing.manualPayload(it,e.optBoolean("value_ended",false))?.blockGuid })
             }
+            "song_payload" -> {
+                val selectedTrack = track(e.getJSONObject("track"))!!
+                val payload = pairing.songPayload(selectedTrack, e.optBoolean("value_ended", false))
+                val song = playerSongFeed(null, payload)
+                obj("block" to payload?.blockGuid, "song_feed" to song?.feedGuid)
+            }
             "heart" -> {
                 val a=amount(e.getJSONObject("amount"));val enabled=e.getBoolean("enabled");val value=e.boolOrNull("has_value");val p=e.getDouble("played");val t=e.getDouble("threshold")
                 val h=autoBoostHeart(enabled,a,value,p,t,e.getBoolean("reduce_motion"), "en")

@@ -205,6 +205,11 @@ final class State {
             }
             let t=track(e["track"])
             return ["next_audio_time":nullable(pairing.nextAudioTime()),"dead":pairing.deadBlockIsHeard(),"payload":nullable(t.flatMap { pairing.payload(track:$0)?.blockGuid }),"manual":nullable(t.flatMap { pairing.manualPayload(track:$0,valueEnded:e["value_ended"] as? Bool ?? false)?.blockGuid })] as Object
+        case "song_payload":
+            let selectedTrack = track(e["track"])!
+            let payload = pairing.songPayload(track: selectedTrack, valueEnded: e["value_ended"] as? Bool ?? false)
+            let song = playerSongFeed(queue: nil, payload: payload)
+            return ["block": nullable(payload?.blockGuid), "song_feed": nullable(song?.feedGuid)] as Object
         case "heart":
             let a=amount(e["amount"] as! Object),enabled=bool(e,"enabled"),value=e["has_value"] as? Bool,p=number(e,"played"),t=number(e,"threshold")
             let h=autoBoostHeart(enabled:enabled,amount:a,hasValue:value,playedSeconds:p,thresholdSeconds:t,reduceMotion:bool(e,"reduce_motion"), language:"en")

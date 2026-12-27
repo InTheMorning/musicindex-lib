@@ -1,10 +1,10 @@
 //! Routes and colors for the player lines (musicindex ADR 0173).
 
 use super::QueueItem;
-use crate::info_menu::song_source;
+use crate::info_menu::{payload_group, song_source};
 use crate::library::LibraryArtistRoute;
 use crate::{MediumGroup, PlayFeed, is_private_key};
-use musicindex_relay_client::live_value::{LiveValuePayload, PayloadKind};
+use musicindex_relay_client::live_value::{LiveValuePayload, PLACEHOLDER_TITLE, PayloadKind};
 use musicindex_search::name_order::sort_key;
 
 /// The feed of the current song.
@@ -17,18 +17,29 @@ pub struct PlayerSongFeed {
 }
 
 /// Gives the feed of the queue item or live song.
+///
+/// Use the payload from [`BoostPairing::song_payload`](crate::boost::pairing::BoostPairing::song_payload).
 #[must_use]
 pub fn player_song_feed(
     queue: Option<&QueueItem>,
     payload: Option<&LiveValuePayload>,
 ) -> Option<PlayerSongFeed> {
-    let source = song_source(
-        queue,
-        payload.filter(|payload| payload.kind() == PayloadKind::Song),
-    )?;
+    let (feed_guid, group) = if queue.is_some() {
+        let source = song_source(queue, None)?;
+        (source.feed_guid, source.group)
+    } else {
+        let payload = payload.filter(|payload| {
+            payload.kind() == PayloadKind::Song && payload.title != PLACEHOLDER_TITLE
+        })?;
+        let feed_guid = payload
+            .feed_guid
+            .as_deref()
+            .filter(|guid| !guid.is_empty())?;
+        (feed_guid, payload_group(payload))
+    };
     Some(PlayerSongFeed {
-        feed_guid: source.feed_guid.to_owned(),
-        group: source.group,
+        feed_guid: feed_guid.to_owned(),
+        group,
     })
 }
 

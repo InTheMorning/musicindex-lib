@@ -1,5 +1,8 @@
 //! Value payloads paired with heard audio (Rainbrook ADR 0047).
-use musicindex_relay_client::{live_value::LiveValuePayload, track_display::TrackDisplay};
+use musicindex_relay_client::{
+    live_value::{LiveValuePayload, PayloadKind},
+    track_display::TrackDisplay,
+};
 use musicindex_stream::icy_sync::{key, normalize};
 
 /// The maximum number of stored payloads
@@ -98,6 +101,38 @@ impl BoostPairing {
         } else {
             self.payload(track)
         }
+    }
+    /// Gives the payload for the player lines while the track value is active.
+    #[must_use]
+    pub fn song_payload(
+        &self,
+        track: &TrackDisplay,
+        value_ended: bool,
+    ) -> Option<LiveValuePayload> {
+        if value_ended {
+            return None;
+        }
+        let payload = if let Some(value) = &track.value {
+            self.payloads
+                .iter()
+                .find(|payload| payload.block_guid == value.block_guid)
+        } else {
+            let text = key(track);
+            self.payloads
+                .iter()
+                .find(|payload| normalize(&payload.title) == text)
+        }?;
+        if self.heard_is_dead_block
+            && !(self.heard_newest.as_ref() == Some(&payload.block_guid)
+                && payload.kind() == PayloadKind::Song
+                && payload
+                    .feed_guid
+                    .as_deref()
+                    .is_some_and(|guid| !guid.is_empty()))
+        {
+            return None;
+        }
+        Some(payload.clone())
     }
     /// Removes each payload and audio state
     pub fn clear(&mut self) {

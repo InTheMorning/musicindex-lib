@@ -18,6 +18,8 @@ pub struct PlayerSongFeed {
 }
 
 /// Gives the feed of the queue item or live song.
+///
+/// Use the payload from `BoostPairing::song_payload`.
 #[uniffi::export]
 #[must_use]
 pub fn player_song_feed(

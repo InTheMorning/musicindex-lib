@@ -4171,6 +4171,621 @@
           }
         }
       ]
+    },
+    {
+      "name": "The block GUID selects a song with or without recipients",
+      "owner": "musicindex ADR 0173 R-PLAYERLINK-4; Rainbrook ADR 0028",
+      "source": "docs/tasks/player-line-task-002.md",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "The Artist - Current Song",
+              "eventGuid": "event",
+              "blockGuid": "paid",
+              "feedGuid": "album",
+              "itemGuid": "item-paid",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "paid"
+              }
+            }
+          },
+          "expected": {
+            "block": "paid",
+            "song_feed": "album"
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "missing"
+              }
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "paid"
+              }
+            },
+            "value_ended": true
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "A different payload title",
+              "eventGuid": "event",
+              "blockGuid": "unpaid",
+              "feedGuid": "album",
+              "itemGuid": "item-unpaid",
+              "value": {
+                "destinations": []
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "unpaid"
+              }
+            }
+          },
+          "expected": {
+            "block": "unpaid",
+            "song_feed": "album"
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "paid"
+              }
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "unpaid"
+              }
+            },
+            "value_ended": true
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "The normalized song key selects the newest full title",
+      "owner": "musicindex ADR 0173 R-PLAYERLINK-4; Rainbrook ADR 0028",
+      "source": "docs/tasks/player-line-task-002.md",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "Current Song",
+              "eventGuid": "event",
+              "blockGuid": "title-only",
+              "feedGuid": "other-album",
+              "itemGuid": "item-title-only",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "title-only",
+            "manual": "title-only"
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "THE ARTIST - CURRENT SONG",
+              "eventGuid": "event",
+              "blockGuid": "older-full",
+              "feedGuid": "older-album",
+              "itemGuid": "item-older-full",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "The Artist - Current Song",
+              "eventGuid": "event",
+              "blockGuid": "newer-full",
+              "feedGuid": "album",
+              "itemGuid": "item-newer-full",
+              "value": {
+                "destinations": []
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": "newer-full",
+            "song_feed": "album"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "Current Song",
+              "eventGuid": "event",
+              "blockGuid": "newer-title-only",
+              "feedGuid": "other-album",
+              "itemGuid": "item-newer-title-only",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": "newer-full",
+            "song_feed": "album"
+          }
+        }
+      ]
+    },
+    {
+      "name": "A heard dead block hides the previous song until the next song is heard",
+      "owner": "musicindex ADR 0173 R-PLAYERLINK-4; Rainbrook ADR 0028",
+      "source": "docs/tasks/player-line-task-002.md",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "The Artist - Current Song",
+              "eventGuid": "event",
+              "blockGuid": "first",
+              "feedGuid": "album",
+              "itemGuid": "item-first",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "No V4V track playing",
+              "eventGuid": "event",
+              "blockGuid": "dead",
+              "value": {
+                "destinations": []
+              }
+            },
+            "audio_at": 10
+          },
+          "expected": {
+            "next_audio_time": 10,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "first"
+              }
+            }
+          },
+          "expected": {
+            "block": "first",
+            "song_feed": "album"
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "now": 10
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "first"
+              }
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "dead"
+              }
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "The Artist - Current Song",
+              "eventGuid": "event",
+              "blockGuid": "next",
+              "feedGuid": "album",
+              "itemGuid": "item-next",
+              "value": {
+                "destinations": []
+              }
+            },
+            "audio_at": 20
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "next"
+              }
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "now": 20
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "next"
+              }
+            }
+          },
+          "expected": {
+            "block": "next",
+            "song_feed": "album"
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": "next",
+            "song_feed": "album"
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "first"
+              }
+            }
+          },
+          "expected": {
+            "block": null,
+            "song_feed": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "The show payload gives no song feed",
+      "owner": "musicindex ADR 0173 R-PLAYERLINK-4; Rainbrook ADR 0028",
+      "source": "docs/tasks/player-line-task-002.md",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "payload": {
+              "title": "The Artist - Current Song",
+              "eventGuid": "event",
+              "blockGuid": "show",
+              "feedGuid": "album",
+              "itemGuid": "item-show",
+              "type": "podcast",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "split": 100
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song"
+            }
+          },
+          "expected": {
+            "block": "show",
+            "song_feed": null
+          }
+        },
+        {
+          "event": {
+            "op": "song_payload",
+            "track": {
+              "artist": "The Artist",
+              "title": "Current Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "show"
+              }
+            }
+          },
+          "expected": {
+            "block": "show",
+            "song_feed": null
+          }
+        }
+      ]
     }
   ]
 }

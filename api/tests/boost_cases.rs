@@ -22,7 +22,7 @@ use musicindex_api::{
         trigger::BoostTrigger,
     },
     play_feed::PlayFeed,
-    player::PlayMoment,
+    player::{PlayMoment, player_song_feed},
 };
 use musicindex_language::Language;
 use musicindex_relay_client::{
@@ -140,6 +140,17 @@ impl State {
                 }
                 let t = track(&e["track"]);
                 json!({"next_audio_time":self.pairing.next_audio_time(),"dead":self.pairing.dead_block_is_heard(),"payload":t.as_ref().and_then(|t| self.pairing.payload(t)).map(|p| p.block_guid),"manual":t.as_ref().and_then(|t| self.pairing.manual_payload(t,e["value_ended"].as_bool().unwrap_or(false))).map(|p| p.block_guid)})
+            }
+            "song_payload" => {
+                let track = track(&e["track"]).unwrap();
+                let payload = self
+                    .pairing
+                    .song_payload(&track, e["value_ended"].as_bool().unwrap_or(false));
+                let song = player_song_feed(None, payload.as_ref());
+                json!({
+                    "block": payload.map(|payload| payload.block_guid),
+                    "song_feed": song.map(|song| song.feed_guid)
+                })
             }
             "heart" => {
                 let amount: AutoBoostAmount = read(&e["amount"]);
