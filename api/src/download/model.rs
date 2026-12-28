@@ -1,4 +1,5 @@
 //! The download step function from Rainbrook `DownloadModel.swift` at `530cfdb`.
+use super::queue::Entry;
 use super::{
     DownloadJob, DownloadJobState, DownloadQueue, LibraryItemState, read_pending_deletions,
     release_item_state, track_item_state, write_pending_deletions,
@@ -63,6 +64,18 @@ pub enum DownloadEvent {
     },
     /// Adds eligible jobs.
     Enqueue { jobs: Vec<DownloadJob>, now_ms: u64 },
+    /// Adds eligible jobs and keeps the batch for undo. The list of jobs can be empty.
+    EnqueueBatch {
+        undo: u64,
+        jobs: Vec<DownloadJob>,
+        now_ms: u64,
+    },
+    /// Cancels jobs and deletes files of this batch. The tracks in `keep` stay.
+    UndoEnqueueBatch {
+        undo: u64,
+        keep: Vec<String>,
+        now_ms: u64,
+    },
     /// Stops queued and running jobs only.
     Stop {
         track_guids: Vec<String>,
@@ -105,10 +118,28 @@ pub enum DownloadEffect {
     WakeAt { at_ms: u64 },
 }
 
+#[derive(Clone, Debug)]
+struct Batch {
+    sequence: u64,
+    count: u32,
+    failed: Vec<FailedJob>,
+    queue_order: Vec<String>,
+}
+
+#[derive(Clone, Debug)]
+struct FailedJob {
+    index: usize,
+    entry: Entry,
+    sequence: Option<u64>,
+}
+
 /// The download model without a clock, network client or file store
 #[derive(Clone, Debug, Default)]
 pub struct DownloadModel {
     queue: DownloadQueue,
+    sequence: u64,
+    job_sequences: BTreeMap<String, u64>,
+    batches: BTreeMap<u64, Batch>,
     files: BTreeSet<String>,
     pending: BTreeSet<String>,
     fractions: BTreeMap<String, f64>,
@@ -232,12 +263,13 @@ impl DownloadModel {
                 }
             }
             DownloadEvent::Enqueue { jobs, now_ms } => {
-                let jobs = jobs
-                    .into_iter()
-                    .filter(|job| self.can_download(job.id()))
-                    .collect();
-                self.queue.enqueue(jobs);
-                self.advance(now_ms, &mut effects);
+                self.enqueue(jobs, None, now_ms, &mut effects);
+            }
+            DownloadEvent::EnqueueBatch { undo, jobs, now_ms } => {
+                self.enqueue(jobs, Some(undo), now_ms, &mut effects);
+            }
+            DownloadEvent::UndoEnqueueBatch { undo, keep, now_ms } => {
+                self.undo_enqueue_batch(undo, &keep, now_ms, &mut effects);
             }
             DownloadEvent::Stop {
                 track_guids,
@@ -283,6 +315,121 @@ impl DownloadModel {
             DownloadEvent::Wake { now_ms } => self.advance(now_ms, &mut effects),
         }
         effects
+    }
+
+    fn enqueue(
+        &mut self,
+        jobs: Vec<DownloadJob>,
+        undo: Option<u64>,
+        now_ms: u64,
+        effects: &mut Vec<DownloadEffect>,
+    ) {
+        self.sequence += 1;
+        let mut guids = BTreeSet::new();
+        let jobs = jobs
+            .into_iter()
+            .filter(|job| self.can_download(job.id()) && guids.insert(job.id().to_owned()))
+            .collect();
+        if let Some(undo) = undo {
+            let failed: Vec<_> = self
+                .queue
+                .entries
+                .iter()
+                .enumerate()
+                .filter(|(_, entry)| {
+                    entry.state == DownloadJobState::Failed && guids.contains(entry.job.id())
+                })
+                .map(|(index, entry)| FailedJob {
+                    index,
+                    entry: entry.clone(),
+                    sequence: self.job_sequences.get(entry.job.id()).copied(),
+                })
+                .collect();
+            let queue_order = if failed.is_empty() {
+                Vec::new()
+            } else {
+                self.queue
+                    .entries
+                    .iter()
+                    .map(|entry| entry.job.id().to_owned())
+                    .collect()
+            };
+            self.batches.insert(
+                undo,
+                Batch {
+                    sequence: self.sequence,
+                    count: u32::try_from(guids.len()).unwrap_or(u32::MAX),
+                    failed,
+                    queue_order,
+                },
+            );
+        }
+        self.job_sequences
+            .extend(guids.into_iter().map(|guid| (guid, self.sequence)));
+        self.queue.enqueue(jobs);
+        self.advance(now_ms, effects);
+    }
+
+    fn undo_enqueue_batch(
+        &mut self,
+        undo: u64,
+        keep: &[String],
+        now_ms: u64,
+        effects: &mut Vec<DownloadEffect>,
+    ) {
+        let Some(batch) = self.batches.remove(&undo) else {
+            return;
+        };
+        let keep: BTreeSet<_> = keep.iter().collect();
+        let guids: BTreeSet<_> = self
+            .job_sequences
+            .iter()
+            .filter(|(guid, sequence)| **sequence == batch.sequence && !keep.contains(*guid))
+            .map(|(guid, _)| guid.clone())
+            .collect();
+        if guids.is_empty() {
+            return;
+        }
+        self.remove_downloads(&guids, effects);
+        let mut restored = false;
+        for failed in batch
+            .failed
+            .into_iter()
+            .filter(|failed| guids.contains(failed.entry.job.id()))
+        {
+            if let Some(sequence) = failed.sequence {
+                self.job_sequences
+                    .insert(failed.entry.job.id().to_owned(), sequence);
+            }
+            self.queue
+                .restore_entry(&batch.queue_order, failed.index, failed.entry);
+            restored = true;
+        }
+        if restored && !self.ready {
+            effects.push(DownloadEffect::SaveQueue {
+                json: self.queue.write(),
+            });
+        }
+        self.advance(now_ms, effects);
+    }
+
+    /// Gives the number of track GUIDs that the batch started
+    #[must_use]
+    pub fn batch_count(&self, undo: u64) -> u32 {
+        self.batches.get(&undo).map_or(0, |batch| batch.count)
+    }
+
+    /// Gives the GUIDs of downloads and jobs that show and started after the batch
+    #[must_use]
+    pub fn later_downloads(&self, undo: u64) -> Vec<String> {
+        let Some(batch) = self.batches.get(&undo) else {
+            return Vec::new();
+        };
+        self.job_sequences
+            .iter()
+            .filter(|(guid, sequence)| **sequence > batch.sequence && self.has_download(guid))
+            .map(|(guid, _)| guid.clone())
+            .collect()
     }
 
     /// Gives the track state with pending deletions hidden
@@ -366,9 +513,15 @@ impl DownloadModel {
         now_ms: u64,
         effects: &mut Vec<DownloadEffect>,
     ) {
+        self.remove_downloads(guids, effects);
+        self.advance(now_ms, effects);
+    }
+
+    fn remove_downloads(&mut self, guids: &BTreeSet<String>, effects: &mut Vec<DownloadEffect>) {
         self.blocked.extend(guids.iter().cloned());
         self.allowed.retain(|_, guid| !guids.contains(guid));
         for guid in guids {
+            self.job_sequences.remove(guid);
             self.fractions.remove(guid);
             if let Some(task_id) = self.tasks.remove(guid) {
                 self.canceled.insert(task_id.clone());
@@ -380,7 +533,6 @@ impl DownloadModel {
             track_guids: guids.iter().cloned().collect(),
         });
         self.files.retain(|g| !guids.contains(g));
-        self.advance(now_ms, effects);
     }
     fn completed(
         &mut self,

@@ -1,0 +1,168 @@
+{"cases": [
+    {
+      "name": "Load keeps the Library batch",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 8",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}]}, "batch": {"undo": 1, "count": 1, "kept": [], "later_downloads": []}},
+        {"event": {"type": "load", "library": {"releases": [], "singleTracks": [{"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}, "single_tracks": ["A"], "batch": {"undo": 1, "count": 1, "kept": [], "later_downloads": []}},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": [], "saves": 1, "batch": {"undo": 1, "count": 0, "kept": [], "later_downloads": []}}
+      ]
+    },
+    {
+      "name": "Undo removes only the new track of twelve",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 8",
+      "source": "Addition pill task 001",
+      "steps": [
+        {"event": {"type": "add", "items": {"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "t1", "title": "t1", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t2", "title": "t2", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t3", "title": "t3", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t4", "title": "t4", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t5", "title": "t5", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t6", "title": "t6", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t7", "title": "t7", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t8", "title": "t8", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t9", "title": "t9", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t10", "title": "t10", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t11", "title": "t11", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}, "single_tracks": ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"]},
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "t1", "title": "t1", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t2", "title": "t2", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t3", "title": "t3", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t4", "title": "t4", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t5", "title": "t5", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t6", "title": "t6", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t7", "title": "t7", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t8", "title": "t8", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t9", "title": "t9", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t10", "title": "t10", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t11", "title": "t11", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "t12", "title": "t12", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}]}, "batch": {"undo": 1, "count": 1, "kept": [], "later_downloads": []}, "single_tracks": ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12"]},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"], "batch": {"undo": 1, "count": 0, "kept": [], "later_downloads": []}, "saves": 1}
+      ]
+    },
+    {
+      "name": "Undo keeps the release that was in the Library",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 8",
+      "source": "Addition pill task 001",
+      "steps": [
+        {"event": {"type": "add_release", "release": {"feedGuid": "old", "title": "Original title", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "old", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}},
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "old", "title": "Replacement title", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "old", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}, {"type": "release", "release": {"feedGuid": "new", "title": "new", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "new", "trackGuid": "C", "title": "C", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}, {"type": "release", "release": {"feedGuid": "extra", "title": "extra", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "extra", "trackGuid": "D", "title": "D", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}, "batch": {"undo": 1, "count": 2, "kept": [], "later_downloads": []}, "releases": ["old", "new", "extra"]},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "releases": ["old"], "release_titles": ["Original title"], "batch": {"undo": 1, "count": 0, "kept": [], "later_downloads": []}, "saves": 1}
+      ]
+    },
+    {
+      "name": "Undo restores the sequence of the single tracks",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 8",
+      "source": "Addition pill task 001",
+      "steps": [
+        {"event": {"type": "add", "items": {"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "C", "title": "C", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "D", "title": "D", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "E", "title": "E", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}},
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "f", "title": "f", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "f", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "D", "title": "D", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}, "single_tracks": ["A", "C", "E"], "releases": ["f"]},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": ["A", "B", "C", "D", "E"], "releases": [], "saves": 1}
+      ]
+    },
+    {
+      "name": "Downloads after the batch keep a single track and a complete release",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 9",
+      "source": "Addition pill task 001",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}, {"type": "release", "release": {"feedGuid": "r", "title": "r", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "r", "trackGuid": "C", "title": "C", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "r", "trackGuid": "D", "title": "D", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}, {"type": "release", "release": {"feedGuid": "s", "title": "s", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "s", "trackGuid": "E", "title": "E", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "s", "trackGuid": "F", "title": "F", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}, "batch": {"undo": 1, "count": 4, "kept": ["B", "C", "D"], "later_downloads": ["B", "D"]}},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": ["B", "D"]}, "single_tracks": ["B"], "releases": ["r"], "all_tracks": ["C", "D", "B"], "saves": 1}
+      ]
+    },
+    {
+      "name": "A release added after the batch keeps its track",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 9",
+      "source": "Addition pill task 001",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}]}},
+        {"event": {"type": "add_release", "release": {"feedGuid": "later", "title": "later", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "later", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "later", "trackGuid": "C", "title": "C", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}, "batch": {"undo": 1, "count": 2, "kept": ["A"], "later_downloads": []}},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": [], "releases": ["later"], "all_tracks": ["A", "C"], "saves": 1}
+      ]
+    },
+    {
+      "name": "A second Library batch keeps the first batch",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 8",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}]}},
+        {"event": {"type": "add_batch", "undo": 2, "items": [{"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/b.mp3"}]}]}, "batch": {"undo": 1, "count": 1, "kept": [], "later_downloads": []}},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": ["B"], "saves": 1, "batch": {"undo": 2, "count": 1, "kept": [], "later_downloads": []}},
+        {"event": {"type": "undo_add_batch", "undo": 2, "later_downloads": []}, "single_tracks": [], "saves": 1}
+      ]
+    },
+    {
+      "name": "An empty Library batch keeps the first batch",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 4",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}]}},
+        {"event": {"type": "add_batch", "undo": 2, "items": []}, "batch": {"undo": 1, "count": 1, "kept": [], "later_downloads": []}, "saves": 0},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": [], "saves": 1}
+      ]
+    },
+    {
+      "name": "Undo removes a release that shares a track with a release that stays",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 9",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "R", "trackGuid": "X", "title": "X", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/x.mp3"}]}}, {"type": "release", "release": {"feedGuid": "S", "title": "S", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "S", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/b.mp3"}, {"feedGuid": "S", "trackGuid": "X", "title": "X", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/x.mp3"}]}}]}, "batch": {"undo": 1, "count": 2, "kept": ["A", "X"], "later_downloads": ["A"]}},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": ["A"]}, "releases": ["R"], "all_tracks": ["A", "X"], "saves": 1}
+      ]
+    },
+    {
+      "name": "A download of a new track keeps the changed release",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 9",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}},
+        {"event": {"type": "add_release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/b.mp3"}, {"feedGuid": "R", "trackGuid": "C", "title": "C", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/c.mp3"}]}}, "batch": {"undo": 1, "count": 1, "kept": ["B", "C"], "later_downloads": ["B"]}},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": ["B"]}, "releases": ["R"], "all_tracks": ["B", "C"], "saves": 0}
+      ]
+    },
+    {
+      "name": "A replaced track returns at the start when no earlier track remains",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 7",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add", "items": {"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "f", "trackGuid": "B", "title": "Single B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/single-b.mp3"}, {"feedGuid": "f", "trackGuid": "C", "title": "C", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/c.mp3"}]}}},
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/b.mp3"}]}}, {"type": "release", "release": {"feedGuid": "S", "title": "S", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "S", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}, {"feedGuid": "S", "trackGuid": "D", "title": "D", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/d.mp3"}]}}]}, "single_tracks": ["C"]},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": ["D"]}, "single_tracks": ["B", "C"], "releases": ["S"], "saves": 1, "single_track_titles": ["Single B", "C"], "single_track_audio_urls": ["https://example.org/single-b.mp3", "https://example.org/c.mp3"]}
+      ]
+    },
+    {
+      "name": "Undo restores two single tracks that have the same GUID",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 7",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "load", "library": {"releases": [], "singleTracks": [{"feedGuid": "f", "trackGuid": "A", "title": "First A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/first-a.mp3"}, {"feedGuid": "f", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/b.mp3"}, {"feedGuid": "f", "trackGuid": "A", "title": "Second A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/second-a.mp3"}]}}},
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}, "single_tracks": ["B"]},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": ["A", "B", "A"], "releases": [], "saves": 1, "single_track_titles": ["First A", "B", "Second A"], "single_track_audio_urls": ["https://example.org/first-a.mp3", "https://example.org/b.mp3", "https://example.org/second-a.mp3"]}
+      ]
+    },
+    {
+      "name": "Undo restores the single tracks from AddTrack and Add",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 9",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_track", "track": {"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}}},
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "B", "title": "B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/b.mp3"}, {"feedGuid": "R", "trackGuid": "C", "title": "C", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/c.mp3"}]}}]}},
+        {"event": {"type": "add_track", "track": {"feedGuid": "f", "trackGuid": "B", "title": "Single B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/single-b.mp3"}}, "single_tracks": ["A"], "saves": 0},
+        {"event": {"type": "add", "items": {"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "B", "title": "Second B", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/second-b.mp3"}, {"feedGuid": "f", "trackGuid": "C", "title": "Single C", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/single-c.mp3"}]}}, "single_tracks": ["A"], "saves": 0},
+        {"event": {"type": "add_track", "track": {"feedGuid": "f", "trackGuid": "D", "title": "D", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/d.mp3"}}},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": ["A", "B", "C", "D"], "releases": [], "saves": 1, "single_track_titles": ["A", "Single B", "Single C", "D"], "single_track_audio_urls": ["https://example.org/a.mp3", "https://example.org/single-b.mp3", "https://example.org/single-c.mp3", "https://example.org/d.mp3"]}
+      ]
+    },
+    {
+      "name": "A release from before the batch keeps a track from AddTrack",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 9",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_release", "release": {"feedGuid": "old", "title": "old", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "old", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}},
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}},
+        {"event": {"type": "add_track", "track": {"feedGuid": "f", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}}, "single_tracks": [], "saves": 0},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": [], "releases": ["old"], "saves": 1}
+      ]
+    },
+    {
+      "name": "A single track returns after undo removes the two releases that contain it",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 9",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}},
+        {"event": {"type": "add_batch", "undo": 2, "items": [{"type": "release", "release": {"feedGuid": "S", "title": "S", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "S", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}},
+        {"event": {"type": "add_track", "track": {"feedGuid": "f", "trackGuid": "A", "title": "Single A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/single-a.mp3"}}, "single_tracks": [], "saves": 0},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": [], "releases": ["S"], "saves": 1},
+        {"event": {"type": "undo_add_batch", "undo": 2, "later_downloads": []}, "single_tracks": ["A"], "releases": [], "saves": 1, "single_track_titles": ["Single A"], "single_track_audio_urls": ["https://example.org/single-a.mp3"]}
+      ]
+    },
+    {
+      "name": "Undo keeps a single track that the person adds again",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 9",
+      "source": "Addition pill task 002",
+      "steps": [
+        {"event": {"type": "add_batch", "undo": 1, "items": [{"type": "tracks", "tracks": [{"feedGuid": "f", "trackGuid": "A", "title": "Single A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/single-a.mp3"}]}, {"type": "release", "release": {"feedGuid": "R", "title": "R", "artist": "Artist", "typeWord": "Album", "tracks": [{"feedGuid": "R", "trackGuid": "A", "title": "A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/a.mp3"}]}}]}},
+        {"event": {"type": "add_track", "track": {"feedGuid": "f", "trackGuid": "A", "title": "Single A", "artist": "Artist", "releaseTitle": "Release", "typeWord": "Track", "audioURL": "https://example.org/single-a.mp3"}}, "single_tracks": [], "saves": 0, "batch": {"undo": 1, "count": 2, "kept": ["A"], "later_downloads": []}},
+        {"event": {"type": "undo_add_batch", "undo": 1, "later_downloads": []}, "single_tracks": ["A"], "releases": [], "saves": 1, "single_track_titles": ["Single A"], "single_track_audio_urls": ["https://example.org/single-a.mp3"]}
+      ]
+    }
+  ]
+}

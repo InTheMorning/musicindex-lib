@@ -385,6 +385,8 @@ pub enum QueueEvent {
         /// The app supplies the destination before removal.
         to: u32,
     },
+    /// Takes back the added rows that stay in Up Next.
+    RemoveAdded { ids: Vec<String> },
     /// The app removes selected Up Next items and keeps the result for undo.
     RemoveUpNext {
         /// The app supplies the original indices.
@@ -448,6 +450,7 @@ impl From<QueueEvent> for api::QueueEvent {
                 items: items.into_iter().map(Into::into).collect(),
             },
             QueueEvent::MoveUpNext { from, to } => Self::MoveUpNext { from, to },
+            QueueEvent::RemoveAdded { ids } => Self::RemoveAdded { ids },
             QueueEvent::RemoveUpNext { at } => Self::RemoveUpNext { at },
             QueueEvent::ClearUpNext => Self::ClearUpNext,
             QueueEvent::RestoreUpNext { items } => Self::RestoreUpNext {
@@ -497,6 +500,7 @@ impl From<api::QueueEvent> for QueueEvent {
                 items: items.into_iter().map(Into::into).collect(),
             },
             api::QueueEvent::MoveUpNext { from, to } => Self::MoveUpNext { from, to },
+            api::QueueEvent::RemoveAdded { ids } => Self::RemoveAdded { ids },
             api::QueueEvent::RemoveUpNext { at } => Self::RemoveUpNext { at },
             api::QueueEvent::ClearUpNext => Self::ClearUpNext,
             api::QueueEvent::RestoreUpNext { items } => Self::RestoreUpNext {
@@ -564,7 +568,12 @@ pub enum QueueResult {
     /// The app stops playback at the end of the queue. The context has no item.
     EndOfQueue,
     /// The app shows a pill for the copies in Up Next.
-    Copied { place: UpNextPlace, tracks: u32 },
+    Copied {
+        place: UpNextPlace,
+        tracks: u32,
+        /// The identities of the copies, in copy sequence.
+        ids: Vec<String>,
+    },
     /// The app runs a batch operation on these items.
     RunBatch {
         action: QueueBatchAction,
@@ -584,9 +593,10 @@ impl From<QueueResult> for api::QueueResult {
             QueueResult::PlayStation => Self::PlayStation,
             QueueResult::Cue { item } => Self::Cue { item: item.into() },
             QueueResult::EndOfQueue => Self::EndOfQueue,
-            QueueResult::Copied { place, tracks } => Self::Copied {
+            QueueResult::Copied { place, tracks, ids } => Self::Copied {
                 place: place.into(),
                 tracks,
+                ids,
             },
             QueueResult::RunBatch { action, items } => Self::RunBatch {
                 action: action.into(),
@@ -607,9 +617,10 @@ impl From<api::QueueResult> for QueueResult {
             api::QueueResult::PlayStation => Self::PlayStation,
             api::QueueResult::Cue { item } => Self::Cue { item: item.into() },
             api::QueueResult::EndOfQueue => Self::EndOfQueue,
-            api::QueueResult::Copied { place, tracks } => Self::Copied {
+            api::QueueResult::Copied { place, tracks, ids } => Self::Copied {
                 place: place.into(),
                 tracks,
+                ids,
             },
             api::QueueResult::RunBatch { action, items } => Self::RunBatch {
                 action: action.into(),

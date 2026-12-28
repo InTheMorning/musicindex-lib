@@ -412,6 +412,18 @@ pub enum DownloadEvent {
     },
     /// Adds eligible jobs.
     Enqueue { jobs: Vec<DownloadJob>, now_ms: u64 },
+    /// Adds eligible jobs and keeps the batch for undo.
+    EnqueueBatch {
+        undo: u64,
+        jobs: Vec<DownloadJob>,
+        now_ms: u64,
+    },
+    /// Takes back the batch. The tracks in `keep` stay.
+    UndoEnqueueBatch {
+        undo: u64,
+        keep: Vec<String>,
+        now_ms: u64,
+    },
     /// Stops queued and running jobs only.
     Stop {
         track_guids: Vec<String>,
@@ -482,6 +494,14 @@ impl From<DownloadEvent> for core::DownloadEvent {
                 jobs: jobs.into_iter().map(Into::into).collect(),
                 now_ms,
             },
+            DownloadEvent::EnqueueBatch { undo, jobs, now_ms } => Self::EnqueueBatch {
+                undo,
+                jobs: jobs.into_iter().map(Into::into).collect(),
+                now_ms,
+            },
+            DownloadEvent::UndoEnqueueBatch { undo, keep, now_ms } => {
+                Self::UndoEnqueueBatch { undo, keep, now_ms }
+            }
             DownloadEvent::Stop {
                 track_guids,
                 now_ms,
@@ -556,6 +576,14 @@ impl From<core::DownloadEvent> for DownloadEvent {
                 jobs: jobs.into_iter().map(Into::into).collect(),
                 now_ms,
             },
+            core::DownloadEvent::EnqueueBatch { undo, jobs, now_ms } => Self::EnqueueBatch {
+                undo,
+                jobs: jobs.into_iter().map(Into::into).collect(),
+                now_ms,
+            },
+            core::DownloadEvent::UndoEnqueueBatch { undo, keep, now_ms } => {
+                Self::UndoEnqueueBatch { undo, keep, now_ms }
+            }
             core::DownloadEvent::Stop {
                 track_guids,
                 now_ms,
@@ -754,6 +782,18 @@ impl DownloadModel {
             .map(Into::into)
             .collect()
     }
+    /// Gives the number of track GUIDs that the batch started
+    #[must_use]
+    pub fn batch_count(&self, undo: u64) -> u32 {
+        crate::lock(&self.inner).batch_count(undo)
+    }
+
+    /// Gives the GUIDs of downloads and jobs that show and started after the batch
+    #[must_use]
+    pub fn later_downloads(&self, undo: u64) -> Vec<String> {
+        crate::lock(&self.inner).later_downloads(undo)
+    }
+
     /// Gives the track state
     pub fn track_state(&self, track_guid: String, in_library: bool) -> LibraryItemState {
         crate::lock(&self.inner)

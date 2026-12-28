@@ -4304,7 +4304,7 @@ pub fn rail_letter_step(letter: &str, offset: i32) -> String {
     api::rail_letter_step(letter, offset).to_string()
 }
 
-// musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4. The crate owns each rule.
+// musicindex ADR 0174 R-NOTICE-2, R-NOTICE-4 and R-NOTICE-6.
 
 /// The type of a removed item
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -4339,7 +4339,27 @@ pub enum UpNextPlace {
     End,
 }
 
-/// An app event for the pill model
+/// The destination of added items
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum AddedTo {
+    LibraryTracks,
+    LibraryReleases,
+    Playlist { title: String },
+    Downloads,
+    UpNext { place: UpNextPlace },
+}
+
+/// The items that one action of the person added
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct Addition {
+    pub to: AddedTo,
+    /// The number of selected items. It decides if the pill shows.
+    pub selected: u32,
+    /// The number of added items. The pill text shows it.
+    pub added: u32,
+}
+
+/// An app event with times from one app clock, in milliseconds
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum PillEvent {
     /// A removal. The app gives a different `undo` number to each removal.
@@ -4349,40 +4369,32 @@ pub enum PillEvent {
         time: UndoPillTime,
         now_ms: u64,
     },
-    /// **Play Next** or **Add to Queue**. It does not end the undo.
-    AddedToUpNext {
-        place: UpNextPlace,
-        tracks: u32,
-        now_ms: u64,
-    },
-    /// A bell changes to on. The app gives each bell and removal a different `undo` number.
-    BellOn {
+    /// An addition. The app gives each addition and removal a different undo number.
+    Added {
         undo: u64,
-        feed_guid: String,
-        title: String,
+        addition: Addition,
         time: UndoPillTime,
         now_ms: u64,
     },
-    /// A bell changes to off, in each location of the app.
-    /// It closes the pill of the same feed, with no undo operation.
-    BellOff { feed_guid: String, now_ms: u64 },
     /// The app sends it at `ends_at_ms` of the pill.
     Clock { now_ms: u64 },
     /// Closes a pill that has no end time.
     Action,
-    /// **Undo** in the pill, or the system undo after the pill leaves.
+    /// **Undo** in the pill or from the system.
     Undo { undo: u64, now_ms: u64 },
     /// The app goes to the background. The undo ends.
     Background,
 }
 
 /// The app operation that ends a pending undo
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum UndoEnd {
-    /// The app puts back the data and keeps the files.
+    /// The app reverses the action with this undo number.
     PutBack { undo: u64 },
     /// The app deletes the data and the files of a removed download.
     Discard { undo: u64 },
+    /// The added items stay. The app deletes no file.
+    KeepAddition { undo: u64 },
 }
 
 /// The removed items that the app can put back
@@ -4412,7 +4424,8 @@ pub struct Pill {
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PillView {
     pub pill: Option<Pill>,
-    /// The pending removal undo, also after its pill leaves.
+    /// System undo uses the addition undo while its pill shows.
+    /// With no addition pill, it uses the pending removal undo.
     pub undo: Option<u64>,
 }
 
@@ -4450,6 +4463,30 @@ impl From<UpNextPlace> for api::UpNextPlace {
     }
 }
 
+impl From<AddedTo> for api::AddedTo {
+    fn from(value: AddedTo) -> Self {
+        match value {
+            AddedTo::LibraryTracks => Self::LibraryTracks,
+            AddedTo::LibraryReleases => Self::LibraryReleases,
+            AddedTo::Playlist { title } => Self::Playlist { title },
+            AddedTo::Downloads => Self::Downloads,
+            AddedTo::UpNext { place } => Self::UpNext {
+                place: place.into(),
+            },
+        }
+    }
+}
+
+impl From<Addition> for api::Addition {
+    fn from(value: Addition) -> Self {
+        Self {
+            to: value.to.into(),
+            selected: value.selected,
+            added: value.added,
+        }
+    }
+}
+
 impl From<PillEvent> for api::PillEvent {
     fn from(value: PillEvent) -> Self {
         match value {
@@ -4464,29 +4501,17 @@ impl From<PillEvent> for api::PillEvent {
                 time: time.into(),
                 now_ms,
             },
-            PillEvent::AddedToUpNext {
-                place,
-                tracks,
-                now_ms,
-            } => Self::AddedToUpNext {
-                place: place.into(),
-                tracks,
-                now_ms,
-            },
-            PillEvent::BellOn {
+            PillEvent::Added {
                 undo,
-                feed_guid,
-                title,
+                addition,
                 time,
                 now_ms,
-            } => Self::BellOn {
+            } => Self::Added {
                 undo,
-                feed_guid,
-                title,
+                addition: addition.into(),
                 time: time.into(),
                 now_ms,
             },
-            PillEvent::BellOff { feed_guid, now_ms } => Self::BellOff { feed_guid, now_ms },
             PillEvent::Clock { now_ms } => Self::Clock { now_ms },
             PillEvent::Action => Self::Action,
             PillEvent::Undo { undo, now_ms } => Self::Undo { undo, now_ms },
@@ -4500,6 +4525,7 @@ impl From<api::UndoEnd> for UndoEnd {
         match value {
             api::UndoEnd::PutBack { undo } => Self::PutBack { undo },
             api::UndoEnd::Discard { undo } => Self::Discard { undo },
+            api::UndoEnd::KeepAddition { undo } => Self::KeepAddition { undo },
         }
     }
 }
@@ -4535,7 +4561,7 @@ impl From<api::PillView> for PillView {
     }
 }
 
-/// One pending undo and its pill, with no clock or timer
+/// The pill model, with no clock or timer
 #[derive(Debug, Default, uniffi::Object)]
 pub struct PillModel {
     model: Mutex<api::PillModel>,
@@ -4550,11 +4576,13 @@ impl PillModel {
         Self::default()
     }
 
-    /// Applies an event and gives the app operation for an undo that ends
-    pub fn update(&self, event: PillEvent) -> Option<UndoEnd> {
+    /// Applies an event and gives the app operations for the undos that end
+    pub fn update(&self, event: PillEvent) -> Vec<UndoEnd> {
         crate::lock(&self.model)
             .update(event.into())
+            .into_iter()
             .map(Into::into)
+            .collect()
     }
 
     /// Gives the complete view

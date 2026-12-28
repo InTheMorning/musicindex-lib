@@ -230,6 +230,10 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
     case "mark_heard": return .markHeard(rowId: text(v, "row_id"))
     case "undo_mark_heard": return .undoMarkHeard(rowId: text(v, "row_id"))
     case "add": return .add(items: addItems(v["items"] as! Object))
+    case "add_batch": return .addBatch(undo: (v["undo"] as! NSNumber).uint64Value,
+        items: (v["items"] as! [Object]).map(addItems))
+    case "undo_add_batch": return .undoAddBatch(undo: (v["undo"] as! NSNumber).uint64Value,
+        laterDownloads: v["later_downloads"] as! [String])
     case "load": return .load(library: bytes(v, "library", root), follows: bytes(v, "follows", root))
     case "add_release": return .addRelease(release: libraryRelease(v["release"] as! Object))
     case "add_track": return .addTrack(track: libraryTrack(v["track"] as! Object))
@@ -350,6 +354,34 @@ let publicCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: publ
 let podcastPath = path.deletingLastPathComponent().appendingPathComponent("library-podcast-cases.json")
 let podcastCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: podcastPath)) as! Object)["cases"] as! [Object]
 try runNameCases(path.deletingLastPathComponent().appendingPathComponent("library-name-cases.json"))
+let batchPath = path.deletingLastPathComponent().appendingPathComponent("library-batch-cases.json")
+let batchCases = (try JSONSerialization.jsonObject(with: Data(contentsOf: batchPath)) as! Object)["cases"] as! [Object]
+for c in batchCases {
+    let model = LibraryModel()
+    for step in c["steps"] as! [Object] {
+        let effects = try model.update(event: event(step["event"] as! Object, path.deletingLastPathComponent()))
+        let view = model.view(language: "en")
+        let actual: Object = [
+            "releases": view.releases.map(\.feedGuid),
+            "release_titles": view.releases.map(\.title),
+            "single_tracks": view.singleTracks.map(\.trackGuid),
+            "single_track_titles": view.singleTracks.map(\.title),
+            "single_track_audio_urls": view.singleTracks.map(\.audioUrl),
+            "all_tracks": view.allTracks.map(\.trackGuid),
+            "saves": effects.filter { if case .saveLibrary = $0 { true } else { false } }.count,
+        ]
+        for (key, value) in actual {
+            if let expected = step[key] { precondition(equalJson(value, expected), text(c, "name")) }
+        }
+        if let batch = step["batch"] as? Object {
+            let undo = (batch["undo"] as! NSNumber).uint64Value
+            precondition(model.batchCount(undo: undo) == (batch["count"] as! NSNumber).uint32Value, text(c, "name"))
+            precondition(model.batchKept(undo: undo, laterDownloads: batch["later_downloads"] as! [String])
+                == batch["kept"] as! [String], text(c, "name"))
+        }
+    }
+}
+print("Swift binding: \(batchCases.count) Library batch cases pass.")
 let cases = storedCases + listCases + (extra["cases"] as! [Object]) + publicCases + podcastCases
 for c in cases {
     let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")

@@ -19,7 +19,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -52,7 +52,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -68,7 +68,7 @@
     },
     {
       "name": "track text for 1",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -85,7 +85,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -101,7 +101,7 @@
     },
     {
       "name": "track text for 3",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -118,7 +118,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -134,7 +134,7 @@
     },
     {
       "name": "release text for 1",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -151,7 +151,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -167,7 +167,7 @@
     },
     {
       "name": "release text for 3",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -184,7 +184,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -200,7 +200,7 @@
     },
     {
       "name": "artist text for 1",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -217,7 +217,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -233,7 +233,7 @@
     },
     {
       "name": "artist text for 3",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -250,7 +250,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -266,7 +266,7 @@
     },
     {
       "name": "download text for 1",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -283,7 +283,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -299,7 +299,7 @@
     },
     {
       "name": "download text for 3",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -316,7 +316,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -332,7 +332,7 @@
     },
     {
       "name": "playlist text for 1",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -349,7 +349,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -365,7 +365,7 @@
     },
     {
       "name": "playlist text for 3",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -382,7 +382,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -398,7 +398,7 @@
     },
     {
       "name": "station text for 1",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -415,7 +415,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -431,7 +431,7 @@
     },
     {
       "name": "station text for 3",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -448,7 +448,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -464,17 +464,18 @@
     },
     {
       "name": "next text for 1",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -491,7 +492,7 @@
             "type": "clock",
             "now_ms": 3099
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -508,7 +509,7 @@
             "type": "clock",
             "now_ms": 3100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -518,51 +519,52 @@
     },
     {
       "name": "next text for 3",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 3,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 3, "added": 3},
+            "time": {"type": "usual"},
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
               "text": "3 tracks play next",
-              "undo": null,
-              "undo_word": null,
-              "ends_at_ms": 3100
+              "undo": 99,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
             },
-            "undo": null
+            "undo": 99
           }
         },
         {
           "event": {
             "type": "clock",
-            "now_ms": 3099
+            "now_ms": 10099
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
               "text": "3 tracks play next",
-              "undo": null,
-              "undo_word": null,
-              "ends_at_ms": 3100
+              "undo": 99,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
             },
-            "undo": null
+            "undo": 99
           }
         },
         {
           "event": {
             "type": "clock",
-            "now_ms": 3100
+            "now_ms": 10100
           },
-          "result": null,
+          "result": [{"type": "keep_addition", "undo": 99}],
           "view": {
             "pill": null,
             "undo": null
@@ -572,17 +574,18 @@
     },
     {
       "name": "end text for 1",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "end",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -599,7 +602,7 @@
             "type": "clock",
             "now_ms": 3099
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -616,7 +619,7 @@
             "type": "clock",
             "now_ms": 3100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -626,51 +629,52 @@
     },
     {
       "name": "end text for 3",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "end",
-            "tracks": 3,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 3, "added": 3},
+            "time": {"type": "usual"},
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
               "text": "Added 3 tracks to Queue",
-              "undo": null,
-              "undo_word": null,
-              "ends_at_ms": 3100
+              "undo": 99,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
             },
-            "undo": null
+            "undo": 99
           }
         },
         {
           "event": {
             "type": "clock",
-            "now_ms": 3099
+            "now_ms": 10099
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
               "text": "Added 3 tracks to Queue",
-              "undo": null,
-              "undo_word": null,
-              "ends_at_ms": 3100
+              "undo": 99,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
             },
-            "undo": null
+            "undo": 99
           }
         },
         {
           "event": {
             "type": "clock",
-            "now_ms": 3100
+            "now_ms": 10100
           },
-          "result": null,
+          "result": [{"type": "keep_addition", "undo": 99}],
           "view": {
             "pill": null,
             "undo": null
@@ -680,7 +684,7 @@
     },
     {
       "name": "timeout retains undo and rejects repeated undo",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -697,7 +701,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -714,7 +718,7 @@
             "type": "clock",
             "now_ms": 10099
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -731,7 +735,7 @@
             "type": "clock",
             "now_ms": 10100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -743,7 +747,7 @@
             "undo": 2,
             "now_ms": 10100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -755,10 +759,10 @@
             "undo": 1,
             "now_ms": 10100
           },
-          "result": {
+          "result": [{
             "type": "put_back",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -770,7 +774,7 @@
             "undo": 1,
             "now_ms": 10100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -780,7 +784,7 @@
     },
     {
       "name": "replacement discards old undo and rejects its number",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -797,7 +801,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -823,10 +827,10 @@
             },
             "now_ms": 200
           },
-          "result": {
+          "result": [{
             "type": "discard",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": {
               "number": 2,
@@ -844,7 +848,7 @@
             "undo": 1,
             "now_ms": 200
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -862,10 +866,10 @@
             "undo": 2,
             "now_ms": 200
           },
-          "result": {
+          "result": [{
             "type": "put_back",
             "undo": 2
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -875,7 +879,7 @@
     },
     {
       "name": "accessibility minimum 500",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -893,7 +897,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -909,7 +913,7 @@
     },
     {
       "name": "accessibility minimum 20000",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -927,7 +931,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -943,7 +947,7 @@
     },
     {
       "name": "short pills pause the remaining undo time",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -960,7 +964,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -974,12 +978,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 8100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -993,12 +998,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 9000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 3,
@@ -1015,7 +1021,7 @@
             "type": "clock",
             "now_ms": 11100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 3,
@@ -1032,7 +1038,7 @@
             "type": "clock",
             "now_ms": 12000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1049,7 +1055,7 @@
             "type": "clock",
             "now_ms": 13999
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1066,7 +1072,7 @@
             "type": "clock",
             "now_ms": 14000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -1076,7 +1082,7 @@
     },
     {
       "name": "late clock resumes from the time the short pill leaves",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1093,7 +1099,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1107,12 +1113,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 8100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1129,7 +1136,7 @@
             "type": "clock",
             "now_ms": 15000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1145,7 +1152,7 @@
     },
     {
       "name": "expired undo is not covered at 10100",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1162,7 +1169,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1176,12 +1183,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 10100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1198,7 +1206,7 @@
             "type": "clock",
             "now_ms": 13100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -1208,7 +1216,7 @@
     },
     {
       "name": "expired undo is not covered at 10101",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1225,7 +1233,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1239,12 +1247,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 10101
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1261,7 +1270,7 @@
             "type": "clock",
             "now_ms": 13101
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -1271,7 +1280,7 @@
     },
     {
       "name": "removal replaces a short pill and covered undo",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1288,7 +1297,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1302,12 +1311,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 1000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1333,10 +1343,10 @@
             },
             "now_ms": 2000
           },
-          "result": {
+          "result": [{
             "type": "discard",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": {
               "number": 3,
@@ -1353,7 +1363,7 @@
             "type": "clock",
             "now_ms": 4000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 3,
@@ -1369,17 +1379,18 @@
     },
     {
       "name": "removal replaces a short pill with no pending undo",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 0
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1405,7 +1416,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1422,7 +1433,7 @@
             "type": "clock",
             "now_ms": 3000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1438,7 +1449,7 @@
     },
     {
       "name": "undo below a short pill preserves only the short pill",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1455,7 +1466,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1469,12 +1480,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 1000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1492,7 +1504,7 @@
             "undo": 9,
             "now_ms": 1000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1510,10 +1522,10 @@
             "undo": 1,
             "now_ms": 1000
           },
-          "result": {
+          "result": [{
             "type": "put_back",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": {
               "number": 2,
@@ -1531,7 +1543,7 @@
             "undo": 1,
             "now_ms": 1000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1548,7 +1560,7 @@
             "type": "clock",
             "now_ms": 4000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -1558,7 +1570,7 @@
     },
     {
       "name": "action affects only a visible pill without a time limit",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1575,7 +1587,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1592,7 +1604,7 @@
             "type": "clock",
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1606,12 +1618,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1627,7 +1640,7 @@
           "event": {
             "type": "action"
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1644,7 +1657,7 @@
             "type": "clock",
             "now_ms": 53000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1660,7 +1673,7 @@
           "event": {
             "type": "action"
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -1672,10 +1685,10 @@
             "undo": 1,
             "now_ms": 53000
           },
-          "result": {
+          "result": [{
             "type": "put_back",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -1685,7 +1698,7 @@
     },
     {
       "name": "action keeps a timed pill and a covered timed pill",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1702,7 +1715,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1718,7 +1731,7 @@
           "event": {
             "type": "action"
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1732,12 +1745,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 8100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1753,7 +1767,7 @@
           "event": {
             "type": "action"
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -1770,7 +1784,7 @@
             "type": "clock",
             "now_ms": 11100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1786,14 +1800,14 @@
     },
     {
       "name": "background clears empty",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
           "event": {
             "type": "background"
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -1804,7 +1818,7 @@
             "type": "clock",
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -1816,7 +1830,7 @@
             "undo": 1,
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -1826,7 +1840,7 @@
     },
     {
       "name": "background clears visible",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1843,7 +1857,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1859,10 +1873,10 @@
           "event": {
             "type": "background"
           },
-          "result": {
+          "result": [{
             "type": "discard",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -1873,7 +1887,7 @@
             "type": "clock",
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -1885,7 +1899,7 @@
             "undo": 1,
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -1895,7 +1909,7 @@
     },
     {
       "name": "background clears expired",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1912,7 +1926,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -1929,7 +1943,7 @@
             "type": "clock",
             "now_ms": 10100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -1939,10 +1953,10 @@
           "event": {
             "type": "background"
           },
-          "result": {
+          "result": [{
             "type": "discard",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -1953,7 +1967,7 @@
             "type": "clock",
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -1965,7 +1979,7 @@
             "undo": 1,
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -1975,7 +1989,7 @@
     },
     {
       "name": "background clears covered",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -1992,7 +2006,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2006,12 +2020,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 1000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -2027,10 +2042,10 @@
           "event": {
             "type": "background"
           },
-          "result": {
+          "result": [{
             "type": "discard",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -2041,7 +2056,7 @@
             "type": "clock",
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -2053,7 +2068,7 @@
             "undo": 1,
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -2063,17 +2078,18 @@
     },
     {
       "name": "background clears short",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 1000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2089,7 +2105,7 @@
           "event": {
             "type": "background"
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -2100,7 +2116,7 @@
             "type": "clock",
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -2112,7 +2128,7 @@
             "undo": 1,
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -2122,7 +2138,7 @@
     },
     {
       "name": "background clears covered_without_limit",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -2139,7 +2155,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2153,12 +2169,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 1000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -2174,10 +2191,10 @@
           "event": {
             "type": "background"
           },
-          "result": {
+          "result": [{
             "type": "discard",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -2188,7 +2205,7 @@
             "type": "clock",
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -2200,7 +2217,7 @@
             "undo": 1,
             "now_ms": 50000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": null
@@ -2210,7 +2227,7 @@
     },
     {
       "name": "pill numbers continue after background and undo",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -2227,7 +2244,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2243,10 +2260,10 @@
           "event": {
             "type": "background"
           },
-          "result": {
+          "result": [{
             "type": "discard",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -2266,7 +2283,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -2284,10 +2301,10 @@
             "undo": 2,
             "now_ms": 100
           },
-          "result": {
+          "result": [{
             "type": "put_back",
             "undo": 2
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -2295,12 +2312,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 3,
@@ -2316,7 +2334,7 @@
     },
     {
       "name": "time arithmetic saturates",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -2334,7 +2352,7 @@
             },
             "now_ms": 18446744073709551610
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2348,12 +2366,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 18446744073709551612
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -2370,7 +2389,7 @@
             "type": "clock",
             "now_ms": 18446744073709551615
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2387,7 +2406,7 @@
             "type": "clock",
             "now_ms": 18446744073709551615
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -2397,7 +2416,7 @@
     },
     {
       "name": "a late clock removes the undo pill and the next removal discards its undo",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -2414,7 +2433,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2431,7 +2450,7 @@
             "type": "clock",
             "now_ms": 10101
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -2451,10 +2470,10 @@
             },
             "now_ms": 11000
           },
-          "result": {
+          "result": [{
             "type": "discard",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": {
               "number": 2,
@@ -2470,7 +2489,7 @@
     },
     {
       "name": "a short pill does not bring back an undo pill that a clock removed",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -2487,7 +2506,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2504,7 +2523,7 @@
             "type": "clock",
             "now_ms": 10100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -2512,12 +2531,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 11000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -2534,7 +2554,7 @@
             "type": "clock",
             "now_ms": 14000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -2544,7 +2564,7 @@
     },
     {
       "name": "a short pill does not bring back an undo pill that an action removed",
-      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "owner": "musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",
       "steps": [
         {
@@ -2561,7 +2581,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2577,7 +2597,7 @@
           "event": {
             "type": "action"
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -2585,12 +2605,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 11000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -2607,7 +2628,7 @@
             "type": "clock",
             "now_ms": 14000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": null,
             "undo": 1
@@ -2634,7 +2655,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2652,10 +2673,10 @@
             "undo": 1,
             "now_ms": 100
           },
-          "result": {
+          "result": [{
             "type": "put_back",
             "undo": 1
-          },
+          }],
           "view": {
             "pill": null,
             "undo": null
@@ -2682,7 +2703,7 @@
             },
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2696,12 +2717,13 @@
         },
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "next",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 1000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 2,
@@ -2718,7 +2740,7 @@
             "type": "clock",
             "now_ms": 4000
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2740,12 +2762,13 @@
       "steps": [
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "end",
-            "tracks": 1,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 1, "added": 1},
+            "time": {"type": "usual"},
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
@@ -2767,1484 +2790,465 @@
       "steps": [
         {
           "event": {
-            "type": "added_to_up_next",
-            "place": "end",
-            "tracks": 3,
+            "type": "added",
+            "undo": 99,
+            "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 3, "added": 3},
+            "time": {"type": "usual"},
             "now_ms": 100
           },
-          "result": null,
+          "result": [],
           "view": {
             "pill": {
               "number": 1,
               "text": "3 pistes ajoutées à la file d’attente",
-              "undo": null,
-              "undo_word": null,
-              "ends_at_ms": 3100
+              "undo": 99,
+              "undo_word": "Annuler",
+              "ends_at_ms": 10100
             },
-            "undo": null
+            "undo": 99
           }
         }
       ]
     },
     {
-      "name": "Bell text and end time",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "Library tracks show the count of 1 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 0
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 10000
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 9999
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 10000
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 10000
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 10001
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
       ]
     },
     {
-      "name": "Bell text and end time",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "Library releases show the count of 1 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 1 release to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Playlist tracks show the count of 1 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "Night Drive"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 1 track to \"Night Drive\"", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Downloads show the count of 1 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 1 track to downloads", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Play Next show the count of 1 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Plays next", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Add to Queue show the count of 1 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added to Queue", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library tracks show the count of 12 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 12 tracks to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library releases show the count of 12 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 12 releases to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Playlist tracks show the count of 12 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "Night Drive"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 12 tracks to \"Night Drive\"", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Downloads show the count of 12 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 12 tracks to downloads", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Play Next show the count of 12 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 tracks play next", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Add to Queue show the count of 12 in en",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 12 tracks to Queue", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library tracks show the count of 1 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
       "language": "fr",
       "steps": [
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 0
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications activées pour Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Annuler",
-              "ends_at_ms": 10000
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 9999
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications activées pour Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Annuler",
-              "ends_at_ms": 10000
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 10000
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 10001
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "1 piste ajoutée à la bibliothèque", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
       ]
     },
     {
-      "name": "Undo the bell",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "Library releases show the count of 1 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "1 sortie ajoutée à la bibliothèque", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Playlist tracks show the count of 1 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "Night Drive"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "1 piste ajoutée à « Night Drive »", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Downloads show the count of 1 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "1 piste ajoutée aux téléchargements", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Play Next show the count of 1 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "À lire ensuite", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Add to Queue show the count of 1 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Ajouté à la file d’attente", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library tracks show the count of 12 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes ajoutées à la bibliothèque", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library releases show the count of 12 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 sorties ajoutées à la bibliothèque", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Playlist tracks show the count of 12 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "Night Drive"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes ajoutées à « Night Drive »", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Downloads show the count of 12 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes ajoutées aux téléchargements", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Play Next show the count of 12 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes à lire ensuite", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Add to Queue show the count of 12 in fr",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes ajoutées à la file d’attente", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library tracks show the count of 1 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "1 piste ajoutée à la bibliothèque", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library releases show the count of 1 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "1 sortie ajoutée à la bibliothèque", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Playlist tracks show the count of 1 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "Night Drive"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "1 piste ajoutée à « Night Drive »", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Downloads show the count of 1 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "1 piste ajoutée aux téléchargements", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Play Next show the count of 1 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "À lire ensuite", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Add to Queue show the count of 1 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Ajouté à la file d’attente", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library tracks show the count of 12 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes ajoutées à la bibliothèque", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Library releases show the count of 12 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 sorties ajoutées à la bibliothèque", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Playlist tracks show the count of 12 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "Night Drive"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes ajoutées à « Night Drive »", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Downloads show the count of 12 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes ajoutées aux téléchargements", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Play Next show the count of 12 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes à lire ensuite", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "Add to Queue show the count of 12 in fr-CA",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 5",
+      "source": "Addition pill task 001",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next", "place": "end"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "12 pistes ajoutées à la file d’attente", "undo": 2, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 2}}
+      ]
+    },
+    {
+      "name": "An addition of zero items shows no pill",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 4",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 0
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 10000
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 1000
-          },
-          "result": {
-            "type": "put_back",
-            "undo": 2
-          },
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 1001
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 0}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": null, "undo": null}}
       ]
     },
     {
-      "name": "The removal pill returns after the bell pill ends",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "A selection of one item keeps the current pill",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 3",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 12100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 12100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 20100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 20100
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": 1
-          }
-        }
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": null, "undo": null}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": null, "undo": null}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "A"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": null, "undo": null}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": null, "undo": null}},
+        {"event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "A", "count": 1}, "time": {"type": "usual"}, "now_ms": 0}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "A"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_releases"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "playlist", "title": "A"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "downloads"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}}
       ]
     },
     {
-      "name": "The removal pill returns after undo of the bell",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "The accessibility time extends the addition pill",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 6",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 12100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 3000
-          },
-          "result": {
-            "type": "put_back",
-            "undo": 2
-          },
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 11000
-            },
-            "undo": 1
-          }
-        }
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "at_least", "ms": 20000}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 21000}, "undo": 2}},
+        {"event": {"type": "clock", "now_ms": 20999}, "result": [], "view": {"pill": {"number": 1, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 21000}, "undo": 2}},
+        {"event": {"type": "clock", "now_ms": 21000}, "result": [{"type": "keep_addition", "undo": 2}], "view": {"pill": null, "undo": null}},
+        {"event": {"type": "undo", "undo": 2, "now_ms": 21001}, "result": [], "view": {"pill": null, "undo": null}}
       ]
     },
     {
-      "name": "Undo the covered removal",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "The removal pill returns after the addition timer",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 11",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 12100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 1,
-            "now_ms": 3000
-          },
-          "result": {
-            "type": "put_back",
-            "undo": 1
-          },
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 12100
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 12100
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
+        {"event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "A", "count": 1}, "time": {"type": "usual"}, "now_ms": 0}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "clock", "now_ms": 11000}, "result": [{"type": "keep_addition", "undo": 2}], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 20000}, "undo": 1}},
+        {"event": {"type": "undo", "undo": 2, "now_ms": 11001}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 20000}, "undo": 1}},
+        {"event": {"type": "undo", "undo": 1, "now_ms": 11002}, "result": [{"type": "put_back", "undo": 1}], "view": {"pill": null, "undo": null}}
       ]
     },
     {
-      "name": "A second bell replaces the first bell pill",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "The removal pill returns after undo of the addition",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 11",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 12100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 3,
-            "feed_guid": "show",
-            "title": "Night Radio",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 3000
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 3,
-              "text": "Notifications on for Night Radio",
-              "undo": 3,
-              "undo_word": "Undo",
-              "ends_at_ms": 13000
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 3100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 3,
-              "text": "Notifications on for Night Radio",
-              "undo": 3,
-              "undo_word": "Undo",
-              "ends_at_ms": 13000
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 13000
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 21000
-            },
-            "undo": 1
-          }
-        }
+        {"event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "A", "count": 1}, "time": {"type": "usual"}, "now_ms": 0}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "undo", "undo": 2, "now_ms": 2000}, "result": [{"type": "put_back", "undo": 2}], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 1}},
+        {"event": {"type": "undo", "undo": 1, "now_ms": 2001}, "result": [{"type": "put_back", "undo": 1}], "view": {"pill": null, "undo": null}}
       ]
     },
     {
-      "name": "Up Next replaces the bell pill",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "The next action restores the removal pill with no end time",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 11",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 12100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "added_to_up_next",
-            "place": "end",
-            "tracks": 1,
-            "now_ms": 3000
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 3,
-              "text": "Added to Queue",
-              "undo": null,
-              "undo_word": null,
-              "ends_at_ms": 6000
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 3500
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 3,
-              "text": "Added to Queue",
-              "undo": null,
-              "undo_word": null,
-              "ends_at_ms": 6000
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 6000
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 14000
-            },
-            "undo": 1
-          }
-        }
+        {"event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "A", "count": 1}, "time": {"type": "until_next_action"}, "now_ms": 0}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": null}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "until_next_action"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": null}, "undo": 2}},
+        {"event": {"type": "action"}, "result": [{"type": "keep_addition", "undo": 2}], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": null}, "undo": 1}},
+        {"event": {"type": "action"}, "result": [], "view": {"pill": null, "undo": 1}}
       ]
     },
     {
-      "name": "A removal replaces the bell pill",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "The background ends the two undos",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 13",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 12100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "removed",
-            "undo": 3,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 3000
-          },
-          "result": {
-            "type": "discard",
-            "undo": 1
-          },
-          "view": {
-            "pill": {
-              "number": 3,
-              "text": "Removed \"Night Drive\"",
-              "undo": 3,
-              "undo_word": "Undo",
-              "ends_at_ms": 13000
-            },
-            "undo": 3
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 3500
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 3,
-              "text": "Removed \"Night Drive\"",
-              "undo": 3,
-              "undo_word": "Undo",
-              "ends_at_ms": 13000
-            },
-            "undo": 3
-          }
-        }
+        {"event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "A", "count": 1}, "time": {"type": "usual"}, "now_ms": 0}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "background"}, "result": [{"type": "keep_addition", "undo": 2}, {"type": "discard", "undo": 1}], "view": {"pill": null, "undo": null}}
       ]
     },
     {
-      "name": "An action closes the bell pill with no end time",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "Each new pill ends the earlier addition undo",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 10",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "until_next_action"
-            },
-            "now_ms": 0
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": null
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 11000
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": null
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "action"
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 12000
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
+        {"event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "A", "count": 1}, "time": {"type": "usual"}, "now_ms": 0}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "added", "undo": 3, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 2000}, "result": [{"type": "keep_addition", "undo": 2}], "view": {"pill": {"number": 3, "text": "Added 1 track to Library", "undo": 3, "undo_word": "Undo", "ends_at_ms": 12000}, "undo": 3}},
+        {"event": {"type": "added", "undo": 4, "addition": {"to": {"type": "up_next", "place": "next"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 3000}, "result": [{"type": "keep_addition", "undo": 3}], "view": {"pill": {"number": 4, "text": "Plays next", "undo": null, "undo_word": null, "ends_at_ms": 6000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 5, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 4000}, "result": [], "view": {"pill": {"number": 5, "text": "Added 1 track to Library", "undo": 5, "undo_word": "Undo", "ends_at_ms": 14000}, "undo": 5}},
+        {"event": {"type": "removed", "undo": 6, "removal": {"item": "track", "title": "A", "count": 1}, "time": {"type": "usual"}, "now_ms": 5000}, "result": [{"type": "keep_addition", "undo": 5}, {"type": "discard", "undo": 1}], "view": {"pill": {"number": 6, "text": "Removed \"A\"", "undo": 6, "undo_word": "Undo", "ends_at_ms": 15000}, "undo": 6}}
       ]
     },
     {
-      "name": "An action keeps the timed bell pill",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
+      "name": "Undo of a covered removal keeps the addition pill",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 11",
+      "source": "Addition pill task 001",
       "language": "en",
       "steps": [
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 0
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 10000
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "action"
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 10000
-            },
-            "undo": null
-          }
-        }
-      ]
-    },
-    {
-      "name": "An action restores the removal pill with no end time",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
-      "language": "en",
-      "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "until_next_action"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": null
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "until_next_action"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": null
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "action"
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": null
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "action"
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": 1
-          }
-        }
-      ]
-    },
-    {
-      "name": "An action keeps only the timed removal undo",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
-      "language": "en",
-      "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "until_next_action"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": null
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "action"
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 1,
-            "now_ms": 3500
-          },
-          "result": {
-            "type": "put_back",
-            "undo": 1
-          },
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
-      ]
-    },
-    {
-      "name": "Going to the background clears the bell pill",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
-      "language": "en",
-      "steps": [
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 0
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 10000
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "background"
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 11000
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
-      ]
-    },
-    {
-      "name": "Going to the background discards the covered removal",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
-      "language": "en",
-      "steps": [
-        {
-          "event": {
-            "type": "removed",
-            "undo": 1,
-            "removal": {
-              "item": "track",
-              "title": "Night Drive",
-              "count": 1
-            },
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Removed \"Night Drive\"",
-              "undo": 1,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "usual"
-            },
-            "now_ms": 2100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 2,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 12100
-            },
-            "undo": 1
-          }
-        },
-        {
-          "event": {
-            "type": "background"
-          },
-          "result": {
-            "type": "discard",
-            "undo": 1
-          },
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 2,
-            "now_ms": 3500
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "undo",
-            "undo": 1,
-            "now_ms": 3501
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
-      ]
-    },
-    {
-      "name": "The accessibility time extends the bell pill",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
-      "language": "en",
-      "steps": [
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "at_least",
-              "ms": 20000
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 20100
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 10100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 20100
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 20100
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
-      ]
-    },
-    {
-      "name": "The accessibility time has a minimum of ten seconds",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Live push task 006",
-      "language": "en",
-      "steps": [
-        {
-          "event": {
-            "type": "bell_on",
-            "undo": 2,
-            "feed_guid": "show",
-            "title": "Homegrown Hits",
-            "time": {
-              "type": "at_least",
-              "ms": 5000
-            },
-            "now_ms": 100
-          },
-          "result": null,
-          "view": {
-            "pill": {
-              "number": 1,
-              "text": "Notifications on for Homegrown Hits",
-              "undo": 2,
-              "undo_word": "Undo",
-              "ends_at_ms": 10100
-            },
-            "undo": null
-          }
-        },
-        {
-          "event": {
-            "type": "clock",
-            "now_ms": 10100
-          },
-          "result": null,
-          "view": {
-            "pill": null,
-            "undo": null
-          }
-        }
-      ]
-    },
-    {
-      "name": "Bell off closes its pill and ends its undo",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Bell off pill task 001",
-      "steps": [
-        {
-          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "usual"}, "now_ms": 100},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": null}
-        },
-        {
-          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 200},
-          "result": null,
-          "view": {"pill": null, "undo": null}
-        },
-        {
-          "event": {"type": "undo", "undo": 2, "now_ms": 300},
-          "result": null,
-          "view": {"pill": null, "undo": null}
-        }
-      ]
-    },
-    {
-      "name": "Bell off for a different feed keeps the pill and its undo",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Bell off pill task 001",
-      "steps": [
-        {
-          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "usual"}, "now_ms": 100},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": null}
-        },
-        {
-          "event": {"type": "bell_off", "feed_guid": "other", "now_ms": 200},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": null}
-        },
-        {
-          "event": {"type": "undo", "undo": 2, "now_ms": 300},
-          "result": {"type": "put_back", "undo": 2},
-          "view": {"pill": null, "undo": null}
-        }
-      ]
-    },
-    {
-      "name": "Bell off restores the removal pill for its remaining time",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Bell off pill task 001",
-      "steps": [
-        {
-          "event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "Night Drive", "count": 1}, "time": {"type": "usual"}, "now_ms": 100},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Removed \"Night Drive\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": 1}
-        },
-        {
-          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "usual"}, "now_ms": 2100},
-          "result": null,
-          "view": {"pill": {"number": 2, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 12100}, "undo": 1}
-        },
-        {
-          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 3100},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Removed \"Night Drive\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 11100}, "undo": 1}
-        },
-        {
-          "event": {"type": "undo", "undo": 1, "now_ms": 3200},
-          "result": {"type": "put_back", "undo": 1},
-          "view": {"pill": null, "undo": null}
-        }
-      ]
-    },
-    {
-      "name": "Bell off has no effect when no bell pill shows",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Bell off pill task 001",
-      "steps": [
-        {
-          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 0},
-          "result": null,
-          "view": {"pill": null, "undo": null}
-        },
-        {
-          "event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "Night Drive", "count": 1}, "time": {"type": "usual"}, "now_ms": 100},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Removed \"Night Drive\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": 1}
-        },
-        {
-          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 200},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Removed \"Night Drive\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": 1}
-        },
-        {
-          "event": {"type": "added_to_up_next", "place": "end", "tracks": 1, "now_ms": 300},
-          "result": null,
-          "view": {"pill": {"number": 2, "text": "Added to Queue", "undo": null, "undo_word": null, "ends_at_ms": 3300}, "undo": 1}
-        },
-        {
-          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 400},
-          "result": null,
-          "view": {"pill": {"number": 2, "text": "Added to Queue", "undo": null, "undo_word": null, "ends_at_ms": 3300}, "undo": 1}
-        }
-      ]
-    },
-    {
-      "name": "Bell off closes a bell pill with no end time",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Bell off pill task 001",
-      "steps": [
-        {
-          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "until_next_action"}, "now_ms": 100},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": null}, "undo": null}
-        },
-        {
-          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 200},
-          "result": null,
-          "view": {"pill": null, "undo": null}
-        }
-      ]
-    },
-    {
-      "name": "Only bell off for the second feed closes the second pill",
-      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
-      "source": "Bell off pill task 001",
-      "steps": [
-        {
-          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "usual"}, "now_ms": 100},
-          "result": null,
-          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": null}
-        },
-        {
-          "event": {"type": "bell_on", "undo": 3, "feed_guid": "other", "title": "Show", "time": {"type": "usual"}, "now_ms": 200},
-          "result": null,
-          "view": {"pill": {"number": 2, "text": "Notifications on for Show", "undo": 3, "undo_word": "Undo", "ends_at_ms": 10200}, "undo": null}
-        },
-        {
-          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 300},
-          "result": null,
-          "view": {"pill": {"number": 2, "text": "Notifications on for Show", "undo": 3, "undo_word": "Undo", "ends_at_ms": 10200}, "undo": null}
-        },
-        {
-          "event": {"type": "bell_off", "feed_guid": "other", "now_ms": 400},
-          "result": null,
-          "view": {"pill": null, "undo": null}
-        }
+        {"event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "A", "count": 1}, "time": {"type": "usual"}, "now_ms": 0}, "result": [], "view": {"pill": {"number": 1, "text": "Removed \"A\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "library_tracks"}, "selected": 12, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "undo", "undo": 1, "now_ms": 2000}, "result": [{"type": "put_back", "undo": 1}], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
+        {"event": {"type": "undo", "undo": 2, "now_ms": 2001}, "result": [{"type": "put_back", "undo": 2}], "view": {"pill": null, "undo": null}}
       ]
     }
   ]

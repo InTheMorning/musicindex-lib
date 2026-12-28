@@ -38,7 +38,6 @@ func event(_ value: Object, _ stations: [PushFeed]) -> PushEvent {
         return .setBell(feedGuid: value["feed_guid"] as! String, on: value["on"] as! Bool,
                         group: group(value["group"] as! String), title: value["title"] as! String)
     case "remove_bell": return .removeBell(feedGuid: value["feed_guid"] as! String)
-    case "undo_bell": return .undoBell(feedGuid: value["feed_guid"] as! String)
     default: preconditionFailure("Unknown push event.")
     }
 }

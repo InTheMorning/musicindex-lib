@@ -107,6 +107,8 @@ private fun event(e:JSONObject):DownloadEvent {
         "progress"->DownloadEvent.Progress(e.getString("track_guid"),e.getString("task_id"),fraction(e.optional("fraction")))
         "completed"->{val o=e.getJSONObject("outcome");DownloadEvent.Completed(e.getString("track_guid"),e.getString("task_id"),if(o.getString("type")=="stored") DownloadOutcome.Stored else DownloadOutcome.Failed((o.optional("status") as? Number)?.toInt()?.toUShort(),o.optional("retry_after") as? String),now)}
         "enqueue"->DownloadEvent.Enqueue(e.objects("jobs").map(::job),now)
+        "enqueue_batch"->DownloadEvent.EnqueueBatch(e.u("undo"),e.objects("jobs").map(::job),now)
+        "undo_enqueue_batch"->DownloadEvent.UndoEnqueueBatch(e.u("undo"),e.strings("keep"),now)
         "stop"->DownloadEvent.Stop(e.strings("track_guids"),now)
         "mark_for_deletion"->DownloadEvent.MarkForDeletion(e.strings("track_guids"))
         "keep"->DownloadEvent.Keep(e.strings("track_guids"))
@@ -171,6 +173,11 @@ fun main(args:Array<String>) {
                 }
                 "model"->{val model=DownloadModel();for(s in c.objects("steps")) {
                     checkValue(JSONArray(model.update(event(s.getJSONObject("event"))).map(::effectJson)),s.get("effects"))
+                    s.optJSONObject("batch")?.let { batch ->
+                        val undo = batch.u("undo")
+                        checkValue(model.batchCount(undo).toLong(),batch.get("count"))
+                        checkValue(JSONArray(model.laterDownloads(undo)),batch.get("later_downloads"))
+                    }
                     for(q in s.objects("queries")) {val g=q.getString("track_guid");val member=q.getBoolean("in_library");checkValue(stateJson(model.trackState(g,member)),q.get("state"));checkValue(stateJson(model.releaseState(member,listOf(DownloadTrack(g,member)))),q.get("state"));checkValue(model.canDownload(g),q.get("can_download"));checkValue(model.hasDownload(g),q.get("has_download"));checkValue(model.playsFromFile(g),q.get("plays_from_file"))}
                     for(q in s.objects("may_store"))checkValue(model.mayStore(q.getString("track_guid"),q.getString("task_id")),q.get("expected"))
                 }}

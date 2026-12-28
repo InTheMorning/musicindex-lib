@@ -225,6 +225,8 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     "mark_heard" -> LibraryEvent.MarkHeard(v.getString("row_id"))
     "undo_mark_heard" -> LibraryEvent.UndoMarkHeard(v.getString("row_id"))
     "add" -> LibraryEvent.Add(addItems(v.getJSONObject("items")))
+    "add_batch" -> LibraryEvent.AddBatch(v.getLong("undo").toULong(), v.getJSONArray("items").objects().map(::addItems))
+    "undo_add_batch" -> LibraryEvent.UndoAddBatch(v.getLong("undo").toULong(), v.strings("later_downloads"))
     "load" -> LibraryEvent.Load(bytes(v, "library", root), bytes(v, "follows", root))
     "add_release" -> LibraryEvent.AddRelease(libraryRelease(v.getJSONObject("release")))
     "add_track" -> LibraryEvent.AddTrack(libraryTrack(v.getJSONObject("track")))
@@ -335,11 +337,41 @@ private fun runNameCases(file: File) {
     }
 }
 
+private fun runBatchCases(file: File) {
+    val cases = JSONObject(file.readText()).getJSONArray("cases").objects()
+    for (c in cases) {
+        LibraryModel().use { model ->
+            for (step in c.getJSONArray("steps").objects()) {
+                val effects = model.update(event(step.getJSONObject("event"), file.parentFile))
+                val view = model.view(language = "en")
+                val actual = JSONObject()
+                    .put("releases", JSONArray(view.releases.map { it.feedGuid }))
+                    .put("release_titles", JSONArray(view.releases.map { it.title }))
+                    .put("single_tracks", JSONArray(view.singleTracks.map { it.trackGuid }))
+                    .put("single_track_titles", JSONArray(view.singleTracks.map { it.title }))
+                    .put("single_track_audio_urls", JSONArray(view.singleTracks.map { it.audioUrl }))
+                    .put("all_tracks", JSONArray(view.allTracks.map { it.trackGuid }))
+                    .put("saves", effects.count { it is LibraryEffect.SaveLibrary })
+                for (key in actual.keySet()) {
+                    if (step.has(key)) check(normalized(actual.get(key)) == normalized(step.get(key))) { c.getString("name") }
+                }
+                step.optJSONObject("batch")?.let { batch ->
+                    val undo = batch.getLong("undo").toULong()
+                    check(model.batchCount(undo) == batch.getInt("count").toUInt()) { c.getString("name") }
+                    check(model.batchKept(undo, batch.strings("later_downloads")) == batch.strings("kept")) { c.getString("name") }
+                }
+            }
+        }
+    }
+    println("Kotlin binding: ${cases.size} Library batch cases pass.")
+}
+
 fun main(args: Array<String>) {
     check(libraryListSorts(LibraryList.ARTISTS).map(::sortText) == listOf("AToZ", "ZToA", "Newest", "Oldest"))
     for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
     val file = File(args[0])
     runNameCases(File(file.parentFile, "library-name-cases.json"))
+    runBatchCases(File(file.parentFile, "library-batch-cases.json"))
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-list-cases.json").readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects() +

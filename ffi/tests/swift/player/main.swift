@@ -120,6 +120,7 @@ func queueEvent(_ value: Object) -> QueueEvent {
     case "play_next":return .playNext(items:(value["items"] as! [Object]).map(item))
     case "add_to_queue":return .addToQueue(items:(value["items"] as! [Object]).map(item))
     case "move_up_next":return .moveUpNext(from:(value["from"] as! [NSNumber]).map { $0.uint32Value },to:uint(value,"to"))
+    case "remove_added":return .removeAdded(ids:value["ids"] as! [String])
     case "remove_up_next":return .removeUpNext(at:(value["at"] as! [NSNumber]).map { $0.uint32Value })
     case "clear_up_next":return .clearUpNext
     case "restore_up_next":return .restoreUpNext(items:(value["items"] as! [Object]).map(indexed))
@@ -142,7 +143,7 @@ func queueResult(_ value: QueueResult) -> Object {
     case .playStation:return ["type":"play_station"]
     case .cue(let item):return ["type":"cue","item":itemJSON(item)]
     case .endOfQueue:return ["type":"end_of_queue"]
-    case .copied(let place, let tracks):return ["type": "copied", "place": place == .next ? "next" : "end", "tracks": tracks]
+    case .copied(let place, let tracks, let ids):return ["type": "copied", "place": place == .next ? "next" : "end", "tracks": tracks, "ids": ids]
     case .runBatch(let action, let items):return ["type": "run_batch", "action": queueBatchActionName(action), "items": items.map(itemJSON)]
     }
 }

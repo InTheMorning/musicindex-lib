@@ -92,7 +92,9 @@ It gives each row an identity and does one action for all the selected rows (mus
 A track that the batch cannot use does not stop the other tracks, and the result names it (musicindex ADR 0171).
 It gives the feeds that send a live now push, with the state of each bell and switch (musicindex ADR 0172).
 It also gives the list of the shows with the bell on and the spoken names of the bell and of "Remove" (musicindex ADR 0172).
-It gives the pill of a bell with its undo, which a bell off closes, and the start time text of a show (musicindex ADR 0172).
+It gives the start time text of a show. A bell shows no pill (musicindex ADR 0172).
+It gives the pill of a removal and the pill of an addition, each with its undo (musicindex ADR 0174).
+The Library and the downloads keep the items that a batch added, and Undo removes only these items (musicindex ADR 0174).
 It also gives the steps that make, confirm, renew and delete the push registration of the phone (musicindex ADR 0172).
 The player gives the page and the color of the artist line and the album line (musicindex ADR 0173).
 The station list gives the state for the second line of each row, and it reads the feeds again each 60 s

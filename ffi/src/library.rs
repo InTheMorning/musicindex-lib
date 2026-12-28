@@ -514,6 +514,16 @@ pub enum LibraryEvent {
     UndoMarkHeard { row_id: String },
     /// Adds the resolved items.
     Add { items: LibraryAddItems },
+    /// Adds the items of a batch and keeps them for undo.
+    AddBatch {
+        undo: u64,
+        items: Vec<LibraryAddItems>,
+    },
+    /// Uses `later_downloads` to keep or remove the items of the batch.
+    UndoAddBatch {
+        undo: u64,
+        later_downloads: Vec<String>,
+    },
     /// Loads the stored file bytes.
     Load {
         library: Option<Vec<u8>>,
@@ -654,6 +664,20 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
             LibraryEvent::UndoMarkHeard { row_id } => Self::UndoMarkHeard { row_id },
             LibraryEvent::Add { items } => Self::Add {
                 items: items.try_into()?,
+            },
+            LibraryEvent::AddBatch { undo, items } => Self::AddBatch {
+                undo,
+                items: items
+                    .into_iter()
+                    .map(TryInto::try_into)
+                    .collect::<Result<_, _>>()?,
+            },
+            LibraryEvent::UndoAddBatch {
+                undo,
+                later_downloads,
+            } => Self::UndoAddBatch {
+                undo,
+                later_downloads,
             },
             LibraryEvent::Load { library, follows } => Self::Load { library, follows },
             LibraryEvent::AddRelease { release } => Self::AddRelease {
@@ -858,6 +882,19 @@ impl LibraryModel {
             .into_iter()
             .map(Into::into)
             .collect())
+    }
+
+    /// Gives the number of items that the batch added
+    #[must_use]
+    pub fn batch_count(&self, undo: u64) -> u32 {
+        crate::lock(&self.model).batch_count(undo)
+    }
+
+    /// Gives the track GUIDs that stay in the Library after undo
+    #[must_use]
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn batch_kept(&self, undo: u64, later_downloads: Vec<String>) -> Vec<String> {
+        crate::lock(&self.model).batch_kept(undo, &later_downloads)
     }
 
     /// Gives all Library rows

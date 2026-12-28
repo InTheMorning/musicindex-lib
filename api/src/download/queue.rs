@@ -217,6 +217,22 @@ impl DownloadQueue {
             .retain(|e| !track_guids.contains(&e.job.track_guid));
     }
 
+    pub(super) fn restore_entry(&mut self, earlier_order: &[String], index: usize, entry: Entry) {
+        let (before, after) = earlier_order.split_at(index);
+        let index = self
+            .entries
+            .iter()
+            .position(|entry| after[1..].iter().any(|guid| guid == entry.job.id()))
+            .or_else(|| {
+                self.entries
+                    .iter()
+                    .rposition(|entry| before.iter().any(|guid| guid == entry.job.id()))
+                    .map(|index| index + 1)
+            })
+            .unwrap_or(0);
+        self.entries.insert(index, entry);
+    }
+
     /// Requeues running jobs with no active task
     pub fn requeue_running(&mut self, except: &BTreeSet<String>) {
         for entry in &mut self.entries {

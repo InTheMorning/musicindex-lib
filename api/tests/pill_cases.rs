@@ -1,4 +1,4 @@
-//! Runs the pill cases of musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4.
+//! Runs the pill cases of musicindex ADR 0174 R-NOTICE-2, R-NOTICE-4 and R-NOTICE-6.
 
 use musicindex_api::{PillEvent, PillModel, PillView, UndoEnd};
 use musicindex_language::Language;
@@ -22,7 +22,7 @@ struct Case {
 #[derive(Deserialize)]
 struct Step {
     event: PillEvent,
-    result: Option<UndoEnd>,
+    result: Vec<UndoEnd>,
     view: Value,
 }
 

@@ -459,9 +459,24 @@ pill-up-next-add = { PLURAL($count) ->
     [one] Ajouté à la file d’attente
    *[other] { NUMBER($count) } pistes ajoutées à la file d’attente
     }
+pill-add-tracks = { PLURAL($count) ->
+    [one] { NUMBER($count) } piste ajoutée à la bibliothèque
+   *[other] { NUMBER($count) } pistes ajoutées à la bibliothèque
+    }
+pill-add-releases = { PLURAL($count) ->
+    [one] { NUMBER($count) } sortie ajoutée à la bibliothèque
+   *[other] { NUMBER($count) } sorties ajoutées à la bibliothèque
+    }
+pill-add-playlist = { PLURAL($count) ->
+    [one] { NUMBER($count) } piste ajoutée à « { $title } »
+   *[other] { NUMBER($count) } pistes ajoutées à « { $title } »
+    }
+pill-add-downloads = { PLURAL($count) ->
+    [one] { NUMBER($count) } piste ajoutée aux téléchargements
+   *[other] { NUMBER($count) } pistes ajoutées aux téléchargements
+    }
 pill-undo-remove-all = Annuler la suppression
 pill-undo = Annuler
-pill-bell-on = Notifications activées pour { $title }
 push-bell-label = Notifications pour { $title }
 push-bell-remove-label = Retirer les notifications pour { $title }
 start-time-today = { $minutes ->

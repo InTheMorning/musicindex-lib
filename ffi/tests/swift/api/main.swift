@@ -1167,7 +1167,7 @@ func undoPillTime(_ value: Object) -> UndoPillTime {
     }
 }
 
-// musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4.
+// musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4.
 func pillEvent(_ value: Object) -> PillEvent {
     switch text(value, "type") {
     case "removed":
@@ -1178,15 +1178,22 @@ func pillEvent(_ value: Object) -> PillEvent {
             removal: Removal(item: items[text(removal, "item")]!, title: text(removal, "title"),
                              count: UInt32(number(removal, "count"))),
             time: undoPillTime(value["time"] as! Object), nowMs: number(value, "now_ms"))
-    case "bell_on":
-        return .bellOn(undo: number(value, "undo"), feedGuid: text(value, "feed_guid"), title: text(value, "title"),
+    case "added":
+        let addition = value["addition"] as! Object
+        let target = addition["to"] as! Object
+        let to: AddedTo
+        switch text(target, "type") {
+        case "library_tracks": to = .libraryTracks
+        case "library_releases": to = .libraryReleases
+        case "downloads": to = .downloads
+        case "playlist": to = .playlist(title: text(target, "title"))
+        case "up_next": to = .upNext(place: text(target, "place") == "next" ? .next : .end)
+        default: fatalError("Unknown addition destination")
+        }
+        return .added(undo: number(value, "undo"),
+            addition: Addition(to: to, selected: UInt32(number(addition, "selected")),
+                               added: UInt32(number(addition, "added"))),
             time: undoPillTime(value["time"] as! Object), nowMs: number(value, "now_ms"))
-    case "bell_off":
-        return .bellOff(feedGuid: text(value, "feed_guid"), nowMs: number(value, "now_ms"))
-    case "added_to_up_next":
-        let places: [String: UpNextPlace] = ["next": .next, "end": .end]
-        return .addedToUpNext(place: places[text(value, "place")]!, tracks: UInt32(number(value, "tracks")),
-                              nowMs: number(value, "now_ms"))
     case "clock": return .clock(nowMs: number(value, "now_ms"))
     case "action": return .action
     case "undo": return .undo(undo: number(value, "undo"), nowMs: number(value, "now_ms"))
@@ -1206,11 +1213,12 @@ func runPillCases(_ path: String) throws {
         let steps = c["steps"] as! [Object]
         precondition(!steps.isEmpty)
         for (index, step) in steps.enumerated() {
-            let result: Any
-            switch model.update(event: pillEvent(step["event"] as! Object)) {
-            case .putBack(let undo): result = ["type": "put_back", "undo": undo] as Object
-            case .discard(let undo): result = ["type": "discard", "undo": undo] as Object
-            case nil: result = null
+            let result: [Object] = model.update(event: pillEvent(step["event"] as! Object)).map { effect in
+                switch effect {
+                case .putBack(let undo): return ["type": "put_back", "undo": undo]
+                case .discard(let undo): return ["type": "discard", "undo": undo]
+                case .keepAddition(let undo): return ["type": "keep_addition", "undo": undo]
+                }
             }
             let view = model.view(language: language)
             let shown = view.pill.map { pill in [

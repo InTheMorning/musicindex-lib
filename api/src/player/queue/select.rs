@@ -191,7 +191,7 @@ impl PlaybackQueue {
             }
             PlayNext | AddToQueue => {
                 let tracks = u32::try_from(selected.len()).unwrap_or(u32::MAX);
-                let items = selected
+                let items: Vec<_> = selected
                     .into_iter()
                     .enumerate()
                     .map(|(index, row)| {
@@ -200,13 +200,14 @@ impl PlaybackQueue {
                         item
                     })
                     .collect();
+                let ids = items.iter().map(|item| item.id.clone()).collect();
                 let (event, place) = if action == PlayNext {
                     (QueueEvent::PlayNext { items }, UpNextPlace::Next)
                 } else {
                     (QueueEvent::AddToQueue { items }, UpNextPlace::End)
                 };
                 self.update(event);
-                QueueResult::Copied { place, tracks }
+                QueueResult::Copied { place, tracks, ids }
             }
             AddToPlaylist | AddToLibrary | Download => {
                 let mut tracks = HashSet::new();

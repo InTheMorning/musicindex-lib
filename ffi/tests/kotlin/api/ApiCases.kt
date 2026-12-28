@@ -1057,7 +1057,7 @@ private fun runRailCases(path: String) {
     println("Kotlin binding: letter-rail-cases.json passes.")
 }
 
-// musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4.
+// musicindex ADR 0174 R-NOTICE-2 and R-NOTICE-4.
 private fun JSONObject.unsigned(key: String) = get(key).toString().toULong()
 private fun ULong.jsonNumber() = java.math.BigInteger(toString())
 private fun undoPillTime(value: JSONObject): UndoPillTime = when (value.text("type")) {
@@ -1074,11 +1074,21 @@ private fun pillEvent(value: JSONObject): PillEvent = when (value.text("type")) 
                     removal.getLong("count").toUInt()),
             undoPillTime(value.getJSONObject("time")), value.unsigned("now_ms"))
     }
-    "bell_on" -> PillEvent.BellOn(value.unsigned("undo"), value.text("feed_guid"), value.text("title"),
-        undoPillTime(value.getJSONObject("time")), value.unsigned("now_ms"))
-    "bell_off" -> PillEvent.BellOff(value.text("feed_guid"), value.unsigned("now_ms"))
-    "added_to_up_next" -> PillEvent.AddedToUpNext(UpNextPlace.valueOf(value.text("place").uppercase()),
-        value.getLong("tracks").toUInt(), value.unsigned("now_ms"))
+    "added" -> {
+        val addition = value.getJSONObject("addition")
+        val target = addition.getJSONObject("to")
+        val to = when (target.text("type")) {
+            "library_tracks" -> AddedTo.LibraryTracks
+            "library_releases" -> AddedTo.LibraryReleases
+            "downloads" -> AddedTo.Downloads
+            "playlist" -> AddedTo.Playlist(target.text("title"))
+            "up_next" -> AddedTo.UpNext(UpNextPlace.valueOf(target.text("place").uppercase()))
+            else -> error("Unknown addition destination")
+        }
+        PillEvent.Added(value.unsigned("undo"),
+            Addition(to, addition.getLong("selected").toUInt(), addition.getLong("added").toUInt()),
+            undoPillTime(value.getJSONObject("time")), value.unsigned("now_ms"))
+    }
     "clock" -> PillEvent.Clock(value.unsigned("now_ms"))
     "action" -> PillEvent.Action
     "undo" -> PillEvent.Undo(value.unsigned("undo"), value.unsigned("now_ms"))
@@ -1096,11 +1106,13 @@ private fun runPillCases(path: String) {
         val steps = c.getJSONArray("steps").objects()
         check(steps.isNotEmpty())
         for ((index, step) in steps.withIndex()) {
-            val result = when (val effect = model.update(pillEvent(step.getJSONObject("event")))) {
-                is UndoEnd.PutBack -> obj("type" to "put_back", "undo" to effect.undo.jsonNumber())
-                is UndoEnd.Discard -> obj("type" to "discard", "undo" to effect.undo.jsonNumber())
-                null -> null
-            }
+            val result = JSONArray(model.update(pillEvent(step.getJSONObject("event"))).map { effect ->
+                when (effect) {
+                    is UndoEnd.PutBack -> obj("type" to "put_back", "undo" to effect.undo.jsonNumber())
+                    is UndoEnd.Discard -> obj("type" to "discard", "undo" to effect.undo.jsonNumber())
+                    is UndoEnd.KeepAddition -> obj("type" to "keep_addition", "undo" to effect.undo.jsonNumber())
+                }
+            })
             val view = model.view(language = language)
             val actual = obj("pill" to view.pill?.let { pill -> obj(
                 "number" to pill.number.jsonNumber(), "text" to pill.text,

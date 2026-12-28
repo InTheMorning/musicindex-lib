@@ -72,6 +72,14 @@ fn event(value: &Value) -> LibraryEvent {
         "add" => LibraryEvent::Add {
             items: add_items(&value["items"]),
         },
+        "add_batch" => LibraryEvent::AddBatch {
+            undo: value["undo"].as_u64().unwrap(),
+            items: value["items"].as_array().unwrap().iter().map(add_items).collect(),
+        },
+        "undo_add_batch" => LibraryEvent::UndoAddBatch {
+            undo: value["undo"].as_u64().unwrap(),
+            later_downloads: serde_json::from_value(value["later_downloads"].clone()).unwrap(),
+        },
         "load" => LibraryEvent::Load {
             library: file(value, "library"),
             follows: file(value, "follows"),
@@ -288,6 +296,101 @@ fn library_cases() {
             assert!(!view.contains_feed("absent-guid"));
             assert!(!view.contains_track("absent-guid"));
             assert!(!view.is_followed(FollowKind::Curator, "absent-guid"));
+        }
+    }
+}
+
+#[test]
+fn library_batch_cases() {
+    let data: Value =
+        serde_json::from_str(include_str!("../cases/library-batch-cases.json")).unwrap();
+    for case in data["cases"].as_array().unwrap() {
+        let mut model = LibraryModel::new();
+        for step in case["steps"].as_array().unwrap() {
+            let effects = model.update(event(&step["event"]));
+            let view = model.view(Language::En);
+            let actual = [
+                (
+                    "releases",
+                    json!(
+                        view.releases
+                            .iter()
+                            .map(|r| &r.feed_guid)
+                            .collect::<Vec<_>>()
+                    ),
+                ),
+                (
+                    "release_titles",
+                    json!(view.releases.iter().map(|r| &r.title).collect::<Vec<_>>()),
+                ),
+                (
+                    "single_tracks",
+                    json!(
+                        view.single_tracks
+                            .iter()
+                            .map(|t| &t.track_guid)
+                            .collect::<Vec<_>>()
+                    ),
+                ),
+                (
+                    "single_track_titles",
+                    json!(
+                        view.single_tracks
+                            .iter()
+                            .map(|t| &t.title)
+                            .collect::<Vec<_>>()
+                    ),
+                ),
+                (
+                    "single_track_audio_urls",
+                    json!(
+                        view.single_tracks
+                            .iter()
+                            .map(|t| &t.audio_url)
+                            .collect::<Vec<_>>()
+                    ),
+                ),
+                (
+                    "all_tracks",
+                    json!(
+                        view.all_tracks
+                            .iter()
+                            .map(|t| &t.track_guid)
+                            .collect::<Vec<_>>()
+                    ),
+                ),
+                (
+                    "saves",
+                    json!(
+                        effects
+                            .iter()
+                            .filter(|effect| matches!(effect, LibraryEffect::SaveLibrary { .. }))
+                            .count()
+                    ),
+                ),
+            ];
+            for (key, value) in actual {
+                if let Some(expected) = step.get(key) {
+                    assert_eq!(&value, expected, "{}: {key}", case["name"]);
+                }
+            }
+            if let Some(batch) = step.get("batch") {
+                let undo = batch["undo"].as_u64().unwrap();
+                let later: Vec<String> =
+                    serde_json::from_value(batch["later_downloads"].clone()).unwrap();
+                assert_eq!(
+                    json!(model.batch_count(undo)),
+                    batch["count"],
+                    "{}",
+                    case["name"]
+                );
+                assert_eq!(
+                    json!(model.batch_kept(undo, &later)),
+                    batch["kept"],
+                    "{}",
+                    case["name"]
+                );
+            }
         }
     }
 }

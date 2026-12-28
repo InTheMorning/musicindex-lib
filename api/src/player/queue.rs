@@ -144,6 +144,8 @@ pub enum QueueEvent {
         /// The app supplies items in playback order.
         items: Vec<QueueItem>,
     },
+    /// Takes back the added rows that stay in Up Next.
+    RemoveAdded { ids: Vec<String> },
     /// The app moves selected Up Next items.
     MoveUpNext {
         /// The app supplies the original indices.
@@ -232,6 +234,8 @@ pub enum QueueResult {
         place: UpNextPlace,
         /// The app shows this track count.
         tracks: u32,
+        /// The identities of the copies, in copy sequence.
+        ids: Vec<String>,
     },
     /// The app runs a batch operation on these items.
     RunBatch {
@@ -400,6 +404,10 @@ impl PlaybackQueue {
                 self.up_next.splice(0..0, items);
             }
             QueueEvent::AddToQueue { items } => self.up_next.extend(items),
+            QueueEvent::RemoveAdded { ids } => {
+                let ids: BTreeSet<_> = ids.into_iter().collect();
+                self.up_next.retain(|item| !ids.contains(&item.id));
+            }
             QueueEvent::MoveUpNext { from, to } => {
                 let from: BTreeSet<_> = from.into_iter().collect();
                 let selected: Vec<_> = self

@@ -199,6 +199,14 @@ fn shared_download_cases() {
                             "{}",
                             step["event"]
                         );
+                        if let Some(batch) = step.get("batch") {
+                            let undo = batch["undo"].as_u64().unwrap();
+                            assert_eq!(json!(model.batch_count(undo)), batch["count"]);
+                            assert_eq!(
+                                json!(model.later_downloads(undo)),
+                                batch["later_downloads"]
+                            );
+                        }
                         if let Some(queries) = step["queries"].as_array() {
                             for query in queries {
                                 let g = text(query, "track_guid");

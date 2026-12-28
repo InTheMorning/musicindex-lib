@@ -104,12 +104,6 @@ pub enum PushEvent {
     RemoveBell {
         feed_guid: String,
     },
-    /// Restores the bell selection from before the last `SetBell` with `on` as `true`
-    ///
-    /// The app sends this input after [`UndoEnd::PutBack`](crate::UndoEnd::PutBack) with the number of a bell pill.
-    UndoBell {
-        feed_guid: String,
-    },
 }
 
 /// The state of the switches and the feeds for the push sender
@@ -163,17 +157,10 @@ struct Choices {
     bells: BTreeMap<String, BellChoice>,
 }
 
-#[derive(Debug)]
-struct BellUndo {
-    feed_guid: String,
-    previous: Option<BellChoice>,
-}
-
 /// The stored choices and current inputs
 #[derive(Debug, Default)]
 pub struct PushChoices {
     choices: Choices,
-    bell_undo: Option<BellUndo>,
     inputs: PushInputs,
     has_inputs: bool,
 }
@@ -231,36 +218,13 @@ impl PushChoices {
             } if valid_guid(&feed_guid) => {
                 let choice = BellChoice { on, group, title };
                 let changed = self.choices.bells.get(&feed_guid) != Some(&choice);
-                if on {
-                    let previous = self.choices.bells.insert(feed_guid.clone(), choice);
-                    self.bell_undo = Some(BellUndo {
-                        feed_guid,
-                        previous,
-                    });
-                } else if changed {
+                if changed {
                     self.choices.bells.insert(feed_guid, choice);
                 }
                 changed
             }
             PushEvent::SetBell { .. } => false,
-            PushEvent::RemoveBell { feed_guid } => {
-                self.bell_undo.take_if(|undo| undo.feed_guid == feed_guid);
-                self.choices.bells.remove(&feed_guid).is_some()
-            }
-            PushEvent::UndoBell { feed_guid } => {
-                let Some(undo) = self.bell_undo.take_if(|undo| undo.feed_guid == feed_guid) else {
-                    return false;
-                };
-                let changed = self.choices.bells.get(&feed_guid) != undo.previous.as_ref();
-                if changed {
-                    if let Some(previous) = undo.previous {
-                        self.choices.bells.insert(feed_guid, previous);
-                    } else {
-                        self.choices.bells.remove(&feed_guid);
-                    }
-                }
-                changed
-            }
+            PushEvent::RemoveBell { feed_guid } => self.choices.bells.remove(&feed_guid).is_some(),
         }
     }
 

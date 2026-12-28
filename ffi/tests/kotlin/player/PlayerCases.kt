@@ -113,6 +113,7 @@ private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
     "play_next" -> QueueEvent.PlayNext(v.getJSONArray("items").objects().map(::item))
     "add_to_queue" -> QueueEvent.AddToQueue(v.getJSONArray("items").objects().map(::item))
     "move_up_next" -> QueueEvent.MoveUpNext(indices(v.getJSONArray("from")), v.getInt("to").toUInt())
+    "remove_added" -> QueueEvent.RemoveAdded(v.getJSONArray("ids").let { ids -> List(ids.length()) { ids.getString(it) } })
     "remove_up_next" -> QueueEvent.RemoveUpNext(indices(v.getJSONArray("at")))
     "clear_up_next" -> QueueEvent.ClearUpNext
     "restore_up_next" -> QueueEvent.RestoreUpNext(v.getJSONArray("items").objects().map(::indexed))
@@ -134,7 +135,7 @@ private fun queueResult(v: QueueResult): JSONObject = when (v) {
     is QueueResult.PlayStation -> obj("type" to "play_station")
     is QueueResult.Cue -> obj("type" to "cue", "item" to itemJson(v.item))
     is QueueResult.EndOfQueue -> obj("type" to "end_of_queue")
-    is QueueResult.Copied -> obj("type" to "copied", "place" to v.place.name.lowercase(), "tracks" to v.tracks.toLong())
+    is QueueResult.Copied -> obj("type" to "copied", "place" to v.place.name.lowercase(), "tracks" to v.tracks.toLong(), "ids" to JSONArray(v.ids))
     is QueueResult.RunBatch -> obj("type" to "run_batch", "action" to v.action.name.lowercase(), "items" to v.items.map(::itemJson))
 }
 private fun queueView(v: QueueView) = obj(

@@ -134,6 +134,8 @@ func event(_ e: Object) -> DownloadEvent {
     case "progress":return .progress(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"),fraction:fraction(e["fraction"]))
     case "completed":let o=e["outcome"] as! Object;let outcome:DownloadOutcome=txt(o,"type")=="stored" ? .stored:.failed(status:(o["status"] as? NSNumber).map { $0.uint16Value },retryAfter:o["retry_after"] as? String);return .completed(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"),outcome:outcome,nowMs:now)
     case "enqueue":return .enqueue(jobs:(e["jobs"] as! [Object]).map(job),nowMs:now)
+    case "enqueue_batch":return .enqueueBatch(undo:uint(e,"undo"),jobs:(e["jobs"] as! [Object]).map(job),nowMs:now)
+    case "undo_enqueue_batch":return .undoEnqueueBatch(undo:uint(e,"undo"),keep:list(e,"keep"),nowMs:now)
     case "stop":return .stop(trackGuids:list(e,"track_guids"),nowMs:now)
     case "mark_for_deletion":return .markForDeletion(trackGuids:list(e,"track_guids"))
     case "keep":return .keep(trackGuids:list(e,"track_guids"))
@@ -210,6 +212,11 @@ for subject in ["queue","stored","file-name","item-state","model","playback","tr
             let model=DownloadModel()
             for s in c["steps"] as! [Object] {
                 check(model.update(event:event(s["event"] as! Object)).map(effectJSON),s["effects"]!)
+                if let batch = s["batch"] as? Object {
+                    let undo = uint(batch,"undo")
+                    check(model.batchCount(undo:undo),batch["count"]!)
+                    check(model.laterDownloads(undo:undo),batch["later_downloads"]!)
+                }
                 for q in s["queries"] as? [Object] ?? [] {
                     let g=txt(q,"track_guid"),member=flag(q,"in_library")
                     check(stateJSON(model.trackState(trackGuid:g,inLibrary:member)),q["state"]!)

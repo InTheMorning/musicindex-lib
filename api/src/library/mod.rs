@@ -16,6 +16,7 @@ pub use private_feed::{
 };
 mod add;
 mod artists;
+mod batch;
 mod followed;
 mod new_items;
 mod public;
@@ -45,7 +46,7 @@ pub use stored::{
 use musicindex_language::{Language, Message};
 use musicindex_search::kind::ReleaseKind;
 use serde_json::Number;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use stored::{same_key, stored_date, unix_date};
 
 /// An input to the Library step function
@@ -125,6 +126,16 @@ pub enum LibraryEvent {
     UndoMarkHeard { row_id: String },
     /// Adds the resolved items.
     Add { items: LibraryAddItems },
+    /// Adds the items of a batch and keeps them for undo.
+    AddBatch {
+        undo: u64,
+        items: Vec<LibraryAddItems>,
+    },
+    /// Uses `later_downloads` to keep or remove the items of the batch.
+    UndoAddBatch {
+        undo: u64,
+        later_downloads: Vec<String>,
+    },
     /// Loads the two files, or their empty values.
     Load {
         library: Option<Vec<u8>>,
@@ -293,6 +304,7 @@ pub struct LibraryModel {
     routes: Vec<(u64, u8, u64)>,
     next_request: u64,
     contents: LibraryContents,
+    batches: BTreeMap<u64, batch::Batch>,
     follows: FollowList,
     saved_follows: Vec<u8>,
     heard: HashMap<String, new_items::NewItems>,
@@ -313,6 +325,7 @@ impl Default for LibraryModel {
             routes: Vec::new(),
             next_request: 1,
             contents: LibraryContents::default(),
+            batches: BTreeMap::new(),
             saved_follows: follows.write(),
             follows,
             heard: HashMap::new(),
@@ -354,7 +367,7 @@ impl LibraryModel {
             }
             LibraryAddItems::Tracks { tracks } => {
                 for track in tracks {
-                    self.contents.add_track(track.map_date(stored_date));
+                    self.add_single_track(track.map_date(stored_date));
                 }
             }
         }
@@ -650,11 +663,20 @@ impl LibraryModel {
                 self.apply_private_feed(&feed_guid, outcome, &downloaded_track_keys, &track_ids);
             }
             LibraryEvent::Add { items } => self.add(items),
+            LibraryEvent::AddBatch { undo, items } => self.add_batch(undo, items),
+            LibraryEvent::UndoAddBatch {
+                undo,
+                later_downloads,
+            } => {
+                if !self.undo_add_batch(undo, &later_downloads) {
+                    return Vec::new();
+                }
+            }
             LibraryEvent::AddRelease { release } => {
                 self.contents.add_release(release.map_date(stored_date));
             }
             LibraryEvent::AddTrack { track } => {
-                self.contents.add_track(track.map_date(stored_date));
+                self.add_single_track(track.map_date(stored_date));
             }
             LibraryEvent::RemoveRelease { feed_guid } => {
                 self.cancel_new_add(&feed_guid);

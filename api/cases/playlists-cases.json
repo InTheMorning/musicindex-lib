@@ -387,6 +387,18 @@
       "source": "Explicit task 002",
       "kind": "explicit_entry",
       "is_explicit": true
+    },
+    {
+      "name": "Undo keeps an earlier entry of the same track",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 8",
+      "source": "Addition pill task 001",
+      "kind": "events",
+      "steps": [
+        {"event": {"type": "create", "id": "keep", "name": "Night Drive", "entries": ["earlier"], "now_ms": 0}, "expect": {"ids": ["keep"], "entries": [["earlier"]], "saves": 1}},
+        {"event": {"type": "add", "playlist_id": "keep", "entries": ["a", "b"]}, "expect": {"ids": ["keep"], "entries": [["earlier", "a", "b"]], "saves": 1}},
+        {"event": {"type": "move", "playlist_id": "keep", "from": [2], "to": 0}, "expect": {"ids": ["keep"], "entries": [["b", "earlier", "a"]], "saves": 1}},
+        {"event": {"type": "remove", "playlist_id": "keep", "entry_ids": ["a", "b"]}, "expect": {"ids": ["keep"], "entries": [["earlier"]], "saves": 1}}
+      ]
     }
   ]
 }

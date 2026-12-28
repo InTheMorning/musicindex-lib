@@ -49,9 +49,6 @@ fn event(value: &Value, stations: &[PushFeed]) -> PushEvent {
         "remove_bell" => PushEvent::RemoveBell {
             feed_guid: value["feed_guid"].as_str().unwrap().to_owned(),
         },
-        "undo_bell" => PushEvent::UndoBell {
-            feed_guid: value["feed_guid"].as_str().unwrap().to_owned(),
-        },
         other => panic!("Unknown push event: {other}"),
     }
 }

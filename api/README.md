@@ -110,6 +110,15 @@ The app reads Library files and performs each save effect.
 For a personal playlist, the app supplies identifiers and time and keeps the state for Undo.
 For a private feed, the app makes the HTTP request and returns the response.
 
+An action on more than one item uses `AddBatch` for the Library and then `EnqueueBatch` for the downloads
+(musicindex ADR 0174). The app sends the two events with the undo number of the pill. When the action starts no
+download, `jobs` is empty.
+Each model gives the count of the added items for `PillEvent::Added`. It keeps each batch until the undo of that batch,
+and the pill model decides which undo number is valid.
+
+For Undo, the app reads `later_downloads` from the downloads and then `batch_kept` from the Library. Then it sends
+`UndoAddBatch` with the later downloads and `UndoEnqueueBatch` with the kept tracks.
+
 ## Stored data
 
 The player reads and writes `queue.json` with Swift keys.

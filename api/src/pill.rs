@@ -1,4 +1,4 @@
-//! One pending undo and the pill texts (musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4).
+//! The pill texts and undo state (musicindex ADR 0174 R-NOTICE-2, R-NOTICE-4 and R-NOTICE-6).
 
 use musicindex_language::{Language, Message, Value};
 use serde::{Deserialize, Serialize};
@@ -102,6 +102,48 @@ impl UpNextPlace {
     }
 }
 
+/// The destination of added items
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum AddedTo {
+    LibraryTracks,
+    LibraryReleases,
+    Playlist { title: String },
+    Downloads,
+    UpNext { place: UpNextPlace },
+}
+
+/// The items that one action of the person added
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Addition {
+    pub to: AddedTo,
+    /// The number of selected items. It decides if the pill shows.
+    pub selected: u32,
+    /// The number of added items. The pill text shows it.
+    pub added: u32,
+}
+
+impl Addition {
+    /// Gives the addition text without a period at its end
+    #[must_use]
+    pub fn text(&self, language: Language) -> String {
+        let count = ("count", Value::Count(i64::from(self.added)));
+        let message = match &self.to {
+            AddedTo::LibraryTracks => Message::PillAddTracks,
+            AddedTo::LibraryReleases => Message::PillAddReleases,
+            AddedTo::Downloads => Message::PillAddDownloads,
+            AddedTo::Playlist { title } => {
+                return language.text(
+                    Message::PillAddPlaylist,
+                    &[count, ("title", Value::Text(title))],
+                );
+            }
+            AddedTo::UpNext { place } => return place.text(self.added, language),
+        };
+        language.text(message, &[count])
+    }
+}
+
 /// An app event with times from one app clock, in milliseconds
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -113,28 +155,18 @@ pub enum PillEvent {
         time: UndoPillTime,
         now_ms: u64,
     },
-    /// **Play Next** or **Add to Queue**. It does not end the undo.
-    AddedToUpNext {
-        place: UpNextPlace,
-        tracks: u32,
-        now_ms: u64,
-    },
-    /// A bell changes to on. The app gives each bell and removal a different `undo` number.
-    BellOn {
+    /// An addition. The app gives each addition and removal a different undo number.
+    Added {
         undo: u64,
-        feed_guid: String,
-        title: String,
+        addition: Addition,
         time: UndoPillTime,
         now_ms: u64,
     },
-    /// A bell changes to off, in each location of the app.
-    /// It closes the pill of the same feed, with no undo operation.
-    BellOff { feed_guid: String, now_ms: u64 },
     /// The app sends it at `ends_at_ms` of the pill.
     Clock { now_ms: u64 },
     /// Closes a pill that has no end time.
     Action,
-    /// **Undo** in the pill, or the system undo after the pill leaves.
+    /// **Undo** in the pill or from the system.
     Undo { undo: u64, now_ms: u64 },
     /// The app goes to the background. The undo ends.
     Background,
@@ -144,10 +176,12 @@ pub enum PillEvent {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum UndoEnd {
-    /// The app puts back the data and keeps the files.
+    /// The app reverses the action with this undo number.
     PutBack { undo: u64 },
     /// The app deletes the data and the files of a removed download.
     Discard { undo: u64 },
+    /// The added items stay. The app deletes no file.
+    KeepAddition { undo: u64 },
 }
 
 /// A pill that the app shows and announces one time for its number
@@ -170,7 +204,8 @@ pub struct Pill {
 pub struct PillView {
     /// The pill on the screen, if one exists.
     pub pill: Option<Pill>,
-    /// The pending removal undo, also after its pill leaves.
+    /// System undo uses the addition undo while its pill shows.
+    /// With no addition pill, it uses the pending removal undo.
     pub undo: Option<u64>,
 }
 
@@ -180,14 +215,9 @@ enum PillContent {
         removal: Removal,
         undo: u64,
     },
-    AddedToUpNext {
-        place: UpNextPlace,
-        tracks: u32,
-    },
-    BellOn {
-        title: String,
-        undo: u64,
-        feed_guid: String,
+    Added {
+        addition: Addition,
+        undo: Option<u64>,
     },
 }
 
@@ -212,14 +242,11 @@ impl PendingPill {
                     Some(language.text(label, &[])),
                 )
             }
-            PillContent::BellOn { title, undo, .. } => (
-                language.text(Message::PillBellOn, &[("title", Value::Text(title))]),
-                Some(*undo),
-                Some(language.text(Message::PillUndo, &[])),
+            PillContent::Added { addition, undo } => (
+                addition.text(language),
+                *undo,
+                undo.map(|_| language.text(Message::PillUndo, &[])),
             ),
-            PillContent::AddedToUpNext { place, tracks } => {
-                (place.text(*tracks, language), None, None)
-            }
         };
         Pill {
             number: self.number,
@@ -266,7 +293,14 @@ impl State {
         }
     }
 
-    fn undo(&self) -> Option<u64> {
+    fn addition_undo(&self) -> Option<u64> {
+        match self.pill()?.content {
+            PillContent::Added { undo, .. } => undo,
+            PillContent::Removed { .. } => None,
+        }
+    }
+
+    fn removal_undo(&self) -> Option<u64> {
         match self {
             Self::Empty => None,
             Self::Undo { undo, .. } => Some(*undo),
@@ -282,7 +316,7 @@ impl State {
 /// use musicindex_api::{PillEvent, PillModel};
 /// use musicindex_language::Language;
 /// let mut model = PillModel::new();
-/// assert_eq!(model.update(PillEvent::Background), None);
+/// assert!(model.update(PillEvent::Background).is_empty());
 /// assert_eq!(model.view(Language::En).undo, None);
 /// ```
 #[derive(Debug, Default)]
@@ -298,8 +332,13 @@ impl PillModel {
         Self::default()
     }
 
-    /// Applies an event and gives the app operation for an undo that ends
-    pub fn update(&mut self, event: PillEvent) -> Option<UndoEnd> {
+    /// Applies an event and gives the app operations for the undos that end
+    pub fn update(&mut self, event: PillEvent) -> Vec<UndoEnd> {
+        let mut results = Vec::new();
+        let keep_addition = self
+            .state
+            .addition_undo()
+            .map(|undo| UndoEnd::KeepAddition { undo });
         match event {
             PillEvent::Removed {
                 undo,
@@ -307,7 +346,12 @@ impl PillModel {
                 time,
                 now_ms,
             } => {
-                let result = self.state.undo().map(|undo| UndoEnd::Discard { undo });
+                results.extend(keep_addition);
+                results.extend(
+                    self.state
+                        .removal_undo()
+                        .map(|undo| UndoEnd::Discard { undo }),
+                );
                 let pill = self.pill(
                     PillContent::Removed { removal, undo },
                     time.ends_at_ms(now_ms),
@@ -316,38 +360,22 @@ impl PillModel {
                     undo,
                     pill: Some(pill),
                 };
-                return result;
             }
-            PillEvent::AddedToUpNext {
-                place,
-                tracks,
-                now_ms,
-            } => self.show_overlay(
-                PillContent::AddedToUpNext { place, tracks },
-                Some(now_ms.saturating_add(SHORT_PILL_MS)),
-                now_ms,
-            ),
-            PillEvent::BellOn {
+            PillEvent::Added {
                 undo,
-                feed_guid,
-                title,
+                addition,
                 time,
                 now_ms,
-            } => self.show_overlay(
-                PillContent::BellOn {
-                    title,
-                    undo,
-                    feed_guid,
-                },
-                time.ends_at_ms(now_ms),
-                now_ms,
-            ),
-            PillEvent::BellOff { feed_guid, now_ms } => {
-                if self.state.pill().is_some_and(|pill| {
-                    matches!(&pill.content, PillContent::BellOn { feed_guid: shown, .. } if shown == &feed_guid)
-                }) {
-                    self.finish_pill(Some(now_ms));
-                }
+            } if addition.added > 0 => {
+                let (undo, end) = if addition.selected > 1 {
+                    (Some(undo), time.ends_at_ms(now_ms))
+                } else if matches!(addition.to, AddedTo::UpNext { .. }) {
+                    (None, Some(now_ms.saturating_add(SHORT_PILL_MS)))
+                } else {
+                    return results;
+                };
+                results.extend(keep_addition);
+                self.show_overlay(PillContent::Added { addition, undo }, end, now_ms);
             }
             PillEvent::Clock { now_ms } => {
                 if self
@@ -356,15 +384,21 @@ impl PillModel {
                     .and_then(|pill| pill.ends_at_ms)
                     .is_some_and(|end| now_ms >= end)
                 {
+                    results.extend(keep_addition);
                     self.finish_pill(Some(now_ms));
                 }
             }
             PillEvent::Action => {
-                if self.state.pill().is_some_and(|pill| pill.ends_at_ms.is_none()) {
+                if self
+                    .state
+                    .pill()
+                    .is_some_and(|pill| pill.ends_at_ms.is_none())
+                {
+                    results.extend(keep_addition);
                     self.finish_pill(None);
                 }
             }
-            PillEvent::Undo { undo, .. } if self.state.undo() == Some(undo) => {
+            PillEvent::Undo { undo, .. } if self.state.removal_undo() == Some(undo) => {
                 self.state = match std::mem::take(&mut self.state) {
                     State::Overlay { pill, .. } => State::Overlay {
                         pill,
@@ -372,24 +406,24 @@ impl PillModel {
                     },
                     _ => State::Empty,
                 };
-                return Some(UndoEnd::PutBack { undo });
+                results.push(UndoEnd::PutBack { undo });
             }
-            PillEvent::Undo { undo, now_ms }
-                if self.state.pill().is_some_and(|pill| {
-                    matches!(pill.content, PillContent::BellOn { undo: bell, .. } if bell == undo)
-                }) =>
-            {
+            PillEvent::Undo { undo, now_ms } if self.state.addition_undo() == Some(undo) => {
                 self.finish_pill(Some(now_ms));
-                return Some(UndoEnd::PutBack { undo });
+                results.push(UndoEnd::PutBack { undo });
             }
-            PillEvent::Undo { .. } => {}
+            PillEvent::Added { .. } | PillEvent::Undo { .. } => {}
             PillEvent::Background => {
-                let result = self.state.undo().map(|undo| UndoEnd::Discard { undo });
+                results.extend(keep_addition);
+                results.extend(
+                    self.state
+                        .removal_undo()
+                        .map(|undo| UndoEnd::Discard { undo }),
+                );
                 self.state = State::Empty;
-                return result;
             }
         }
-        None
+        results
     }
 
     /// Gives the complete view
@@ -397,7 +431,10 @@ impl PillModel {
     pub fn view(&self, language: Language) -> PillView {
         PillView {
             pill: self.state.pill().map(|pill| pill.view(language)),
-            undo: self.state.undo(),
+            undo: self
+                .state
+                .addition_undo()
+                .or_else(|| self.state.removal_undo()),
         }
     }
 
@@ -424,7 +461,7 @@ impl PillModel {
                 ..
             } => State::Undo {
                 undo,
-                pill: covered.and_then(
+                pill: covered.map(
                     |CoveredPill {
                          mut pill,
                          remaining_ms,
@@ -432,9 +469,9 @@ impl PillModel {
                         pill.ends_at_ms = match (remaining_ms, now_ms) {
                             (Some(ms), Some(now_ms)) => Some(now_ms.saturating_add(ms)),
                             (None, _) => None,
-                            (Some(_), None) => return None,
+                            (Some(_), None) => pill.ends_at_ms,
                         };
-                        Some(pill)
+                        pill
                     },
                 ),
             },
