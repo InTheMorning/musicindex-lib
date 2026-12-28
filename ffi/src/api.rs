@@ -2327,7 +2327,7 @@ pub struct LiveTabRow {
     pub feed_guid: String,
     /// The item title.
     pub title: String,
-    /// The feed title.
+    /// The feed title. `None` for a missing, empty or blank title.
     pub feed_title: Option<String>,
     /// The feed image URL with a scheme.
     pub image_url: Option<String>,
@@ -4358,10 +4358,14 @@ pub enum PillEvent {
     /// A bell changes to on. The app gives each bell and removal a different `undo` number.
     BellOn {
         undo: u64,
+        feed_guid: String,
         title: String,
         time: UndoPillTime,
         now_ms: u64,
     },
+    /// A bell changes to off, in each location of the app.
+    /// It closes the pill of the same feed, with no undo operation.
+    BellOff { feed_guid: String, now_ms: u64 },
     /// The app sends it at `ends_at_ms` of the pill.
     Clock { now_ms: u64 },
     /// Closes a pill that has no end time.
@@ -4471,15 +4475,18 @@ impl From<PillEvent> for api::PillEvent {
             },
             PillEvent::BellOn {
                 undo,
+                feed_guid,
                 title,
                 time,
                 now_ms,
             } => Self::BellOn {
                 undo,
+                feed_guid,
                 title,
                 time: time.into(),
                 now_ms,
             },
+            PillEvent::BellOff { feed_guid, now_ms } => Self::BellOff { feed_guid, now_ms },
             PillEvent::Clock { now_ms } => Self::Clock { now_ms },
             PillEvent::Action => Self::Action,
             PillEvent::Undo { undo, now_ms } => Self::Undo { undo, now_ms },

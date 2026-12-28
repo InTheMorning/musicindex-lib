@@ -1074,8 +1074,9 @@ private fun pillEvent(value: JSONObject): PillEvent = when (value.text("type")) 
                     removal.getLong("count").toUInt()),
             undoPillTime(value.getJSONObject("time")), value.unsigned("now_ms"))
     }
-    "bell_on" -> PillEvent.BellOn(value.unsigned("undo"), value.text("title"),
+    "bell_on" -> PillEvent.BellOn(value.unsigned("undo"), value.text("feed_guid"), value.text("title"),
         undoPillTime(value.getJSONObject("time")), value.unsigned("now_ms"))
+    "bell_off" -> PillEvent.BellOff(value.text("feed_guid"), value.unsigned("now_ms"))
     "added_to_up_next" -> PillEvent.AddedToUpNext(UpNextPlace.valueOf(value.text("place").uppercase()),
         value.getLong("tracks").toUInt(), value.unsigned("now_ms"))
     "clock" -> PillEvent.Clock(value.unsigned("now_ms"))

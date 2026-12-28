@@ -1179,8 +1179,10 @@ func pillEvent(_ value: Object) -> PillEvent {
                              count: UInt32(number(removal, "count"))),
             time: undoPillTime(value["time"] as! Object), nowMs: number(value, "now_ms"))
     case "bell_on":
-        return .bellOn(undo: number(value, "undo"), title: text(value, "title"),
+        return .bellOn(undo: number(value, "undo"), feedGuid: text(value, "feed_guid"), title: text(value, "title"),
             time: undoPillTime(value["time"] as! Object), nowMs: number(value, "now_ms"))
+    case "bell_off":
+        return .bellOff(feedGuid: text(value, "feed_guid"), nowMs: number(value, "now_ms"))
     case "added_to_up_next":
         let places: [String: UpNextPlace] = ["next": .next, "end": .end]
         return .addedToUpNext(place: places[text(value, "place")]!, tracks: UInt32(number(value, "tracks")),

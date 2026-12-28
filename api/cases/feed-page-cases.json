@@ -27349,13 +27349,13 @@
         {
           "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
             "body": {
-              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+              "data": {"feed_guid": "f", "title": "", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
                 "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "explicit": true, "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/live.mp3", "enclosure_type": "audio/mpeg"}]},
               "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "play_item": {"group": "music", "status": "live", "added": false, "id": "live", "section": "live_now", "feed_guid": "f", "title": "Live set", "feed_title": "Feed title", "image_url": null, "scheduled_start": null, "scheduled_end": null, "stream_url": "https://audio.example/live.mp3", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": [], "shows_live_dot": true, "can_play": true, "is_explicit": true}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "play_item": {"group": "music", "status": "live", "added": false, "id": "live", "section": "live_now", "feed_guid": "f", "title": "Live set", "feed_title": null, "image_url": null, "scheduled_start": null, "scheduled_end": null, "stream_url": "https://audio.example/live.mp3", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": [], "shows_live_dot": true, "can_play": true, "is_explicit": true}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },

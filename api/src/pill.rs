@@ -122,10 +122,14 @@ pub enum PillEvent {
     /// A bell changes to on. The app gives each bell and removal a different `undo` number.
     BellOn {
         undo: u64,
+        feed_guid: String,
         title: String,
         time: UndoPillTime,
         now_ms: u64,
     },
+    /// A bell changes to off, in each location of the app.
+    /// It closes the pill of the same feed, with no undo operation.
+    BellOff { feed_guid: String, now_ms: u64 },
     /// The app sends it at `ends_at_ms` of the pill.
     Clock { now_ms: u64 },
     /// Closes a pill that has no end time.
@@ -172,9 +176,19 @@ pub struct PillView {
 
 #[derive(Debug)]
 enum PillContent {
-    Removed { removal: Removal, undo: u64 },
-    AddedToUpNext { place: UpNextPlace, tracks: u32 },
-    BellOn { title: String, undo: u64 },
+    Removed {
+        removal: Removal,
+        undo: u64,
+    },
+    AddedToUpNext {
+        place: UpNextPlace,
+        tracks: u32,
+    },
+    BellOn {
+        title: String,
+        undo: u64,
+        feed_guid: String,
+    },
 }
 
 #[derive(Debug)]
@@ -198,7 +212,7 @@ impl PendingPill {
                     Some(language.text(label, &[])),
                 )
             }
-            PillContent::BellOn { title, undo } => (
+            PillContent::BellOn { title, undo, .. } => (
                 language.text(Message::PillBellOn, &[("title", Value::Text(title))]),
                 Some(*undo),
                 Some(language.text(Message::PillUndo, &[])),
@@ -315,14 +329,26 @@ impl PillModel {
             ),
             PillEvent::BellOn {
                 undo,
+                feed_guid,
                 title,
                 time,
                 now_ms,
             } => self.show_overlay(
-                PillContent::BellOn { title, undo },
+                PillContent::BellOn {
+                    title,
+                    undo,
+                    feed_guid,
+                },
                 time.ends_at_ms(now_ms),
                 now_ms,
             ),
+            PillEvent::BellOff { feed_guid, now_ms } => {
+                if self.state.pill().is_some_and(|pill| {
+                    matches!(&pill.content, PillContent::BellOn { feed_guid: shown, .. } if shown == &feed_guid)
+                }) {
+                    self.finish_pill(Some(now_ms));
+                }
+            }
             PillEvent::Clock { now_ms } => {
                 if self
                     .state

@@ -149,7 +149,7 @@ pub struct LiveTabRow {
     pub feed_guid: String,
     /// The item title.
     pub title: String,
-    /// The feed title.
+    /// The feed title. `None` for a missing, empty or blank title.
     pub feed_title: Option<String>,
     /// The feed image URL with a scheme.
     pub image_url: Option<String>,
@@ -936,7 +936,7 @@ fn row(
         section,
         feed_guid: item.feed_guid,
         title: item.title,
-        feed_title: item.feed_title,
+        feed_title: item.feed_title.filter(|title| !title.trim().is_empty()),
         image_url: item.feed_image_url.filter(|s| scheme(s)),
         scheduled_start: item.scheduled_start,
         scheduled_end: item.scheduled_end,

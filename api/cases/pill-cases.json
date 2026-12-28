@@ -2796,6 +2796,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -2866,6 +2867,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -2936,6 +2938,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3019,6 +3022,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3103,6 +3107,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3180,6 +3185,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3268,6 +3274,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3290,6 +3297,7 @@
           "event": {
             "type": "bell_on",
             "undo": 3,
+            "feed_guid": "show",
             "title": "Night Radio",
             "time": {
               "type": "usual"
@@ -3381,6 +3389,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3491,6 +3500,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3568,6 +3578,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "until_next_action"
@@ -3637,6 +3648,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3709,6 +3721,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "until_next_action"
@@ -3791,6 +3804,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "until_next_action"
@@ -3846,6 +3860,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3924,6 +3939,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "usual"
@@ -3991,6 +4007,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "at_least",
@@ -4050,6 +4067,7 @@
           "event": {
             "type": "bell_on",
             "undo": 2,
+            "feed_guid": "show",
             "title": "Homegrown Hits",
             "time": {
               "type": "at_least",
@@ -4079,6 +4097,153 @@
             "pill": null,
             "undo": null
           }
+        }
+      ]
+    },
+    {
+      "name": "Bell off closes its pill and ends its undo",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Bell off pill task 001",
+      "steps": [
+        {
+          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "usual"}, "now_ms": 100},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": null}
+        },
+        {
+          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 200},
+          "result": null,
+          "view": {"pill": null, "undo": null}
+        },
+        {
+          "event": {"type": "undo", "undo": 2, "now_ms": 300},
+          "result": null,
+          "view": {"pill": null, "undo": null}
+        }
+      ]
+    },
+    {
+      "name": "Bell off for a different feed keeps the pill and its undo",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Bell off pill task 001",
+      "steps": [
+        {
+          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "usual"}, "now_ms": 100},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": null}
+        },
+        {
+          "event": {"type": "bell_off", "feed_guid": "other", "now_ms": 200},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": null}
+        },
+        {
+          "event": {"type": "undo", "undo": 2, "now_ms": 300},
+          "result": {"type": "put_back", "undo": 2},
+          "view": {"pill": null, "undo": null}
+        }
+      ]
+    },
+    {
+      "name": "Bell off restores the removal pill for its remaining time",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Bell off pill task 001",
+      "steps": [
+        {
+          "event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "Night Drive", "count": 1}, "time": {"type": "usual"}, "now_ms": 100},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Removed \"Night Drive\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": 1}
+        },
+        {
+          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "usual"}, "now_ms": 2100},
+          "result": null,
+          "view": {"pill": {"number": 2, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 12100}, "undo": 1}
+        },
+        {
+          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 3100},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Removed \"Night Drive\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 11100}, "undo": 1}
+        },
+        {
+          "event": {"type": "undo", "undo": 1, "now_ms": 3200},
+          "result": {"type": "put_back", "undo": 1},
+          "view": {"pill": null, "undo": null}
+        }
+      ]
+    },
+    {
+      "name": "Bell off has no effect when no bell pill shows",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Bell off pill task 001",
+      "steps": [
+        {
+          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 0},
+          "result": null,
+          "view": {"pill": null, "undo": null}
+        },
+        {
+          "event": {"type": "removed", "undo": 1, "removal": {"item": "track", "title": "Night Drive", "count": 1}, "time": {"type": "usual"}, "now_ms": 100},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Removed \"Night Drive\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": 1}
+        },
+        {
+          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 200},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Removed \"Night Drive\"", "undo": 1, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": 1}
+        },
+        {
+          "event": {"type": "added_to_up_next", "place": "end", "tracks": 1, "now_ms": 300},
+          "result": null,
+          "view": {"pill": {"number": 2, "text": "Added to Queue", "undo": null, "undo_word": null, "ends_at_ms": 3300}, "undo": 1}
+        },
+        {
+          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 400},
+          "result": null,
+          "view": {"pill": {"number": 2, "text": "Added to Queue", "undo": null, "undo_word": null, "ends_at_ms": 3300}, "undo": 1}
+        }
+      ]
+    },
+    {
+      "name": "Bell off closes a bell pill with no end time",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Bell off pill task 001",
+      "steps": [
+        {
+          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "until_next_action"}, "now_ms": 100},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": null}, "undo": null}
+        },
+        {
+          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 200},
+          "result": null,
+          "view": {"pill": null, "undo": null}
+        }
+      ]
+    },
+    {
+      "name": "Only bell off for the second feed closes the second pill",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 4",
+      "source": "Bell off pill task 001",
+      "steps": [
+        {
+          "event": {"type": "bell_on", "undo": 2, "feed_guid": "show", "title": "Show", "time": {"type": "usual"}, "now_ms": 100},
+          "result": null,
+          "view": {"pill": {"number": 1, "text": "Notifications on for Show", "undo": 2, "undo_word": "Undo", "ends_at_ms": 10100}, "undo": null}
+        },
+        {
+          "event": {"type": "bell_on", "undo": 3, "feed_guid": "other", "title": "Show", "time": {"type": "usual"}, "now_ms": 200},
+          "result": null,
+          "view": {"pill": {"number": 2, "text": "Notifications on for Show", "undo": 3, "undo_word": "Undo", "ends_at_ms": 10200}, "undo": null}
+        },
+        {
+          "event": {"type": "bell_off", "feed_guid": "show", "now_ms": 300},
+          "result": null,
+          "view": {"pill": {"number": 2, "text": "Notifications on for Show", "undo": 3, "undo_word": "Undo", "ends_at_ms": 10200}, "undo": null}
+        },
+        {
+          "event": {"type": "bell_off", "feed_guid": "other", "now_ms": 400},
+          "result": null,
+          "view": {"pill": null, "undo": null}
         }
       ]
     }

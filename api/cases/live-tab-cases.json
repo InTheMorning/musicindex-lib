@@ -8648,7 +8648,7 @@
                       "protocol": "musicindex"
                     }
                   ],
-                  "feed_title": "Feed",
+                  "feed_title": "Feed ",
                   "feed_image_url": "custom+v1-2.3:image",
                   "enclosure_url": "a:stream"
                 },
@@ -8663,6 +8663,7 @@
                   "link_scheme_added": false,
                   "alternate_enclosures": [{"url": "https://media.example/live.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg"}],
                   "live_values": [],
+                  "feed_title": "",
                   "feed_image_url": "1bad:x",
                   "enclosure_url": "https://media.example/live.mp3",
                   "enclosure_type": "audio/mpeg"
@@ -8678,6 +8679,7 @@
                   "link_scheme_added": false,
                   "alternate_enclosures": [],
                   "live_values": [],
+                  "feed_title": "   ",
                   "feed_image_url": "bad scheme:x",
                   "enclosure_url": ":empty"
                 },
@@ -8715,7 +8717,7 @@
                 "section": "live_now",
                 "feed_guid": "f",
                 "title": "full",
-                "feed_title": "Feed",
+                "feed_title": "Feed ",
                 "image_url": "custom+v1-2.3:image",
                 "scheduled_start": null,
                 "scheduled_end": null,
@@ -8863,7 +8865,7 @@
                 "section": "live_now",
                 "feed_guid": "f",
                 "title": "full",
-                "feed_title": "Feed",
+                "feed_title": "Feed ",
                 "image_url": "custom+v1-2.3:image",
                 "scheduled_start": null,
                 "scheduled_end": null,
@@ -9016,7 +9018,7 @@
                 "section": "live_now",
                 "feed_guid": "f",
                 "title": "full",
-                "feed_title": "Feed",
+                "feed_title": "Feed ",
                 "image_url": "custom+v1-2.3:image",
                 "scheduled_start": null,
                 "scheduled_end": null,
