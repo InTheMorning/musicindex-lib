@@ -18,7 +18,7 @@
 //! assert!(added.changed);
 //! assert!(stations.view(Language::En).rows[0].can_play);
 //! let played = stations.update(StationEvent::Play {
-//!     id: "station-a".into(), now_ms: 0,
+//!     id: "station-a".into(), now_ms: 0, unix_secs: 0,
 //! });
 //! assert!(played.play.is_some());
 //! assert!(played.effects.is_empty());
@@ -36,10 +36,12 @@ use musicindex_relay_client::{event::parse_relay_event, live_item::LiveValueTag}
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::ListEffect;
-use crate::generated::{FeedDetailPage, FeedResponse, LiveItemAlternateEnclosureResponse};
+use crate::generated::{
+    FeedDetailPage, FeedResponse, LiveItemAlternateEnclosureResponse, LiveItemResponse,
+};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::url::{encode_into, url};
+use crate::{ListEffect, READ_INTERVAL_MS, StartTime, start_time_text};
 
 /// The maximum station count
 pub const MAXIMUM_STATION_COUNT: usize = 20;
@@ -208,6 +210,19 @@ pub fn station_error_text(error: &StationError, language: Language) -> String {
             )],
         ),
     }
+}
+
+/// Gives the text for the next show.
+#[must_use]
+pub fn station_next_text(start: &StartTime, language: Language) -> String {
+    let start = start_time_text(start, language);
+    language.text(Message::StationNext, &[("start", Value::Text(&start))])
+}
+
+/// Gives the text for a stream.
+#[must_use]
+pub fn station_stream_text(language: Language) -> String {
+    language.text(Message::StationStream, &[])
 }
 
 fn address(text: &str) -> Result<(String, String), AddressError> {
@@ -418,11 +433,19 @@ pub(crate) fn live_item_media(
 #[must_use]
 pub fn feed_station_state(live_item_guid: &str, feed: &FeedResponse) -> FeedStationState {
     let items = feed.live_items.as_deref().unwrap_or_default();
-    let item = items
-        .iter()
-        .find(|i| i.live_item_guid == live_item_guid)
-        .or_else(|| items.iter().find(|i| i.status == "live"))
-        .or_else(|| items.iter().find(|i| i.status == "pending"));
+    station_playback(select_live_item(live_item_guid, items))
+}
+
+fn select_live_item<'a>(guid: &str, items: &'a [LiveItemResponse]) -> Option<&'a LiveItemResponse> {
+    let live = || items.iter().find(|item| item.status == "live");
+    match items.iter().find(|item| item.live_item_guid == guid) {
+        Some(saved) if saved.status == "ended" => live().or(Some(saved)),
+        Some(saved) => Some(saved),
+        None => live().or_else(|| items.iter().find(|item| item.status == "pending")),
+    }
+}
+
+fn station_playback(item: Option<&LiveItemResponse>) -> FeedStationState {
     let Some(item) = item else {
         return FeedStationState::empty(StationState::OffAir);
     };
@@ -513,10 +536,12 @@ pub enum StationEvent {
     },
     Open {
         now_ms: u64,
+        unix_secs: i64,
     },
     Play {
         id: String,
         now_ms: u64,
+        unix_secs: i64,
     },
     Response {
         request: u64,
@@ -530,6 +555,7 @@ pub enum StationEvent {
     },
     Clock {
         now_ms: u64,
+        unix_secs: i64,
     },
     /// The app leaves the station list or ends the wait for a play (Rainbrook ADR 0053, energy audit D1).
     /// Each pending read, its play flag and its retry wait end. A later response for it does nothing.
@@ -554,6 +580,19 @@ pub enum StationKind {
     },
     Typed,
 }
+/// The state for the second line of a station row.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum StationRowState {
+    /// The selected item is in the Now view.
+    LiveNow,
+    /// An upcoming show has a future start.
+    Next { start_unix: i64 },
+    /// The station has a stream.
+    Stream,
+    /// The feed has no stream or upcoming start.
+    OffAir,
+}
 /// One station row for the app
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct StationRow {
@@ -561,7 +600,12 @@ pub struct StationRow {
     pub kind: StationKind,
     pub name: String,
     pub image_url: Option<String>,
+    /// The state of the last read. The apps use it to stop the wait for a play.
     pub state: StationState,
+    /// The state for the second line, if the row has one.
+    pub row_state: Option<StationRowState>,
+    /// The GUID of the live item that supplied the candidates.
+    pub live_item_guid: Option<String>,
     pub candidates: Vec<MediaCandidate>,
     /// The versions in feed sequence.
     pub versions: Vec<MediaCandidate>,
@@ -598,6 +642,45 @@ impl FeedRead {
         }
     }
 }
+#[derive(Debug)]
+struct FeedAnswer {
+    playback: FeedStationState,
+    in_now_view: bool,
+    upcoming_starts: Vec<i64>,
+}
+impl FeedAnswer {
+    fn new(guid: &str, items: &[LiveItemResponse]) -> Self {
+        let selected = select_live_item(guid, items);
+        Self {
+            playback: station_playback(selected),
+            in_now_view: selected.is_some_and(|item| item.in_now_view),
+            upcoming_starts: items
+                .iter()
+                .filter(|item| item.in_upcoming_view)
+                .filter_map(|item| item.scheduled_start)
+                .collect(),
+        }
+    }
+
+    fn row_state(&self, unix_secs: i64) -> StationRowState {
+        if self.in_now_view {
+            StationRowState::LiveNow
+        } else if let Some(start_unix) = self
+            .upcoming_starts
+            .iter()
+            .copied()
+            .filter(|start| *start > unix_secs)
+            .min()
+        {
+            StationRowState::Next { start_unix }
+        } else if self.playback.candidates.is_empty() {
+            StationRowState::OffAir
+        } else {
+            StationRowState::Stream
+        }
+    }
+}
+
 /// The station list with no storage or network calls
 #[derive(Debug)]
 pub struct StationList {
@@ -606,7 +689,12 @@ pub struct StationList {
     selected: Option<String>,
     requests: Requests,
     reads: HashMap<String, FeedRead>,
-    states: HashMap<String, Result<FeedStationState, ListFailure>>,
+    answers: HashMap<String, FeedAnswer>,
+    failures: HashMap<String, ListFailure>,
+    last_round_ms: Option<u64>,
+    // The app has a timer for the next round.
+    has_round_wake: bool,
+    unix_secs: i64,
 }
 
 // Swift uses no kind key for a typed station.
@@ -687,7 +775,11 @@ impl StationList {
             selected: None,
             requests: Requests::default(),
             reads: HashMap::new(),
-            states: HashMap::new(),
+            answers: HashMap::new(),
+            failures: HashMap::new(),
+            last_round_ms: None,
+            has_round_wake: false,
+            unix_secs: 0,
         }
     }
     /// Reads the stored JSON array without changes to its texts
@@ -869,7 +961,9 @@ impl StationList {
                 result.deletion = self.delete(&id);
                 result.changed = result.deletion.is_some();
             }
-            StationEvent::Restore { deletion } => result.changed = self.restore(deletion),
+            StationEvent::Restore { deletion } => {
+                result.changed = self.restore(deletion, &mut result.effects);
+            }
             StationEvent::Select { id } => {
                 if self.stations.iter().any(|s| s.id == id) && self.selected.as_ref() != Some(&id) {
                     self.selected = Some(id);
@@ -882,18 +976,17 @@ impl StationList {
             StationEvent::SelectQuality { id, bandwidth } => {
                 result.changed = self.select_quality(&id, bandwidth);
             }
-            StationEvent::Open { now_ms } => {
-                for station in &self.stations {
-                    if matches!(station.source, StationSource::Feed { .. }) {
-                        self.reads
-                            .entry(station.id.clone())
-                            .or_insert_with(FeedRead::new);
-                    }
-                }
-                // The clock runs after the reads start, so a 429 pause gives a wake time for them.
+            StationEvent::Open { now_ms, unix_secs } => {
+                self.unix_secs = unix_secs;
+                self.read_round(now_ms, &mut result.effects);
                 self.clock(now_ms, &mut result.effects);
             }
-            StationEvent::Play { id, now_ms } => {
+            StationEvent::Play {
+                id,
+                now_ms,
+                unix_secs,
+            } => {
+                self.unix_secs = unix_secs;
                 if let Some(station) = self.stations.iter().find(|station| station.id == id) {
                     if let StationSource::Typed {
                         selected_bandwidth, ..
@@ -906,8 +999,25 @@ impl StationList {
                     self.clock(now_ms, &mut result.effects);
                 }
             }
-            StationEvent::Clock { now_ms } => self.clock(now_ms, &mut result.effects),
-            StationEvent::Close => self.reads.clear(),
+            StationEvent::Clock { now_ms, unix_secs } => {
+                self.unix_secs = unix_secs;
+                if self
+                    .last_round_ms
+                    .is_some_and(|at| now_ms >= at.saturating_add(READ_INTERVAL_MS))
+                {
+                    if self.has_feed() {
+                        self.read_round(now_ms, &mut result.effects);
+                    } else {
+                        self.has_round_wake = false;
+                    }
+                }
+                self.clock(now_ms, &mut result.effects);
+            }
+            StationEvent::Close => {
+                self.last_round_ms = None;
+                self.has_round_wake = false;
+                self.reads.clear();
+            }
             StationEvent::NetworkFailed { request } => {
                 if let Some(read) = self.reads.values_mut().find(|r| r.page.sending(request)) {
                     read.page.fail(ListFailure::Unavailable);
@@ -944,7 +1054,8 @@ impl StationList {
             self.selected = None;
         }
         self.reads.remove(id);
-        self.states.remove(id);
+        self.answers.remove(id);
+        self.failures.remove(id);
 
         Some(StationDeletion {
             station,
@@ -952,7 +1063,7 @@ impl StationList {
             was_selected,
         })
     }
-    fn restore(&mut self, deletion: StationDeletion) -> bool {
+    fn restore(&mut self, deletion: StationDeletion, effects: &mut Vec<ListEffect>) -> bool {
         if self.stations.len() >= MAXIMUM_STATION_COUNT
             || self.stations.iter().any(|s| s.id == deletion.station.id)
         {
@@ -961,6 +1072,7 @@ impl StationList {
         if deletion.was_selected {
             self.selected = Some(deletion.station.id.clone());
         }
+        self.read_if_open(&deletion.station, effects);
         self.stations.insert(
             (deletion.index as usize).min(self.stations.len()),
             deletion.station,
@@ -978,10 +1090,8 @@ impl StationList {
         };
         let read = self.reads.get_mut(&id).expect("matching read");
         if response.status == 404 {
-            self.states.insert(
-                id.clone(),
-                Ok(FeedStationState::empty(StationState::OffAir)),
-            );
+            self.answers.insert(id.clone(), FeedAnswer::new("", &[]));
+            self.failures.remove(&id);
             self.reads.remove(&id);
         } else if let Some(feeds) = self.requests.response::<FeedDetailPage>(
             &mut read.page,
@@ -995,8 +1105,10 @@ impl StationList {
             }) = self.stations.iter().find(|s| s.id == id)
                 && let Some(feed) = feeds.first()
             {
-                self.states
-                    .insert(id.clone(), Ok(feed_station_state(live_item_guid, feed)));
+                let items = feed.live_items.as_deref().unwrap_or_default();
+                self.answers
+                    .insert(id.clone(), FeedAnswer::new(live_item_guid, items));
+                self.failures.remove(&id);
             }
             let should_play = read.play;
             self.reads.remove(&id);
@@ -1016,10 +1128,53 @@ impl StationList {
         if self.stations.len() >= MAXIMUM_STATION_COUNT {
             result.error = Some(StationError::ListFull);
         } else {
+            self.read_if_open(&station, &mut result.effects);
             self.stations.push(station);
             result.changed = true;
         }
     }
+    fn read_if_open(&mut self, station: &Station, effects: &mut Vec<ListEffect>) {
+        let Some(last_round_ms) = self.last_round_ms else {
+            return;
+        };
+        if !matches!(station.source, StationSource::Feed { .. }) {
+            return;
+        }
+        // With no feed, no timer runs. The first feed must start it.
+        if !self.has_round_wake {
+            self.has_round_wake = true;
+            effects.push(ListEffect::WakeAt {
+                at_ms: last_round_ms.saturating_add(READ_INTERVAL_MS),
+            });
+        }
+        self.reads
+            .entry(station.id.clone())
+            .or_insert_with(FeedRead::new);
+    }
+
+    fn has_feed(&self) -> bool {
+        self.stations
+            .iter()
+            .any(|station| matches!(station.source, StationSource::Feed { .. }))
+    }
+
+    fn read_round(&mut self, now_ms: u64, effects: &mut Vec<ListEffect>) {
+        self.last_round_ms = Some(now_ms);
+        for station in &self.stations {
+            if matches!(station.source, StationSource::Feed { .. }) {
+                self.reads
+                    .entry(station.id.clone())
+                    .or_insert_with(FeedRead::new);
+            }
+        }
+        self.has_round_wake = self.has_feed();
+        if self.has_round_wake {
+            effects.push(ListEffect::WakeAt {
+                at_ms: now_ms.saturating_add(READ_INTERVAL_MS),
+            });
+        }
+    }
+
     fn clock(&mut self, now: u64, effects: &mut Vec<ListEffect>) {
         self.requests
             .clock(now, self.reads.values().any(|r| r.page.waiting()), effects);
@@ -1035,7 +1190,7 @@ impl StationList {
             .collect();
         for (id, failure) in failed {
             self.reads.remove(&id);
-            self.states.insert(id, Err(failure));
+            self.failures.insert(id, failure);
         }
     }
     fn send(&mut self, effects: &mut Vec<ListEffect>) {
@@ -1128,7 +1283,7 @@ impl StationList {
     }
 
     fn row(&self, station: &Station, language: Option<Language>) -> StationRow {
-        let (kind, name, image_url, data, stream_urls, track_info) = match &station.source {
+        let row = match &station.source {
             StationSource::Typed {
                 name,
                 stream,
@@ -1160,6 +1315,7 @@ impl StationList {
                     data,
                     (Some(stream.clone()), alternate_stream.clone()),
                     track_info.clone(),
+                    Some(StationRowState::Stream),
                 )
             }
             StationSource::Feed {
@@ -1169,20 +1325,11 @@ impl StationList {
                 image_url,
                 ..
             } => {
-                let data = if self.reads.contains_key(&station.id) {
-                    FeedStationState::empty(StationState::Loading)
-                } else {
-                    match self.states.get(&station.id) {
-                        Some(Ok(data)) => data.clone(),
-                        Some(Err(failure)) => FeedStationState::empty(language.map_or(
-                            StationState::Unread,
-                            |language| StationState::Failed {
-                                text: failure.text(language),
-                            },
-                        )),
-                        _ => FeedStationState::empty(StationState::Unread),
-                    }
-                };
+                let answer = self.answers.get(&station.id);
+                let data = answer.map_or_else(
+                    || FeedStationState::empty(StationState::Unread),
+                    |answer| answer.playback.clone(),
+                );
                 (
                     StationKind::Feed {
                         group: *group,
@@ -1193,18 +1340,37 @@ impl StationList {
                     data,
                     (None, None),
                     None,
+                    answer.map(|answer| answer.row_state(self.unix_secs)),
                 )
             }
         };
-        let (stream, alternate_stream) = stream_urls;
+        let (kind, name, image_url, data, (stream, alternate_stream), track_info, row_state) = row;
+        let (live_item_guid, shows_live_dot) = match &data.state {
+            StationState::Ready {
+                live_item_guid,
+                status,
+            } => (live_item_guid.clone(), status == "live"),
+            _ => (None, false),
+        };
+        let state = if self.reads.contains_key(&station.id) {
+            StationState::Loading
+        } else if let (Some(failure), Some(language)) = (self.failures.get(&station.id), language) {
+            StationState::Failed {
+                text: failure.text(language),
+            }
+        } else {
+            data.state
+        };
         StationRow {
             id: station.id.clone(),
             kind,
             name,
             image_url,
-            shows_live_dot: matches!(&data.state, StationState::Ready { status, .. } if status == "live"),
+            shows_live_dot,
+            row_state,
+            live_item_guid,
             can_play: !data.candidates.is_empty(),
-            state: data.state,
+            state,
             candidates: data.candidates,
             versions: data.versions,
             live_values: data.live_values,

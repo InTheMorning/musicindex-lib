@@ -22,6 +22,7 @@ fn group(v: &Value) -> MediumGroup {
 fn event(v: &Value, deletion: Option<&StationDeletion>) -> StationEvent {
     let id = text(v, "id");
     let now_ms = v["now_ms"].as_u64().unwrap_or_default();
+    let unix_secs = v["unix_secs"].as_i64().unwrap_or_default();
     match v["type"].as_str().expect("event type") {
         "add_feed" => StationEvent::AddFeed {
             id,
@@ -58,9 +59,13 @@ fn event(v: &Value, deletion: Option<&StationDeletion>) -> StationEvent {
         "restore" => StationEvent::Restore {
             deletion: deletion.cloned().expect("deletion"),
         },
-        "open" => StationEvent::Open { now_ms },
-        "play" => StationEvent::Play { id, now_ms },
-        "clock" => StationEvent::Clock { now_ms },
+        "open" => StationEvent::Open { now_ms, unix_secs },
+        "play" => StationEvent::Play {
+            id,
+            now_ms,
+            unix_secs,
+        },
+        "clock" => StationEvent::Clock { now_ms, unix_secs },
         "close" => StationEvent::Close,
         "network_failed" => StationEvent::NetworkFailed {
             request: v["request"].as_u64().expect("request"),
@@ -97,7 +102,7 @@ fn state(v: &StationState) -> Value {
 fn view(v: &StationListView) -> Value {
     json!({"selected":v.selected,"feed_guids":v.feed_guids,"is_full":v.is_full,"rows":v.rows.iter().map(|r| {
         let kind = match &r.kind { StationKind::Typed => json!({"type":"typed"}), StationKind::Feed { group, feed_guid } => json!({"type":"feed","group":group,"feed_guid":feed_guid}) };
-        json!({"id":r.id,"kind":kind,"name":r.name,"image_url":r.image_url,"state":state(&r.state),"candidates":r.candidates,"live_values":values(&r.live_values),"stream":r.stream,"alternate_stream":r.alternate_stream,"track_info":r.track_info,"can_play":r.can_play,"shows_live_dot":r.shows_live_dot})
+        json!({"id":r.id,"kind":kind,"name":r.name,"image_url":r.image_url,"state":state(&r.state),"row_state":r.row_state,"live_item_guid":r.live_item_guid,"candidates":r.candidates,"versions":r.versions,"live_values":values(&r.live_values),"stream":r.stream,"alternate_stream":r.alternate_stream,"track_info":r.track_info,"can_play":r.can_play,"shows_live_dot":r.shows_live_dot})
     }).collect::<Vec<_>>()})
 }
 fn station(s: &Station) -> Value {

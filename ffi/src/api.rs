@@ -3462,6 +3462,9 @@ impl From<api::ReleaseSection> for ReleaseSection {
     reason = "The app reads each flag separately"
 )]
 pub struct FeedPageView {
+    /// The first feed answer has one live item or more.
+    #[uniffi(default = false)]
+    pub has_live_item: bool,
     /// The page is withheld.
     pub is_withheld: bool,
     /// The note for content that the page hides.
@@ -3496,6 +3499,7 @@ pub struct FeedPageView {
 impl From<api::FeedPageView> for FeedPageView {
     fn from(value: api::FeedPageView) -> Self {
         Self {
+            has_live_item: value.has_live_item,
             is_withheld: value.is_withheld,
             explicit_note: value.explicit_note,
             hidden_count: value.hidden_count,
@@ -4533,17 +4537,20 @@ pub struct StartTime {
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn start_time_text(start: StartTime, language: String) -> String {
-    api::start_time_text(
-        &api::StartTime {
+    api::start_time_text(&start.into(), Language::from_tag(&language))
+}
+
+impl From<StartTime> for api::StartTime {
+    fn from(start: StartTime) -> Self {
+        Self {
             start_unix: start.start_unix,
             now_unix: start.now_unix,
             start_offset_seconds: start.start_offset_seconds,
             now_offset_seconds: start.now_offset_seconds,
             clock: start.clock,
             date: start.date,
-        },
-        Language::from_tag(&language),
-    )
+        }
+    }
 }
 
 /// The binding of `page_metadata_text` (musicindex ADR 0166 R-PAGEHEADER-5 item 4)

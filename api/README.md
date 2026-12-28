@@ -19,7 +19,11 @@ The app keeps the scroll position, selected letter, dimensions and screen reader
 The app opens `RecentTracksList` only when `NodeOptions.recent_tracks` is true.
 
 For a station list, the app keeps the store, network and player.
-The app sends `Close` when it leaves the list or ends the wait for a play.
+`StationRow.row_state` is the state for the second line. The app shows it, and it gives **Playing** itself.
+`StationRow.state` is the state of the last read. The app uses it only to end the wait for a play.
+The app gives `unix_secs` in `Open`, `Play` and `Clock`. The station list uses it to find the next show.
+The app sends `Close` when it leaves the list, or when a play from a closed list ends its wait.
+`Close` ends the read each 60 s. If the list still shows, the app sends `Open` again.
 The app supplies the local day start for the Library New segment.
 
 ## Singles groups

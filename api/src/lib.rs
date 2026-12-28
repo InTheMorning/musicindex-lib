@@ -113,8 +113,8 @@ pub mod station;
 pub use station::{
     AddressError, FeedStationState, MAXIMUM_STATION_COUNT, MediumGroup, Station, StationDeletion,
     StationError, StationEvent, StationKind, StationList, StationListView, StationPlay,
-    StationReadError, StationResult, StationRow, StationSource, StationState, TypedStream,
-    feed_station_state, station_error_text,
+    StationReadError, StationResult, StationRow, StationRowState, StationSource, StationState,
+    TypedStream, feed_station_state, station_error_text, station_next_text, station_stream_text,
 };
 
 pub mod boost;

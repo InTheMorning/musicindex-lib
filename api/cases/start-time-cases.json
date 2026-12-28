@@ -350,6 +350,46 @@
         "date": "Mon 29 Mar"
       },
       "expected": "Tomorrow 00:30"
+    },
+    {
+      "name": "The next show text in English.",
+      "language": "en",
+      "text": "next",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798912800,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "Sat 2 Jan"
+      },
+      "expected": "Next: Today 20:00"
+    },
+    {
+      "name": "The stream text in English.",
+      "language": "en",
+      "text": "stream",
+      "expected": "Stream"
+    },
+    {
+      "name": "The next show text in French.",
+      "language": "fr",
+      "text": "next",
+      "start": {
+        "start_unix": 1798920000,
+        "now_unix": 1798912800,
+        "start_offset_seconds": 0,
+        "now_offset_seconds": 0,
+        "clock": "20:00",
+        "date": "sam. 2 janv."
+      },
+      "expected": "Prochaine diffusion : Aujourd’hui 20:00"
+    },
+    {
+      "name": "The stream text in French.",
+      "language": "fr",
+      "text": "stream",
+      "expected": "Flux audio"
     }
   ]
 }

@@ -371,6 +371,8 @@ info-now-playing = Now playing: { $name }
 info-station = Station: { $name }
 
 station-read-failed = The stored station list cannot be read.
+station-next = Next: { $start }
+station-stream = Stream
 station-stream-empty = Enter a stream URL.
 station-stream-invalid = Enter a complete HTTP or HTTPS stream URL.
 station-stream-credentials = Use a stream URL without a username or password.

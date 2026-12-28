@@ -567,6 +567,9 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 effects = feed.update(event: feedEvent(event)).map(effect)
                 let page = feed.view(language: "en")
                 var result = feedView(page)
+                if step["expect"] != nil || expectedView?["has_live_item"] != nil {
+                    result["has_live_item"] = page.hasLiveItem
+                }
                 if step["expect"] != nil { result["explicit"] = explicitFeedView(page) }
                 actual = result
             } else if path.contains("node-options") {
@@ -1213,6 +1216,12 @@ func runStartTimeCases(_ path: String) throws {
     let cases = file["cases"] as! [Object]
     precondition(!cases.isEmpty)
     for c in cases {
+        let language = text(c, "language")
+        if c["text"] as? String == "stream" {
+            let actual = stationStreamText(language: language)
+            precondition(actual == text(c, "expected"), "\(text(c, "name")): \(actual)")
+            continue
+        }
         let input = c["start"] as! Object
         let start = StartTime(
             startUnix: (input["start_unix"] as! NSNumber).int64Value,
@@ -1220,7 +1229,9 @@ func runStartTimeCases(_ path: String) throws {
             startOffsetSeconds: (input["start_offset_seconds"] as! NSNumber).int32Value,
             nowOffsetSeconds: (input["now_offset_seconds"] as! NSNumber).int32Value,
             clock: text(input, "clock"), date: text(input, "date"))
-        let actual = startTimeText(start: start, language: text(c, "language"))
+        let actual = c["text"] as? String == "next"
+            ? stationNextText(start: start, language: language)
+            : startTimeText(start: start, language: language)
         precondition(actual == text(c, "expected"), "\(text(c, "name")): \(actual)")
     }
     print("Swift binding: \(cases.count) start time cases pass.")
@@ -1259,6 +1270,15 @@ func stationState(_ state: StationState) -> Object {
     }
 }
 func stationValues(_ values: [LiveValueTag]) -> [Object] { values.map { ["uri":$0.uri,"protocol":$0.protocol] } }
+func stationRowState(_ state: StationRowState?) -> Any {
+    guard let state else { return NSNull() }
+    switch state {
+    case .liveNow: return ["type": "live_now"]
+    case .next(let startUnix): return ["type": "next", "start_unix": startUnix]
+    case .stream: return ["type": "stream"]
+    case .offAir: return ["type": "off_air"]
+    }
+}
 func stationView(_ view: StationListView) -> Object {
     let rows: [Object] = view.rows.map { row in
         let kind: Object
@@ -1266,7 +1286,7 @@ func stationView(_ view: StationListView) -> Object {
         case .typed: kind = ["type":"typed"]
         case .feed(let group, let guid): kind = ["type":"feed","group":group == .music ? "music" : "podcast","feed_guid":guid]
         }
-        return ["id":row.id,"kind":kind,"name":row.name,"image_url":nullable(row.imageUrl),"state":stationState(row.state),"candidates":row.candidates.map(candidateJSON),"live_values":stationValues(row.liveValues),"stream":nullable(row.stream),"alternate_stream":nullable(row.alternateStream),"track_info":nullable(row.trackInfo),"can_play":row.canPlay,"shows_live_dot":row.showsLiveDot]
+        return ["id":row.id,"kind":kind,"name":row.name,"image_url":nullable(row.imageUrl),"state":stationState(row.state),"row_state":stationRowState(row.rowState),"live_item_guid":nullable(row.liveItemGuid),"candidates":row.candidates.map(candidateJSON),"versions":row.versions.map(candidateJSON),"live_values":stationValues(row.liveValues),"stream":nullable(row.stream),"alternate_stream":nullable(row.alternateStream),"track_info":nullable(row.trackInfo),"can_play":row.canPlay,"shows_live_dot":row.showsLiveDot]
     }
     return ["rows":rows,"selected":nullable(view.selected),"feed_guids":view.feedGuids,"is_full":view.isFull]
 }
@@ -1291,6 +1311,7 @@ func stationResult(_ result: StationResult) -> Object {
 }
 func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
     let id = v["id"] as? String ?? "", now = (v["now_ms"] as? NSNumber)?.uint64Value ?? 0
+    let unixSecs = (v["unix_secs"] as? NSNumber)?.int64Value ?? 0
     func t(_ key: String) -> String { v[key] as? String ?? "" }
     switch text(v,"type") {
     case "add_feed": return .addFeed(id:id,feedGuid:t("feed_guid"),group:t("group") == "podcast" ? .podcast : .music,liveItemGuid:t("live_item_guid"),title:t("title"),imageUrl:v["image_url"] as? String)
@@ -1302,9 +1323,9 @@ func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
     case "select_stream":
         return .selectStream(id: id, candidate: readCandidates(["candidates": [v["candidate"]!]], url: "")[0])
     case "restore": return .restore(deletion:deletion!)
-    case "open": return .open(nowMs:now)
-    case "play": return .play(id:id,nowMs:now)
-    case "clock": return .clock(nowMs:now)
+    case "open": return .open(nowMs:now, unixSecs:unixSecs)
+    case "play": return .play(id:id,nowMs:now, unixSecs:unixSecs)
+    case "clock": return .clock(nowMs:now, unixSecs:unixSecs)
     case "close": return .close
     case "network_failed": return .networkFailed(request:number(v,"request"))
     case "response": return .response(request:number(v,"request"),status:UInt16(number(v,"status")),retryAfter:v["retry_after"] as? String,body:body(v),nowMs:now)

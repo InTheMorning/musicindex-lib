@@ -415,6 +415,8 @@ pub struct FeedPageHeader {
     reason = "The app reads each flag separately"
 )]
 pub struct FeedPageView {
+    /// The first feed answer has one live item or more.
+    pub has_live_item: bool,
     /// The page is withheld.
     pub is_withheld: bool,
     /// The note for content that the page hides.
@@ -1646,6 +1648,7 @@ impl FeedPage {
     pub fn view(&self, language: Language) -> FeedPageView {
         let Some(open) = &self.open else {
             return FeedPageView {
+                has_live_item: false,
                 is_withheld: false,
                 explicit_note: None,
                 hidden_count: 0,
@@ -1676,6 +1679,11 @@ impl FeedPage {
         let can_play = rows.iter().any(|row| row.item.is_some());
         let state = self.state().view(language);
         FeedPageView {
+            has_live_item: open
+                .feed
+                .as_ref()
+                .and_then(|feed| feed.live_items.as_ref())
+                .is_some_and(|items| !items.is_empty()),
             is_withheld,
             explicit_note: (is_withheld || hidden.count > 0)
                 .then(|| language.text(Message::PageExplicitHidden, &[])),

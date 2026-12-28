@@ -27055,6 +27055,281 @@
           }
         }
       ]
+    },
+    {
+      "name": "A show page has an ended live item.",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 11",
+      "source": "Station Row Task 001",
+      "steps": [
+        {
+          "event": {
+            "type": "explicit_items",
+            "show": false,
+            "feed_guids": [],
+            "tracks": {}
+          },
+          "effects": [],
+          "expect": {
+            "has_live_item": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "s",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {
+            "has_live_item": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "raw_medium": "podcast",
+                "explicit": true,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "ended",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "expect": {
+            "has_live_item": true,
+            "explicit": {
+              "withheld": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A show page that is not explicit has a live item.",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 11",
+      "source": "Station Row Task 001",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "s",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {
+            "has_live_item": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "raw_medium": "podcast",
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "ended",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "expect": {
+            "has_live_item": true,
+            "explicit": {
+              "withheld": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A show page has an empty list of live items.",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 11",
+      "source": "Station Row Task 001",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "s",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {
+            "has_live_item": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "raw_medium": "podcast",
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "expect": {
+            "has_live_item": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "A show page has no live items field.",
+      "owner": "musicindex ADR 0172 R-PUSH-11 item 11",
+      "source": "Station Row Task 001",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "s",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {
+            "has_live_item": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "raw_medium": "podcast",
+                "explicit": false
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "expect": {
+            "has_live_item": false
+          }
+        }
+      ]
     }
   ]
 }

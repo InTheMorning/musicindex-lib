@@ -285,6 +285,9 @@ fn feed_page_cases() {
             );
             let page_view = page.view(Language::En);
             let mut actual = view(&page_view);
+            if step.get("expect").is_some() || step["view"].get("has_live_item").is_some() {
+                actual["has_live_item"] = json!(page_view.has_live_item);
+            }
             if let Some(expected) = step.get("expect") {
                 actual["explicit"] = explicit_view(&page_view);
                 check_subset(&actual, expected, &format!("{} step {index}", case["name"]));

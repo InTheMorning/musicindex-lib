@@ -2313,6 +2313,10 @@
               "error": null,
               "effects": [
                 {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
                   "type": "send",
                   "request": 1,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
@@ -2527,6 +2531,10 @@
               "error": null,
               "effects": [
                 {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
                   "type": "send",
                   "request": 1,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
@@ -2727,7 +2735,7 @@
       ]
     },
     {
-      "name": "Check 10: Stored GUID before live",
+      "name": "Check 10: The stored GUID stays after playback selection changes",
       "owner": "musicindex ADR 0140 and Rainbrook ADR 0017, ADR 0048 item 10",
       "steps": [
         {
@@ -2757,6 +2765,10 @@
               "changed": false,
               "error": null,
               "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
                 {
                   "type": "send",
                   "request": 1,
@@ -2919,7 +2931,7 @@
                 {
                   "state": {
                     "type": "ready",
-                    "live_item_guid": "kept"
+                    "live_item_guid": "other"
                   },
                   "can_play": true
                 }
@@ -3727,6 +3739,10 @@
               "error": null,
               "effects": [
                 {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
                   "type": "send",
                   "request": 1,
                   "url": "https://node.example/podcast/v1/feeds/feed%2Fa"
@@ -3881,7 +3897,13 @@
               "play": {
                 "id": "a",
                 "candidates": [
-                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]}
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://bastone.heycitizen.xyz/stream"
+                    ]
+                  }
                 ],
                 "live_values": [
                   {
@@ -6087,6 +6109,10 @@
               "error": null,
               "effects": [
                 {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
                   "type": "send",
                   "request": 1,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
@@ -6592,6 +6618,10 @@
               "error": null,
               "effects": [
                 {
+                  "type": "wake_at",
+                  "at_ms": 62300
+                },
+                {
                   "type": "send",
                   "request": 4,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
@@ -6783,6 +6813,10 @@
               "error": null,
               "effects": [
                 {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
                   "type": "send",
                   "request": 1,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
@@ -6825,6 +6859,10 @@
               "changed": false,
               "error": null,
               "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
                 {
                   "type": "send",
                   "request": 2,
@@ -7739,6 +7777,10 @@
               "error": null,
               "effects": [
                 {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
                   "type": "send",
                   "request": 1,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
@@ -7939,6 +7981,10 @@
               "error": null,
               "effects": [
                 {
+                  "type": "wake_at",
+                  "at_ms": 63000
+                },
+                {
                   "type": "send",
                   "request": 2,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
@@ -7993,6 +8039,10 @@
               "changed": false,
               "error": null,
               "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
                 {
                   "type": "send",
                   "request": 1,
@@ -8151,6 +8201,10 @@
               "effects": [
                 {
                   "type": "wake_at",
+                  "at_ms": 61000
+                },
+                {
+                  "type": "wake_at",
                   "at_ms": 2050
                 }
               ],
@@ -8223,6 +8277,10 @@
               "changed": false,
               "error": null,
               "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
                 {
                   "type": "send",
                   "request": 1,
@@ -8568,9 +8626,27 @@
               "play": {
                 "id": "a",
                 "candidates": [
-                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
-                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/1"]},
-                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/2"]}
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://bastone.heycitizen.xyz/stream"
+                    ]
+                  },
+                  {
+                    "kind": "alternate",
+                    "mimeType": null,
+                    "sources": [
+                      "https://s.example/1"
+                    ]
+                  },
+                  {
+                    "kind": "alternate",
+                    "mimeType": null,
+                    "sources": [
+                      "https://s.example/2"
+                    ]
+                  }
                 ],
                 "live_values": [
                   {
@@ -8580,6 +8656,3248 @@
                 ],
                 "track_info": null
               }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A live item replaces a saved ended item.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 4, check 10",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "now_ms": 0,
+            "unix_secs": 100,
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "ended",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  },
+                  {
+                    "live_item_guid": "other",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/other.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": {
+                "id": "s",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://audio.example/other.mp3"
+                    ]
+                  }
+                ]
+              }
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "live_item_guid": "other",
+                  "state": {
+                    "type": "ready",
+                    "live_item_guid": "other",
+                    "status": "live"
+                  }
+                }
+              ]
+            }
+          },
+          "feed_station_check": "saved"
+        }
+      ]
+    },
+    {
+      "name": "A saved pending item stays selected when a different item is live.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 4, check 10",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "now_ms": 0,
+            "unix_secs": 100,
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "other",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/other.mp3"
+                  },
+                  {
+                    "live_item_guid": "saved",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": {
+                "id": "s",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://audio.example/saved.mp3"
+                    ]
+                  }
+                ]
+              }
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "stream"
+                  },
+                  "live_item_guid": "saved",
+                  "state": {
+                    "type": "ready",
+                    "live_item_guid": "saved",
+                    "status": "pending"
+                  }
+                }
+              ]
+            }
+          },
+          "feed_station_check": "saved"
+        }
+      ]
+    },
+    {
+      "name": "A saved ended item stays selected when the feed has no live item.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 4, check 10",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "now_ms": 0,
+            "unix_secs": 100,
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "ended",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  },
+                  {
+                    "live_item_guid": "other",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": {
+                "id": "s",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://audio.example/saved.mp3"
+                    ]
+                  }
+                ]
+              }
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "stream"
+                  },
+                  "live_item_guid": "saved",
+                  "state": {
+                    "type": "ready",
+                    "live_item_guid": "saved",
+                    "status": "ended"
+                  }
+                }
+              ]
+            }
+          },
+          "feed_station_check": "saved"
+        }
+      ]
+    },
+    {
+      "name": "A feed with no stream or next show cannot play.",
+      "owner": "musicindex ADR 0140 check 11",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "now_ms": 0,
+            "unix_secs": 100,
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "off_air"
+                  },
+                  "can_play": false,
+                  "live_item_guid": null
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A live item with a stream gives Live now.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "can_play": true,
+                  "live_item_guid": "saved",
+                  "shows_live_dot": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A live item outside the Now view gives Stream.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "stream"
+                  },
+                  "can_play": true,
+                  "live_item_guid": "saved",
+                  "shows_live_dot": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A live item with no stream gives Live now.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "can_play": false,
+                  "live_item_guid": null
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The second line gives the earliest future start.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3",
+                    "scheduled_start": 120
+                  },
+                  {
+                    "live_item_guid": "early",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false,
+                    "scheduled_start": 110
+                  },
+                  {
+                    "live_item_guid": "ignored",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "scheduled_start": 105
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "next",
+                    "start_unix": 110
+                  },
+                  "can_play": true,
+                  "live_item_guid": "saved"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A start before the current time gives Off air.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false,
+                    "scheduled_start": 99
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "off_air"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A start at the current time gives Off air.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false,
+                    "scheduled_start": 100
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "off_air"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "An upcoming item with no start gives Off air.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "off_air"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The second line can give a next show with no stream.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "now_ms": 0,
+            "unix_secs": 100,
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false,
+                    "scheduled_start": 110
+                  },
+                  {
+                    "live_item_guid": "earlier",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false,
+                    "scheduled_start": 50
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "next",
+                    "start_unix": 110
+                  },
+                  "can_play": false,
+                  "live_item_guid": null
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A clock event removes each start that passes.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false,
+                    "scheduled_start": 110
+                  },
+                  {
+                    "live_item_guid": "later",
+                    "status": "pending",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": false,
+                    "in_upcoming_view": true,
+                    "link_scheme_added": false,
+                    "scheduled_start": 120
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "next",
+                    "start_unix": 110
+                  },
+                  "can_play": false,
+                  "live_item_guid": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10000,
+            "unix_secs": 110
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "next",
+                    "start_unix": 120
+                  },
+                  "can_play": false,
+                  "live_item_guid": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 21000,
+            "unix_secs": 121
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "off_air"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A typed station gives Stream.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "name": "Station",
+          "stream": "https://audio.example/s.mp3"
+        }
+      ],
+      "steps": [],
+      "view": {
+        "rows": [
+          {
+            "row_state": {
+              "type": "stream"
+            },
+            "can_play": true,
+            "live_item_guid": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "The row has no second line before the first good answer.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": null,
+                  "live_item_guid": null,
+                  "can_play": false,
+                  "state": {
+                    "type": "loading"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": null,
+                  "live_item_guid": null,
+                  "can_play": false,
+                  "state": {
+                    "type": "failed",
+                    "text": "musicindex is not available"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "view": {
+        "rows": [
+          {
+            "row_state": null,
+            "live_item_guid": null,
+            "can_play": false,
+            "state": {
+              "type": "unread"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "The row keeps the last good answer during a read and after a read fails.",
+      "owner": "musicindex ADR 0140 R-STATION-5, check 17",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [
+                      {
+                        "url": "https://audio.example/version.mp3",
+                        "mime_type": "audio/mpeg",
+                        "position": 0,
+                        "extraction_path": "x",
+                        "rel": "bonus"
+                      }
+                    ],
+                    "live_values": [
+                      {
+                        "uri": "https://relay.example/show",
+                        "protocol": "socket.io"
+                      }
+                    ],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "live_item_guid": "saved",
+                  "can_play": true,
+                  "shows_live_dot": true,
+                  "candidates": [
+                    {
+                      "kind": "enclosure",
+                      "mimeType": null,
+                      "sources": [
+                        "https://audio.example/saved.mp3"
+                      ]
+                    }
+                  ],
+                  "versions": [
+                    {
+                      "kind": "alternate",
+                      "mimeType": "audio/mpeg",
+                      "sources": [
+                        "https://audio.example/version.mp3"
+                      ]
+                    }
+                  ],
+                  "live_values": [
+                    {
+                      "uri": "https://relay.example/show",
+                      "protocol": "socket.io"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 120000
+                },
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "live_item_guid": "saved",
+                  "can_play": true,
+                  "shows_live_dot": true,
+                  "candidates": [
+                    {
+                      "kind": "enclosure",
+                      "mimeType": null,
+                      "sources": [
+                        "https://audio.example/saved.mp3"
+                      ]
+                    }
+                  ],
+                  "versions": [
+                    {
+                      "kind": "alternate",
+                      "mimeType": "audio/mpeg",
+                      "sources": [
+                        "https://audio.example/version.mp3"
+                      ]
+                    }
+                  ],
+                  "live_values": [
+                    {
+                      "uri": "https://relay.example/show",
+                      "protocol": "socket.io"
+                    }
+                  ],
+                  "state": {
+                    "type": "loading"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "now_ms": 60001,
+            "unix_secs": 160,
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "live_item_guid": "saved",
+                  "can_play": true,
+                  "shows_live_dot": true,
+                  "candidates": [
+                    {
+                      "kind": "enclosure",
+                      "mimeType": null,
+                      "sources": [
+                        "https://audio.example/saved.mp3"
+                      ]
+                    }
+                  ],
+                  "versions": [
+                    {
+                      "kind": "alternate",
+                      "mimeType": "audio/mpeg",
+                      "sources": [
+                        "https://audio.example/version.mp3"
+                      ]
+                    }
+                  ],
+                  "live_values": [
+                    {
+                      "uri": "https://relay.example/show",
+                      "protocol": "socket.io"
+                    }
+                  ],
+                  "state": {
+                    "type": "loading"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "live_item_guid": "saved",
+                  "can_play": true,
+                  "shows_live_dot": true,
+                  "candidates": [
+                    {
+                      "kind": "enclosure",
+                      "mimeType": null,
+                      "sources": [
+                        "https://audio.example/saved.mp3"
+                      ]
+                    }
+                  ],
+                  "versions": [
+                    {
+                      "kind": "alternate",
+                      "mimeType": "audio/mpeg",
+                      "sources": [
+                        "https://audio.example/version.mp3"
+                      ]
+                    }
+                  ],
+                  "live_values": [
+                    {
+                      "uri": "https://relay.example/show",
+                      "protocol": "socket.io"
+                    }
+                  ],
+                  "state": {
+                    "type": "failed",
+                    "text": "musicindex is not available"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 120000,
+            "unix_secs": 220
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 180000
+                },
+                {
+                  "type": "send",
+                  "request": 3,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "live_item_guid": "saved",
+                  "can_play": true,
+                  "shows_live_dot": true,
+                  "candidates": [
+                    {
+                      "kind": "enclosure",
+                      "mimeType": null,
+                      "sources": [
+                        "https://audio.example/saved.mp3"
+                      ]
+                    }
+                  ],
+                  "versions": [
+                    {
+                      "kind": "alternate",
+                      "mimeType": "audio/mpeg",
+                      "sources": [
+                        "https://audio.example/version.mp3"
+                      ]
+                    }
+                  ],
+                  "live_values": [
+                    {
+                      "uri": "https://relay.example/show",
+                      "protocol": "socket.io"
+                    }
+                  ],
+                  "state": {
+                    "type": "loading"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 404,
+            "body_text": ""
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "off_air"
+                  },
+                  "state": {
+                    "type": "off_air"
+                  },
+                  "live_item_guid": null,
+                  "can_play": false,
+                  "shows_live_dot": false,
+                  "candidates": [],
+                  "versions": [],
+                  "live_values": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The station list reads at 60-second intervals while it shows.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 2",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        },
+        {
+          "id": "t",
+          "kind": "feed",
+          "feedGuid": "g",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                },
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/g"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "g",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 59999,
+            "unix_secs": 159
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 120000
+                },
+                {
+                  "type": "send",
+                  "request": 3,
+                  "url": "https://node.example/v1/feeds/f"
+                },
+                {
+                  "type": "send",
+                  "request": 4,
+                  "url": "https://node.example/v1/feeds/g"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "g",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 120000,
+            "unix_secs": 220
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 180000
+                },
+                {
+                  "type": "send",
+                  "request": 5,
+                  "url": "https://node.example/v1/feeds/g"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "close"
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 180000,
+            "unix_secs": 280
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Play joins a refresh read and gives play after the answer.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 2",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 120000
+                },
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "now_ms": 60500,
+            "unix_secs": 160,
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": {
+                "id": "s",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://audio.example/saved.mp3"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 120000,
+            "unix_secs": 220
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 180000
+                },
+                {
+                  "type": "send",
+                  "request": 3,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Play with a closed list reads one station.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 2",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        },
+        {
+          "id": "t",
+          "kind": "feed",
+          "feedGuid": "g",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "play",
+            "now_ms": 0,
+            "unix_secs": 100,
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": {
+                "id": "s"
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A second open sets the time for the next read.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 2",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 10000,
+            "unix_secs": 110
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 70000
+                },
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 70000,
+            "unix_secs": 170
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 130000
+                },
+                {
+                  "type": "send",
+                  "request": 3,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pause and a refresh keep their own wake times.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 2",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "body_text": "",
+            "retry_after": "2",
+            "now_ms": 59000
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 61000
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 120000
+                },
+                {
+                  "type": "wake_at",
+                  "at_ms": 61000
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 61000,
+            "unix_secs": 161
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 120000,
+            "unix_secs": 220
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 180000
+                },
+                {
+                  "type": "send",
+                  "request": 3,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restore reads the feed while the list shows.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 2",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "delete",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "restore"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": null,
+                  "live_item_guid": null,
+                  "can_play": false,
+                  "state": {
+                    "type": "loading"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restore gives the wake time again when a clock with no feed used it.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 2",
+      "stored": [
+        {
+          "id": "s",
+          "kind": "feed",
+          "feedGuid": "f",
+          "group": "music",
+          "liveItemGuid": "saved",
+          "title": "Station"
+        }
+      ],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": [
+                  {
+                    "live_item_guid": "saved",
+                    "status": "live",
+                    "title": "Show",
+                    "alternate_enclosures": [],
+                    "live_values": [],
+                    "confirming_relay": false,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false,
+                    "enclosure_url": "https://audio.example/saved.mp3"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "delete",
+            "id": "s"
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "restore"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": null,
+                  "live_item_guid": null,
+                  "can_play": false,
+                  "state": {
+                    "type": "loading"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60001,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 120001
+                }
+              ],
+              "play": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The first feed starts its read while the list shows.",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 2",
+      "stored": [],
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0,
+            "unix_secs": 100
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 59000,
+            "unix_secs": 159
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "add_feed",
+            "id": "s",
+            "feed_guid": "f",
+            "group": "music",
+            "live_item_guid": "saved",
+            "title": "Station"
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 60000
+                },
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Station",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "live_items": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 59999,
+            "unix_secs": 159
+          },
+          "expect": {
+            "result": {
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60000,
+            "unix_secs": 160
+          },
+          "expect": {
+            "result": {
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 120000
+                },
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/f"
+                }
+              ],
+              "play": null
             }
           }
         }

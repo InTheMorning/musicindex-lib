@@ -1621,6 +1621,7 @@ impl From<core::LibraryAddError> for LibraryAddError {
 // Add functions keep the request state and the playable items of a page.
 fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
     musicindex_api::FeedPageView {
+        has_live_item: page.has_live_item,
         is_withheld: page.is_withheld,
         explicit_note: page.explicit_note,
         hidden_count: page.hidden_count,

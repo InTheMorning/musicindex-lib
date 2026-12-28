@@ -397,10 +397,14 @@ pub enum StationEvent {
     },
     Open {
         now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
     },
     Play {
         id: String,
         now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
     },
     Response {
         request: u64,
@@ -414,6 +418,8 @@ pub enum StationEvent {
     },
     Clock {
         now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
     },
     /// The app leaves the station list or ends the wait for a play. Each pending read ends.
     Close,
@@ -474,8 +480,18 @@ impl From<api::StationEvent> for StationEvent {
             api::StationEvent::SelectQuality { id, bandwidth } => {
                 StationEvent::SelectQuality { id, bandwidth }
             }
-            api::StationEvent::Open { now_ms } => StationEvent::Open { now_ms },
-            api::StationEvent::Play { id, now_ms } => StationEvent::Play { id, now_ms },
+            api::StationEvent::Open { now_ms, unix_secs } => {
+                StationEvent::Open { now_ms, unix_secs }
+            }
+            api::StationEvent::Play {
+                id,
+                now_ms,
+                unix_secs,
+            } => StationEvent::Play {
+                id,
+                now_ms,
+                unix_secs,
+            },
             api::StationEvent::Response {
                 request,
                 status,
@@ -490,7 +506,9 @@ impl From<api::StationEvent> for StationEvent {
                 now_ms,
             },
             api::StationEvent::NetworkFailed { request } => StationEvent::NetworkFailed { request },
-            api::StationEvent::Clock { now_ms } => StationEvent::Clock { now_ms },
+            api::StationEvent::Clock { now_ms, unix_secs } => {
+                StationEvent::Clock { now_ms, unix_secs }
+            }
             api::StationEvent::Close => StationEvent::Close,
         }
     }
@@ -551,8 +569,18 @@ impl From<StationEvent> for api::StationEvent {
             StationEvent::SelectQuality { id, bandwidth } => {
                 api::StationEvent::SelectQuality { id, bandwidth }
             }
-            StationEvent::Open { now_ms } => api::StationEvent::Open { now_ms },
-            StationEvent::Play { id, now_ms } => api::StationEvent::Play { id, now_ms },
+            StationEvent::Open { now_ms, unix_secs } => {
+                api::StationEvent::Open { now_ms, unix_secs }
+            }
+            StationEvent::Play {
+                id,
+                now_ms,
+                unix_secs,
+            } => api::StationEvent::Play {
+                id,
+                now_ms,
+                unix_secs,
+            },
             StationEvent::Response {
                 request,
                 status,
@@ -567,7 +595,9 @@ impl From<StationEvent> for api::StationEvent {
                 now_ms,
             },
             StationEvent::NetworkFailed { request } => api::StationEvent::NetworkFailed { request },
-            StationEvent::Clock { now_ms } => api::StationEvent::Clock { now_ms },
+            StationEvent::Clock { now_ms, unix_secs } => {
+                api::StationEvent::Clock { now_ms, unix_secs }
+            }
             StationEvent::Close => api::StationEvent::Close,
         }
     }
@@ -623,6 +653,38 @@ impl From<StationKind> for api::StationKind {
         }
     }
 }
+/// The binding of the state for the second line of a station row.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum StationRowState {
+    /// The selected item is in the Now view.
+    LiveNow,
+    /// An upcoming show has a future start.
+    Next { start_unix: i64 },
+    /// The station has a stream.
+    Stream,
+    /// The feed has no stream or upcoming start.
+    OffAir,
+}
+impl From<api::StationRowState> for StationRowState {
+    fn from(value: api::StationRowState) -> Self {
+        match value {
+            api::StationRowState::LiveNow => Self::LiveNow,
+            api::StationRowState::Next { start_unix } => Self::Next { start_unix },
+            api::StationRowState::Stream => Self::Stream,
+            api::StationRowState::OffAir => Self::OffAir,
+        }
+    }
+}
+impl From<StationRowState> for api::StationRowState {
+    fn from(value: StationRowState) -> Self {
+        match value {
+            StationRowState::LiveNow => Self::LiveNow,
+            StationRowState::Next { start_unix } => Self::Next { start_unix },
+            StationRowState::Stream => Self::Stream,
+            StationRowState::OffAir => Self::OffAir,
+        }
+    }
+}
 /// The binding of `StationRow`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct StationRow {
@@ -630,7 +692,14 @@ pub struct StationRow {
     pub kind: StationKind,
     pub name: String,
     pub image_url: Option<String>,
+    /// The state of the last read. The apps use it to stop the wait for a play.
     pub state: StationState,
+    /// The state for the second line, if the row has one.
+    #[uniffi(default = None)]
+    pub row_state: Option<StationRowState>,
+    /// The GUID of the live item that supplied the candidates.
+    #[uniffi(default = None)]
+    pub live_item_guid: Option<String>,
     /// The media candidates in trial sequence.
     pub candidates: Vec<crate::feed::MediaCandidate>,
     pub versions: Vec<crate::feed::MediaCandidate>,
@@ -649,6 +718,8 @@ impl From<api::StationRow> for StationRow {
             name: value.name,
             image_url: value.image_url,
             state: value.state.into(),
+            row_state: value.row_state.map(Into::into),
+            live_item_guid: value.live_item_guid,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             versions: value.versions.into_iter().map(Into::into).collect(),
             live_values: value
@@ -675,6 +746,8 @@ impl From<StationRow> for api::StationRow {
             name: value.name,
             image_url: value.image_url,
             state: value.state.into(),
+            row_state: value.row_state.map(Into::into),
+            live_item_guid: value.live_item_guid,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             versions: value.versions.into_iter().map(Into::into).collect(),
             live_values: value.live_values.into_iter().map(Into::into).collect(),
@@ -716,6 +789,22 @@ impl std::fmt::Display for StationReadError {
     }
 }
 impl std::error::Error for StationReadError {}
+/// Gives the text for the next show.
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn station_next_text(start: crate::api::StartTime, language: String) -> String {
+    api::station_next_text(&start.into(), Language::from_tag(&language))
+}
+
+/// Gives the text for a stream.
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn station_stream_text(language: String) -> String {
+    api::station_stream_text(Language::from_tag(&language))
+}
+
 /// Gives the station editor text
 #[uniffi::export]
 #[must_use]

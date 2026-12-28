@@ -530,6 +530,9 @@ private fun runListCases(path: String) {
                 effects = JSONArray(feed.update(feedEvent(event)).map { effect(it) })
                 val page = feed.view(language = "en")
                 actual = feedView(page)
+                if (step.has("expect") || expectedView?.has("has_live_item") == true) {
+                    actual.put("has_live_item", page.hasLiveItem)
+                }
                 if (step.has("expect")) actual.put("explicit", explicitFeedView(page))
             } else if (path.contains("node-options")) {
                 step.checkKeys("event", "effects", "view")
@@ -1106,13 +1109,23 @@ private fun runStartTimeCases(path: String) {
     val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
     check(cases.isNotEmpty())
     for (c in cases) {
+        val language = c.text("language")
+        if (c.optString("text") == "stream") {
+            val actual = stationStreamText(language = language)
+            check(actual == c.text("expected")) { "${c.text("name")}: $actual" }
+            continue
+        }
         val input = c.getJSONObject("start")
         val start = StartTime(
             startUnix = input.getLong("start_unix"), nowUnix = input.getLong("now_unix"),
             startOffsetSeconds = input.getInt("start_offset_seconds"),
             nowOffsetSeconds = input.getInt("now_offset_seconds"),
             clock = input.text("clock"), date = input.text("date"))
-        val actual = startTimeText(start = start, language = c.text("language"))
+        val actual = if (c.optString("text") == "next") {
+            stationNextText(start = start, language = language)
+        } else {
+            startTimeText(start = start, language = language)
+        }
         check(actual == c.text("expected")) { "${c.text("name")}: $actual" }
     }
     println("Kotlin binding: ${cases.size} start time cases pass.")
@@ -1147,6 +1160,13 @@ private fun stationState(value: StationState): JSONObject = when (value) {
     is StationState.Ready -> obj("type" to "ready", "live_item_guid" to value.liveItemGuid, "status" to value.status)
 }
 private fun stationValues(values: List<LiveValueTag>) = JSONArray(values.map { obj("uri" to it.uri, "protocol" to it.protocol) })
+private fun stationRowState(state: StationRowState?) = when (state) {
+    StationRowState.LiveNow -> obj("type" to "live_now")
+    is StationRowState.Next -> obj("type" to "next", "start_unix" to state.startUnix)
+    StationRowState.Stream -> obj("type" to "stream")
+    StationRowState.OffAir -> obj("type" to "off_air")
+    null -> null
+}
 private fun stationView(value: StationListView) = obj(
     "selected" to value.selected, "feed_guids" to JSONArray(value.feedGuids), "is_full" to value.isFull,
     "rows" to JSONArray(value.rows.map { r -> obj(
@@ -1154,6 +1174,7 @@ private fun stationView(value: StationListView) = obj(
             StationKind.Typed -> obj("type" to "typed")
             is StationKind.Feed -> obj("type" to "feed", "group" to if (k.group == MediumGroup.MUSIC) "music" else "podcast", "feed_guid" to k.feedGuid)
         }, "name" to r.name, "image_url" to r.imageUrl, "state" to stationState(r.state), "candidates" to candidatesJson(r.candidates),
+        "row_state" to stationRowState(r.rowState), "live_item_guid" to r.liveItemGuid, "versions" to candidatesJson(r.versions),
         "live_values" to stationValues(r.liveValues), "stream" to r.stream, "alternate_stream" to r.alternateStream,
         "track_info" to r.trackInfo, "can_play" to r.canPlay, "shows_live_dot" to r.showsLiveDot,
     ) }),
@@ -1180,6 +1201,7 @@ private fun stationResult(value: StationResult) = obj(
 )
 private fun stationEvent(v: JSONObject, deletion: StationDeletion?): StationEvent {
     val id=v.optString("id",""); val now=v.optLong("now_ms",0).toULong()
+    val unixSecs = v.optLong("unix_secs", 0)
     fun t(key: String)=v.optString(key,"")
     return when (v.text("type")) {
         "add_feed" -> StationEvent.AddFeed(id,t("feed_guid"),if(t("group")=="podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,t("live_item_guid"),t("title"),if(v.isNull("image_url")) null else t("image_url"))
@@ -1189,7 +1211,7 @@ private fun stationEvent(v: JSONObject, deletion: StationDeletion?): StationEven
         "select_quality" -> StationEvent.SelectQuality(id, if (v.isNull("bandwidth")) null else v.getLong("bandwidth"))
         "select_stream" -> StationEvent.SelectStream(id,
             readCandidates(obj("candidates" to JSONArray().put(v.getJSONObject("candidate"))), "").single())
-        "open" -> StationEvent.Open(now); "play" -> StationEvent.Play(id,now); "clock" -> StationEvent.Clock(now); "close" -> StationEvent.Close
+        "open" -> StationEvent.Open(now, unixSecs); "play" -> StationEvent.Play(id, now, unixSecs); "clock" -> StationEvent.Clock(now, unixSecs); "close" -> StationEvent.Close
         "network_failed" -> StationEvent.NetworkFailed(v.getLong("request").toULong())
         "response" -> StationEvent.Response(v.getLong("request").toULong(),v.getInt("status").toUShort(),if(v.isNull("retry_after")) null else t("retry_after"),body(v),now)
         else -> error("station event")

@@ -95,6 +95,9 @@ It also gives the list of the shows with the bell on and the spoken names of the
 It gives the pill of a bell with its undo, and the start time text of a show (musicindex ADR 0172).
 It also gives the steps that make, confirm, renew and delete the push registration of the phone (musicindex ADR 0172).
 The player gives the page and the color of the artist line and the album line (musicindex ADR 0173).
+The station list gives the state for the second line of each row, and it reads the feeds again each 60 s
+(musicindex ADR 0140).
+The feed page tells if the feed has a live item, for the bell of the show page (musicindex ADR 0172).
 The station list stores the selected bandwidth for a typed station. Owners are musicindex ADR 0140 and ADR 0165.
 `api-codegen/` writes its response
 types from the stophammer OpenAPI document. Some choices are open for the operator, and the README lists them. Owners:

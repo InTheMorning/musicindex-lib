@@ -365,6 +365,8 @@ messages! {
     InfoNowPlaying => "info-now-playing",
     InfoStation => "info-station",
     StationReadFailed => "station-read-failed",
+    StationNext => "station-next",
+    StationStream => "station-stream",
     StationStreamEmpty => "station-stream-empty",
     StationStreamInvalid => "station-stream-invalid",
     StationStreamCredentials => "station-stream-credentials",
