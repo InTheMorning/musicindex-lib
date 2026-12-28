@@ -70,7 +70,9 @@ pub enum DownloadEvent {
         jobs: Vec<DownloadJob>,
         now_ms: u64,
     },
-    /// Cancels jobs and deletes files of this batch. The tracks in `keep` stay.
+    /// Cancels jobs and deletes files of this batch.
+    /// Tracks in `keep` stay.
+    /// Tracks also stay if the app sends them in `Enqueue` or `EnqueueBatch` after the batch.
     UndoEnqueueBatch {
         undo: u64,
         keep: Vec<String>,
@@ -139,6 +141,7 @@ pub struct DownloadModel {
     queue: DownloadQueue,
     sequence: u64,
     job_sequences: BTreeMap<String, u64>,
+    request_sequences: BTreeMap<String, u64>,
     batches: BTreeMap<u64, Batch>,
     files: BTreeSet<String>,
     pending: BTreeSet<String>,
@@ -328,7 +331,18 @@ impl DownloadModel {
         let mut guids = BTreeSet::new();
         let jobs = jobs
             .into_iter()
-            .filter(|job| self.can_download(job.id()) && guids.insert(job.id().to_owned()))
+            .filter(|job| {
+                let guid = job.id();
+                if self.can_download(guid) {
+                    guids.insert(guid.to_owned())
+                } else {
+                    if !self.pending.contains(guid) {
+                        self.request_sequences
+                            .insert(guid.to_owned(), self.sequence);
+                    }
+                    false
+                }
+            })
             .collect();
         if let Some(undo) = undo {
             let failed: Vec<_> = self
@@ -384,7 +398,14 @@ impl DownloadModel {
         let guids: BTreeSet<_> = self
             .job_sequences
             .iter()
-            .filter(|(guid, sequence)| **sequence == batch.sequence && !keep.contains(*guid))
+            .filter(|(guid, sequence)| {
+                **sequence == batch.sequence
+                    && !keep.contains(*guid)
+                    && self
+                        .request_sequences
+                        .get(*guid)
+                        .is_none_or(|request| *request <= batch.sequence)
+            })
             .map(|(guid, _)| guid.clone())
             .collect();
         if guids.is_empty() {
@@ -419,7 +440,7 @@ impl DownloadModel {
         self.batches.get(&undo).map_or(0, |batch| batch.count)
     }
 
-    /// Gives the GUIDs of downloads and jobs that show and started after the batch
+    /// Gives the GUIDs of downloads and jobs that show and have requests after the batch
     #[must_use]
     pub fn later_downloads(&self, undo: u64) -> Vec<String> {
         let Some(batch) = self.batches.get(&undo) else {
@@ -427,8 +448,11 @@ impl DownloadModel {
         };
         self.job_sequences
             .iter()
+            .chain(&self.request_sequences)
             .filter(|(guid, sequence)| **sequence > batch.sequence && self.has_download(guid))
             .map(|(guid, _)| guid.clone())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
             .collect()
     }
 
@@ -522,6 +546,7 @@ impl DownloadModel {
         self.allowed.retain(|_, guid| !guids.contains(guid));
         for guid in guids {
             self.job_sequences.remove(guid);
+            self.request_sequences.remove(guid);
             self.fractions.remove(guid);
             if let Some(task_id) = self.tasks.remove(guid) {
                 self.canceled.insert(task_id.clone());

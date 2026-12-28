@@ -116,6 +116,9 @@ download, `jobs` is empty.
 Each model gives the count of the added items for `PillEvent::Added`. It keeps each batch until the undo of that batch,
 and the pill model decides which undo number is valid.
 
+The app sends each track of a download action, also a track that has a file or a job. The download model starts no
+second job, but **Undo** of an earlier batch then keeps the track (ADR 0174 R-NOTICE-6 item 9).
+
 For Undo, the app reads `later_downloads` from the downloads and then `batch_kept` from the Library. Then it sends
 `UndoAddBatch` with the later downloads and `UndoEnqueueBatch` with the kept tracks.
 
