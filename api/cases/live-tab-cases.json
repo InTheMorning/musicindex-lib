@@ -10690,6 +10690,161 @@
       ]
     },
     {
+      "name": "Check 16: A row of Podcasts gives its feed GUID and group in the two sections",
+      "owner": "musicindex ADR 0140 R-LIVETAB-5 item 5",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "now_ms": 0,
+            "unix_secs": 1000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/old/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
+            }
+          ],
+          "expect": {
+            "segment": "music",
+            "segments": [
+              "my_stations",
+              "music",
+              "podcasts"
+            ],
+            "music": {
+              "state": "loading"
+            },
+            "podcasts": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "live-item",
+                  "feed_guid": "live-show",
+                  "title": "Live show",
+                  "status": "live",
+                  "enclosure_url": "https://stream.example/live",
+                  "scheduled_start": null,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false
+                }
+              ],
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              }
+            }
+          },
+          "effects": [],
+          "expect": {
+            "podcasts": {
+              "live_now": [
+                {
+                  "id": "live-item",
+                  "feed_guid": "live-show",
+                  "group": "podcast"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "next-item",
+                  "feed_guid": "next-show",
+                  "title": "Next show",
+                  "status": "pending",
+                  "enclosure_url": null,
+                  "scheduled_start": 1100,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "confirming_relay": false,
+                  "in_now_view": false,
+                  "in_upcoming_view": true,
+                  "link_scheme_added": false
+                }
+              ],
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60000
+            }
+          ],
+          "expect": {
+            "podcasts": {
+              "live_now": [
+                {
+                  "id": "live-item",
+                  "feed_guid": "live-show",
+                  "group": "podcast"
+                }
+              ],
+              "starting_soon": [
+                {
+                  "id": "next-item",
+                  "feed_guid": "next-show",
+                  "group": "podcast",
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Check 3: Stable section sorts put missing dates last",
       "owner": "musicindex ADR 0140 R-LIVETAB-1 to R-LIVETAB-3",
       "steps": [
