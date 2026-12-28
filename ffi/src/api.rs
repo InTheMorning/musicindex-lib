@@ -3455,6 +3455,28 @@ impl From<api::ReleaseSection> for ReleaseSection {
     }
 }
 
+/// The live row of a release or show page
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct FeedLiveRow {
+    /// The row shows `LiveNow` or `Next`. The player tells the app if the stream plays.
+    pub state: crate::station::StationRowState,
+    /// The GUID of the live item.
+    pub live_item_guid: String,
+    /// The title of the live item.
+    pub title: String,
+    /// The stream for playback. A row with no stream has no play button.
+    pub stream: Option<crate::station::FeedStationState>,
+}
+impl From<api::FeedLiveRow> for FeedLiveRow {
+    fn from(value: api::FeedLiveRow) -> Self {
+        Self {
+            state: value.state.into(),
+            live_item_guid: value.live_item_guid,
+            title: value.title,
+            stream: value.stream.map(Into::into),
+        }
+    }
+}
 /// The binding type for `musicindex_api::FeedPageView`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 #[expect(
@@ -3462,9 +3484,12 @@ impl From<api::ReleaseSection> for ReleaseSection {
     reason = "The app reads each flag separately"
 )]
 pub struct FeedPageView {
-    /// The first feed answer has one live item or more.
+    /// The last good answer has one live item or more.
     #[uniffi(default = false)]
     pub has_live_item: bool,
+    /// The row for an item in `in_now_view` or an upcoming item with a future start.
+    #[uniffi(default = None)]
+    pub live_row: Option<FeedLiveRow>,
     /// The page is withheld.
     pub is_withheld: bool,
     /// The note for content that the page hides.
@@ -3500,6 +3525,7 @@ impl From<api::FeedPageView> for FeedPageView {
     fn from(value: api::FeedPageView) -> Self {
         Self {
             has_live_item: value.has_live_item,
+            live_row: value.live_row.map(Into::into),
             is_withheld: value.is_withheld,
             explicit_note: value.explicit_note,
             hidden_count: value.hidden_count,
@@ -3574,17 +3600,27 @@ pub enum FeedPageEvent {
         retry_after: Option<String>,
         body: Vec<u8>,
         now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
     },
     /// The request gave no HTTP response.
     NetworkFailed { request: u64 },
     /// The time of a wake effect came.
-    Clock { now_ms: u64 },
+    Clock {
+        now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
+    },
     /// The page closed.
     Closed,
     /// The app went to the background.
     AppPaused,
     /// The app came back from the background.
-    AppResumed { now_ms: u64 },
+    AppResumed {
+        now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
+    },
 }
 impl From<FeedPageEvent> for api::FeedPageEvent {
     fn from(event: FeedPageEvent) -> Self {
@@ -3613,18 +3649,22 @@ impl From<FeedPageEvent> for api::FeedPageEvent {
                 retry_after,
                 body,
                 now_ms,
+                unix_secs,
             } => Self::Response {
                 request,
                 status,
                 retry_after,
                 body,
                 now_ms,
+                unix_secs,
             },
             FeedPageEvent::NetworkFailed { request } => Self::NetworkFailed { request },
-            FeedPageEvent::Clock { now_ms } => Self::Clock { now_ms },
+            FeedPageEvent::Clock { now_ms, unix_secs } => Self::Clock { now_ms, unix_secs },
             FeedPageEvent::Closed => Self::Closed,
             FeedPageEvent::AppPaused => Self::AppPaused,
-            FeedPageEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+            FeedPageEvent::AppResumed { now_ms, unix_secs } => {
+                Self::AppResumed { now_ms, unix_secs }
+            }
         }
     }
 }

@@ -97,15 +97,18 @@ fn event(value: &Value) -> FeedPageEvent {
             retry_after: value["retry_after"].as_str().map(str::to_owned),
             body: body(value),
             now_ms: value["now_ms"].as_u64().expect("now_ms"),
+            unix_secs: value["unix_secs"].as_i64().unwrap_or_default(),
         },
         "network_failed" => FeedPageEvent::NetworkFailed {
             request: value["request"].as_u64().expect("request"),
         },
         "clock" => FeedPageEvent::Clock {
             now_ms: value["now_ms"].as_u64().expect("now_ms"),
+            unix_secs: value["unix_secs"].as_i64().unwrap_or_default(),
         },
         "app_resumed" => FeedPageEvent::AppResumed {
             now_ms: value["now_ms"].as_u64().expect("now_ms"),
+            unix_secs: value["unix_secs"].as_i64().unwrap_or_default(),
         },
         "app_paused" => FeedPageEvent::AppPaused,
         "closed" => FeedPageEvent::Closed,
@@ -287,6 +290,31 @@ fn feed_page_cases() {
             let mut actual = view(&page_view);
             if step.get("expect").is_some() || step["view"].get("has_live_item").is_some() {
                 actual["has_live_item"] = json!(page_view.has_live_item);
+            }
+            let expected_view = step.get("expect").unwrap_or(&step["view"]);
+            if expected_view.get("live_row").is_some() {
+                actual["live_row"] = json!(page_view.live_row.as_ref().map(|row| {
+                    let stream = row.stream.as_ref().map(|stream| {
+                        let musicindex_api::StationState::Ready { live_item_guid, status } =
+                            &stream.state
+                        else {
+                            panic!("The live row stream must be ready.");
+                        };
+                        let live_values: Vec<_> = stream.live_values.iter().map(|value| {
+                            json!({"uri": value.uri, "protocol": value.protocol})
+                        }).collect();
+                        json!({
+                            "state": {"type": "ready", "live_item_guid": live_item_guid, "status": status},
+                            "candidates": stream.candidates,
+                            "versions": stream.versions,
+                            "live_values": live_values,
+                        })
+                    });
+                    json!({
+                        "state": row.state, "live_item_guid": row.live_item_guid,
+                        "title": row.title, "stream": stream,
+                    })
+                }));
             }
             if let Some(expected) = step.get("expect") {
                 actual["explicit"] = explicit_view(&page_view);
@@ -588,6 +616,7 @@ fn answer_tracks(request: u64, tracks: &[Value], batch: bool) -> FeedPageEvent {
         .to_string()
         .into_bytes(),
         now_ms: 0,
+        unix_secs: 0,
     }
 }
 fn sent(effects: &[musicindex_api::ListEffect]) -> (u64, &str, Option<&str>) {
@@ -685,7 +714,10 @@ fn app_pause_stops_the_next_group_until_resume() {
         page.update(answer_tracks(request, &tracks[..100], true)),
         [] as [musicindex_api::ListEffect; 0]
     );
-    let effects = page.update(FeedPageEvent::AppResumed { now_ms: 0 });
+    let effects = page.update(FeedPageEvent::AppResumed {
+        now_ms: 0,
+        unix_secs: 0,
+    });
     let body: Value = serde_json::from_str(sent(&effects).2.unwrap()).unwrap();
     assert_eq!(body["tracks"].as_array().unwrap().len(), 100);
     assert_eq!(body["tracks"][0]["track_guid"], "track-100");
@@ -722,7 +754,10 @@ fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
     page.update(FeedPageEvent::NodeOptions {
         options: musicindex_api::NodeOptions::default(),
     });
-    let effects = page.update(FeedPageEvent::AppResumed { now_ms: 0 });
+    let effects = page.update(FeedPageEvent::AppResumed {
+        now_ms: 0,
+        unix_secs: 0,
+    });
     assert!(sent(&effects).2.is_none());
     assert!(
         sent(&effects)
@@ -1048,6 +1083,7 @@ fn track_information_event(value: &Value) -> musicindex_api::information::TrackI
             retry_after,
             body,
             now_ms,
+            ..
         } => Track::Response {
             request,
             status,
@@ -1056,8 +1092,8 @@ fn track_information_event(value: &Value) -> musicindex_api::information::TrackI
             now_ms,
         },
         FeedPageEvent::NetworkFailed { request } => Track::NetworkFailed { request },
-        FeedPageEvent::Clock { now_ms } => Track::Clock { now_ms },
-        FeedPageEvent::AppResumed { now_ms } => Track::AppResumed { now_ms },
+        FeedPageEvent::Clock { now_ms, .. } => Track::Clock { now_ms },
+        FeedPageEvent::AppResumed { now_ms, .. } => Track::AppResumed { now_ms },
         FeedPageEvent::AppPaused => Track::AppPaused,
         FeedPageEvent::Closed => Track::Closed,
         _ => panic!("Unexpected track information event."),

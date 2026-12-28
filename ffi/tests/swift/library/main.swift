@@ -464,7 +464,7 @@ func page(_ script: Object) -> FeedPageView {
         guard case .send(let request, let url, let body) = effects[0] else { fatalError("Expected a request") }
         precondition(body == nil)
         if let expected = response["url"] as? String { precondition(url == expected) }
-        effects = page.update(event: .response(request: request, status: (response["status"] as? NSNumber)?.uint16Value ?? 200, retryAfter: nil, body: try! JSONSerialization.data(withJSONObject: response["body"] ?? response), nowMs: 0))
+        effects = page.update(event: .response(request: request, status: (response["status"] as? NSNumber)?.uint16Value ?? 200, retryAfter: nil, body: try! JSONSerialization.data(withJSONObject: response["body"] ?? response), nowMs: 0, unixSecs: 0))
     }
     var view = page.view(language: "en")
     if let expected = script["end_state"] as? String {

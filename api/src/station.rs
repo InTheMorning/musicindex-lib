@@ -225,6 +225,12 @@ pub fn station_stream_text(language: Language) -> String {
     language.text(Message::StationStream, &[])
 }
 
+/// Gives the text for `LiveNow`
+#[must_use]
+pub fn station_live_now_text(language: Language) -> String {
+    language.text(Message::StationLiveNow, &[])
+}
+
 fn address(text: &str) -> Result<(String, String), AddressError> {
     let text = text.trim();
     if text.is_empty() {
@@ -445,7 +451,7 @@ fn select_live_item<'a>(guid: &str, items: &'a [LiveItemResponse]) -> Option<&'a
     }
 }
 
-fn station_playback(item: Option<&LiveItemResponse>) -> FeedStationState {
+pub(crate) fn station_playback(item: Option<&LiveItemResponse>) -> FeedStationState {
     let Some(item) = item else {
         return FeedStationState::empty(StationState::OffAir);
     };
@@ -642,6 +648,19 @@ impl FeedRead {
         }
     }
 }
+pub(crate) fn upcoming_start(item: &LiveItemResponse) -> Option<i64> {
+    item.scheduled_start.filter(|_| item.in_upcoming_view)
+}
+
+pub(crate) fn next_start<T>(
+    starts: impl Iterator<Item = (i64, T)>,
+    unix_secs: i64,
+) -> Option<(i64, T)> {
+    starts
+        .filter(|(start, _)| *start > unix_secs)
+        .min_by_key(|(start, _)| *start)
+}
+
 #[derive(Debug)]
 struct FeedAnswer {
     playback: FeedStationState,
@@ -654,24 +673,17 @@ impl FeedAnswer {
         Self {
             playback: station_playback(selected),
             in_now_view: selected.is_some_and(|item| item.in_now_view),
-            upcoming_starts: items
-                .iter()
-                .filter(|item| item.in_upcoming_view)
-                .filter_map(|item| item.scheduled_start)
-                .collect(),
+            upcoming_starts: items.iter().filter_map(upcoming_start).collect(),
         }
     }
 
     fn row_state(&self, unix_secs: i64) -> StationRowState {
         if self.in_now_view {
             StationRowState::LiveNow
-        } else if let Some(start_unix) = self
-            .upcoming_starts
-            .iter()
-            .copied()
-            .filter(|start| *start > unix_secs)
-            .min()
-        {
+        } else if let Some((start_unix, ())) = next_start(
+            self.upcoming_starts.iter().map(|&start| (start, ())),
+            unix_secs,
+        ) {
             StationRowState::Next { start_unix }
         } else if self.playback.candidates.is_empty() {
             StationRowState::OffAir

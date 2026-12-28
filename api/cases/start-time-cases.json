@@ -390,6 +390,18 @@
       "language": "fr",
       "text": "stream",
       "expected": "Flux audio"
+    },
+    {
+      "name": "The English label for a live item.",
+      "language": "en",
+      "text": "live_now",
+      "expected": "Live now"
+    },
+    {
+      "name": "The French label for a live item.",
+      "language": "fr",
+      "text": "live_now",
+      "expected": "En direct"
     }
   ]
 }

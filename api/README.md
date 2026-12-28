@@ -26,6 +26,12 @@ The app sends `Close` when it leaves the list, or when a play from a closed list
 `Close` ends the read each 60 s. If the list still shows, the app sends `Open` again.
 The app supplies the local day start for the Library New segment.
 
+The feed page gives the live row of a release or show page in `live_row` (musicindex ADR 0140 R-LIVEROW-1). The app
+gives **Playing** from its player. The app gives the Unix time in `Response`, `Clock` and `AppResumed`. The page reads
+the live items again each 60 s while an item is live. It also does this while the node keeps an item with a start time
+in the upcoming view. A start that passed counts, because the show can become live after its start time. ADR 0140 does
+not state this, and the operator can change it.
+
 ## Singles groups
 
 musicindex ADR 0169 owns this area.

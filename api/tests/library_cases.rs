@@ -483,6 +483,7 @@ fn add_page(
             retry_after: None,
             body: serde_json::to_vec(response.get("body").unwrap_or(response)).unwrap(),
             now_ms: 0,
+            unix_secs: 0,
         });
     }
     let mut view = page.view(Language::En);

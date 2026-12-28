@@ -436,7 +436,7 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
         check(request.body == null)
         if (response.has("url")) check(request.url == response.getString("url"))
         val body = response.optJSONObject("body") ?: response
-        effects = page.update(FeedPageEvent.Response(request.request, response.optInt("status", 200).toUShort(), null, body.toString().toByteArray(), 0u))
+        effects = page.update(FeedPageEvent.Response(request.request, response.optInt("status", 200).toUShort(), null, body.toString().toByteArray(), 0u, 0L))
     }
     val view = page.view(language = "en")
     if (script.has("end_state")) {

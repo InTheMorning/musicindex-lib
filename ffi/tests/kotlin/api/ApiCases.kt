@@ -533,6 +533,9 @@ private fun runListCases(path: String) {
                 if (step.has("expect") || expectedView?.has("has_live_item") == true) {
                     actual.put("has_live_item", page.hasLiveItem)
                 }
+                if ((step.optJSONObject("expect") ?: expectedView)?.has("live_row") == true) {
+                    actual.put("live_row", page.liveRow?.let(::feedLiveRow) ?: JSONObject.NULL)
+                }
                 if (step.has("expect")) actual.put("explicit", explicitFeedView(page))
             } else if (path.contains("node-options")) {
                 step.checkKeys("event", "effects", "view")
@@ -878,14 +881,21 @@ private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type
         if (value.isNull("track_guid")) null else value.text("track_guid"),
         if (value.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
     "response" -> FeedPageEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
-        if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
+        if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong(), value.optLong("unix_secs"))
     "network_failed" -> FeedPageEvent.NetworkFailed(value.getLong("request").toULong())
-    "clock" -> FeedPageEvent.Clock(value.getLong("now_ms").toULong())
-    "app_resumed" -> FeedPageEvent.AppResumed(value.getLong("now_ms").toULong())
+    "clock" -> FeedPageEvent.Clock(value.getLong("now_ms").toULong(), value.optLong("unix_secs"))
+    "app_resumed" -> FeedPageEvent.AppResumed(value.getLong("now_ms").toULong(), value.optLong("unix_secs"))
     "app_paused" -> FeedPageEvent.AppPaused
     "closed" -> FeedPageEvent.Closed
     else -> error("unknown feed event")
 }
+private fun feedLiveRow(row: FeedLiveRow): JSONObject = obj(
+    "state" to stationRowState(row.state), "live_item_guid" to row.liveItemGuid, "title" to row.title,
+    "stream" to row.stream?.let { stream -> obj(
+        "state" to stationState(stream.state), "candidates" to candidatesJson(stream.candidates),
+        "versions" to candidatesJson(stream.versions), "live_values" to stationValues(stream.liveValues),
+    ) },
+)
 private fun feedKind(name: String): FeedPageKind = when (name) {
     "artist" -> FeedPageKind.ARTIST_PUBLISHER
     else -> FeedPageKind.valueOf(name.uppercase())
@@ -1110,8 +1120,9 @@ private fun runStartTimeCases(path: String) {
     check(cases.isNotEmpty())
     for (c in cases) {
         val language = c.text("language")
-        if (c.optString("text") == "stream") {
-            val actual = stationStreamText(language = language)
+        val label = c.optString("text")
+        if (label == "stream" || label == "live_now") {
+            val actual = if (label == "live_now") stationLiveNowText(language) else stationStreamText(language)
             check(actual == c.text("expected")) { "${c.text("name")}: $actual" }
             continue
         }

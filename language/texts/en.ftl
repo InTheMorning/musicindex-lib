@@ -372,6 +372,7 @@ info-station = Station: { $name }
 
 station-read-failed = The stored station list cannot be read.
 station-next = Next: { $start }
+station-live-now = Live now
 station-stream = Stream
 station-stream-empty = Enter a stream URL.
 station-stream-invalid = Enter a complete HTTP or HTTPS stream URL.

@@ -366,6 +366,7 @@ messages! {
     InfoStation => "info-station",
     StationReadFailed => "station-read-failed",
     StationNext => "station-next",
+    StationLiveNow => "station-live-now",
     StationStream => "station-stream",
     StationStreamEmpty => "station-stream-empty",
     StationStreamInvalid => "station-stream-invalid",

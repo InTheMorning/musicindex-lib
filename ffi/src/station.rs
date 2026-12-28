@@ -805,6 +805,14 @@ pub fn station_stream_text(language: String) -> String {
     api::station_stream_text(Language::from_tag(&language))
 }
 
+/// Gives the text for `LiveNow`
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn station_live_now_text(language: String) -> String {
+    api::station_live_now_text(Language::from_tag(&language))
+}
+
 /// Gives the station editor text
 #[uniffi::export]
 #[must_use]

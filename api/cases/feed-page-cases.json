@@ -27330,6 +27330,907 @@
           }
         }
       ]
+    },
+    {
+      "name": "A live item gives a row with a stream.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001, mechanical check 18",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/live.mp3", "enclosure_type": "audio/mpeg"}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": {"state": {"type": "ready", "live_item_guid": "live", "status": "live"}, "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": []}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "The live read waits for the end of the feed read, and a page with no live list keeps the row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/live.mp3", "enclosure_type": "audio/mpeg"}]},
+              "pagination": {"has_more": true, "cursor": "two"}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=two"}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": {"state": {"type": "ready", "live_item_guid": "live", "status": "live"}, "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": []}}, "has_live_item": true, "state": "loading", "explicit": {"withheld": false}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
+          "effects": [{"type": "wake_at", "at_ms": 120010}],
+          "expect": {"live_row": {"state": {"type": "live_now"}}, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 60020, "unix_secs": 160,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set"}, "has_live_item": true, "state": "idle"}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120010, "unix_secs": 160},
+          "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {"live_row": {"state": {"type": "live_now"}}, "state": "idle"}
+        }
+      ]
+    },
+    {
+      "name": "An upcoming item gives a row with its start time.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001, mechanical check 18",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A start before the current time gives no row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001, mechanical check 18",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 90}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": null, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "An empty list of live items gives no row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001, mechanical check 18",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": []},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null, "has_live_item": false, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A live item without a stream gives a row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A live item can play without a primary enclosure.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [{"url": "https://audio.example/alternate.mp3", "position": 0, "extraction_path": "alternateEnclosure", "mime_type": "audio/mpeg"}], "live_values": [{"uri": "https://value.example/live", "protocol": "socket.io"}], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": {"state": {"type": "ready", "live_item_guid": "live", "status": "live"}, "candidates": [{"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://audio.example/alternate.mp3"]}], "versions": [], "live_values": [{"uri": "https://value.example/live", "protocol": "socket.io"}]}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "The first live item from the node gives the row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "first", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false},
+                  {"live_item_guid": "second", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "first", "title": "Live set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A live item gives the row when the list also has an upcoming item.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110},
+                  {"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "The second item from the node starts first.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "later", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 120},
+                  {"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "The first item from the node gives the row for equal starts.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110},
+                  {"live_item_guid": "second", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A start at the current time gives no row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 100}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": null, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "An item with live status and no row gives the bell flag.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": false, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A withheld page gives no live row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": true,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null, "has_live_item": true, "state": "idle", "explicit": {"withheld": true}}
+        }
+      ]
+    },
+    {
+      "name": "A track page gives no live row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": "track"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A public playlist page gives no live row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "public_playlist", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "An artist publisher page gives no live row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "artist", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A curator page gives no live row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "curator", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=source_links%2Cpublisher"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        }
+      ]
+    },
+    {
+      "name": "A show page gives the live row.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "podcast", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/podcast/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/live.mp3", "enclosure_type": "audio/mpeg"}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": {"state": {"type": "ready", "live_item_guid": "live", "status": "live"}, "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": []}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
+          "effects": [{"type": "wake_at", "at_ms": 120010}, {"type": "send", "request": 2, "url": "https://node.example/podcast/v1/feeds/f"}],
+          "expect": {"state": "idle"}
+        }
+      ]
+    },
+    {
+      "name": "The start passes before a refresh gives the live item.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60009, "unix_secs": 109},
+          "effects": [],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 110},
+          "effects": [{"type": "wake_at", "at_ms": 120010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {"state": "idle", "live_row": null, "has_live_item": true}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 60011, "unix_secs": 111,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Other title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "header": {"title": "Feed title"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120010, "unix_secs": 171},
+          "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 120011, "unix_secs": 171,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": []},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null, "has_live_item": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 180010, "unix_secs": 231},
+          "effects": [],
+          "expect": {"live_row": null, "state": "idle"}
+        }
+      ]
+    },
+    {
+      "name": "Refresh errors keep the live row until a 404 clears it.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
+          "effects": [{"type": "wake_at", "at_ms": 120010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        },
+        {
+          "event": {"type": "network_failed", "request": 2},
+          "effects": [],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120010, "unix_secs": 220},
+          "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 500, "now_ms": 120011, "unix_secs": 220, "body_text": ""},
+          "effects": [],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 180010, "unix_secs": 280},
+          "effects": [{"type": "wake_at", "at_ms": 240010}, {"type": "send", "request": 4, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 180011, "unix_secs": 280, "body_text": "invalid JSON"},
+          "effects": [],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 240010, "unix_secs": 340},
+          "effects": [{"type": "wake_at", "at_ms": 300010}, {"type": "send", "request": 5, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 404, "now_ms": 240011, "unix_secs": 340, "body_text": ""},
+          "effects": [],
+          "expect": {"live_row": null, "state": "idle", "has_live_item": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 300010, "unix_secs": 400},
+          "effects": [],
+          "expect": {"live_row": null}
+        }
+      ]
+    },
+    {
+      "name": "A 429 pause retries the live read at the pause wake.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
+          "effects": [{"type": "wake_at", "at_ms": 120010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 429, "now_ms": 60011, "unix_secs": 160, "body_text": "", "retry_after": "2"},
+          "effects": [{"type": "wake_at", "at_ms": 62011}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 62010, "unix_secs": 161},
+          "effects": [{"type": "wake_at", "at_ms": 62011}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 62011, "unix_secs": 162},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 62012, "unix_secs": 162,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120010, "unix_secs": 220},
+          "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 4, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        }
+      ]
+    },
+    {
+      "name": "A paused app starts the due live read when it resumes.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+        },
+        {
+          "event": {"type": "app_paused"},
+          "effects": [],
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 109},
+          "effects": [],
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 60011, "unix_secs": 110},
+          "effects": [{"type": "wake_at", "at_ms": 120011}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {"live_row": null}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120011, "unix_secs": 170},
+          "effects": [{"type": "wake_at", "at_ms": 180011}],
+          "expect": {"state": "idle", "live_row": null}
+        },
+        {
+          "event": {"type": "closed"},
+          "effects": [],
+          "expect": {"live_row": null, "state": "idle", "kind": null}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 180011, "unix_secs": 230},
+          "effects": [],
+          "expect": {"live_row": null}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 180012, "unix_secs": 230,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"live_row": null}
+        }
+      ]
+    },
+    {
+      "name": "A live read keeps the rows of an open track read.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "tracks": [{"track_guid": "track", "title": "Track"}],
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f/tracks/track?include=source_enclosures"}],
+          "expect": {"state": "loading", "rows": [{"title": "Track", "item": null, "pending": true}]}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 170},
+          "effects": [{"type": "wake_at", "at_ms": 120010}, {"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {"state": "loading", "rows": [{"title": "Track", "item": null, "pending": true}], "live_row": null}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 60011, "unix_secs": 170,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Other title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "tracks": [{"track_guid": "other", "title": "Other track"}],
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"state": "loading", "rows": [{"title": "Track", "item": null, "pending": true}], "header": {"title": "Feed title"}, "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 60012, "unix_secs": 170,
+            "body": {
+              "data": {"feed_guid": "f", "track_guid": "track", "title": "Track", "feed_title": "Feed title", "created_at": 0, "updated_at": 0, "enclosure_url": "https://audio.example/track.mp3", "enclosure_type": "audio/mpeg", "explicit": false},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"state": "idle", "rows": [{"title": "Track", "pending": false, "item": {"track_guid": "track"}}], "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120010, "unix_secs": 230},
+          "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 4, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {"state": "idle", "rows": [{"title": "Track", "pending": false, "item": {"track_guid": "track"}}], "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 120011, "unix_secs": 230,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": []},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"state": "idle", "rows": [{"title": "Track", "pending": false, "item": {"track_guid": "track"}}], "live_row": null}
+        }
+      ]
+    },
+    {
+      "name": "A different page ignores the earlier live answer.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
+          "effects": [{"type": "wake_at", "at_ms": 120010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        },
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "other", "track_guid": null},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/other?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 60011, "unix_secs": 160,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"state": "loading", "live_row": null}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120010, "unix_secs": 220},
+          "effects": [],
+          "expect": {"state": "loading", "live_row": null}
+        }
+      ]
+    },
+    {
+      "name": "A change to explicit visibility starts a new refresh schedule.",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "Feed Live Row Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"live_row": null, "state": "loading"}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 60010}],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
+          "effects": [{"type": "wake_at", "at_ms": 120010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        },
+        {
+          "event": {"type": "explicit_items", "show": true, "feed_guids": [], "tracks": {}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"state": "loading", "live_row": null}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 60011, "unix_secs": 160,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"state": "loading", "live_row": null}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 60012, "unix_secs": 160,
+            "body": {
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]},
+              "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [{"type": "wake_at", "at_ms": 120012}],
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120010, "unix_secs": 220},
+          "effects": [],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 120012, "unix_secs": 220},
+          "effects": [{"type": "wake_at", "at_ms": 180012}, {"type": "send", "request": 4, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {}
+        }
+      ]
     }
   ]
 }

@@ -98,6 +98,7 @@ The player gives the page and the color of the artist line and the album line (m
 The station list gives the state for the second line of each row, and it reads the feeds again each 60 s
 (musicindex ADR 0140).
 The feed page tells if the feed has a live item, for the bell of the show page (musicindex ADR 0172).
+It also gives the live row of the page, and it reads the live items again each 60 s (musicindex ADR 0140).
 The station list stores the selected bandwidth for a typed station. Owners are musicindex ADR 0140 and ADR 0165.
 `api-codegen/` writes its response
 types from the stophammer OpenAPI document. Some choices are open for the operator, and the README lists them. Owners:

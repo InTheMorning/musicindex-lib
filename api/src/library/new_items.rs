@@ -919,6 +919,8 @@ impl NewAdd {
         request: Option<u64>,
         now_ms: u64,
     ) -> Vec<ListEffect> {
+        // The Library page has no live row.
+        let unix_secs = 0;
         let page_event = match event {
             LibraryEvent::Closed => {
                 self.close();
@@ -935,13 +937,14 @@ impl NewAdd {
                 retry_after: retry_after.clone(),
                 body: body.clone(),
                 now_ms,
+                unix_secs,
             }),
             LibraryEvent::NetworkFailed { .. } => {
                 request.map(|request| FeedPageEvent::NetworkFailed { request })
             }
-            LibraryEvent::Clock { .. } => Some(FeedPageEvent::Clock { now_ms }),
+            LibraryEvent::Clock { .. } => Some(FeedPageEvent::Clock { now_ms, unix_secs }),
             LibraryEvent::AppPaused => Some(FeedPageEvent::AppPaused),
-            LibraryEvent::AppResumed => Some(FeedPageEvent::AppResumed { now_ms }),
+            LibraryEvent::AppResumed => Some(FeedPageEvent::AppResumed { now_ms, unix_secs }),
             _ => None,
         };
         page_event.map_or_else(Vec::new, |event| self.page.update(event))

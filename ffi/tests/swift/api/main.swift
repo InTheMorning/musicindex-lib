@@ -570,6 +570,9 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 if step["expect"] != nil || expectedView?["has_live_item"] != nil {
                     result["has_live_item"] = page.hasLiveItem
                 }
+                if (step["expect"] as? Object ?? expectedView)?["live_row"] != nil {
+                    result["live_row"] = nullable(page.liveRow.map(feedLiveRow))
+                }
                 if step["expect"] != nil { result["explicit"] = explicitFeedView(page) }
                 actual = result
             } else if path.contains("node-options") {
@@ -931,6 +934,7 @@ func runPageActions(_ path: String) throws {
     print("Swift binding: \(cases.count) page action cases and \(reverseCases.count) reverse cases pass.")
 }
 func feedEvent(_ value: Object) -> FeedPageEvent {
+    let unixSecs = (value["unix_secs"] as? NSNumber)?.int64Value ?? 0
     switch text(value, "type") {
     case "explicit_items":
         return .explicitItems(show: flag(value, "show"), saved: SavedItems(
@@ -941,14 +945,22 @@ func feedEvent(_ value: Object) -> FeedPageEvent {
         return .open(kind: feedKind(text(value, "kind")), feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String,
             group: value["group"] as? String == "podcast" ? .podcast : .music)
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
-        retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
+        retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"), unixSecs: unixSecs)
     case "network_failed": return .networkFailed(request: number(value, "request"))
-    case "clock": return .clock(nowMs: number(value, "now_ms"))
-    case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"))
+    case "clock": return .clock(nowMs: number(value, "now_ms"), unixSecs: unixSecs)
+    case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"), unixSecs: unixSecs)
     case "app_paused": return .appPaused
     case "closed": return .closed
     default: fatalError("unknown feed event")
     }
+}
+func feedLiveRow(_ row: FeedLiveRow) -> Object {
+    let stream = row.stream.map { stream -> Object in [
+        "state": stationState(stream.state), "candidates": stream.candidates.map(candidateJSON),
+        "versions": stream.versions.map(candidateJSON), "live_values": stationValues(stream.liveValues)
+    ] }
+    return ["state": stationRowState(row.state), "live_item_guid": row.liveItemGuid,
+        "title": row.title, "stream": nullable(stream)]
 }
 func feedKind(_ name: String) -> FeedPageKind {
     switch name {
@@ -1217,8 +1229,9 @@ func runStartTimeCases(_ path: String) throws {
     precondition(!cases.isEmpty)
     for c in cases {
         let language = text(c, "language")
-        if c["text"] as? String == "stream" {
-            let actual = stationStreamText(language: language)
+        let label = c["text"] as? String
+        if label == "stream" || label == "live_now" {
+            let actual = label == "live_now" ? stationLiveNowText(language: language) : stationStreamText(language: language)
             precondition(actual == text(c, "expected"), "\(text(c, "name")): \(actual)")
             continue
         }
@@ -1979,11 +1992,11 @@ func trackInformationEvent(_ value: Object) -> TrackInformationEvent {
     }
     switch feedEvent(value) {
     case .nodeOptions(let options): return .nodeOptions(options: options)
-    case .response(let request, let status, let retryAfter, let body, let nowMs):
+    case .response(let request, let status, let retryAfter, let body, let nowMs, _):
         return .response(request: request, status: status, retryAfter: retryAfter, body: body, nowMs: nowMs)
     case .networkFailed(let request): return .networkFailed(request: request)
-    case .clock(let nowMs): return .clock(nowMs: nowMs)
-    case .appResumed(let nowMs): return .appResumed(nowMs: nowMs)
+    case .clock(let nowMs, _): return .clock(nowMs: nowMs)
+    case .appResumed(let nowMs, _): return .appResumed(nowMs: nowMs)
     case .appPaused: return .appPaused
     case .closed: return .closed
     default: fatalError("Unexpected track information event.")

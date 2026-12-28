@@ -22,14 +22,15 @@
 
 use crate::boost::track_value::TrackMedia;
 use crate::generated::{
-    FeedDetailPage, FeedResponse, PublisherResponse, TrackBatchPage, TrackBatchPair,
-    TrackBatchRequest, TrackBatchResult, TrackDetailPage, TrackResponse,
+    FeedDetailPage, FeedResponse, LiveItemResponse, PublisherResponse, TrackBatchPage,
+    TrackBatchPair, TrackBatchRequest, TrackBatchResult, TrackDetailPage, TrackResponse,
 };
 use crate::information::{
     InformationData, InformationSheet, SplitReads, TRACK_INFORMATION_INCLUDE, funding_links,
 };
 use crate::library::{SavedItems, can_add_release};
 use crate::list_filter::is_explicit;
+use crate::live_tab::READ_INTERVAL_MS;
 use crate::page_header::{
     PageActions, PageFooter, PageMetadataLine, page_actions, page_total_text, plain_description,
     playlist_metadata_line, publisher_metadata_line, release_metadata_line, withheld_actions,
@@ -37,7 +38,10 @@ use crate::page_header::{
 use crate::recent_feeds::FeedRowKind;
 use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
-use crate::station::index_item_media;
+use crate::station::{
+    FeedStationState, StationRowState, index_item_media, next_start, station_playback,
+    upcoming_start,
+};
 use crate::url::{feed_path, in_group, is_private_key, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
 use musicindex_feed::{
@@ -408,6 +412,19 @@ pub struct FeedPageHeader {
     pub actions: PageActions,
 }
 
+/// The live row of a release or show page
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FeedLiveRow {
+    /// The row shows `LiveNow` or `Next`. The player tells the app if the stream plays.
+    pub state: StationRowState,
+    /// The GUID of the live item.
+    pub live_item_guid: String,
+    /// The title of the live item.
+    pub title: String,
+    /// The stream for playback. A row with no stream has no play button.
+    pub stream: Option<FeedStationState>,
+}
+
 /// The rows, header and request state of a feed page
 #[derive(Clone, Debug, PartialEq)]
 #[expect(
@@ -415,8 +432,10 @@ pub struct FeedPageHeader {
     reason = "The app reads each flag separately"
 )]
 pub struct FeedPageView {
-    /// The first feed answer has one live item or more.
+    /// The last good answer has one live item or more.
     pub has_live_item: bool,
+    /// The row for an item in `in_now_view` or an upcoming item with a future start.
+    pub live_row: Option<FeedLiveRow>,
     /// The page is withheld.
     pub is_withheld: bool,
     /// The note for content that the page hides.
@@ -527,17 +546,27 @@ pub enum FeedPageEvent {
         retry_after: Option<String>,
         body: Vec<u8>,
         now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
     },
     /// The request gave no HTTP response.
     NetworkFailed { request: u64 },
     /// The time of a wake effect came.
-    Clock { now_ms: u64 },
+    Clock {
+        now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
+    },
     /// The page closed.
     Closed,
     /// The app went to the background.
     AppPaused,
     /// The app came back from the background.
-    AppResumed { now_ms: u64 },
+    AppResumed {
+        now_ms: u64,
+        /// The current time in Unix seconds.
+        unix_secs: i64,
+    },
 }
 
 impl RowTarget {
@@ -694,6 +723,9 @@ struct OpenPage {
     route_group: MediumGroup,
     read_information: bool,
     feed: Option<FeedResponse>,
+    live_items: Vec<LiveItemResponse>,
+    live_read: PagedRequest,
+    live_read_at: Option<u64>,
     funding_links: Vec<SupportLink>,
     feed_information: Option<InformationData>,
     track_information: Option<InformationData>,
@@ -757,6 +789,9 @@ impl OpenPage {
             route_group: group,
             read_information,
             feed: None,
+            live_items: Vec::new(),
+            live_read: PagedRequest::new(false),
+            live_read_at: None,
             funding_links: Vec::new(),
             feed_information: None,
             track_information: None,
@@ -789,6 +824,7 @@ impl OpenPage {
     fn waiting(&self) -> bool {
         self.feed_page.waiting()
             || self.track_page.waiting()
+            || self.live_read.waiting()
             || self.split_reads.as_ref().is_some_and(SplitReads::waiting)
     }
     fn send(
@@ -798,6 +834,10 @@ impl OpenPage {
         requests: &mut Requests,
         effects: &mut Vec<ListEffect>,
     ) {
+        if self.live_read.waiting() {
+            let path = in_group(self.route_group, &feed_path(&self.guid));
+            requests.send(&mut self.live_read, |_| url(base, &path, &[]), effects);
+        }
         if self.feed_done() {
             if let Some((feed, track)) = self.keys.get(self.tracks.len()) {
                 if self.track_page.waiting()
@@ -874,6 +914,106 @@ impl OpenPage {
             );
         }
     }
+    fn can_show_live_row(&self) -> bool {
+        self.read_information
+            && self.kind == FeedPageKind::Release
+            && self.track_guid.is_none()
+            && !self.is_withheld()
+    }
+
+    fn live_row(&self, unix_secs: i64) -> Option<FeedLiveRow> {
+        if !self.can_show_live_row() {
+            return None;
+        }
+        let (item, state, stream) =
+            if let Some(item) = self.live_items.iter().find(|item| item.in_now_view) {
+                let playback = station_playback(Some(item));
+                let stream = (!playback.candidates.is_empty()).then_some(playback);
+                (item, StationRowState::LiveNow, stream)
+            } else {
+                let starts = self
+                    .live_items
+                    .iter()
+                    .filter_map(|item| upcoming_start(item).map(|start| (start, item)));
+                let (start_unix, item) = next_start(starts, unix_secs)?;
+                (item, StationRowState::Next { start_unix }, None)
+            };
+        Some(FeedLiveRow {
+            state,
+            live_item_guid: item.live_item_guid.clone(),
+            title: item.title.clone(),
+            stream,
+        })
+    }
+
+    fn set_live_items(
+        &mut self,
+        items: Vec<LiveItemResponse>,
+        now_ms: u64,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        self.live_items = items;
+        if self.can_show_live_row()
+            && self
+                .live_items
+                .iter()
+                .any(|item| item.in_now_view || upcoming_start(item).is_some())
+        {
+            if self.live_read_at.is_none() {
+                self.schedule_live_read(now_ms, effects);
+            }
+        } else {
+            self.live_read_at = None;
+            self.live_read = PagedRequest::new(false);
+        }
+    }
+
+    fn schedule_live_read(&mut self, now_ms: u64, effects: &mut Vec<ListEffect>) {
+        let at_ms = now_ms.saturating_add(READ_INTERVAL_MS);
+        self.live_read_at = Some(at_ms);
+        effects.push(ListEffect::WakeAt { at_ms });
+    }
+
+    fn live_clock(&mut self, now_ms: u64, requests: &Requests, effects: &mut Vec<ListEffect>) {
+        if requests.app_is_active() && self.live_read_at.is_some_and(|at| now_ms >= at) {
+            let ended = |page: &PagedRequest| {
+                matches!(
+                    requests.state(page),
+                    RequestState::Idle | RequestState::Failed { .. }
+                )
+            };
+            // Each page of the feed read also gives the live items. A late page must not replace a newer answer.
+            if ended(&self.live_read) && ended(&self.feed_page) {
+                requests.wake(!self.waiting(), effects);
+                self.live_read = PagedRequest::new(true);
+            }
+            self.schedule_live_read(now_ms, effects);
+        }
+    }
+
+    fn live_response(
+        &mut self,
+        requests: &mut Requests,
+        response: Response<'_>,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        if response.status == 404 {
+            self.set_live_items(Vec::new(), response.now_ms, effects);
+        } else if let Some(feeds) = requests.response::<FeedDetailPage>(
+            &mut self.live_read,
+            response,
+            ListFailure::Unavailable,
+            effects,
+        ) {
+            let items = feeds
+                .into_iter()
+                .next()
+                .and_then(|feed| feed.live_items)
+                .unwrap_or_default();
+            self.set_live_items(items, response.now_ms, effects);
+        }
+    }
+
     fn has_information_subject(&self) -> bool {
         self.read_information
             && matches!(
@@ -1093,12 +1233,14 @@ impl OpenPage {
             effects,
         ) {
             for mut feed in feeds {
+                let live_items = feed.live_items.take();
                 if self.feed.is_none() && self.withholds(&feed) {
                     feed.source_links = None;
                     feed.source_ids = None;
                     feed.source_contributors = None;
                     feed.value_blocks = None;
                     self.feed = Some(feed);
+                    self.set_live_items(live_items.unwrap_or_default(), response.now_ms, effects);
                     self.feed_page = PagedRequest::new(false);
                     return;
                 }
@@ -1117,6 +1259,10 @@ impl OpenPage {
                     feed.source_contributors = None;
                     feed.value_blocks = None;
                     self.feed = Some(feed);
+                }
+                // A subsequent page with no list keeps the list of the earlier page.
+                if let Some(items) = live_items {
+                    self.set_live_items(items, response.now_ms, effects);
                 }
             }
             if self.feed_page.has_next_page() {
@@ -1460,6 +1606,7 @@ pub struct FeedPage {
     options: NodeOptions,
     visibility: Visibility,
     read_information: bool,
+    unix_secs: i64,
 }
 impl FeedPage {
     pub(crate) fn requests_mut(&mut self) -> &mut Requests {
@@ -1490,6 +1637,7 @@ impl FeedPage {
             options: NodeOptions::default(),
             visibility: Visibility::default(),
             read_information,
+            unix_secs: 0,
         }
     }
     /// Applies one event and gives the effects for the app
@@ -1517,6 +1665,7 @@ impl FeedPage {
                 retry_after,
                 body,
                 now_ms,
+                unix_secs,
             } => {
                 let Some(open) = self.open.as_mut() else {
                     return effects;
@@ -1527,7 +1676,9 @@ impl FeedPage {
                     body: &body,
                     now_ms,
                 };
-                if open.active().sending(request) {
+                if open.live_read.sending(request) {
+                    open.live_response(&mut self.requests, response, &mut effects);
+                } else if open.active().sending(request) {
                     open.response(&mut self.requests, response, &mut effects);
                 } else if let Some(reads) = open
                     .split_reads
@@ -1539,12 +1690,15 @@ impl FeedPage {
                 } else {
                     return effects;
                 }
+                self.unix_secs = unix_secs;
             }
             FeedPageEvent::NetworkFailed { request } => {
                 let Some(open) = &mut self.open else {
                     return effects;
                 };
-                if open.active().sending(request) {
+                if open.live_read.sending(request) {
+                    open.live_read.fail(ListFailure::Unavailable);
+                } else if open.active().sending(request) {
                     if open.feed_done() {
                         open.track_page.fail(ListFailure::Unavailable);
                     } else {
@@ -1560,8 +1714,8 @@ impl FeedPage {
                     return effects;
                 }
             }
-            FeedPageEvent::Clock { now_ms } => {
-                self.requests.clock(now_ms, self.waiting(), &mut effects);
+            FeedPageEvent::Clock { now_ms, unix_secs } => {
+                self.clock(now_ms, unix_secs, false, &mut effects);
             }
             FeedPageEvent::Closed => {
                 self.open = None;
@@ -1571,8 +1725,8 @@ impl FeedPage {
                 self.requests.pause_app();
                 return effects;
             }
-            FeedPageEvent::AppResumed { now_ms } => {
-                self.requests.resume(now_ms, self.waiting(), &mut effects);
+            FeedPageEvent::AppResumed { now_ms, unix_secs } => {
+                self.clock(now_ms, unix_secs, true, &mut effects);
             }
         }
         if let Some(open) = &mut self.open {
@@ -1584,6 +1738,19 @@ impl FeedPage {
             );
         }
         effects
+    }
+
+    fn clock(&mut self, now_ms: u64, unix_secs: i64, resumed: bool, effects: &mut Vec<ListEffect>) {
+        self.unix_secs = unix_secs;
+        let waiting = self.waiting();
+        if resumed {
+            self.requests.resume(now_ms, waiting, effects);
+        } else {
+            self.requests.clock(now_ms, waiting, effects);
+        }
+        if let Some(open) = &mut self.open {
+            open.live_clock(now_ms, &self.requests, effects);
+        }
     }
 
     fn open_page(
@@ -1649,6 +1816,7 @@ impl FeedPage {
         let Some(open) = &self.open else {
             return FeedPageView {
                 has_live_item: false,
+                live_row: None,
                 is_withheld: false,
                 explicit_note: None,
                 hidden_count: 0,
@@ -1679,11 +1847,8 @@ impl FeedPage {
         let can_play = rows.iter().any(|row| row.item.is_some());
         let state = self.state().view(language);
         FeedPageView {
-            has_live_item: open
-                .feed
-                .as_ref()
-                .and_then(|feed| feed.live_items.as_ref())
-                .is_some_and(|items| !items.is_empty()),
+            has_live_item: !open.live_items.is_empty(),
+            live_row: open.live_row(self.unix_secs),
             is_withheld,
             explicit_note: (is_withheld || hidden.count > 0)
                 .then(|| language.text(Message::PageExplicitHidden, &[])),
@@ -1830,6 +1995,7 @@ mod tests {
             body: steps[step]["event"]["body"].to_string().into_bytes(),
             retry_after: None,
             now_ms: 0,
+            unix_secs: 0,
         };
         let effects = page.update(response(1, 2));
         assert!(matches!(

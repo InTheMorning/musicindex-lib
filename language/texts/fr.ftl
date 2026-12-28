@@ -372,6 +372,7 @@ info-now-playing = En cours de lecture : { $name }
 info-station = Station : { $name }
 station-read-failed = Impossible de lire la liste de stations enregistrée.
 station-next = Prochaine diffusion : { $start }
+station-live-now = En direct
 station-stream = Flux audio
 station-stream-empty = Saisissez une URL de flux audio.
 station-stream-invalid = Saisissez une URL de flux audio HTTP ou HTTPS complète.
