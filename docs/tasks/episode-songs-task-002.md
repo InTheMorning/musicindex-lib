@@ -29,11 +29,13 @@ Rainbrook for Android then use the same rules.
 6. `songs(language)` gives the title "Unknown song" for a song that musicindex does not have, and `is_title_unknown` is
    `true`. A song with no recipient has the state `Unknown` and keeps its own title.
 
-## Session Choices, Open For The Operator
+## Operator Choices
 
-1. A duration of 0 or less is not known. **Next** then goes to the next song. The Swift code went to the next queue item.
-2. The boost and `previous` do not use the tolerance, as in the Swift code. In the 0.05 s before a song, the player shows
-   the new song and a manual boost pays for the position before it.
+Operator choices, 2026-12-25, received through the orchestrator session:
+
+1. A duration of 0 or less is not known. **Next** then goes to the next song.
+2. The boost and `previous` do not use the tolerance. In the 0.05 s before a song, the player shows the new song and a
+   manual boost pays for the position before it. The previous song gets the benefit for this small time.
 
 ## Acceptance criteria (mechanical)
 
