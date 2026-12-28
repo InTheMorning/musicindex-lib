@@ -32,6 +32,9 @@ the live items again each 60 s while an item is live. It also does this while th
 in the upcoming view. A start that passed counts, because the show can become live after its start time. ADR 0140 does
 not state this, and the operator can change it.
 
+`FeedLiveRow.play_item` is the row that the app gives to its player. `None` gives no play button. `candidates` has the
+media of the item, also for **Next**. The app compares them with the stream of its player, and they give no button.
+
 ## Singles groups
 
 musicindex ADR 0169 owns this area.

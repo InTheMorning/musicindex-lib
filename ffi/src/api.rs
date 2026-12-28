@@ -2344,7 +2344,8 @@ pub struct LiveTabRow {
     pub live_values: Vec<crate::relay::LiveValueTag>,
     /// `true` for a row of Live Now.
     pub shows_live_dot: bool,
-    /// `true` when the row has a media candidate.
+    /// A `StartingSoon` row cannot play (musicindex ADR 0172 R-PUSH-11 item 1).
+    /// Other rows can play if they have a media candidate.
     pub can_play: bool,
 }
 
@@ -3464,8 +3465,11 @@ pub struct FeedLiveRow {
     pub live_item_guid: String,
     /// The title of the live item.
     pub title: String,
-    /// The stream for playback. A row with no stream has no play button.
-    pub stream: Option<crate::station::FeedStationState>,
+    /// The media candidates, also for `Next`. The app compares them with the stream of its player.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
+    /// The item for the player. `None` gives a row with no play button.
+    /// The page sets `added` to `false` because it has no station list.
+    pub play_item: Option<LiveTabRow>,
 }
 impl From<api::FeedLiveRow> for FeedLiveRow {
     fn from(value: api::FeedLiveRow) -> Self {
@@ -3473,7 +3477,8 @@ impl From<api::FeedLiveRow> for FeedLiveRow {
             state: value.state.into(),
             live_item_guid: value.live_item_guid,
             title: value.title,
-            stream: value.stream.map(Into::into),
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
+            play_item: value.play_item.map(Into::into),
         }
     }
 }

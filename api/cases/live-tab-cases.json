@@ -10531,12 +10531,16 @@
             "music": {
               "live_now": [
                 {
-                  "id": "m"
+                  "id": "m",
+                  "can_play": true
                 }
               ],
               "starting_soon": [
                 {
-                  "id": "later"
+                  "id": "later",
+                  "stream_url": "https://stream.example/a",
+                  "candidates": [{"kind": "enclosure", "sources": ["https://stream.example/a"]}],
+                  "can_play": false
                 }
               ],
               "state": "idle",
@@ -10608,7 +10612,22 @@
             "status": 200,
             "now_ms": 0,
             "body": {
-              "data": [],
+              "data": [
+                {
+                  "live_item_guid": "next-podcast",
+                  "feed_guid": "feed",
+                  "title": "Next show",
+                  "status": "pending",
+                  "enclosure_url": "https://stream.example/next",
+                  "scheduled_start": 1100,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "confirming_relay": false,
+                  "in_now_view": false,
+                  "in_upcoming_view": true,
+                  "link_scheme_added": false
+                }
+              ],
               "meta": {
                 "api_version": "1",
                 "node_pubkey": "node"
@@ -10627,6 +10646,15 @@
           ],
           "expect": {
             "podcasts": {
+              "live_now": [{"id": "p", "can_play": true}],
+              "starting_soon": [
+                {
+                  "id": "next-podcast",
+                  "stream_url": "https://stream.example/next",
+                  "candidates": [{"kind": "enclosure", "sources": ["https://stream.example/next"]}],
+                  "can_play": false
+                }
+              ],
               "state": "idle",
               "read_at_ms": 0
             }

@@ -891,10 +891,10 @@ private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type
 }
 private fun feedLiveRow(row: FeedLiveRow): JSONObject = obj(
     "state" to stationRowState(row.state), "live_item_guid" to row.liveItemGuid, "title" to row.title,
-    "stream" to row.stream?.let { stream -> obj(
-        "state" to stationState(stream.state), "candidates" to candidatesJson(stream.candidates),
-        "versions" to candidatesJson(stream.versions), "live_values" to stationValues(stream.liveValues),
-    ) },
+    "candidates" to candidatesJson(row.candidates),
+    "play_item" to row.playItem?.let { item ->
+        liveRow(item).put("versions", candidatesJson(item.versions)).put("is_explicit", item.isExplicit)
+    },
 )
 private fun feedKind(name: String): FeedPageKind = when (name) {
     "artist" -> FeedPageKind.ARTIST_PUBLISHER

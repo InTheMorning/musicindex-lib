@@ -955,12 +955,15 @@ func feedEvent(_ value: Object) -> FeedPageEvent {
     }
 }
 func feedLiveRow(_ row: FeedLiveRow) -> Object {
-    let stream = row.stream.map { stream -> Object in [
-        "state": stationState(stream.state), "candidates": stream.candidates.map(candidateJSON),
-        "versions": stream.versions.map(candidateJSON), "live_values": stationValues(stream.liveValues)
-    ] }
+    let playItem = row.playItem.map { item -> Object in
+        var result = liveRow(item)
+        result["versions"] = item.versions.map(candidateJSON)
+        result["is_explicit"] = item.isExplicit
+        return result
+    }
     return ["state": stationRowState(row.state), "live_item_guid": row.liveItemGuid,
-        "title": row.title, "stream": nullable(stream)]
+        "title": row.title, "candidates": row.candidates.map(candidateJSON),
+        "play_item": nullable(playItem)]
 }
 func feedKind(_ name: String) -> FeedPageKind {
     switch name {

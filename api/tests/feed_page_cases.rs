@@ -2,9 +2,10 @@
 mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
-    FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView,
-    MediumGroup, PageActions, PageDownloads, PageKind, PageMenuItem, PagePlay, PageRightIcon,
-    PageWork, RowTarget, library_track, page_actions, page_follow_word, reverse_item, track_order,
+    FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, LiveTabRow,
+    LiveTabSection, MediumGroup, PageActions, PageDownloads, PageKind, PageMenuItem, PagePlay,
+    PageRightIcon, PageWork, RowTarget, library_track, page_actions, page_follow_word,
+    reverse_item, track_order,
 };
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -266,6 +267,28 @@ fn check_subset(actual: &Value, expected: &Value, context: &str) {
     }
 }
 
+fn live_play_item(row: &LiveTabRow) -> Value {
+    let section = match row.section {
+        LiveTabSection::LiveNow => "live_now",
+        LiveTabSection::StartingSoon => "starting_soon",
+        LiveTabSection::RecentlyLive => "recently_live",
+    };
+    let live_values: Vec<_> = row
+        .live_values
+        .iter()
+        .map(|value| json!({"uri": value.uri, "protocol": value.protocol}))
+        .collect();
+    json!({
+        "group": row.group, "status": row.status, "added": row.added, "id": row.id,
+        "section": section, "feed_guid": row.feed_guid, "title": row.title,
+        "feed_title": row.feed_title, "image_url": row.image_url,
+        "scheduled_start": row.scheduled_start, "scheduled_end": row.scheduled_end,
+        "stream_url": row.stream_url, "candidates": row.candidates, "versions": row.versions,
+        "live_values": live_values, "shows_live_dot": row.shows_live_dot,
+        "can_play": row.can_play, "is_explicit": row.is_explicit,
+    })
+}
+
 #[test]
 fn feed_page_cases() {
     let file = document("feed-page");
@@ -294,25 +317,10 @@ fn feed_page_cases() {
             let expected_view = step.get("expect").unwrap_or(&step["view"]);
             if expected_view.get("live_row").is_some() {
                 actual["live_row"] = json!(page_view.live_row.as_ref().map(|row| {
-                    let stream = row.stream.as_ref().map(|stream| {
-                        let musicindex_api::StationState::Ready { live_item_guid, status } =
-                            &stream.state
-                        else {
-                            panic!("The live row stream must be ready.");
-                        };
-                        let live_values: Vec<_> = stream.live_values.iter().map(|value| {
-                            json!({"uri": value.uri, "protocol": value.protocol})
-                        }).collect();
-                        json!({
-                            "state": {"type": "ready", "live_item_guid": live_item_guid, "status": status},
-                            "candidates": stream.candidates,
-                            "versions": stream.versions,
-                            "live_values": live_values,
-                        })
-                    });
                     json!({
                         "state": row.state, "live_item_guid": row.live_item_guid,
-                        "title": row.title, "stream": stream,
+                        "title": row.title, "candidates": row.candidates,
+                        "play_item": row.play_item.as_ref().map(live_play_item),
                     })
                 }));
             }

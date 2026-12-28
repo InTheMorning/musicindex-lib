@@ -27337,6 +27337,11 @@
       "source": "Feed Live Row Task 001, mechanical check 18",
       "steps": [
         {
+          "event": {"type": "explicit_items", "show": true, "feed_guids": [], "tracks": {}},
+          "effects": [],
+          "expect": {}
+        },
+        {
           "event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null},
           "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
           "expect": {"live_row": null, "state": "loading"}
@@ -27345,12 +27350,12 @@
           "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
             "body": {
               "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
-                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/live.mp3", "enclosure_type": "audio/mpeg"}]},
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "explicit": true, "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/live.mp3", "enclosure_type": "audio/mpeg"}]},
               "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": {"state": {"type": "ready", "live_item_guid": "live", "status": "live"}, "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": []}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "play_item": {"group": "music", "status": "live", "added": false, "id": "live", "section": "live_now", "feed_guid": "f", "title": "Live set", "feed_title": "Feed title", "image_url": null, "scheduled_start": null, "scheduled_end": null, "stream_url": "https://audio.example/live.mp3", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": [], "shows_live_dot": true, "can_play": true, "is_explicit": true}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },
@@ -27373,7 +27378,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks&cursor=two"}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": {"state": {"type": "ready", "live_item_guid": "live", "status": "live"}, "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": []}}, "has_live_item": true, "state": "loading", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "play_item": {"group": "music", "status": "live", "added": false, "id": "live", "section": "live_now", "feed_guid": "f", "title": "Live set", "feed_title": "Feed title", "image_url": null, "scheduled_start": null, "scheduled_end": null, "stream_url": "https://audio.example/live.mp3", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": [], "shows_live_dot": true, "can_play": true, "is_explicit": false}}, "has_live_item": true, "state": "loading", "explicit": {"withheld": false}}
         },
         {
           "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
@@ -27411,12 +27416,12 @@
           "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
             "body": {
               "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
-                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110}]},
+                "live_items": [{"live_item_guid": "next", "title": "Next set", "status": "pending", "in_now_view": false, "in_upcoming_view": true, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 110, "enclosure_url": "https://audio.example/next.mp3", "enclosure_type": "audio/mpeg"}]},
               "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/next.mp3"]}], "play_item": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },
@@ -27485,7 +27490,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },
@@ -27508,7 +27513,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": {"state": {"type": "ready", "live_item_guid": "live", "status": "live"}, "candidates": [{"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://audio.example/alternate.mp3"]}], "versions": [], "live_values": [{"uri": "https://value.example/live", "protocol": "socket.io"}]}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [{"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://audio.example/alternate.mp3"]}], "play_item": {"group": "music", "status": "live", "added": false, "id": "live", "section": "live_now", "feed_guid": "f", "title": "Live set", "feed_title": "Feed title", "image_url": null, "scheduled_start": null, "scheduled_end": null, "stream_url": "https://audio.example/alternate.mp3", "candidates": [{"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://audio.example/alternate.mp3"]}], "versions": [], "live_values": [{"uri": "https://value.example/live", "protocol": "socket.io"}], "shows_live_dot": true, "can_play": true, "is_explicit": false}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },
@@ -27532,7 +27537,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "first", "title": "Live set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "first", "title": "Live set", "candidates": [], "play_item": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },
@@ -27556,7 +27561,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },
@@ -27580,7 +27585,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "candidates": [], "play_item": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },
@@ -27604,7 +27609,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "candidates": [], "play_item": null}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         }
       ]
     },
@@ -27775,6 +27780,11 @@
       "source": "Feed Live Row Task 001",
       "steps": [
         {
+          "event": {"type": "explicit_items", "show": true, "feed_guids": [], "tracks": {}},
+          "effects": [],
+          "expect": {}
+        },
+        {
           "event": {"type": "open", "kind": "release", "group": "podcast", "feed_guid": "f", "track_guid": null},
           "effects": [{"type": "send", "request": 1, "url": "https://node.example/podcast/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
           "expect": {"live_row": null, "state": "loading"}
@@ -27782,13 +27792,13 @@
         {
           "event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100,
             "body": {
-              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
-                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/live.mp3", "enclosure_type": "audio/mpeg"}]},
+              "data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": true, "image_url": "https://feed.example/cover.png",
+                "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "pending", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [{"url": "https://audio.example/alternate.mp3", "position": 0, "extraction_path": "alternateEnclosure", "mime_type": "audio/mpeg", "rel": "commentary"}], "live_values": [{"uri": "https://value.example/live", "protocol": "socket.io"}], "confirming_relay": false, "link_scheme_added": false, "scheduled_start": 95, "scheduled_end": 200, "enclosure_url": "https://audio.example/live.mp3", "enclosure_type": "audio/mpeg"}]},
               "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": {"state": {"type": "ready", "live_item_guid": "live", "status": "live"}, "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [], "live_values": []}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "play_item": {"group": "podcast", "status": "pending", "added": false, "id": "live", "section": "live_now", "feed_guid": "f", "title": "Live set", "feed_title": "Feed title", "image_url": "https://feed.example/cover.png", "scheduled_start": 95, "scheduled_end": 200, "stream_url": "https://audio.example/live.mp3", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://audio.example/live.mp3"]}], "versions": [{"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://audio.example/alternate.mp3"]}], "live_values": [{"uri": "https://value.example/live", "protocol": "socket.io"}], "shows_live_dot": true, "can_play": true, "is_explicit": true}}, "has_live_item": true, "state": "idle", "explicit": {"withheld": false}}
         },
         {
           "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
@@ -27816,12 +27826,12 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 60009, "unix_secs": 109},
           "effects": [],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 60010, "unix_secs": 110},
@@ -27837,7 +27847,7 @@
             }
           },
           "effects": [],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "header": {"title": "Feed title"}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "header": {"title": "Feed title"}}
         },
         {
           "event": {"type": "clock", "now_ms": 120010, "unix_secs": 171},
@@ -27881,7 +27891,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
@@ -27891,7 +27901,7 @@
         {
           "event": {"type": "network_failed", "request": 2},
           "effects": [],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 120010, "unix_secs": 220},
@@ -27901,7 +27911,7 @@
         {
           "event": {"type": "response", "request": 3, "status": 500, "now_ms": 120011, "unix_secs": 220, "body_text": ""},
           "effects": [],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 180010, "unix_secs": 280},
@@ -27911,7 +27921,7 @@
         {
           "event": {"type": "response", "request": 4, "status": 200, "now_ms": 180011, "unix_secs": 280, "body_text": "invalid JSON"},
           "effects": [],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 240010, "unix_secs": 340},
@@ -27949,7 +27959,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
@@ -27959,17 +27969,17 @@
         {
           "event": {"type": "response", "request": 2, "status": 429, "now_ms": 60011, "unix_secs": 160, "body_text": "", "retry_after": "2"},
           "effects": [{"type": "wake_at", "at_ms": 62011}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 62010, "unix_secs": 161},
           "effects": [{"type": "wake_at", "at_ms": 62011}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 62011, "unix_secs": 162},
           "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "response", "request": 3, "status": 200, "now_ms": 62012, "unix_secs": 162,
@@ -27980,7 +27990,7 @@
             }
           },
           "effects": [],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}, "state": "idle"}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 120010, "unix_secs": 220},
@@ -28008,17 +28018,17 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "app_paused"},
           "effects": [],
-          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 60010, "unix_secs": 109},
           "effects": [],
-          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "stream": null}}
+          "expect": {"live_row": {"state": {"type": "next", "start_unix": 110}, "live_item_guid": "next", "title": "Next set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "app_resumed", "now_ms": 60011, "unix_secs": 110},
@@ -28088,7 +28098,7 @@
             }
           },
           "effects": [],
-          "expect": {"state": "loading", "rows": [{"title": "Track", "item": null, "pending": true}], "header": {"title": "Feed title"}, "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"state": "loading", "rows": [{"title": "Track", "item": null, "pending": true}], "header": {"title": "Feed title"}, "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "response", "request": 2, "status": 200, "now_ms": 60012, "unix_secs": 170,
@@ -28098,12 +28108,12 @@
             }
           },
           "effects": [],
-          "expect": {"state": "idle", "rows": [{"title": "Track", "pending": false, "item": {"track_guid": "track"}}], "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"state": "idle", "rows": [{"title": "Track", "pending": false, "item": {"track_guid": "track"}}], "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 120010, "unix_secs": 230},
           "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 4, "url": "https://node.example/v1/feeds/f"}],
-          "expect": {"state": "idle", "rows": [{"title": "Track", "pending": false, "item": {"track_guid": "track"}}], "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"state": "idle", "rows": [{"title": "Track", "pending": false, "item": {"track_guid": "track"}}], "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "response", "request": 4, "status": 200, "now_ms": 120011, "unix_secs": 230,
@@ -28137,7 +28147,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
@@ -28186,7 +28196,7 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 60010}],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 60010, "unix_secs": 160},
@@ -28218,12 +28228,12 @@
             }
           },
           "effects": [{"type": "wake_at", "at_ms": 120012}],
-          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 120010, "unix_secs": 220},
           "effects": [],
-          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "stream": null}}
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}
         },
         {
           "event": {"type": "clock", "now_ms": 120012, "unix_secs": 220},

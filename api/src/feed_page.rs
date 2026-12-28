@@ -30,7 +30,7 @@ use crate::information::{
 };
 use crate::library::{SavedItems, can_add_release};
 use crate::list_filter::is_explicit;
-use crate::live_tab::READ_INTERVAL_MS;
+use crate::live_tab::{LiveTabRow, READ_INTERVAL_MS, feed_live_play_item};
 use crate::page_header::{
     PageActions, PageFooter, PageMetadataLine, page_actions, page_total_text, plain_description,
     playlist_metadata_line, publisher_metadata_line, release_metadata_line, withheld_actions,
@@ -39,8 +39,7 @@ use crate::recent_feeds::FeedRowKind;
 use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::station::{
-    FeedStationState, StationRowState, index_item_media, next_start, station_playback,
-    upcoming_start,
+    StationRowState, index_item_media, live_item_media, next_start, upcoming_start,
 };
 use crate::url::{feed_path, in_group, is_private_key, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
@@ -421,8 +420,11 @@ pub struct FeedLiveRow {
     pub live_item_guid: String,
     /// The title of the live item.
     pub title: String,
-    /// The stream for playback. A row with no stream has no play button.
-    pub stream: Option<FeedStationState>,
+    /// The media candidates, also for `Next`. The app compares them with the stream of its player.
+    pub candidates: Vec<MediaCandidate>,
+    /// The item for the player. `None` gives a row with no play button.
+    /// The page sets `added` to `false` because it has no station list.
+    pub play_item: Option<LiveTabRow>,
 }
 
 /// The rows, header and request state of a feed page
@@ -925,24 +927,31 @@ impl OpenPage {
         if !self.can_show_live_row() {
             return None;
         }
-        let (item, state, stream) =
+        let (item, state, candidates, play_item) =
             if let Some(item) = self.live_items.iter().find(|item| item.in_now_view) {
-                let playback = station_playback(Some(item));
-                let stream = (!playback.candidates.is_empty()).then_some(playback);
-                (item, StationRowState::LiveNow, stream)
+                let play_item = feed_live_play_item(item, self.feed.as_ref()?, self.route_group);
+                let candidates = play_item.candidates.clone();
+                let play_item = play_item.can_play.then_some(play_item);
+                (item, StationRowState::LiveNow, candidates, play_item)
             } else {
                 let starts = self
                     .live_items
                     .iter()
                     .filter_map(|item| upcoming_start(item).map(|start| (start, item)));
                 let (start_unix, item) = next_start(starts, unix_secs)?;
-                (item, StationRowState::Next { start_unix }, None)
+                let (candidates, _) = live_item_media(
+                    item.enclosure_url.as_deref(),
+                    item.enclosure_type.as_deref(),
+                    &item.alternate_enclosures,
+                );
+                (item, StationRowState::Next { start_unix }, candidates, None)
             };
         Some(FeedLiveRow {
             state,
             live_item_guid: item.live_item_guid.clone(),
             title: item.title.clone(),
-            stream,
+            candidates,
+            play_item,
         })
     }
 

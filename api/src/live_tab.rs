@@ -34,7 +34,7 @@ use crate::list_filter::{
 use crate::{FilterState, ListFilter, MediumGroup};
 use musicindex_search::saved_filter::ListRoute;
 
-use crate::generated::{LiveItemListResponse, LiveItemsPage};
+use crate::generated::{FeedResponse, LiveItemListResponse, LiveItemResponse, LiveItemsPage};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::station::live_item_media;
 use crate::url::url;
@@ -167,7 +167,8 @@ pub struct LiveTabRow {
     pub live_values: Vec<LiveValueTag>,
     /// The followed section rule, or status `live` for a catalog row.
     pub shows_live_dot: bool,
-    /// `true` when the row has a media candidate.
+    /// A `StartingSoon` row cannot play (musicindex ADR 0172 R-PUSH-11 item 1).
+    /// Other rows can play if they have a media candidate.
     pub can_play: bool,
 }
 
@@ -871,6 +872,41 @@ fn scheme(value: &str) -> bool {
     bytes.next().is_some_and(|b| b.is_ascii_alphabetic())
         && bytes.all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
 }
+pub(crate) fn feed_live_play_item(
+    item: &LiveItemResponse,
+    feed: &FeedResponse,
+    group: MediumGroup,
+) -> LiveTabRow {
+    row(
+        LiveItemListResponse {
+            alternate_enclosures: item.alternate_enclosures.clone(),
+            confirming_relay: item.confirming_relay,
+            content_link: item.content_link.clone(),
+            enclosure_type: item.enclosure_type.clone(),
+            enclosure_url: item.enclosure_url.clone(),
+            explicit: Some(is_explicit(item.explicit, Some(feed.explicit))),
+            feed_guid: feed.feed_guid.clone(),
+            feed_image_url: feed.image_url.clone(),
+            feed_title: Some(feed.title.clone()),
+            in_now_view: item.in_now_view,
+            in_upcoming_view: item.in_upcoming_view,
+            link: item.link.clone(),
+            link_scheme_added: item.link_scheme_added,
+            live_item_guid: item.live_item_guid.clone(),
+            live_value_protocol: item.live_value_protocol.clone(),
+            live_value_uri: item.live_value_uri.clone(),
+            live_values: item.live_values.clone(),
+            scheduled_end: item.scheduled_end,
+            scheduled_start: item.scheduled_start,
+            status: item.status.clone(),
+            title: item.title.clone(),
+        },
+        LiveTabSection::LiveNow,
+        group,
+        true,
+    )
+}
+
 fn row(
     item: LiveItemListResponse,
     section: LiveTabSection,
@@ -904,7 +940,7 @@ fn row(
         image_url: item.feed_image_url.filter(|s| scheme(s)),
         scheduled_start: item.scheduled_start,
         scheduled_end: item.scheduled_end,
-        can_play: !candidates.is_empty(),
+        can_play: !candidates.is_empty() && section != LiveTabSection::StartingSoon,
         stream_url,
         candidates,
         versions,
