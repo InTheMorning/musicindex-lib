@@ -115,6 +115,10 @@ An action on more than one item uses `AddBatch` for the Library and then `Enqueu
 download, `jobs` is empty.
 Each model gives the count of the added items for `PillEvent::Added`. It keeps each batch until the undo of that batch,
 and the pill model decides which undo number is valid.
+No event tells a model that the undo of an addition ended, so an old record stays until the process ends.
+
+`AddBatch` also replaces a release that is in the Library, as `AddRelease` does. This release does not count, and
+**Undo** puts the earlier release back. The app sends no `AddRelease` after the batch.
 
 The app sends each track of a download action, also a track that has a file or a job. The download model starts no
 second job, but **Undo** of an earlier batch then keeps the track (ADR 0174 R-NOTICE-6 item 9).
