@@ -70,7 +70,7 @@ pub enum DownloadEvent {
         jobs: Vec<DownloadJob>,
         now_ms: u64,
     },
-    /// Cancels jobs and deletes files of this batch.
+    /// Restores the download state before this batch.
     /// Tracks in `keep` stay.
     /// Tracks also stay if the app sends them in `Enqueue` or `EnqueueBatch` after the batch.
     UndoEnqueueBatch {
@@ -124,6 +124,8 @@ pub enum DownloadEffect {
 struct Batch {
     sequence: u64,
     count: u32,
+    pending: BTreeSet<String>,
+    reused: BTreeMap<String, Option<u64>>,
     failed: Vec<FailedJob>,
     queue_order: Vec<String>,
 }
@@ -296,6 +298,9 @@ impl DownloadModel {
             DownloadEvent::Keep { track_guids } => {
                 for guid in track_guids {
                     self.pending.remove(&guid);
+                    for batch in self.batches.values_mut() {
+                        batch.pending.remove(&guid);
+                    }
                 }
                 effects.push(self.save_pending());
             }
@@ -303,13 +308,15 @@ impl DownloadModel {
                 track_guids,
                 now_ms,
             } => {
-                let guids = track_guids
+                let guids: BTreeSet<_> = track_guids
                     .into_iter()
                     .filter(|g| self.pending.contains(g))
                     .collect();
-                self.cancel_and_delete(&guids, now_ms, &mut effects);
-                self.pending.retain(|g| !guids.contains(g));
-                effects.push(self.save_pending());
+                if !guids.is_empty() {
+                    self.cancel_and_delete(&guids, now_ms, &mut effects);
+                    self.pending.retain(|g| !guids.contains(g));
+                    effects.push(self.save_pending());
+                }
             }
             DownloadEvent::CancelAndDelete {
                 track_guids,
@@ -329,21 +336,33 @@ impl DownloadModel {
     ) {
         self.sequence += 1;
         let mut guids = BTreeSet::new();
+        let mut pending = BTreeSet::new();
+        let mut reused = BTreeMap::new();
         let jobs = jobs
             .into_iter()
             .filter(|job| {
                 let guid = job.id();
-                if self.can_download(guid) {
-                    guids.insert(guid.to_owned())
-                } else {
-                    if !self.pending.contains(guid) {
-                        self.request_sequences
-                            .insert(guid.to_owned(), self.sequence);
-                    }
-                    false
+                if guids.contains(guid) {
+                    return false;
                 }
+                let can_start = self.can_start_download(guid);
+                if self.pending.remove(guid) {
+                    pending.insert(guid.to_owned());
+                    if !can_start {
+                        reused.insert(guid.to_owned(), self.job_sequences.get(guid).copied());
+                    }
+                } else if !can_start {
+                    self.request_sequences
+                        .insert(guid.to_owned(), self.sequence);
+                    return false;
+                }
+                guids.insert(guid.to_owned());
+                can_start
             })
             .collect();
+        if !pending.is_empty() {
+            effects.push(self.save_pending());
+        }
         if let Some(undo) = undo {
             let failed: Vec<_> = self
                 .queue
@@ -351,7 +370,9 @@ impl DownloadModel {
                 .iter()
                 .enumerate()
                 .filter(|(_, entry)| {
-                    entry.state == DownloadJobState::Failed && guids.contains(entry.job.id())
+                    entry.state == DownloadJobState::Failed
+                        && guids.contains(entry.job.id())
+                        && !reused.contains_key(entry.job.id())
                 })
                 .map(|(index, entry)| FailedJob {
                     index,
@@ -373,6 +394,8 @@ impl DownloadModel {
                 Batch {
                     sequence: self.sequence,
                     count: u32::try_from(guids.len()).unwrap_or(u32::MAX),
+                    pending,
+                    reused,
                     failed,
                     queue_order,
                 },
@@ -395,7 +418,7 @@ impl DownloadModel {
             return;
         };
         let keep: BTreeSet<_> = keep.iter().collect();
-        let guids: BTreeSet<_> = self
+        let mut guids: BTreeSet<_> = self
             .job_sequences
             .iter()
             .filter(|(guid, sequence)| {
@@ -408,6 +431,21 @@ impl DownloadModel {
             })
             .map(|(guid, _)| guid.clone())
             .collect();
+        let pending_count = self.pending.len();
+        self.pending
+            .extend(batch.pending.intersection(&guids).cloned());
+        if self.pending.len() != pending_count {
+            effects.push(self.save_pending());
+        }
+        for (guid, sequence) in batch.reused {
+            if guids.remove(&guid) {
+                if let Some(sequence) = sequence {
+                    self.job_sequences.insert(guid, sequence);
+                } else {
+                    self.job_sequences.remove(&guid);
+                }
+            }
+        }
         if guids.is_empty() {
             return;
         }
@@ -434,7 +472,7 @@ impl DownloadModel {
         self.advance(now_ms, effects);
     }
 
-    /// Gives the number of track GUIDs that the batch started
+    /// Gives the number of tracks that the batch starts or shows
     #[must_use]
     pub fn batch_count(&self, undo: u64) -> u32 {
         self.batches.get(&undo).map_or(0, |batch| batch.count)
@@ -482,9 +520,13 @@ impl DownloadModel {
                 .collect::<Vec<_>>(),
         )
     }
-    /// Tells if the track can enter the download queue
+    /// Tells if the app can start a job or end a pending deletion
     #[must_use]
     pub fn can_download(&self, track_guid: &str) -> bool {
+        self.pending.contains(track_guid) || self.can_start_download(track_guid)
+    }
+
+    fn can_start_download(&self, track_guid: &str) -> bool {
         !self.files.contains(track_guid)
             && !matches!(
                 self.queue.state(track_guid),

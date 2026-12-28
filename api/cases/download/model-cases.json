@@ -759,7 +759,7 @@
             "state": {
               "type": "in_library"
             },
-            "can_download": false,
+            "can_download": true,
             "has_download": false,
             "plays_from_file": true
           },
@@ -769,7 +769,7 @@
             "state": {
               "type": "in_library"
             },
-            "can_download": false,
+            "can_download": true,
             "has_download": false,
             "plays_from_file": false
           }
@@ -2773,6 +2773,106 @@
       {"event": {"type": "task_started", "track_guid": "b", "task_id": "b"}, "effects": [{"type": "resume_task", "task_id": "b"}]},
       {"event": {"type": "completed", "track_guid": "b", "task_id": "b", "now_ms": 0, "outcome": {"type": "stored"}}, "effects": [{"type": "save_queue", "json": {"entries": []}}]},
       {"event": {"type": "undo_enqueue_batch", "undo": 1, "keep": [], "now_ms": 0}, "effects": [{"type": "delete_files", "track_guids": ["a", "b"]}, {"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "a", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "b", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}]}
+    ]
+  },
+  {
+    "name": "A new download keeps the file and the running job",
+    "owner": "musicindex ADR 0174 R-NOTICE-2 item 7 and R-NOTICE-6 items 7, 9 and 11",
+    "source": "Download again task 001",
+    "steps": [
+      {"event": {"type": "launch", "queue": null, "pending_deletions": null, "downloaded": ["file"]}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]},
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": []}}]},
+      {"event": {"type": "enqueue", "jobs": [{"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3"}], "now_ms": 0}, "effects": [{"type": "start_download", "job": {"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}}]},
+      {"event": {"type": "task_started", "track_guid": "running", "task_id": "running"}, "effects": [{"type": "resume_task", "task_id": "running"}]},
+      {"event": {"type": "mark_for_deletion", "track_guids": ["file", "running"]}, "effects": [{"type": "save_pending_deletions", "json": ["file", "running"]}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": true}, {"track_guid": "running", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}]},
+      {"event": {"type": "enqueue", "jobs": [{"feedGuid": "f", "trackGuid": "file", "audioURL": "https://example.org/file.mp3"}, {"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3"}, {"feedGuid": "f", "trackGuid": "file", "audioURL": "https://example.org/file.mp3"}], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": []}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}, {"track_guid": "running", "in_library": true, "state": {"type": "downloading", "fraction": 0.0}, "can_download": false, "has_download": true, "plays_from_file": false}]},
+      {"event": {"type": "commit", "track_guids": ["file", "running"], "now_ms": 0}, "effects": [], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}, {"track_guid": "running", "in_library": true, "state": {"type": "downloading", "fraction": 0.0}, "can_download": false, "has_download": true, "plays_from_file": false}]},
+      {"event": {"type": "completed", "track_guid": "running", "task_id": "running", "now_ms": 0, "outcome": {"type": "stored"}}, "effects": [{"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "running", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}]}
+    ]
+  },
+  {
+    "name": "A new download replaces the removed failed job",
+    "owner": "musicindex ADR 0174 R-NOTICE-2 item 7 and R-NOTICE-6 items 7, 9 and 11",
+    "source": "Download again task 001",
+    "steps": [
+      {"event": {"type": "launch", "queue": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}]}, "pending_deletions": null, "downloaded": []}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]},
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}]}}]},
+      {"event": {"type": "mark_for_deletion", "track_guids": ["retry"]}, "effects": [{"type": "save_pending_deletions", "json": ["retry"]}], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}]},
+      {"event": {"type": "enqueue", "jobs": [{"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3"}], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": []}, {"type": "start_download", "job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}}], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "downloading", "fraction": 0.0}, "can_download": false, "has_download": true, "plays_from_file": false}]},
+      {"event": {"type": "task_started", "track_guid": "retry", "task_id": "retry"}, "effects": [{"type": "resume_task", "task_id": "retry"}]},
+      {"event": {"type": "completed", "track_guid": "retry", "task_id": "retry", "now_ms": 0, "outcome": {"type": "stored"}}, "effects": [{"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}]},
+      {"event": {"type": "commit", "track_guids": ["retry"], "now_ms": 0}, "effects": [], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}]}
+    ]
+  },
+  {
+    "name": "Batch undo hides the file until commit",
+    "owner": "musicindex ADR 0174 R-NOTICE-2 item 7 and R-NOTICE-6 items 7, 9 and 11",
+    "source": "Download again task 001",
+    "steps": [
+      {"event": {"type": "launch", "queue": null, "pending_deletions": null, "downloaded": ["file"]}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]},
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": []}}]},
+      {"event": {"type": "mark_for_deletion", "track_guids": ["file"]}, "effects": [{"type": "save_pending_deletions", "json": ["file"]}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": true}]},
+      {"event": {"type": "enqueue_batch", "undo": 1, "jobs": [{"feedGuid": "f", "trackGuid": "file", "audioURL": "https://example.org/file.mp3"}, {"feedGuid": "f", "trackGuid": "new", "audioURL": "https://example.org/new.mp3"}], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": []}, {"type": "start_download", "job": {"feedGuid": "f", "trackGuid": "new", "audioURL": "https://example.org/new.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/new.mp3"]}], "source": 0}}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "new", "audioURL": "https://example.org/new.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/new.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}, {"track_guid": "new", "in_library": true, "state": {"type": "downloading", "fraction": 0.0}, "can_download": false, "has_download": true, "plays_from_file": false}], "batch": {"undo": 1, "count": 2, "later_downloads": []}},
+      {"event": {"type": "task_started", "track_guid": "new", "task_id": "new"}, "effects": [{"type": "resume_task", "task_id": "new"}]},
+      {"event": {"type": "completed", "track_guid": "new", "task_id": "new", "now_ms": 0, "outcome": {"type": "stored"}}, "effects": [{"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "new", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}]},
+      {"event": {"type": "undo_enqueue_batch", "undo": 1, "keep": [], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": ["file"]}, {"type": "delete_files", "track_guids": ["new"]}, {"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": true}, {"track_guid": "new", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}], "batch": {"undo": 1, "count": 0, "later_downloads": []}},
+      {"event": {"type": "commit", "track_guids": ["file"], "now_ms": 0}, "effects": [{"type": "delete_files", "track_guids": ["file"]}, {"type": "save_queue", "json": {"entries": []}}, {"type": "save_pending_deletions", "json": []}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}]}
+    ]
+  },
+  {
+    "name": "The file shows after keep and batch undo",
+    "owner": "musicindex ADR 0174 R-NOTICE-2 item 7 and R-NOTICE-6 items 7, 9 and 11",
+    "source": "Download again task 001",
+    "steps": [
+      {"event": {"type": "launch", "queue": null, "pending_deletions": null, "downloaded": ["file"]}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]},
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": []}}]},
+      {"event": {"type": "mark_for_deletion", "track_guids": ["file"]}, "effects": [{"type": "save_pending_deletions", "json": ["file"]}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": true}]},
+      {"event": {"type": "enqueue_batch", "undo": 1, "jobs": [{"feedGuid": "f", "trackGuid": "file", "audioURL": "https://example.org/file.mp3"}], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": []}, {"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}], "batch": {"undo": 1, "count": 1, "later_downloads": []}},
+      {"event": {"type": "keep", "track_guids": ["file"]}, "effects": [{"type": "save_pending_deletions", "json": []}], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}]},
+      {"event": {"type": "undo_enqueue_batch", "undo": 1, "keep": [], "now_ms": 0}, "effects": [], "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}], "batch": {"undo": 1, "count": 0, "later_downloads": []}}
+    ]
+  },
+  {
+    "name": "Batch undo hides the failed job until keep",
+    "owner": "musicindex ADR 0174 R-NOTICE-2 item 7 and R-NOTICE-6 items 7, 9 and 11",
+    "source": "Download again task 001",
+    "steps": [
+      {"event": {"type": "launch", "queue": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}]}, "pending_deletions": null, "downloaded": []}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]},
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}]}}]},
+      {"event": {"type": "mark_for_deletion", "track_guids": ["retry"]}, "effects": [{"type": "save_pending_deletions", "json": ["retry"]}], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}]},
+      {"event": {"type": "enqueue_batch", "undo": 1, "jobs": [{"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3"}], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": []}, {"type": "start_download", "job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}}], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "downloading", "fraction": 0.0}, "can_download": false, "has_download": true, "plays_from_file": false}], "batch": {"undo": 1, "count": 1, "later_downloads": []}},
+      {"event": {"type": "task_started", "track_guid": "retry", "task_id": "retry"}, "effects": [{"type": "resume_task", "task_id": "retry"}]},
+      {"event": {"type": "completed", "track_guid": "retry", "task_id": "retry", "now_ms": 0, "outcome": {"type": "stored"}}, "effects": [{"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}]},
+      {"event": {"type": "undo_enqueue_batch", "undo": 1, "keep": [], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": ["retry"]}, {"type": "delete_files", "track_guids": ["retry"]}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "retry", "audioURL": "https://example.org/retry.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/retry.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}]}}], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}], "batch": {"undo": 1, "count": 0, "later_downloads": []}},
+      {"event": {"type": "keep", "track_guids": ["retry"]}, "effects": [{"type": "save_pending_deletions", "json": []}], "queries": [{"track_guid": "retry", "in_library": true, "state": {"type": "failed"}, "can_download": true, "has_download": true, "plays_from_file": false}]}
+    ]
+  },
+  {
+    "name": "Batch undo keeps the file the app downloads again and the file in the keep list",
+    "owner": "musicindex ADR 0174 R-NOTICE-2 item 7 and R-NOTICE-6 items 7, 9 and 11",
+    "source": "Download again task 001",
+    "steps": [
+      {"event": {"type": "launch", "queue": null, "pending_deletions": null, "downloaded": ["keep", "later"]}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]},
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": []}}]},
+      {"event": {"type": "mark_for_deletion", "track_guids": ["keep", "later"]}, "effects": [{"type": "save_pending_deletions", "json": ["keep", "later"]}], "queries": [{"track_guid": "keep", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": true}, {"track_guid": "later", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": true}]},
+      {"event": {"type": "enqueue_batch", "undo": 1, "jobs": [{"feedGuid": "f", "trackGuid": "keep", "audioURL": "https://example.org/keep.mp3"}, {"feedGuid": "f", "trackGuid": "later", "audioURL": "https://example.org/later.mp3"}], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": []}, {"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "keep", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}, {"track_guid": "later", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}], "batch": {"undo": 1, "count": 2, "later_downloads": []}},
+      {"event": {"type": "enqueue", "jobs": [{"feedGuid": "f", "trackGuid": "later", "audioURL": "https://example.org/later.mp3"}], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "later", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}], "batch": {"undo": 1, "count": 2, "later_downloads": ["later"]}},
+      {"event": {"type": "undo_enqueue_batch", "undo": 1, "keep": ["keep"], "now_ms": 0}, "effects": [], "queries": [{"track_guid": "keep", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}, {"track_guid": "later", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}], "batch": {"undo": 1, "count": 0, "later_downloads": []}}
+    ]
+  },
+  {
+    "name": "Batch undo hides the queued job and the running job",
+    "owner": "musicindex ADR 0174 R-NOTICE-2 item 7 and R-NOTICE-6 items 7, 9 and 11",
+    "source": "Download again task 001",
+    "steps": [
+      {"event": {"type": "launch", "queue": null, "pending_deletions": null, "downloaded": []}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]},
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": []}}]},
+      {"event": {"type": "enqueue", "jobs": [{"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3"}, {"feedGuid": "f", "trackGuid": "queued", "audioURL": "https://example.org/queued.mp3"}], "now_ms": 0}, "effects": [{"type": "start_download", "job": {"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}, {"job": {"feedGuid": "f", "trackGuid": "queued", "audioURL": "https://example.org/queued.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/queued.mp3"]}], "source": 0}, "state": {"queued": {}}, "tries": 0}]}}]},
+      {"event": {"type": "task_started", "track_guid": "running", "task_id": "running"}, "effects": [{"type": "resume_task", "task_id": "running"}]},
+      {"event": {"type": "mark_for_deletion", "track_guids": ["queued", "running"]}, "effects": [{"type": "save_pending_deletions", "json": ["queued", "running"]}], "queries": [{"track_guid": "queued", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "running", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}]},
+      {"event": {"type": "enqueue_batch", "undo": 1, "jobs": [{"feedGuid": "f", "trackGuid": "queued", "audioURL": "https://example.org/queued.mp3"}, {"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3"}], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": []}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "running", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}, {"job": {"feedGuid": "f", "trackGuid": "queued", "audioURL": "https://example.org/queued.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/queued.mp3"]}], "source": 0}, "state": {"queued": {}}, "tries": 0}]}}], "queries": [{"track_guid": "queued", "in_library": true, "state": {"type": "queued"}, "can_download": false, "has_download": true, "plays_from_file": false}, {"track_guid": "running", "in_library": true, "state": {"type": "downloading", "fraction": 0.0}, "can_download": false, "has_download": true, "plays_from_file": false}], "batch": {"undo": 1, "count": 2, "later_downloads": []}},
+      {"event": {"type": "undo_enqueue_batch", "undo": 1, "keep": [], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": ["queued", "running"]}], "queries": [{"track_guid": "queued", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "running", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}], "batch": {"undo": 1, "count": 0, "later_downloads": []}},
+      {"event": {"type": "commit", "track_guids": ["queued", "running"], "now_ms": 0}, "effects": [{"type": "cancel_task", "task_id": "running"}, {"type": "delete_files", "track_guids": ["queued", "running"]}, {"type": "save_queue", "json": {"entries": []}}, {"type": "save_pending_deletions", "json": []}], "queries": [{"track_guid": "queued", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "running", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}]}
     ]
   }
 ]
