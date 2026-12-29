@@ -1,9 +1,12 @@
 //! Runs the player cases against complete results and views.
 
+#[path = "common/queue_tool.rs"]
+mod queue_tool;
+
 use musicindex_api::player::{
     LastSource, LaunchShown, OnDemandEvent, OnDemandPlays, PlaybackLog, PlaybackQueue,
-    QueueEndAction, QueueEvent, QueueSelectedRow, StreamStartError, boost_threshold_seconds,
-    launch_shown, queue_end_action_setting,
+    QueueEndAction, QueueEvent, QueueHistory, QueueSection, QueueSelectedRow, StreamStartError,
+    boost_threshold_seconds, launch_shown, queue_end_action_setting,
 };
 use musicindex_api::{MediumGroup, StationKind};
 use musicindex_language::Language;
@@ -103,6 +106,23 @@ fn run_queue_cases(subject: &str) {
                     json!({"id":row.id, "section":row.section, "index":row.index, "item_id":row.item.id})
                 }).collect();
                 assert_eq!(json!(actual), *rows, "{label}: rows");
+            }
+            if let Some(expected) = step.get("history_tool") {
+                match model.history() {
+                    QueueHistory::Available { rows } => {
+                        let ids: Vec<_> = rows.iter().map(|row| &row.id).collect();
+                        assert_eq!(json!(ids), expected["rows"], "{label}: history identities");
+                        let screen_rows: Vec<_> = model
+                            .rows()
+                            .into_iter()
+                            .filter(|row| row.section == QueueSection::History)
+                            .collect();
+                        assert_eq!(rows, screen_rows, "{label}: history rows");
+                    }
+                    QueueHistory::NotAvailable { reason } => {
+                        queue_tool::check_reason(reason, &expected["reason"], &label);
+                    }
+                }
             }
             if let Some(selection) = step.get("selection") {
                 let input: Vec<QueueSelectedRow> =

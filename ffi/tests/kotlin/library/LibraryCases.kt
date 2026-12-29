@@ -366,6 +366,18 @@ private fun runBatchCases(file: File) {
     println("Kotlin binding: ${cases.size} Library batch cases pass.")
 }
 
+internal fun queueToolReasonKey(reason: QueueToolReason): String = when (reason) {
+    QueueToolReason.LIBRARY_NOT_READ -> "library_not_read"
+    QueueToolReason.NO_ALBUM_IN_LIBRARY -> "no_album_in_library"
+    QueueToolReason.ALL_ALBUMS_IN_QUEUE -> "all_albums_in_queue"
+    QueueToolReason.NO_CURRENT_ITEM -> "no_current_item"
+    QueueToolReason.EPISODE -> "episode"
+    QueueToolReason.ARTIST_RELEASES_IN_QUEUE -> "artist_releases_in_queue"
+    QueueToolReason.ALBUM_IN_QUEUE -> "album_in_queue"
+    QueueToolReason.NOTHING_TO_ADD -> "nothing_to_add"
+    QueueToolReason.HISTORY_EMPTY -> "history_empty"
+}
+
 private fun runQueueMoreCases(fixture: JSONObject) {
     val releases = fixture.getJSONArray("releases").objects()
     fun library(saved: List<String>) = JSONObject()
@@ -380,7 +392,9 @@ private fun runQueueMoreCases(fixture: JSONObject) {
     for (c in fixture.getJSONArray("cases").objects()) {
         val name = c.getString("name")
         LibraryModel().use { model ->
-            model.update(LibraryEvent.Load(library(c.strings("saved")), null))
+            if (c.optBoolean("load", true)) {
+                model.update(LibraryEvent.Load(library(c.strings("saved")), null))
+            }
             PlaybackQueue().use { queue ->
                 queue.update(QueueEvent.StartContext(
                     c.getJSONArray("context").objects().map(::item), 0u, null, false, null,
@@ -389,10 +403,17 @@ private fun runQueueMoreCases(fixture: JSONObject) {
                 if (c.optBoolean("play_up_next")) {
                     queue.update(QueueEvent.PlayRow(QueueSection.UP_NEXT, 0u))
                 }
-                val more = model.queueMore(queue, c.opt("album_title") as? String)
                 val expected = c.getJSONObject("expected")
+                val (actual, artist) = when (val more = model.queueMore(queue, c.opt("album_title") as? String)) {
+                    is QueueMore.Album -> more.album to more.artistRelease
+                    is QueueMore.Artist -> null to more.release
+                    is QueueMore.NotAvailable -> {
+                        check(queueToolReasonKey(more.reason) == c.getString("reason")) { name }
+                        null to null
+                    }
+                }
+                check((actual == null && artist == null) == c.has("reason")) { name }
                 val album = expected.optJSONObject("album")
-                val actual = more.album
                 check((actual == null) == (album == null)) { name }
                 if (actual != null && album != null) {
                     check(actual.feedGuid == album.getString("feed_guid")) { name }
@@ -410,7 +431,7 @@ private fun runQueueMoreCases(fixture: JSONObject) {
                     val tracks = release?.let { queueMoreTracks(it.tracks, actual.trackGuid) }.orEmpty()
                     check(tracks.map { it.trackGuid } == expected.strings("other_tracks")) { name }
                 }
-                check(more.artistRelease?.feedGuid == (expected.opt("artist_release") as? String)) { name }
+                check(artist?.feedGuid == (expected.opt("artist_release") as? String)) { name }
             }
         }
     }
@@ -425,17 +446,32 @@ private fun runRandomAlbumCases(fixture: JSONObject) {
             .put("releases", JSONArray(releases.filter { it.getString("feedGuid") in saved }))
             .put("singleTracks", JSONArray())
         LibraryModel().use { model ->
-            model.update(LibraryEvent.Load(library.toString().encodeToByteArray(), null))
-            val album = model.randomAlbum(c.strings("queued"), 0uL)
-            val expected = if (c.isNull("expected")) null else c.getString("expected")
-            check(album?.feedGuid == expected) { name }
-            val found = (0 until 200).mapNotNull { model.randomAlbum(c.strings("queued"), it.toULong())?.feedGuid }.toSet()
-            check(found == c.strings("eligible").toSet()) { name }
-            if (album != null) {
-                val stored = releases.first { it.getString("feedGuid") == album.feedGuid }
-                val tracks = stored.getJSONArray("tracks").objects().map { it.getString("trackGuid") }
-                check(album.tracks.map { it.trackGuid } == tracks) { name }
+            if (c.optBoolean("load", true)) {
+                model.update(LibraryEvent.Load(library.toString().encodeToByteArray(), null))
             }
+            val eligible = c.strings("eligible").toSet()
+            val queued = c.strings("queued")
+            val found = (0 until 200).mapNotNull { seed ->
+                when (val album = model.randomAlbum(queued, seed.toULong())) {
+                    is RandomAlbum.Available -> {
+                        val release = album.release
+                        check(eligible.isNotEmpty()) { name }
+                        if (seed == 0) {
+                            check(release.feedGuid == c.getString("expected")) { name }
+                            val stored = releases.first { it.getString("feedGuid") == release.feedGuid }
+                            val tracks = stored.getJSONArray("tracks").objects().map { it.getString("trackGuid") }
+                            check(release.tracks.map { it.trackGuid } == tracks) { name }
+                        }
+                        release.feedGuid
+                    }
+                    is RandomAlbum.NotAvailable -> {
+                        check(eligible.isEmpty() && c.isNull("expected")) { name }
+                        check(queueToolReasonKey(album.reason) == c.getString("reason")) { name }
+                        null
+                    }
+                }
+            }.toSet()
+            check(found == eligible) { name }
         }
     }
 }

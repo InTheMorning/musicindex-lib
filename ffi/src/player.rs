@@ -318,6 +318,70 @@ impl From<api::QueueRow> for QueueRow {
     }
 }
 
+/// The cause of an unavailable queue tool result
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum QueueToolReason {
+    /// The model did not receive `Load`, for example immediately after the app starts.
+    LibraryNotRead,
+    /// No Library release qualifies as a queue album, for example when the Library has only shows.
+    NoAlbumInLibrary,
+    /// The queue has all eligible albums, for example when the context has the only eligible album.
+    AllAlbumsInQueue,
+    /// The queue has no current item, for example when the queue is empty.
+    NoCurrentItem,
+    /// The current item has a group other than Music, or its saved release is a show or has a group other than Music.
+    /// For example, the current item is a podcast episode.
+    Episode,
+    /// The queue has all other playable releases of the artist, for example when Up Next has the only one.
+    /// The queue includes the context tracks that are before the current item, but not the history.
+    ArtistReleasesInQueue,
+    /// The context is the album, the artist is known, and the Library has no other music release of the artist.
+    /// For example, the context has the artist's only saved album.
+    AlbumInQueue,
+    /// The menu is empty for a different cause, for example when the album has only the current track.
+    NothingToAdd,
+    /// The history has no row, for example before the first track change.
+    HistoryEmpty,
+}
+
+impl From<api::QueueToolReason> for QueueToolReason {
+    fn from(value: api::QueueToolReason) -> Self {
+        match value {
+            api::QueueToolReason::LibraryNotRead => Self::LibraryNotRead,
+            api::QueueToolReason::NoAlbumInLibrary => Self::NoAlbumInLibrary,
+            api::QueueToolReason::AllAlbumsInQueue => Self::AllAlbumsInQueue,
+            api::QueueToolReason::NoCurrentItem => Self::NoCurrentItem,
+            api::QueueToolReason::Episode => Self::Episode,
+            api::QueueToolReason::ArtistReleasesInQueue => Self::ArtistReleasesInQueue,
+            api::QueueToolReason::AlbumInQueue => Self::AlbumInQueue,
+            api::QueueToolReason::NothingToAdd => Self::NothingToAdd,
+            api::QueueToolReason::HistoryEmpty => Self::HistoryEmpty,
+        }
+    }
+}
+
+/// The result of the History tool
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum QueueHistory {
+    /// The history rows, newest first.
+    Available { rows: Vec<QueueRow> },
+    /// The cause of an unavailable History result.
+    NotAvailable { reason: QueueToolReason },
+}
+
+impl From<api::QueueHistory> for QueueHistory {
+    fn from(value: api::QueueHistory) -> Self {
+        match value {
+            api::QueueHistory::Available { rows } => Self::Available {
+                rows: rows.into_iter().map(Into::into).collect(),
+            },
+            api::QueueHistory::NotAvailable { reason } => Self::NotAvailable {
+                reason: reason.into(),
+            },
+        }
+    }
+}
+
 /// The binding type for `QueueSelectedRow`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct QueueSelectedRow {
@@ -1227,6 +1291,13 @@ impl PlaybackQueue {
             .into_iter()
             .map(Into::into)
             .collect()
+    }
+    /// Gives the history rows, newest first, or the cause of empty history
+    ///
+    /// Use this method again after each queue change.
+    #[must_use]
+    pub fn history(&self) -> QueueHistory {
+        crate::lock(&self.model).history().into()
     }
     /// Gives the current selection and its actions in the requested language
     #[must_use]

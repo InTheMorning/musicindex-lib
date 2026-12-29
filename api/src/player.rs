@@ -27,8 +27,9 @@ pub use on_demand::{
 };
 pub use queue::{
     IndexedQueueItem, LastSource, LaunchShown, PlaybackQueue, QueueBatchAction, QueueBatchItem,
-    QueueEvent, QueueItem, QueueOrigin, QueuePage, QueueReadError, QueueResult, QueueRow,
-    QueueSection, QueueSelectedRow, QueueSelection, QueueView, launch_shown, queue_item,
+    QueueEvent, QueueHistory, QueueItem, QueueOrigin, QueuePage, QueueReadError, QueueResult,
+    QueueRow, QueueSection, QueueSelectedRow, QueueSelection, QueueToolReason, QueueView,
+    launch_shown, queue_item,
 };
 
 /// Duration text (musicindex ADR 0085 R-DATE-1).

@@ -2,6 +2,7 @@
 package musicindex.ffi.kotlin.player
 
 import java.io.File
+import musicindex.ffi.kotlin.library.queueToolReasonKey
 import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.musicindex_ffi.*
@@ -315,6 +316,18 @@ fun main(args: Array<String>) {
                         check(queue.feedGuids(), step.get("feed_guids"), "$at feed GUIDs")
                     }
                     if (step.has("rows")) check(queue.rows().map(::queueRowJson), step.get("rows"), "$at rows")
+                    step.optJSONObject("history_tool")?.let { expected ->
+                        when (val history = queue.history()) {
+                            is QueueHistory.Available -> {
+                                check(history.rows.map { it.id }, expected.get("rows"), "$at history identities")
+                                check(history.rows == queue.rows().filter { it.section == QueueSection.HISTORY }) {
+                                    "$at history rows"
+                                }
+                            }
+                            is QueueHistory.NotAvailable ->
+                                check(queueToolReasonKey(history.reason), expected.getString("reason"), "$at history reason")
+                        }
+                    }
                     step.optJSONObject("selection")?.let { selection ->
                         val input = selection.getJSONArray("input").objects().map(::queueSelectedRow)
                         val actual = queue.selection(input, selection.getString("language"))

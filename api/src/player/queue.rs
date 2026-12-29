@@ -11,6 +11,42 @@ mod select;
 
 pub use select::{QueueBatchAction, QueueBatchItem, QueueRow, QueueSelectedRow, QueueSelection};
 
+/// The cause of an unavailable queue tool result
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueToolReason {
+    /// The model did not receive `Load`, for example immediately after the app starts.
+    LibraryNotRead,
+    /// No Library release qualifies as a queue album, for example when the Library has only shows.
+    NoAlbumInLibrary,
+    /// The queue has all eligible albums, for example when the context has the only eligible album.
+    AllAlbumsInQueue,
+    /// The queue has no current item, for example when the queue is empty.
+    NoCurrentItem,
+    /// The current item has a group other than Music, or its saved release is a show or has a group other than Music.
+    /// For example, the current item is a podcast episode.
+    Episode,
+    /// The queue has all other playable releases of the artist, for example when Up Next has the only one.
+    /// The queue includes the context tracks that are before the current item, but not the history.
+    ArtistReleasesInQueue,
+    /// The context is the album, the artist is known, and the Library has no other music release of the artist.
+    /// For example, the context has the artist's only saved album.
+    AlbumInQueue,
+    /// The menu is empty for a different cause, for example when the album has only the current track.
+    NothingToAdd,
+    /// The history has no row, for example before the first track change.
+    HistoryEmpty,
+}
+
+/// The result of the History tool
+#[derive(Clone, Debug, PartialEq)]
+pub enum QueueHistory {
+    /// The history rows, newest first.
+    Available { rows: Vec<QueueRow> },
+    /// The cause of an unavailable History result.
+    NotAvailable { reason: QueueToolReason },
+}
+
 /// An item that the app can play
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(remote = "Self", rename_all = "camelCase")]

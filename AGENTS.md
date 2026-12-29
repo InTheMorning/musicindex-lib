@@ -97,6 +97,7 @@ The queue can shuffle the items in Up Next one time (Rainbrook ADR 0034).
 Play Next and Add to Queue on the Play button can start Up Next when the player is idle (Rainbrook ADR 0034).
 The Library model selects a random album or EP that is not in the queue (Rainbrook ADR 0034).
 It gives the album and the artist release that **More from…** adds for the current track (Rainbrook ADR 0034).
+Each tool of the queue screen gives its result, or the reason when it is not available (Rainbrook ADR 0034).
 A new context can clear Queue, and Undo puts the removed items back (Rainbrook ADR 0034 and musicindex ADR 0174).
 It gives each row an identity and does one action for all the selected rows (musicindex ADR 0171).
 A track that the batch cannot use does not stop the other tracks, and the result names it (musicindex ADR 0171).

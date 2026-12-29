@@ -1,6 +1,8 @@
 //! Queue row identities and batch actions (musicindex ADR 0171).
 
-use super::{PlaybackQueue, QueueEvent, QueueItem, QueueResult, QueueSection};
+use super::{
+    PlaybackQueue, QueueEvent, QueueHistory, QueueItem, QueueResult, QueueSection, QueueToolReason,
+};
 use crate::UpNextPlace;
 use crate::download::{LibraryItemState, TrackRowAction};
 use musicindex_language::{Language, Message, Value};
@@ -74,6 +76,17 @@ struct Row<'a> {
     item: &'a QueueItem,
 }
 
+impl From<Row<'_>> for QueueRow {
+    fn from(row: Row<'_>) -> Self {
+        Self {
+            id: row.id,
+            section: row.section,
+            index: row.index,
+            item: row.item.clone(),
+        }
+    }
+}
+
 impl QueueBatchAction {
     fn item(self, language: Language, active: bool) -> QueueBatchItem {
         let action = match self {
@@ -113,14 +126,35 @@ impl PlaybackQueue {
     /// ```
     #[must_use]
     pub fn rows(&self) -> Vec<QueueRow> {
-        self.screen_rows()
-            .map(|row| QueueRow {
-                id: row.id,
-                section: row.section,
-                index: row.index,
-                item: row.item.clone(),
-            })
-            .collect()
+        self.screen_rows().map(Into::into).collect()
+    }
+
+    /// Gives the history rows, newest first, or the cause of empty history
+    ///
+    /// Use this method again after each queue change.
+    ///
+    /// # Examples
+    /// ```
+    /// use musicindex_api::player::{PlaybackQueue, QueueHistory, QueueToolReason};
+    /// assert_eq!(
+    ///     PlaybackQueue::new().history(),
+    ///     QueueHistory::NotAvailable { reason: QueueToolReason::HistoryEmpty }
+    /// );
+    /// ```
+    #[must_use]
+    pub fn history(&self) -> QueueHistory {
+        let rows: Vec<_> = self
+            .screen_rows()
+            .filter(|row| row.section == QueueSection::History)
+            .map(Into::into)
+            .collect();
+        if rows.is_empty() {
+            QueueHistory::NotAvailable {
+                reason: QueueToolReason::HistoryEmpty,
+            }
+        } else {
+            QueueHistory::Available { rows }
+        }
     }
 
     /// Gives the current selection and its actions in the requested language

@@ -1,5 +1,6 @@
 //! The Library binding (musicindex ADR 0117 R-CORE-1).
 
+use crate::player::QueueToolReason;
 use musicindex_api::library as core;
 use musicindex_language::Language;
 use std::sync::{Arc, Mutex};
@@ -958,23 +959,32 @@ impl LibraryModel {
 
     /// Selects a random saved album or EP and keeps its track sequence
     ///
-    /// The method does not select a release that is in the queue.
-    /// The control is not available if this method returns `None`.
-    /// For each tap, pass the queue feed GUIDs and a new random seed.
+    /// Supply the queue feed GUIDs and a seed.
+    /// All seed values give the same availability.
+    /// Use this method after each queue or Library change.
+    /// Also use it after `Load`.
+    /// For each tap, use a new random seed.
     /// Make queue items with new identities.
     /// Send `AddToQueue` with those items.
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
-    pub fn random_album(&self, queue_feed_guids: Vec<String>, seed: u64) -> Option<LibraryRelease> {
-        crate::lock(&self.model)
-            .random_album(&queue_feed_guids, seed)
-            .map(Into::into)
+    pub fn random_album(&self, queue_feed_guids: Vec<String>, seed: u64) -> RandomAlbum {
+        match crate::lock(&self.model).random_album(&queue_feed_guids, seed) {
+            core::RandomAlbum::Available { release } => RandomAlbum::Available {
+                release: (*release).into(),
+            },
+            core::RandomAlbum::NotAvailable { reason } => RandomAlbum::NotAvailable {
+                reason: reason.into(),
+            },
+        }
     }
 
-    /// Gives the items for More from… (Rainbrook ADR 0034)
+    /// Gives the items for More from… or the cause of an empty menu
     ///
+    /// Use this method after each queue or Library change.
+    /// Also use it after `Load`.
     /// For each tap, call this method again.
-    /// Use `queue_more_tracks` for the album. Use all tracks of `artist_release`.
+    /// Use `queue_more_tracks` for the album. Use all tracks of the artist release.
     /// Make queue items with new identities.
     /// Send `AddToQueue` with those items.
     #[must_use]
@@ -989,25 +999,58 @@ impl LibraryModel {
             let queue = queue.lock_model();
             library.queue_more(&queue, album_title.as_deref())
         };
-        QueueMore {
-            album: result.album.map(|album| QueueMoreAlbum {
-                feed_guid: album.feed_guid,
-                track_guid: album.track_guid,
-                title: album.title,
-                release: album.release.map(Into::into),
-            }),
-            artist_release: result.artist_release.map(Into::into),
+        match result {
+            core::QueueMore::Album {
+                album,
+                artist_release,
+            } => QueueMore::Album {
+                album: QueueMoreAlbum {
+                    feed_guid: album.feed_guid,
+                    track_guid: album.track_guid,
+                    title: album.title,
+                    release: album.release.map(Into::into),
+                },
+                artist_release: artist_release.map(Into::into),
+            },
+            core::QueueMore::Artist { release } => QueueMore::Artist {
+                release: release.into(),
+            },
+            core::QueueMore::NotAvailable { reason } => QueueMore::NotAvailable {
+                reason: reason.into(),
+            },
         }
     }
 }
 
-/// The menu items for More from… (Rainbrook ADR 0034)
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
-pub struct QueueMore {
-    /// The album of the current track when the menu can offer it.
-    pub album: Option<QueueMoreAlbum>,
-    /// The first eligible release of the artist in Library sequence.
-    pub artist_release: Option<LibraryRelease>,
+/// A random saved album or EP, or the cause of an unavailable result
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "UniFFI takes the payload by value"
+)]
+pub enum RandomAlbum {
+    /// The selected release in track sequence.
+    Available { release: LibraryRelease },
+    /// The cause of an unavailable Random Album result.
+    NotAvailable { reason: QueueToolReason },
+}
+
+/// The items for More from… or the cause of an empty menu (Rainbrook ADR 0034)
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "UniFFI takes the payload by value"
+)]
+pub enum QueueMore {
+    /// The menu has the album item and can also have the artist item.
+    Album {
+        album: QueueMoreAlbum,
+        artist_release: Option<LibraryRelease>,
+    },
+    /// The menu has only the artist item.
+    Artist { release: LibraryRelease },
+    /// The cause of an empty menu.
+    NotAvailable { reason: QueueToolReason },
 }
 
 /// The album of the current track

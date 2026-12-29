@@ -340,6 +340,20 @@ func runNameCases(_ path: URL) throws {
     }
 }
 
+func queueToolReasonKey(_ reason: QueueToolReason) -> String {
+    switch reason {
+    case .libraryNotRead: return "library_not_read"
+    case .noAlbumInLibrary: return "no_album_in_library"
+    case .allAlbumsInQueue: return "all_albums_in_queue"
+    case .noCurrentItem: return "no_current_item"
+    case .episode: return "episode"
+    case .artistReleasesInQueue: return "artist_releases_in_queue"
+    case .albumInQueue: return "album_in_queue"
+    case .nothingToAdd: return "nothing_to_add"
+    case .historyEmpty: return "history_empty"
+    }
+}
+
 func runQueueMoreCases(_ fixture: Object) throws {
     let releases = fixture["releases"] as! [Object]
     func load(_ saved: [String]) throws -> LibraryModel {
@@ -359,7 +373,7 @@ func runQueueMoreCases(_ fixture: Object) throws {
     }
     for c in fixture["cases"] as! [Object] {
         let name = text(c, "name")
-        let model = try load(c["saved"] as! [String])
+        let model = c["load"] as? Bool == false ? LibraryModel() : try load(c["saved"] as! [String])
         let queue = PlaybackQueue()
         _ = queue.update(event: .startContext(items: (c["context"] as! [Object]).map(item),
                                              index: 0, title: nil, clearUpNext: false, page: nil))
@@ -367,11 +381,22 @@ func runQueueMoreCases(_ fixture: Object) throws {
         if c["play_up_next"] as? Bool == true {
             _ = queue.update(event: .playRow(section: .upNext, index: 0))
         }
-        let more = model.queueMore(queue: queue, albumTitle: c["album_title"] as? String)
         let expected = c["expected"] as! Object
+        let actualAlbum: QueueMoreAlbum?
+        let artist: LibraryRelease?
+        switch model.queueMore(queue: queue, albumTitle: c["album_title"] as? String) {
+        case let .album(album, artistRelease):
+            (actualAlbum, artist) = (album, artistRelease)
+        case let .artist(release):
+            (actualAlbum, artist) = (nil, release)
+        case let .notAvailable(reason):
+            precondition(queueToolReasonKey(reason) == text(c, "reason"), name)
+            (actualAlbum, artist) = (nil, nil)
+        }
+        precondition((actualAlbum == nil && artist == nil) == (c["reason"] is String), name)
         let album = expected["album"] as? Object
-        precondition((more.album == nil) == (album == nil), name)
-        if let actual = more.album, let album {
+        precondition((actualAlbum == nil) == (album == nil), name)
+        if let actual = actualAlbum, let album {
             precondition(actual.feedGuid == text(album, "feed_guid"), name)
             precondition(actual.trackGuid == text(album, "track_guid"), name)
             precondition(actual.title == album["title"] as? String, name)
@@ -383,7 +408,7 @@ func runQueueMoreCases(_ fixture: Object) throws {
             let tracks = try release.map { try queueMoreTracks(tracks: $0.tracks, trackGuid: actual.trackGuid) } ?? []
             precondition(tracks.map(\.trackGuid) == expected["other_tracks"] as! [String], name)
         }
-        precondition(more.artistRelease?.feedGuid == expected["artist_release"] as? String, name)
+        precondition(artist?.feedGuid == expected["artist_release"] as? String, name)
     }
 }
 
@@ -397,16 +422,29 @@ func runRandomAlbumCases(_ fixture: Object) throws {
             "singleTracks": [],
         ])
         let model = LibraryModel()
-        _ = try model.update(event: .load(library: library, follows: nil))
-        let album = model.randomAlbum(queueFeedGuids: c["queued"] as! [String], seed: 0)
-        precondition(album?.feedGuid == c["expected"] as? String, name)
-        let found = Set((0..<200).compactMap { model.randomAlbum(queueFeedGuids: c["queued"] as! [String], seed: $0)?.feedGuid })
-        precondition(found == Set(c["eligible"] as! [String]), name)
-        if let album {
-            let stored = releases.first { text($0, "feedGuid") == album.feedGuid }!
-            let tracks = (stored["tracks"] as! [Object]).map { text($0, "trackGuid") }
-            precondition(album.tracks.map(\.trackGuid) == tracks, name)
+        if c["load"] as? Bool != false {
+            _ = try model.update(event: .load(library: library, follows: nil))
         }
+        let eligible = Set(c["eligible"] as! [String])
+        let queued = c["queued"] as! [String]
+        var found = Set<String>()
+        for seed in 0..<200 {
+            switch model.randomAlbum(queueFeedGuids: queued, seed: UInt64(seed)) {
+            case let .available(release):
+                precondition(!eligible.isEmpty, name)
+                if seed == 0 {
+                    precondition(release.feedGuid == text(c, "expected"), name)
+                    let stored = releases.first { text($0, "feedGuid") == release.feedGuid }!
+                    let tracks = (stored["tracks"] as! [Object]).map { text($0, "trackGuid") }
+                    precondition(release.tracks.map(\.trackGuid) == tracks, name)
+                }
+                found.insert(release.feedGuid)
+            case let .notAvailable(reason):
+                precondition(eligible.isEmpty && c["expected"] is NSNull, name)
+                precondition(queueToolReasonKey(reason) == text(c, "reason"), name)
+            }
+        }
+        precondition(found == eligible, name)
     }
 }
 

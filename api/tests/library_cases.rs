@@ -1,10 +1,13 @@
 //! Runs the Library cases of Rainbrook ADR 0044 through the step function.
 
+#[path = "common/queue_tool.rs"]
+mod queue_tool;
+
 use musicindex_api::library::{
     FollowKind, FollowList, LibraryContents, LibraryEffect, LibraryEvent, LibraryModel,
-    LibraryNameField, queue_more_tracks,
+    LibraryNameField, QueueMore, RandomAlbum, queue_more_tracks,
 };
-use musicindex_api::player::{PlaybackQueue, QueueEvent, QueueSection};
+use musicindex_api::player::{PlaybackQueue, QueueEvent, QueueSection, QueueToolReason};
 use musicindex_api::{EntityArtwork, entity_artwork};
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -321,7 +324,11 @@ fn queue_more_cases() {
     };
     for case in fixture["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
-        let model = load(case["saved"].as_array().unwrap());
+        let model = if case["load"] == false {
+            LibraryModel::new()
+        } else {
+            load(case["saved"].as_array().unwrap())
+        };
         let mut queue = PlaybackQueue::new();
         queue.update(QueueEvent::StartContext {
             items: serde_json::from_value(case["context"].clone()).unwrap(),
@@ -341,14 +348,24 @@ fn queue_more_cases() {
             });
         }
 
-        let result = model.queue_more(&queue, case["album_title"].as_str());
         let expected = &case["expected"];
+        let (album, artist_release) = match model.queue_more(&queue, case["album_title"].as_str()) {
+            QueueMore::Album {
+                album,
+                artist_release,
+            } => (Some(*album), artist_release),
+            QueueMore::Artist { release } => (None, Some(release)),
+            QueueMore::NotAvailable { reason } => {
+                queue_tool::check_reason(reason, &case["reason"], name);
+                (None, None)
+            }
+        };
         assert_eq!(
-            result.is_empty(),
-            expected["album"].is_null() && expected["artist_release"].is_null(),
+            album.is_none() && artist_release.is_none(),
+            case["reason"].is_string(),
             "{name}"
         );
-        let album = result.album.map(|album| {
+        let album = album.map(|album| {
             let record = json!({
                 "feed_guid": album.feed_guid,
                 "track_guid": album.track_guid,
@@ -373,7 +390,7 @@ fn queue_more_cases() {
         });
         assert_eq!(json!(album), expected["album"], "{name}");
         assert_eq!(
-            json!(result.artist_release.map(|release| release.feed_guid)),
+            json!(artist_release.map(|release| release.feed_guid)),
             expected["artist_release"],
             "{name}"
         );
@@ -411,7 +428,12 @@ fn the_next_tap_gives_the_next_artist_release() {
         page: None,
     });
     let mut taps = Vec::new();
-    while let Some(release) = model.queue_more(&queue, None).artist_release {
+    while let QueueMore::Album {
+        artist_release: Some(release),
+        ..
+    }
+    | QueueMore::Artist { release } = model.queue_more(&queue, None)
+    {
         let tracks: Vec<_> = release.tracks.into_iter().map(|t| t.track_guid).collect();
         queue.update(QueueEvent::AddToQueue {
             items: tracks
@@ -423,6 +445,12 @@ fn the_next_tap_gives_the_next_artist_release() {
         taps.push((release.feed_guid, tracks));
     }
     assert_eq!(json!(taps), json!([["b", ["b1", "b2"]], ["d", ["d1"]]]));
+    assert_eq!(
+        model.queue_more(&queue, None),
+        QueueMore::NotAvailable {
+            reason: QueueToolReason::ArtistReleasesInQueue
+        }
+    );
 }
 
 #[test]
@@ -442,12 +470,14 @@ fn random_album_cases() {
             .filter(|release| saved.contains(&release["feedGuid"]))
             .collect();
         let mut model = LibraryModel::new();
-        model.update(LibraryEvent::Load {
-            library: Some(
-                serde_json::to_vec(&json!({"releases": releases, "singleTracks": []})).unwrap(),
-            ),
-            follows: None,
-        });
+        if case["load"] != false {
+            model.update(LibraryEvent::Load {
+                library: Some(
+                    serde_json::to_vec(&json!({"releases": releases, "singleTracks": []})).unwrap(),
+                ),
+                follows: None,
+            });
+        }
         let queued: Vec<String> = serde_json::from_value(case["queued"].clone()).unwrap();
         let selected = model.random_album(&queued, 0);
         assert_eq!(selected, model.random_album(&queued, 0), "{name}");
@@ -458,17 +488,26 @@ fn random_album_cases() {
             })));
             assert_eq!(selected, model.random_album(&queued, 0), "{name}");
         }
-        assert_eq!(
-            selected.as_ref().map(|release| release.feed_guid.as_str()),
-            case["expected"].as_str(),
-            "{name}"
-        );
         let eligible: BTreeSet<String> = serde_json::from_value(case["eligible"].clone()).unwrap();
         let found: BTreeSet<_> = (0..200)
-            .filter_map(|seed| {
-                let release = model.random_album(&queued, seed);
-                assert_eq!(release.is_none(), eligible.is_empty(), "{name}: {seed}");
-                release
+            .filter_map(|seed| match model.random_album(&queued, seed) {
+                RandomAlbum::Available { release } => {
+                    assert!(!eligible.is_empty(), "{name}: {seed}");
+                    if seed == 0 {
+                        assert_eq!(
+                            Some(release.feed_guid.as_str()),
+                            case["expected"].as_str(),
+                            "{name}"
+                        );
+                    }
+                    Some(release)
+                }
+                RandomAlbum::NotAvailable { reason } => {
+                    assert!(eligible.is_empty(), "{name}: {seed}");
+                    assert!(case["expected"].is_null(), "{name}: {seed}");
+                    queue_tool::check_reason(reason, &case["reason"], name);
+                    None
+                }
             })
             .map(|release| {
                 let stored = releases

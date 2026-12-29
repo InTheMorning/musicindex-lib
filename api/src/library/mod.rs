@@ -45,6 +45,7 @@ pub use stored::{
     LibraryPublisher, LibraryPushFeed, LibraryRelease, LibraryTrack,
 };
 
+use crate::player::QueueToolReason;
 use musicindex_language::{Language, Message};
 use musicindex_search::kind::ReleaseKind;
 use serde_json::Number;
@@ -299,6 +300,15 @@ pub struct SavedItems {
     pub tracks: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
 }
 
+/// A random saved album or EP, or the cause of an unavailable result
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RandomAlbum {
+    /// The selected release in track sequence.
+    Available { release: Box<LibraryRelease> },
+    /// The cause of an unavailable Random Album result.
+    NotAvailable { reason: QueueToolReason },
+}
+
 /// The Library contents and follows, with no file access
 #[derive(Debug)]
 pub struct LibraryModel {
@@ -308,6 +318,7 @@ pub struct LibraryModel {
     routes: Vec<(u64, u8, u64)>,
     next_request: u64,
     contents: LibraryContents,
+    library_read: bool,
     batches: BTreeMap<u64, batch::Batch>,
     follows: FollowList,
     saved_follows: Vec<u8>,
@@ -329,6 +340,7 @@ impl Default for LibraryModel {
             routes: Vec::new(),
             next_request: 1,
             contents: LibraryContents::default(),
+            library_read: false,
             batches: BTreeMap::new(),
             saved_follows: follows.write(),
             follows,
@@ -777,6 +789,7 @@ impl LibraryModel {
         self.new_add.close();
         self.routes.retain(|route| route.1 != new_items::ADD_SOURCE);
         self.contents = LibraryContents::read(library);
+        self.library_read = true;
         self.follows = FollowList::read(follows);
         self.saved_follows = self.follows.write();
         self.followed.retain(&self.follows.follows);
@@ -867,32 +880,42 @@ impl LibraryModel {
 
     /// Selects a random saved album or EP and keeps its track sequence
     ///
-    /// The method does not select a release that is in the queue.
-    /// If no eligible release is available, this method returns `None`.
-    /// The control is not available if this method returns `None`.
-    ///
-    /// For each tap, pass `PlaybackQueue::feed_guids()` and a new random seed.
+    /// Supply the queue feed GUIDs and a seed.
+    /// All seed values give the same availability.
+    /// Use this method after each queue or Library change.
+    /// Also use it after `Load`.
+    /// For each tap, use a new random seed.
     /// Make queue items with new identities.
     /// Send `AddToQueue` with those items.
     #[must_use]
-    pub fn random_album(
-        &self,
-        queue_feed_guids: &[String],
-        mut seed: u64,
-    ) -> Option<LibraryRelease> {
+    pub fn random_album(&self, queue_feed_guids: &[String], mut seed: u64) -> RandomAlbum {
+        if !self.library_read {
+            return RandomAlbum::NotAvailable {
+                reason: QueueToolReason::LibraryNotRead,
+            };
+        }
         let mut candidates: Vec<_> = self
             .contents
             .releases
             .iter()
             .filter(|release| is_queue_album(release))
             .collect();
+        if candidates.is_empty() {
+            return RandomAlbum::NotAvailable {
+                reason: QueueToolReason::NoAlbumInLibrary,
+            };
+        }
         let queued: HashSet<_> = queue_feed_guids.iter().map(String::as_str).collect();
         candidates.retain(|release| !queued.contains(release.feed_guid.as_str()));
         if candidates.is_empty() {
-            return None;
+            return RandomAlbum::NotAvailable {
+                reason: QueueToolReason::AllAlbumsInQueue,
+            };
         }
         let index = crate::shuffle::shuffle_index(candidates.len() as u64, &mut seed);
-        Some(candidates[index].clone().map_date(|date| unix_date(&date)))
+        RandomAlbum::Available {
+            release: Box::new(candidates[index].clone().map_date(|date| unix_date(&date))),
+        }
     }
 
     /// `true` when the Library has a release with this feed GUID. It builds no view.

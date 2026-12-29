@@ -18275,7 +18275,8 @@
     "saved": ["album", "ep", "unknown"],
     "queued": ["album", "ep", "unknown"],
     "eligible": [],
-    "expected": null
+    "expected": null,
+    "reason": "all_albums_in_queue"
    },
    {
     "name": "each of three albums can be selected",
@@ -18289,7 +18290,8 @@
     "saved": ["single", "show"],
     "queued": [],
     "eligible": [],
-    "expected": null
+    "expected": null,
+    "reason": "no_album_in_library"
    },
    {
     "name": "the Library has an explicit album",
@@ -18310,42 +18312,57 @@
     "saved": [],
     "queued": [],
     "eligible": [],
-    "expected": null
+    "expected": null,
+    "reason": "no_album_in_library"
    },
    {
     "name": "an album has no media",
     "saved": ["silent"],
     "queued": [],
     "eligible": [],
-    "expected": null
+    "expected": null,
+    "reason": "no_album_in_library"
    },
    {
     "name": "an album has media with no source",
     "saved": ["no-source"],
     "queued": [],
     "eligible": [],
-    "expected": null
+    "expected": null,
+    "reason": "no_album_in_library"
    },
    {
     "name": "the count gives a single",
     "saved": ["one-unknown", "known-count-single"],
     "queued": [],
     "eligible": [],
-    "expected": null
+    "expected": null,
+    "reason": "no_album_in_library"
    },
    {
     "name": "an ineligible release is not selected when the album is in the queue",
     "saved": ["album", "silent"],
     "queued": ["album", "unrelated"],
     "eligible": [],
-    "expected": null
+    "expected": null,
+    "reason": "all_albums_in_queue"
    },
    {
     "name": "the Library has a private show",
     "saved": ["private-show"],
     "queued": [],
     "eligible": [],
-    "expected": null
+    "expected": null,
+    "reason": "no_album_in_library"
+   },
+   {
+    "name": "The Library has had no Load event",
+    "load": false,
+    "saved": ["album"],
+    "queued": [],
+    "eligible": [],
+    "expected": null,
+    "reason": "library_not_read"
    }
   ]
  },
@@ -18429,7 +18446,8 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "album_in_queue"
    },
    {
     "name": "The album has only the current track",
@@ -18439,7 +18457,8 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "nothing_to_add"
    },
    {
     "name": "The Library does not have the album",
@@ -18496,7 +18515,8 @@
      {"id": "up_next-0","feedGuid": "d","trackGuid": "d1","title": "d1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
     ],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "artist_releases_in_queue"
    },
    {
     "name": "The current item is a podcast episode",
@@ -18506,7 +18526,8 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "episode"
    },
    {
     "name": "The queue is empty",
@@ -18514,7 +18535,8 @@
     "context": [],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "no_current_item"
    },
    {
     "name": "The current item came from Up Next for a different album",
@@ -18542,7 +18564,8 @@
     ],
     "play_up_next": true,
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "album_in_queue"
    },
    {
     "name": "The Library has the private album",
@@ -18572,7 +18595,8 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "nothing_to_add"
    },
    {
     "name": "The current Music item belongs to a private show",
@@ -18582,7 +18606,8 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "episode"
    },
    {
     "name": "The current Music item belongs to a podcast in the Library",
@@ -18592,7 +18617,8 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "episode"
    },
    {
     "name": "The artist item skips the private show and the podcast",
@@ -18632,7 +18658,8 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": null,"other_tracks": [],"artist_release": null}
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "nothing_to_add"
    },
    {
     "name": "The artist item skips releases with no media",
@@ -18685,6 +18712,126 @@
     "read_album": true,
     "album_title": null,
     "expected": {"album": {"feed_guid": "read-one","track_guid": "read-one1","title": null,"in_library": false},"other_tracks": [],"artist_release": null}
+   },
+   {
+    "name": "A music item is current before Load",
+    "load": false,
+    "saved": ["a"],
+    "context": [
+     {"id": "context-0","feedGuid": "a","trackGuid": "a1","title": "a1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "a","trackGuid": "a2","title": "a2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "library_not_read"
+   },
+   {
+    "name": "One track of a public album is current before Load",
+    "load": false,
+    "saved": [],
+    "context": [
+     {"id": "context-0","feedGuid": "a","trackGuid": "a1","title": "a1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "b","trackGuid": "b1","title": "b1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "library_not_read"
+   },
+   {
+    "name": "The queue has no current item before Load",
+    "load": false,
+    "saved": ["a"],
+    "context": [],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "no_current_item"
+   },
+   {
+    "name": "An episode is current before Load",
+    "load": false,
+    "saved": ["a"],
+    "context": [
+     {"id": "context-0","feedGuid": "a","trackGuid": "a1","title": "a1","artist": "Artist","audioURL": "https://example.com/track.mp3","group": "podcast"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "episode"
+   },
+   {
+    "name": "The album is in the context and the Library has only that artist release",
+    "saved": ["a", "c"],
+    "context": [
+     {"id": "context-0","feedGuid": "a","trackGuid": "a1","title": "a1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "a","trackGuid": "a2","title": "a2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "album_in_queue"
+   },
+   {
+    "name": "The album is in the context and Up Next has the other artist release",
+    "saved": ["a", "b"],
+    "context": [
+     {"id": "context-0","feedGuid": "a","trackGuid": "a1","title": "a1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "a","trackGuid": "a2","title": "a2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [
+     {"id": "up_next-0","feedGuid": "b","trackGuid": "b1","title": "b1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "artist_releases_in_queue"
+   },
+   {
+    "name": "The album is in the context and the other artist release has no media",
+    "saved": ["a", "silent"],
+    "context": [
+     {"id": "context-0","feedGuid": "a","trackGuid": "a1","title": "a1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "a","trackGuid": "a2","title": "a2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "nothing_to_add"
+   },
+   {
+    "name": "The album is in the context and its artist name is empty",
+    "saved": ["blank", "b"],
+    "context": [
+     {"id": "context-0","feedGuid": "blank","trackGuid": "blank1","title": "blank1","artist": "","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "blank","trackGuid": "blank2","title": "blank2","artist": "","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "nothing_to_add"
+   },
+   {
+    "name": "The album is in the context and the artist item gives the other release",
+    "saved": ["a", "b"],
+    "context": [
+     {"id": "context-0","feedGuid": "a","trackGuid": "a1","title": "a1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "a","trackGuid": "a2","title": "a2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": "b"}
+   },
+   {
+    "name": "The one-track release has no other release of its artist",
+    "saved": ["one", "c"],
+    "context": [
+     {"id": "context-0","feedGuid": "one","trackGuid": "one1","title": "one1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "nothing_to_add"
    }
   ]
  }

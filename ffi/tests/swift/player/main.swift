@@ -89,6 +89,20 @@ let queueBatchActions: [String: QueueBatchAction] = [
 func queueBatchActionName(_ action: QueueBatchAction) -> String {
     queueBatchActions.first { $0.value == action }!.key
 }
+func queueToolReasonKey(_ reason: QueueToolReason) -> String {
+    switch reason {
+    case .libraryNotRead: return "library_not_read"
+    case .noAlbumInLibrary: return "no_album_in_library"
+    case .allAlbumsInQueue: return "all_albums_in_queue"
+    case .noCurrentItem: return "no_current_item"
+    case .episode: return "episode"
+    case .artistReleasesInQueue: return "artist_releases_in_queue"
+    case .albumInQueue: return "album_in_queue"
+    case .nothingToAdd: return "nothing_to_add"
+    case .historyEmpty: return "history_empty"
+    }
+}
+
 func queueSelectedRow(_ value: Object) -> QueueSelectedRow {
     let input = value["state"] as! Object
     let state: LibraryItemState
@@ -344,6 +358,15 @@ for subject in ["queue","queue-select","end-action","on-demand","log","launch-so
                     check(queue.feedGuids(), expected, at+" feed GUIDs")
                 }
                 if let rows = step["rows"] { check(queue.rows().map(queueRowJSON), rows, at+" rows") }
+                if let expected = step["history_tool"] as? Object {
+                    switch queue.history() {
+                    case let .available(rows):
+                        check(rows.map(\.id), expected["rows"]!, at+" history identities")
+                        precondition(rows == queue.rows().filter { $0.section == .history }, at+" history rows")
+                    case let .notAvailable(reason):
+                        check(queueToolReasonKey(reason), expected["reason"]!, at+" history reason")
+                    }
+                }
                 if let selection = step["selection"] as? Object {
                     let input = (selection["input"] as! [Object]).map(queueSelectedRow)
                     let actual = queue.selection(rows: input, language: text(selection, "language"))

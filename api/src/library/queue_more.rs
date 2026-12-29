@@ -4,24 +4,25 @@ use super::{
     LibraryModel, LibraryRelease, LibraryTrack, has_queue_media, is_queue_music_release,
     lists::name_key, stored::unix_date,
 };
-use crate::{MediumGroup, player::PlaybackQueue, url::is_private_key};
+use crate::{
+    MediumGroup,
+    player::{PlaybackQueue, QueueToolReason},
+    url::is_private_key,
+};
 use std::collections::HashSet;
 
-/// The menu items for More from… (Rainbrook ADR 0034)
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct QueueMore {
-    /// The album of the current track when the menu can offer it.
-    pub album: Option<QueueMoreAlbum>,
-    /// The first eligible release of the artist in Library sequence.
-    pub artist_release: Option<LibraryRelease>,
-}
-
-impl QueueMore {
-    /// Tells if the menu has no items
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.album.is_none() && self.artist_release.is_none()
-    }
+/// The items for More from… or the cause of an empty menu (Rainbrook ADR 0034)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum QueueMore {
+    /// The menu has the album item and can also have the artist item.
+    Album {
+        album: Box<QueueMoreAlbum>,
+        artist_release: Option<LibraryRelease>,
+    },
+    /// The menu has only the artist item.
+    Artist { release: LibraryRelease },
+    /// The cause of an empty menu.
+    NotAvailable { reason: QueueToolReason },
 }
 
 /// The album of the current track
@@ -38,40 +39,57 @@ pub struct QueueMoreAlbum {
 }
 
 impl LibraryModel {
-    /// Gives the items for More from… (Rainbrook ADR 0034)
+    /// Gives the items for More from… or the cause of an empty menu
     ///
+    /// Use this method after each queue or Library change.
+    /// Also use it after `Load`.
     /// For each tap, call this method again.
-    /// Use [`queue_more_tracks`] for the album. Use all tracks of `artist_release`.
+    /// Use [`queue_more_tracks`] for the album. Use all tracks of the artist release.
     /// Make queue items with new identities.
     /// Send `AddToQueue` with those items.
     ///
     /// # Examples
     ///
     /// ```
-    /// use musicindex_api::{LibraryModel, player::PlaybackQueue};
+    /// use musicindex_api::{LibraryModel, library::QueueMore, player::{PlaybackQueue, QueueToolReason}};
     ///
     /// let library = LibraryModel::new();
     /// let queue = PlaybackQueue::new();
-    /// assert!(library.queue_more(&queue, None).is_empty());
+    /// assert_eq!(library.queue_more(&queue, None), QueueMore::NotAvailable {
+    ///     reason: QueueToolReason::NoCurrentItem,
+    /// });
     /// ```
     #[must_use]
     pub fn queue_more(&self, queue: &PlaybackQueue, album_title: Option<&str>) -> QueueMore {
-        let Some(current) = queue
-            .current_item()
-            .filter(|item| item.group == MediumGroup::Music)
-        else {
-            return QueueMore::default();
+        let Some(current) = queue.current_item() else {
+            return QueueMore::NotAvailable {
+                reason: QueueToolReason::NoCurrentItem,
+            };
         };
+        if current.group != MediumGroup::Music {
+            return QueueMore::NotAvailable {
+                reason: QueueToolReason::Episode,
+            };
+        }
+        if !self.library_read {
+            return QueueMore::NotAvailable {
+                reason: QueueToolReason::LibraryNotRead,
+            };
+        }
+
         let release = self
             .contents
             .releases
             .iter()
             .find(|release| release.feed_guid == current.feed_guid);
         if release.is_some_and(|release| !is_queue_music_release(release)) {
-            return QueueMore::default();
+            return QueueMore::NotAvailable {
+                reason: QueueToolReason::Episode,
+            };
         }
 
-        let album_available = !queue.context_is_album(&current.feed_guid)
+        let album_in_context = queue.context_is_album(&current.feed_guid);
+        let album_available = !album_in_context
             && match release {
                 Some(release) => release
                     .tracks
@@ -97,25 +115,41 @@ impl LibraryModel {
             .or(current.artist.as_deref())
             .map(name_key)
             .unwrap_or_default();
-        let artist_release = if artist.is_empty() {
-            None
-        } else {
+        let mut different_release = false;
+        let mut playable_release_in_queue = false;
+        let mut artist_release = None;
+        if !artist.is_empty() {
             let queued: HashSet<_> = queue.feed_guids().into_iter().collect();
-            self.contents
-                .releases
-                .iter()
-                .find(|release| {
-                    is_queue_music_release(release)
-                        && !queued.contains(&release.feed_guid)
-                        && name_key(&release.artist) == artist
-                        && release.tracks.iter().any(has_queue_media)
-                })
-                .cloned()
-                .map(|release| release.map_date(|date| unix_date(&date)))
-        };
-        QueueMore {
-            album,
-            artist_release,
+            for release in self.contents.releases.iter().filter(|release| {
+                release.feed_guid != current.feed_guid
+                    && is_queue_music_release(release)
+                    && name_key(&release.artist) == artist
+            }) {
+                different_release = true;
+                if release.tracks.iter().any(has_queue_media) {
+                    if !queued.contains(&release.feed_guid) {
+                        artist_release = Some(release.clone().map_date(|date| unix_date(&date)));
+                        break;
+                    }
+                    playable_release_in_queue = true;
+                }
+            }
+        }
+        match (album, artist_release) {
+            (Some(album), artist_release) => QueueMore::Album {
+                album: Box::new(album),
+                artist_release,
+            },
+            (None, Some(release)) => QueueMore::Artist { release },
+            (None, None) => QueueMore::NotAvailable {
+                reason: if playable_release_in_queue {
+                    QueueToolReason::ArtistReleasesInQueue
+                } else if album_in_context && !artist.is_empty() && !different_release {
+                    QueueToolReason::AlbumInQueue
+                } else {
+                    QueueToolReason::NothingToAdd
+                },
+            },
         }
     }
 }

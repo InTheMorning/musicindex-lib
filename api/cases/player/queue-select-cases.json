@@ -47,6 +47,7 @@
             "current_origin": "context",
             "resume_seconds": 0.0
           },
+          "history_tool": {"rows": ["history:0"]},
           "rows": [
             {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
             {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
@@ -760,6 +761,7 @@
             "current_origin": null,
             "resume_seconds": 0.0
           },
+          "history_tool": {"reason": "history_empty"},
           "rows": [
             {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
             {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
@@ -1403,6 +1405,15 @@
             }
           },
           "result": {"type": "none"},
+          "history_tool": {"rows": [
+            "history:49", "history:48", "history:47", "history:46", "history:45", "history:44", "history:43", "history:42",
+            "history:41", "history:40", "history:39", "history:38", "history:37", "history:36", "history:35", "history:34",
+            "history:33", "history:32", "history:31", "history:30", "history:29", "history:28", "history:27", "history:26",
+            "history:25", "history:24", "history:23", "history:22", "history:21", "history:20", "history:19", "history:18",
+            "history:17", "history:16", "history:15", "history:14", "history:13", "history:12", "history:11", "history:10",
+            "history:9", "history:8", "history:7", "history:6", "history:5", "history:4", "history:3", "history:2",
+            "history:1", "history:0"
+          ]},
           "rows": [
             {"id": "up_next:a", "section": "up_next", "index": 0, "item_id": "a"},
             {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
