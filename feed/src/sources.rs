@@ -355,6 +355,8 @@ fn mime_essence(mime_type: &str) -> &str {
 
 /// Keeps the candidates that the app can play, in the same sequence.
 ///
+/// The MP3 type names also match `audio/mpeg`.
+///
 /// A candidate with no MIME type stays (musicindex ADR 0150 R-SOURCEORDER-1 item 3 and
 /// R-SOURCEORDER-3 item 5).
 #[must_use]
@@ -368,14 +370,15 @@ pub fn filter_candidates(
         .collect()
 }
 
+/// The MP3 type names also match `audio/mpeg`.
 fn can_play(mime_type: Option<&str>, playable: &PlayableTypes) -> bool {
     match playable {
         PlayableTypes::Any => true,
         PlayableTypes::Only(types) => {
-            let essence = mime_type.map(mime_essence).unwrap_or_default();
+            let essence = mime_type.map(canonical_type).unwrap_or_default();
             essence.is_empty()
                 || types.iter().any(|allowed| {
-                    let allowed = mime_essence(allowed);
+                    let allowed = canonical_type(allowed);
                     if let Some(group) = allowed.strip_suffix("/*") {
                         essence.split_once('/').is_some_and(|(actual, subtype)| {
                             !subtype.is_empty() && actual.eq_ignore_ascii_case(group)
@@ -385,6 +388,30 @@ fn can_play(mime_type: Option<&str>, playable: &PlayableTypes) -> bool {
                     }
                 })
         }
+    }
+}
+
+/// Gives the type with no parameters, and `audio/mpeg` for each common name of MP3
+///
+/// Some feeds give an incorrect name, for example `mp3` (musicindex ADR 0150 R-SOURCEORDER-1 item 3).
+#[must_use]
+pub fn canonical_type(mime_type: &str) -> &str {
+    let essence = mime_essence(mime_type);
+    if [
+        "mp3",
+        "audio/mp3",
+        "audio/x-mp3",
+        "audio/mpeg3",
+        "audio/x-mpeg-3",
+        "audio/x-mpeg",
+        "audio/mpg",
+    ]
+    .iter()
+    .any(|alias| essence.eq_ignore_ascii_case(alias))
+    {
+        "audio/mpeg"
+    } else {
+        essence
     }
 }
 

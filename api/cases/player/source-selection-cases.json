@@ -439,6 +439,19 @@
       ]
     },
     {
+      "name": "The type mp3 with no file extension gives the MP3 label.",
+      "item": "track",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": "mp3", "sources": ["https://media.example/main"]}
+      ],
+      "versions": [],
+      "playable_types": ["audio/mpeg"],
+      "current_url": "https://media.example/main",
+      "entries": [
+        {"group": "format", "kind": "audio", "label": "Audio · MP3", "is_current": true}
+      ]
+    },
+    {
       "name": "Each media kind fact applies in order.",
       "item": "track",
       "candidates": [

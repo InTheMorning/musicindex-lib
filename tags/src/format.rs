@@ -26,7 +26,8 @@ impl AudioFormat {
             .trim()
             .to_ascii_lowercase();
         match norm.as_str() {
-            "audio/mpeg" | "audio/mp3" | "audio/mpeg3" | "audio/x-mpeg-3" => Some(Self::Mp3),
+            "audio/mpeg" | "audio/mp3" | "audio/x-mp3" | "audio/mpeg3" | "audio/x-mpeg-3"
+            | "audio/x-mpeg" | "audio/mpg" | "mp3" => Some(Self::Mp3),
             "audio/flac" | "audio/x-flac" => Some(Self::Flac),
             "audio/mp4" | "audio/x-m4a" | "audio/m4a" | "audio/aac" => Some(Self::Mp4),
             "audio/ogg" | "application/ogg" | "audio/vorbis" => Some(Self::OggVorbis),
@@ -185,6 +186,14 @@ mod tests {
             AudioFormat::from_declared_mime("audio/x-wav"),
             Some(AudioFormat::Wav)
         );
+        // The names that `musicindex_feed::canonical_type` compares as MP3 (musicindex ADR 0150).
+        for name in ["mp3", "audio/x-mp3", "audio/x-mpeg", "audio/mpg"] {
+            assert_eq!(
+                AudioFormat::from_declared_mime(name),
+                Some(AudioFormat::Mp3),
+                "{name}"
+            );
+        }
         assert_eq!(AudioFormat::from_declared_mime("text/html"), None);
     }
 

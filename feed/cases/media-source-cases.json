@@ -4,6 +4,302 @@
   "format": "Each trial step gives one input and one expected result. Each filter case gives the candidates of a record, the app type list and the expected candidates. An empty type list permits all MIME types.",
   "candidates": [
     {
+      "name": "The type mp3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "mp3"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type MP3; x=1 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "MP3; x=1"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "MP3; x=1",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/x-mp3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "audio/x-mp3"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/mpeg with audio/mp3.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "audio/mpeg"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mp3"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpeg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type mp3 with audio/*.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "mp3"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/*"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type mp3 with audio/flac.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "mp3"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/flac"
+      ],
+      "expected": []
+    },
+    {
+      "name": "The type pdf with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "pdf"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": []
+    },
+    {
+      "name": "The type empty with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": ""
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/mp3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "audio/mp3"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/mpeg3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "audio/mpeg3"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpeg3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/x-mpeg-3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "audio/x-mpeg-3"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mpeg-3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/x-mpeg with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "audio/x-mpeg"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mpeg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/mpg with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "item": {
+        "enclosure": {
+          "url": "https://media.example/main",
+          "mime_type": "audio/mpg"
+        },
+        "alternates": []
+      },
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
       "name": "The trial starts with the default candidates in feed sequence.",
       "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
       "source": "feed task 002",
@@ -920,6 +1216,328 @@
     }
   ],
   "filters": [
+    {
+      "name": "The type mp3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type MP3; x=1 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "MP3; x=1",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "MP3; x=1",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/x-mp3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/mpeg with audio/mp3.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpeg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mp3"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpeg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type mp3 with audio/*.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/*"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type mp3 with audio/flac.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/flac"
+      ],
+      "expected": []
+    },
+    {
+      "name": "The type pdf with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "pdf",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": []
+    },
+    {
+      "name": "The type empty with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/mp3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mp3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/mpeg3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpeg3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpeg3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/x-mpeg-3 with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mpeg-3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mpeg-3",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/x-mpeg with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mpeg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/x-mpeg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The type audio/mpg with audio/mpeg.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 008",
+      "candidates": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ],
+      "playable_types": [
+        "audio/mpeg"
+      ],
+      "expected": [
+        {
+          "kind": "enclosure",
+          "mime_type": "audio/mpg",
+          "sources": [
+            "https://media.example/main"
+          ]
+        }
+      ]
+    },
     {
       "name": "The filter keeps the sequence and a candidate with no MIME type.",
       "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3 and R-SOURCEORDER-3 item 5",

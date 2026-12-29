@@ -1,6 +1,8 @@
 //! The source selection of the player (musicindex ADR 0165 R-SELECT-2).
 
-use musicindex_feed::{CandidateKind, MediaCandidate, MediaKind, PlayableTypes, filter_candidates};
+use musicindex_feed::{
+    CandidateKind, MediaCandidate, MediaKind, PlayableTypes, canonical_type, filter_candidates,
+};
 use musicindex_language::{Language, Message, Value};
 use musicindex_stream::hls_master_playlist::HlsVariant;
 use std::collections::{HashMap, HashSet};
@@ -269,14 +271,9 @@ fn format_label(candidate: &MediaCandidate, kind: MediaKind, language: Language)
 
 fn format_name(candidate: &MediaCandidate) -> Option<&'static str> {
     let mime = candidate.mime_type.as_deref().unwrap_or_default();
-    let mime = mime
-        .split(';')
-        .next()
-        .unwrap_or_default()
-        .trim()
-        .to_ascii_lowercase();
+    let mime = canonical_type(mime).to_ascii_lowercase();
     let name = match mime.as_str() {
-        "audio/mpeg" | "audio/mp3" | "audio/x-mp3" => "MP3",
+        "audio/mpeg" => "MP3",
         "audio/mp4" | "audio/m4a" | "audio/x-m4a" => "M4A",
         "audio/aac" | "audio/aacp" | "audio/x-aac" => "AAC",
         "audio/opus" => "Opus",
