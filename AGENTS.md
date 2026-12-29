@@ -92,6 +92,7 @@ The API gives the song list, its marks and texts, navigation and boost targets f
 ADR 0047).
 The player gives the Quality menu and keeps the selection for stations and live items.
 The queue plays a tapped row of Up Next, the context or the history (musicindex ADR 0170).
+A new context can clear Queue, and Undo puts the removed items back (Rainbrook ADR 0034 and musicindex ADR 0174).
 It gives each row an identity and does one action for all the selected rows (musicindex ADR 0171).
 A track that the batch cannot use does not stop the other tracks, and the result names it (musicindex ADR 0171).
 It gives the feeds that send a live now push, with the state of each bell and switch (musicindex ADR 0172).

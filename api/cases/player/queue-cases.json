@@ -48353,6 +48353,1063 @@
           }
         }
       ]
+    },
+    {
+      "name" : "start-context-clears-up-next-with-undo",
+      "owner" : "Rainbrook ADR 0034 and musicindex ADR 0174",
+      "source" : "queue-task-start-clear-001",
+      "steps" : [
+        {
+          "event" : {
+            "items" : [
+              {
+                "audioURL" : "https://example.com/queued-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-1",
+                "title" : "Queued 1",
+                "trackGuid" : "queued-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-2",
+                "title" : "Queued 2",
+                "trackGuid" : "queued-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-3.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-3",
+                "title" : "Queued 3",
+                "trackGuid" : "queued-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+              }
+            ],
+            "type" : "add_to_queue"
+          },
+          "result" : {
+            "type" : "none"
+          }
+        },
+        {
+          "event" : {
+            "clear_up_next" : true,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "index" : 1,
+            "title" : "Release",
+            "type" : "start_context"
+          },
+          "result" : {
+            "items" : [
+              {
+                "index" : 0,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-1.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-1",
+                  "title" : "Queued 1",
+                  "trackGuid" : "queued-1",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+                }
+              },
+              {
+                "index" : 1,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-2.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-2",
+                  "title" : "Queued 2",
+                  "trackGuid" : "queued-2",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+                }
+              },
+              {
+                "index" : 2,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-3.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-3",
+                  "title" : "Queued 3",
+                  "trackGuid" : "queued-3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+                }
+              }
+            ],
+            "type" : "removed"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "items" : [
+              {
+                "index" : 0,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-1.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-1",
+                  "title" : "Queued 1",
+                  "trackGuid" : "queued-1",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+                }
+              },
+              {
+                "index" : 1,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-2.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-2",
+                  "title" : "Queued 2",
+                  "trackGuid" : "queued-2",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+                }
+              },
+              {
+                "index" : 2,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-3.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-3",
+                  "title" : "Queued 3",
+                  "trackGuid" : "queued-3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+                }
+              }
+            ],
+            "type" : "restore_up_next"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/queued-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-1",
+                "title" : "Queued 1",
+                "trackGuid" : "queued-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-2",
+                "title" : "Queued 2",
+                "trackGuid" : "queued-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-3.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-3",
+                "title" : "Queued 3",
+                "trackGuid" : "queued-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "start-context-clear-undo-after-play-next",
+      "owner" : "Rainbrook ADR 0034 and musicindex ADR 0174",
+      "source" : "queue-task-start-clear-001",
+      "steps" : [
+        {
+          "event" : {
+            "items" : [
+              {
+                "audioURL" : "https://example.com/queued-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-1",
+                "title" : "Queued 1",
+                "trackGuid" : "queued-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-2",
+                "title" : "Queued 2",
+                "trackGuid" : "queued-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-3.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-3",
+                "title" : "Queued 3",
+                "trackGuid" : "queued-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+              }
+            ],
+            "type" : "add_to_queue"
+          },
+          "result" : {
+            "type" : "none"
+          }
+        },
+        {
+          "event" : {
+            "clear_up_next" : true,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "index" : 1,
+            "title" : "Release",
+            "type" : "start_context"
+          },
+          "result" : {
+            "items" : [
+              {
+                "index" : 0,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-1.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-1",
+                  "title" : "Queued 1",
+                  "trackGuid" : "queued-1",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+                }
+              },
+              {
+                "index" : 1,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-2.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-2",
+                  "title" : "Queued 2",
+                  "trackGuid" : "queued-2",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+                }
+              },
+              {
+                "index" : 2,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-3.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-3",
+                  "title" : "Queued 3",
+                  "trackGuid" : "queued-3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+                }
+              }
+            ],
+            "type" : "removed"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "items" : [
+              {
+                "audioURL" : "https://example.com/added.mp3",
+                "feedGuid" : "feed",
+                "id" : "added",
+                "title" : "Added After Clear",
+                "trackGuid" : "added",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/added.mp3"]}]
+              }
+            ],
+            "type" : "play_next"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/added.mp3",
+                "feedGuid" : "feed",
+                "id" : "added",
+                "title" : "Added After Clear",
+                "trackGuid" : "added",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/added.mp3"]}]
+              }
+            ]
+          }
+        },
+        {
+          "event" : {
+            "items" : [
+              {
+                "index" : 0,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-1.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-1",
+                  "title" : "Queued 1",
+                  "trackGuid" : "queued-1",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+                }
+              },
+              {
+                "index" : 1,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-2.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-2",
+                  "title" : "Queued 2",
+                  "trackGuid" : "queued-2",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+                }
+              },
+              {
+                "index" : 2,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-3.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-3",
+                  "title" : "Queued 3",
+                  "trackGuid" : "queued-3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+                }
+              }
+            ],
+            "type" : "restore_up_next"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/queued-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-1",
+                "title" : "Queued 1",
+                "trackGuid" : "queued-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-2",
+                "title" : "Queued 2",
+                "trackGuid" : "queued-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-3.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-3",
+                "title" : "Queued 3",
+                "trackGuid" : "queued-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/added.mp3",
+                "feedGuid" : "feed",
+                "id" : "added",
+                "title" : "Added After Clear",
+                "trackGuid" : "added",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/added.mp3"]}]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "start-context-clear-undo-with-current-from-up-next",
+      "owner" : "Rainbrook ADR 0034 and musicindex ADR 0174",
+      "source" : "queue-task-start-clear-001",
+      "steps" : [
+        {
+          "event" : {
+            "items" : [
+              {
+                "audioURL" : "https://example.com/previous.mp3",
+                "feedGuid" : "feed",
+                "id" : "previous",
+                "title" : "Previous Queue Item",
+                "trackGuid" : "previous",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-1",
+                "title" : "Queued 1",
+                "trackGuid" : "queued-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-2",
+                "title" : "Queued 2",
+                "trackGuid" : "queued-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-3.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-3",
+                "title" : "Queued 3",
+                "trackGuid" : "queued-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+              }
+            ],
+            "type" : "add_to_queue"
+          },
+          "result" : {
+            "type" : "none"
+          }
+        },
+        {
+          "event" : {
+            "index" : 0,
+            "section" : "up_next",
+            "type" : "play_row"
+          },
+          "result" : {
+            "item" : {
+              "audioURL" : "https://example.com/previous.mp3",
+              "feedGuid" : "feed",
+              "id" : "previous",
+              "title" : "Previous Queue Item",
+              "trackGuid" : "previous",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+            },
+            "type" : "play"
+          }
+        },
+        {
+          "event" : {
+            "clear_up_next" : true,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "index" : 1,
+            "title" : "Release",
+            "type" : "start_context"
+          },
+          "result" : {
+            "items" : [
+              {
+                "index" : 0,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-1.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-1",
+                  "title" : "Queued 1",
+                  "trackGuid" : "queued-1",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+                }
+              },
+              {
+                "index" : 1,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-2.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-2",
+                  "title" : "Queued 2",
+                  "trackGuid" : "queued-2",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+                }
+              },
+              {
+                "index" : 2,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-3.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-3",
+                  "title" : "Queued 3",
+                  "trackGuid" : "queued-3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+                }
+              }
+            ],
+            "type" : "removed"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/previous.mp3",
+                "feedGuid" : "feed",
+                "id" : "previous",
+                "title" : "Previous Queue Item",
+                "trackGuid" : "previous",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        },
+        {
+          "event" : {
+            "items" : [
+              {
+                "index" : 0,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-1.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-1",
+                  "title" : "Queued 1",
+                  "trackGuid" : "queued-1",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+                }
+              },
+              {
+                "index" : 1,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-2.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-2",
+                  "title" : "Queued 2",
+                  "trackGuid" : "queued-2",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+                }
+              },
+              {
+                "index" : 2,
+                "item" : {
+                  "audioURL" : "https://example.com/queued-3.mp3",
+                  "feedGuid" : "feed",
+                  "id" : "queued-3",
+                  "title" : "Queued 3",
+                  "trackGuid" : "queued-3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+                }
+              }
+            ],
+            "type" : "restore_up_next"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+              {
+                "audioURL" : "https://example.com/previous.mp3",
+                "feedGuid" : "feed",
+                "id" : "previous",
+                "title" : "Previous Queue Item",
+                "trackGuid" : "previous",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              }
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/queued-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-1",
+                "title" : "Queued 1",
+                "trackGuid" : "queued-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-2",
+                "title" : "Queued 2",
+                "trackGuid" : "queued-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-3.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-3",
+                "title" : "Queued 3",
+                "trackGuid" : "queued-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "start-context-clear-with-empty-up-next",
+      "owner" : "Rainbrook ADR 0034 and musicindex ADR 0174",
+      "source" : "queue-task-start-clear-001",
+      "steps" : [
+        {
+          "event" : {
+            "clear_up_next" : true,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "index" : 1,
+            "title" : "Release",
+            "type" : "start_context"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name" : "start-context-with-clear-off-keeps-up-next",
+      "owner" : "Rainbrook ADR 0034 and musicindex ADR 0174",
+      "source" : "queue-task-start-clear-001",
+      "steps" : [
+        {
+          "event" : {
+            "items" : [
+              {
+                "audioURL" : "https://example.com/queued-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-1",
+                "title" : "Queued 1",
+                "trackGuid" : "queued-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-2",
+                "title" : "Queued 2",
+                "trackGuid" : "queued-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-3.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-3",
+                "title" : "Queued 3",
+                "trackGuid" : "queued-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+              }
+            ],
+            "type" : "add_to_queue"
+          },
+          "result" : {
+            "type" : "none"
+          }
+        },
+        {
+          "event" : {
+            "clear_up_next" : false,
+            "items" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "index" : 1,
+            "title" : "Release",
+            "type" : "start_context"
+          },
+          "result" : {
+            "type" : "none"
+          },
+          "view" : {
+            "context" : [
+              {
+                "audioURL" : "https://example.com/release-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-1",
+                "title" : "Release 1",
+                "trackGuid" : "release-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/release-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "release-2",
+                "title" : "Release 2",
+                "trackGuid" : "release-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+              }
+            ],
+            "context_position" : 1,
+            "context_title" : "Release",
+            "current" : {
+              "audioURL" : "https://example.com/release-2.mp3",
+              "feedGuid" : "feed",
+              "id" : "release-2",
+              "title" : "Release 2",
+              "trackGuid" : "release-2",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/release-2.mp3"]}]
+            },
+            "current_origin" : "context",
+            "history" : [
+
+            ],
+            "resume_seconds" : 0,
+            "up_next" : [
+              {
+                "audioURL" : "https://example.com/queued-1.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-1",
+                "title" : "Queued 1",
+                "trackGuid" : "queued-1",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-1.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-2.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-2",
+                "title" : "Queued 2",
+                "trackGuid" : "queued-2",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-2.mp3"]}]
+              },
+              {
+                "audioURL" : "https://example.com/queued-3.mp3",
+                "feedGuid" : "feed",
+                "id" : "queued-3",
+                "title" : "Queued 3",
+                "trackGuid" : "queued-3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued-3.mp3"]}]
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

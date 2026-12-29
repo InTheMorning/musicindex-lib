@@ -125,7 +125,10 @@ pub enum QueueSection {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum QueueEvent {
-    /// The app starts a context and keeps Up Next.
+    /// Starts a context and removes Up Next items when `clear_up_next` is `true`
+    ///
+    /// If the result is `None` or `Removed`, start playback of `view().current` if it exists.
+    /// For Undo, send the items from `Removed` with `RestoreUpNext`.
     StartContext {
         /// The app supplies the context items in order.
         items: Vec<QueueItem>,
@@ -133,6 +136,9 @@ pub enum QueueEvent {
         index: u32,
         /// The app supplies the context title when present.
         title: Option<String>,
+        /// Set this field to remove all Up Next items.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        clear_up_next: bool,
     },
     /// The app puts these items first in Up Next.
     PlayNext {
@@ -390,6 +396,7 @@ impl PlaybackQueue {
                 items,
                 index,
                 title,
+                clear_up_next,
             } => {
                 self.record_current();
                 self.context = items;
@@ -399,6 +406,11 @@ impl PlaybackQueue {
                 self.context_position = self.current.as_ref().map(|_| index);
                 self.current_origin = self.current.as_ref().map(|_| QueueOrigin::Context);
                 self.resume_seconds = 0.0;
+                if clear_up_next && !self.up_next.is_empty() {
+                    return QueueResult::Removed {
+                        items: self.clear_up_next(),
+                    };
+                }
             }
             QueueEvent::PlayNext { items } => {
                 self.up_next.splice(0..0, items);
@@ -432,15 +444,7 @@ impl PlaybackQueue {
             }
             QueueEvent::ClearUpNext => {
                 return QueueResult::Removed {
-                    items: std::mem::take(&mut self.up_next)
-                        .into_iter()
-                        .enumerate()
-                        .filter_map(|(i, item)| {
-                            u32::try_from(i)
-                                .ok()
-                                .map(|index| IndexedQueueItem { index, item })
-                        })
-                        .collect(),
+                    items: self.clear_up_next(),
                 };
             }
             QueueEvent::RestoreUpNext { mut items } => {
@@ -596,6 +600,17 @@ impl PlaybackQueue {
                 .expect("History serial limit");
             self.history_entries.truncate(50);
         }
+    }
+    fn clear_up_next(&mut self) -> Vec<IndexedQueueItem> {
+        std::mem::take(&mut self.up_next)
+            .into_iter()
+            .enumerate()
+            .filter_map(|(i, item)| {
+                u32::try_from(i)
+                    .ok()
+                    .map(|index| IndexedQueueItem { index, item })
+            })
+            .collect()
     }
     fn remove(&mut self, at: &BTreeSet<u32>) -> Vec<IndexedQueueItem> {
         let mut removed = Vec::new();

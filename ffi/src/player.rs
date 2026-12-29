@@ -359,7 +359,10 @@ impl From<api::QueueSelection> for QueueSelection {
 /// The app uses this `QueueEvent` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum QueueEvent {
-    /// The app starts a context and keeps Up Next.
+    /// Starts a context and removes Up Next items when `clear_up_next` is `true`
+    ///
+    /// If the result is `None` or `Removed`, start playback of `view().current` if it exists.
+    /// For Undo, send the items from `Removed` with `RestoreUpNext`.
     StartContext {
         /// The app supplies the context items in order.
         items: Vec<QueueItem>,
@@ -367,6 +370,9 @@ pub enum QueueEvent {
         index: u32,
         /// The app supplies the context title when present.
         title: Option<String>,
+        /// Set this field to remove all Up Next items.
+        #[uniffi(default = false)]
+        clear_up_next: bool,
     },
     /// The app puts these items first in Up Next.
     PlayNext {
@@ -438,10 +444,12 @@ impl From<QueueEvent> for api::QueueEvent {
                 items,
                 index,
                 title,
+                clear_up_next,
             } => Self::StartContext {
                 items: items.into_iter().map(Into::into).collect(),
                 index,
                 title,
+                clear_up_next,
             },
             QueueEvent::PlayNext { items } => Self::PlayNext {
                 items: items.into_iter().map(Into::into).collect(),
@@ -488,10 +496,12 @@ impl From<api::QueueEvent> for QueueEvent {
                 items,
                 index,
                 title,
+                clear_up_next,
             } => Self::StartContext {
                 items: items.into_iter().map(Into::into).collect(),
                 index,
                 title,
+                clear_up_next,
             },
             api::QueueEvent::PlayNext { items } => Self::PlayNext {
                 items: items.into_iter().map(Into::into).collect(),

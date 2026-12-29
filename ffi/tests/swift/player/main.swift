@@ -116,7 +116,7 @@ func queueSelectionJSON(_ value: QueueSelection) -> Object {
 }
 func queueEvent(_ value: Object) -> QueueEvent {
     switch text(value,"type") {
-    case "start_context":return .startContext(items:(value["items"] as! [Object]).map(item),index:uint(value,"index"),title:value["title"] as? String)
+    case "start_context":return .startContext(items:(value["items"] as! [Object]).map(item),index:uint(value,"index"),title:value["title"] as? String,clearUpNext:value["clear_up_next"] as? Bool ?? false)
     case "play_next":return .playNext(items:(value["items"] as! [Object]).map(item))
     case "add_to_queue":return .addToQueue(items:(value["items"] as! [Object]).map(item))
     case "move_up_next":return .moveUpNext(from:(value["from"] as! [NSNumber]).map { $0.uint32Value },to:uint(value,"to"))

@@ -109,7 +109,7 @@ private fun queueSelectionJson(value: QueueSelection) = obj(
     "actions" to value.actions.map(::queueBatchItemJson), "actions_active" to value.actionsActive,
 )
 private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
-    "start_context" -> QueueEvent.StartContext(v.getJSONArray("items").objects().map(::item), v.getInt("index").toUInt(), v.optionalString("title"))
+    "start_context" -> QueueEvent.StartContext(v.getJSONArray("items").objects().map(::item), v.getInt("index").toUInt(), v.optionalString("title"), v.optBoolean("clear_up_next", false))
     "play_next" -> QueueEvent.PlayNext(v.getJSONArray("items").objects().map(::item))
     "add_to_queue" -> QueueEvent.AddToQueue(v.getJSONArray("items").objects().map(::item))
     "move_up_next" -> QueueEvent.MoveUpNext(indices(v.getJSONArray("from")), v.getInt("to").toUInt())
