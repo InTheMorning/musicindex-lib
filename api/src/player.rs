@@ -18,7 +18,7 @@ pub use limits::{
 };
 pub use lines::{
     PlayerLines, PlayerLinesInput, PlayerReleaseRoute, PlayerSongFeed, player_lines,
-    player_song_feed,
+    player_song_feed, player_song_track,
 };
 pub use log::{LogEntry, LogEvent, PlaybackLog};
 pub use on_demand::{
@@ -27,8 +27,8 @@ pub use on_demand::{
 };
 pub use queue::{
     IndexedQueueItem, LastSource, LaunchShown, PlaybackQueue, QueueBatchAction, QueueBatchItem,
-    QueueEvent, QueueItem, QueueOrigin, QueueReadError, QueueResult, QueueRow, QueueSection,
-    QueueSelectedRow, QueueSelection, QueueView, launch_shown, queue_item,
+    QueueEvent, QueueItem, QueueOrigin, QueuePage, QueueReadError, QueueResult, QueueRow,
+    QueueSection, QueueSelectedRow, QueueSelection, QueueView, launch_shown, queue_item,
 };
 
 /// Duration text (musicindex ADR 0085 R-DATE-1).

@@ -3040,7 +3040,9 @@
       "app_name": "Rainbrook",
       "expected": {
         "title": "The Show",
-        "subtitle": "Episode"
+        "subtitle": "Episode",
+        "page": {"type": "target", "target": {"type": "release", "feed_guid": "feed", "title": "The Show"}},
+        "page_accent": true
       }
     },
     {
@@ -3055,7 +3057,9 @@
       "app_name": "Rainbrook",
       "expected": {
         "title": "Episode",
-        "subtitle": null
+        "subtitle": null,
+        "page": {"type": "target", "target": {"type": "release", "feed_guid": "feed", "title": "Episode"}},
+        "page_accent": true
       }
     },
     {
@@ -3070,7 +3074,9 @@
       "app_name": "Rainbrook",
       "expected": {
         "title": "Episode",
-        "subtitle": null
+        "subtitle": null,
+        "page": {"type": "target", "target": {"type": "release", "feed_guid": "feed", "title": "Episode"}},
+        "page_accent": true
       }
     },
     {
@@ -3132,6 +3138,316 @@
         "title": "Other app",
         "subtitle": null
       }
+    },
+    {
+      "name": "source-live-music-public",
+      "type": "source_name",
+      "live_item": {"title": "Live item", "feed_title": "Live feed", "feed_guid": "feed", "group": "music"},
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "library"},
+      "station": {"type": "feed", "feed_guid": "other", "group": "podcast"},
+      "expected": {"title": "Live feed", "subtitle": "Live item", "page": {"type": "target", "target": {"type": "release", "feed_guid": "feed", "title": "Live feed"}}, "page_accent": true}
+    },
+    {
+      "name": "source-context-music-public",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "release", "feed_guid": "feed", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "other", "group": "podcast"},
+      "expected": {"title": "Context", "subtitle": null, "page": {"type": "target", "target": {"type": "release", "feed_guid": "feed", "title": "Context"}}}
+    },
+    {
+      "name": "source-station-music-public",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "curator", "feed_guid": "other", "name": "Context"}},
+      "station": {"type": "feed", "feed_guid": "feed", "group": "music"},
+      "expected": {"title": "Station", "subtitle": null, "page": {"type": "target", "target": {"type": "release", "feed_guid": "feed", "title": "Station"}}, "page_accent": true}
+    },
+    {
+      "name": "source-live-music-empty",
+      "type": "source_name",
+      "live_item": {"title": "Live item", "feed_title": "Live feed", "feed_guid": "", "group": "music"},
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "library"},
+      "station": {"type": "feed", "feed_guid": "", "group": "music"},
+      "expected": {"title": "Live feed", "subtitle": "Live item"}
+    },
+    {
+      "name": "source-context-music-empty",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "release", "feed_guid": "", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "", "group": "music"},
+      "expected": {"title": "Context", "subtitle": null}
+    },
+    {
+      "name": "source-station-music-empty",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "release", "feed_guid": "", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "", "group": "music"},
+      "expected": {"title": "Station", "subtitle": null}
+    },
+    {
+      "name": "source-live-music-private",
+      "type": "source_name",
+      "live_item": {"title": "Live item", "feed_title": "Live feed", "feed_guid": "private:feed", "group": "music"},
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "library"},
+      "station": {"type": "feed", "feed_guid": "private:feed", "group": "music"},
+      "expected": {"title": "Live feed", "subtitle": "Live item"}
+    },
+    {
+      "name": "source-context-music-private",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "release", "feed_guid": "private:feed", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "private:feed", "group": "music"},
+      "expected": {"title": "Context", "subtitle": null}
+    },
+    {
+      "name": "source-station-music-private",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "release", "feed_guid": "private:feed", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "private:feed", "group": "music"},
+      "expected": {"title": "Station", "subtitle": null}
+    },
+    {
+      "name": "source-live-podcast-public",
+      "type": "source_name",
+      "live_item": {"title": "Live item", "feed_title": "Live feed", "feed_guid": "feed", "group": "podcast"},
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "library"},
+      "station": {"type": "feed", "feed_guid": "other", "group": "music"},
+      "expected": {"title": "Live feed", "subtitle": "Live item", "page": {"type": "target", "target": {"type": "show", "feed_guid": "feed", "title": "Live feed"}}, "page_accent": true}
+    },
+    {
+      "name": "source-context-podcast-public",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "show", "feed_guid": "feed", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "other", "group": "music"},
+      "expected": {"title": "Context", "subtitle": null, "page": {"type": "target", "target": {"type": "show", "feed_guid": "feed", "title": "Context"}}}
+    },
+    {
+      "name": "source-station-podcast-public",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "curator", "feed_guid": "other", "name": "Context"}},
+      "station": {"type": "feed", "feed_guid": "feed", "group": "podcast"},
+      "expected": {"title": "Station", "subtitle": null, "page": {"type": "target", "target": {"type": "show", "feed_guid": "feed", "title": "Station"}}, "page_accent": true}
+    },
+    {
+      "name": "source-live-podcast-empty",
+      "type": "source_name",
+      "live_item": {"title": "Live item", "feed_title": "Live feed", "feed_guid": "", "group": "podcast"},
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "library"},
+      "station": {"type": "feed", "feed_guid": "", "group": "podcast"},
+      "expected": {"title": "Live feed", "subtitle": "Live item"}
+    },
+    {
+      "name": "source-context-podcast-empty",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "show", "feed_guid": "", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "", "group": "podcast"},
+      "expected": {"title": "Context", "subtitle": null}
+    },
+    {
+      "name": "source-station-podcast-empty",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "show", "feed_guid": "", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "", "group": "podcast"},
+      "expected": {"title": "Station", "subtitle": null}
+    },
+    {
+      "name": "source-live-podcast-private",
+      "type": "source_name",
+      "live_item": {"title": "Live item", "feed_title": "Live feed", "feed_guid": "private:feed", "group": "podcast"},
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "library"},
+      "station": {"type": "feed", "feed_guid": "private:feed", "group": "podcast"},
+      "expected": {"title": "Live feed", "subtitle": "Live item"}
+    },
+    {
+      "name": "source-context-podcast-private",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "show", "feed_guid": "private:feed", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "private:feed", "group": "podcast"},
+      "expected": {"title": "Context", "subtitle": null}
+    },
+    {
+      "name": "source-station-podcast-private",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "show", "feed_guid": "private:feed", "title": "Context"}},
+      "station": {"type": "feed", "feed_guid": "private:feed", "group": "podcast"},
+      "expected": {"title": "Station", "subtitle": null}
+    },
+    {
+      "name": "source-context-app",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Personal playlist",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "private:list"},
+      "expected": {"title": "Personal playlist", "subtitle": null, "page": {"type": "app", "value": "private:list"}}
+    },
+    {
+      "name": "source-context-search",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Singles",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "search", "query": "Band"}},
+      "expected": {"title": "Singles", "subtitle": null, "page": {"type": "target", "target": {"type": "search", "query": "Band"}}}
+    },
+    {
+      "name": "source-station-typed",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": "Typed station",
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "private:list"},
+      "station": {"type": "typed"},
+      "expected": {"title": "Typed station", "subtitle": null}
+    },
+    {
+      "name": "source-app-with-context-page",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "app", "value": "private:list"},
+      "station": {"type": "feed", "feed_guid": "feed", "group": "music"},
+      "expected": {"title": "Rainbrook", "subtitle": null}
+    },
+    {
+      "name": "source-context-playlist",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "playlist", "feed_guid": "list", "title": "Context"}},
+      "expected": {"title": "Context", "subtitle": null, "page": {"type": "target", "target": {"type": "playlist", "feed_guid": "list", "title": "Context"}}}
+    },
+    {
+      "name": "source-context-curator",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "curator", "feed_guid": "curator", "name": "Context"}},
+      "expected": {"title": "Context", "subtitle": null, "page": {"type": "target", "target": {"type": "curator", "feed_guid": "curator", "name": "Context"}}}
+    },
+    {
+      "name": "source-context-artist-publisher",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "artist_publisher", "feed_guid": "artist", "name": "Context"}},
+      "expected": {"title": "Context", "subtitle": null, "page": {"type": "target", "target": {"type": "artist_publisher", "feed_guid": "artist", "name": "Context"}}}
+    },
+    {
+      "name": "source-context-artist-name",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "artist_name", "artist_key": "band", "name": "Context"}},
+      "expected": {"title": "Context", "subtitle": null, "page": {"type": "target", "target": {"type": "artist_name", "artist_key": "band", "name": "Context"}}}
+    },
+    {
+      "name": "source-context-track",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "track", "feed_guid": "album", "track_guid": "track", "title": "Context"}},
+      "expected": {"title": "Context", "subtitle": null, "page": {"type": "target", "target": {"type": "track", "feed_guid": "album", "track_guid": "track", "title": "Context"}}}
+    },
+    {
+      "name": "source-context-private-track",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "track", "feed_guid": "album", "track_guid": "private:track", "title": "Context"}},
+      "expected": {"title": "Context", "subtitle": null}
+    },
+    {
+      "name": "source-context-private-publisher",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Context",
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "queue_context_page": {"type": "target", "target": {"type": "artist_publisher", "feed_guid": "private:artist", "name": "Context"}},
+      "expected": {"title": "Context", "subtitle": null}
     }
   ]
 }

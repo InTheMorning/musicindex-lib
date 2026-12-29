@@ -2,7 +2,7 @@
 
 use super::{PlaybackState, QueueEndAction};
 use crate::shuffle::{ShuffleKey, shuffle_after};
-use crate::{FeedPageItem, MediumGroup, UpNextPlace};
+use crate::{FeedPageItem, MediumGroup, RowTarget, UpNextPlace};
 use musicindex_feed::MediaCandidate;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::BTreeSet;
@@ -122,6 +122,28 @@ pub enum QueueSection {
     History,
 }
 
+/// The page where the queue context started
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum QueuePage {
+    /// A page that a `RowTarget` opens.
+    Target { target: RowTarget },
+    /// A page that only the app knows, for example a personal playlist, a private release or a Library list.
+    /// The app writes and reads `value`. The crate only keeps it.
+    App { value: String },
+}
+
+fn read_context_page<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<QueuePage>, D::Error> {
+    let value = serde_json::Value::deserialize(deserializer)?;
+    // Serde also reads an array as a tagged enum, and that is not a stored page.
+    Ok(value
+        .is_object()
+        .then(|| serde_json::from_value(value).ok())
+        .flatten())
+}
+
 /// An operation that the app sends to the queue
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -140,6 +162,9 @@ pub enum QueueEvent {
         /// Set this field to remove all Up Next items.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         clear_up_next: bool,
+        /// The page that supplied the context.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        page: Option<QueuePage>,
     },
     /// The app puts these items first in Up Next.
     PlayNext {
@@ -275,6 +300,9 @@ pub struct QueueView {
     pub context: Vec<QueueItem>,
     /// The app shows this context title when present.
     pub context_title: Option<String>,
+    /// The page that supplied the context.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context_page: Option<QueuePage>,
     /// The app marks this context index when present.
     pub context_position: Option<u32>,
     /// The app shows these Up Next items in order.
@@ -336,6 +364,12 @@ pub struct PlaybackQueue {
     context: Vec<QueueItem>,
     #[serde(skip_serializing_if = "Option::is_none")]
     context_title: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "read_context_page"
+    )]
+    context_page: Option<QueuePage>,
     #[serde(skip_serializing_if = "Option::is_none")]
     context_position: Option<u32>,
     #[serde(rename = "contextID")]
@@ -415,6 +449,7 @@ impl PlaybackQueue {
         QueueView {
             context: self.context.clone(),
             context_title: self.context_title.clone(),
+            context_page: self.context_page.clone(),
             context_position: self.context_position,
             up_next: self.up_next.clone(),
             history: self
@@ -440,10 +475,12 @@ impl PlaybackQueue {
                 index,
                 title,
                 clear_up_next,
+                page,
             } => {
                 self.record_current();
                 self.context = items;
                 self.context_title = title;
+                self.context_page = page;
                 self.context_id = self.context_id.wrapping_add(1);
                 self.current = self.context.get(index as usize).cloned();
                 self.context_position = self.current.as_ref().map(|_| index);

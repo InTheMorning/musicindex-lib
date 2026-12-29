@@ -1778,6 +1778,14 @@ func runPlayerLines(_ url: URL) throws {
         case .publisher(let guid, let name): ["Publisher": ["feed_guid": guid, "name": name]]
         }
     }
+    func targetJSON(_ target: SearchListRowTarget) -> Object {
+        if case .artistName(let key, let name) = target {
+            return ["type": "artist_name", "artist_key": key, "name": name]
+        }
+        var value = feedTarget(target)
+        value["type"] = value.removeValue(forKey: "kind")
+        return value
+    }
     for c in cases {
         let name = text(c, "name")
         let queue = (c["queue"] as? Object).map {
@@ -1795,6 +1803,9 @@ func runPlayerLines(_ url: URL) throws {
         let actualSong = song.map { ["feed_guid": $0.feedGuid, "group": groupText($0.group)] }
         precondition(equal(nullable(actualSong), c["expected_song"]!), "Song feed differs in \(name).")
 
+        let track = playerSongTrack(queue: queue, payload: payload)
+        precondition(equal(nullable(track), c["expected_track"]!), "Track GUID differs in \(name).")
+
         var feed: PlayFeed? = nil
         if let body = c["feed_body"] as? Object {
             feed = readPlayFeed(body: try JSONSerialization.data(withJSONObject: body))
@@ -1810,12 +1821,14 @@ func runPlayerLines(_ url: URL) throws {
         }
         let lines = playerLines(input: PlayerLinesInput(
             song: song, title: text(c, "title"), artistText: text(c, "artist_text"),
-            isLiveStream: flag(c, "is_live_stream"), feed: feed))
+            isLiveStream: flag(c, "is_live_stream"), feed: feed, trackGuid: track))
         let release = lines.release.map {
             ["feed_guid": $0.feedGuid, "title": $0.title, "group": groupText($0.group)]
         }
-        let actual: Object = ["artist": nullable(lines.artist.map(routeJSON)), "artist_accent": lines.artistAccent,
-                              "release": nullable(release), "release_accent": lines.releaseAccent]
+        let actual: Object = ["title": nullable(lines.title.map(targetJSON)), "title_accent": lines.titleAccent,
+                              "artist": nullable(lines.artist.map(targetJSON)), "artist_accent": lines.artistAccent,
+                              "release": nullable(release), "release_accent": lines.releaseAccent,
+                              "show_title": nullable(lines.showTitle)]
         precondition(equal(actual, c["expected_lines"]!), "Player lines differ in \(name).")
     }
     print("Swift binding passes \(cases.count) player line cases.")

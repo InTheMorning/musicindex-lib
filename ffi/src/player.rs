@@ -1,10 +1,9 @@
 //! Playback binding types. The crate owns the rules (musicindex ADR 0117).
-use crate::api::{PlayFeed, UpNextPlace};
+use crate::api::{PlayFeed, SearchListRowTarget, UpNextPlace};
 use crate::boost::EpisodeSongRange;
 use crate::download::LibraryItemState;
-use crate::library::LibraryArtistRoute;
 use crate::relay::RelayValuePayload;
-use crate::station::MediumGroup;
+use crate::station::{MediumGroup, StationKind};
 use crate::stream::{HlsPlayback, HlsVariant};
 use musicindex_api::player as api;
 use musicindex_language::Language;
@@ -34,6 +33,18 @@ pub fn player_song_feed(
     })
 }
 
+/// Gives the track GUID of the song that `player_song_feed` selects.
+#[uniffi::export]
+#[must_use]
+pub fn player_song_track(
+    queue: Option<QueueItem>,
+    payload: Option<RelayValuePayload>,
+) -> Option<String> {
+    let queue = queue.map(Into::into);
+    let payload = payload.map(Into::into);
+    api::player_song_track(queue.as_ref(), payload.as_ref())
+}
+
 /// The values that determine the routes of the player lines.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PlayerLinesInput {
@@ -43,12 +54,16 @@ pub struct PlayerLinesInput {
     pub is_live_stream: bool,
     /// The result of `read_play_feed` for an HTTP 200 response.
     pub feed: Option<PlayFeed>,
+    /// The result of `player_song_track`. The title line has no page with `None`.
+    #[uniffi(default = None)]
+    pub track_guid: Option<String>,
 }
 
-/// The values that open a release page.
+/// The values that open a release or show page.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PlayerReleaseRoute {
     pub feed_guid: String,
+    /// The show title when available, or the song title.
     pub title: String,
     pub group: MediumGroup,
 }
@@ -56,10 +71,18 @@ pub struct PlayerReleaseRoute {
 /// The route and accent flag of each player line.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PlayerLines {
-    pub artist: Option<LibraryArtistRoute>,
+    pub artist: Option<SearchListRowTarget>,
     pub artist_accent: bool,
     pub release: Option<PlayerReleaseRoute>,
     pub release_accent: bool,
+    /// The page that the title line opens.
+    #[uniffi(default = None)]
+    pub title: Option<SearchListRowTarget>,
+    #[uniffi(default = false)]
+    pub title_accent: bool,
+    /// The text of the third line for an episode.
+    #[uniffi(default = None)]
+    pub show_title: Option<String>,
 }
 
 /// Gives the routes and accent flags for the current song.
@@ -75,8 +98,11 @@ pub fn player_lines(input: PlayerLinesInput) -> PlayerLines {
         artist_text: input.artist_text,
         is_live_stream: input.is_live_stream,
         feed: input.feed.map(Into::into),
+        track_guid: input.track_guid,
     });
     PlayerLines {
+        title: result.title.map(Into::into),
+        title_accent: result.title_accent,
         artist: result.artist.map(Into::into),
         artist_accent: result.artist_accent,
         release: result.release.map(|release| PlayerReleaseRoute {
@@ -85,6 +111,7 @@ pub fn player_lines(input: PlayerLinesInput) -> PlayerLines {
             group: release.group.into(),
         }),
         release_accent: result.release_accent,
+        show_title: result.show_title,
     }
 }
 
@@ -356,6 +383,38 @@ impl From<api::QueueSelection> for QueueSelection {
     }
 }
 
+/// The page where the queue context started
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum QueuePage {
+    /// A page that a `SearchListRowTarget` opens.
+    Target { target: SearchListRowTarget },
+    /// A page that only the app knows, for example a personal playlist, a private release or a Library list.
+    /// The app writes and reads `value`. The crate only keeps it.
+    App { value: String },
+}
+
+impl From<QueuePage> for api::QueuePage {
+    fn from(value: QueuePage) -> Self {
+        match value {
+            QueuePage::Target { target } => Self::Target {
+                target: target.into(),
+            },
+            QueuePage::App { value } => Self::App { value },
+        }
+    }
+}
+
+impl From<api::QueuePage> for QueuePage {
+    fn from(value: api::QueuePage) -> Self {
+        match value {
+            api::QueuePage::Target { target } => Self::Target {
+                target: target.into(),
+            },
+            api::QueuePage::App { value } => Self::App { value },
+        }
+    }
+}
+
 /// The app uses this `QueueEvent` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum QueueEvent {
@@ -373,6 +432,9 @@ pub enum QueueEvent {
         /// Set this field to remove all Up Next items.
         #[uniffi(default = false)]
         clear_up_next: bool,
+        /// The page that supplied the context.
+        #[uniffi(default = None)]
+        page: Option<QueuePage>,
     },
     /// The app puts these items first in Up Next.
     PlayNext {
@@ -460,11 +522,13 @@ impl From<QueueEvent> for api::QueueEvent {
                 index,
                 title,
                 clear_up_next,
+                page,
             } => Self::StartContext {
                 items: items.into_iter().map(Into::into).collect(),
                 index,
                 title,
                 clear_up_next,
+                page: page.map(Into::into),
             },
             QueueEvent::PlayNext {
                 items,
@@ -521,11 +585,13 @@ impl From<api::QueueEvent> for QueueEvent {
                 index,
                 title,
                 clear_up_next,
+                page,
             } => Self::StartContext {
                 items: items.into_iter().map(Into::into).collect(),
                 index,
                 title,
                 clear_up_next,
+                page: page.map(Into::into),
             },
             api::QueueEvent::PlayNext {
                 items,
@@ -691,6 +757,9 @@ pub struct QueueView {
     pub current_origin: Option<QueueOrigin>,
     /// The app resumes playback at this audio position.
     pub resume_seconds: f64,
+    /// The page that supplied the context.
+    #[uniffi(default = None)]
+    pub context_page: Option<QueuePage>,
 }
 
 impl From<QueueView> for api::QueueView {
@@ -698,6 +767,7 @@ impl From<QueueView> for api::QueueView {
         Self {
             context: value.context.into_iter().map(Into::into).collect(),
             context_title: value.context_title,
+            context_page: value.context_page.map(Into::into),
             context_position: value.context_position,
             up_next: value.up_next.into_iter().map(Into::into).collect(),
             history: value.history.into_iter().map(Into::into).collect(),
@@ -712,6 +782,7 @@ impl From<api::QueueView> for QueueView {
         Self {
             context: value.context.into_iter().map(Into::into).collect(),
             context_title: value.context_title,
+            context_page: value.context_page.map(Into::into),
             context_position: value.context_position,
             up_next: value.up_next.into_iter().map(Into::into).collect(),
             history: value.history.into_iter().map(Into::into).collect(),
@@ -1697,12 +1768,20 @@ pub struct SourceName {
     pub title: String,
     /// The episode subtitle, or none
     pub subtitle: Option<String>,
+    /// The page that the source title opens.
+    #[uniffi(default = None)]
+    pub page: Option<QueuePage>,
+    /// The source title uses the accent color, because it is a live item or a station with a page.
+    #[uniffi(default = false)]
+    pub page_accent: bool,
 }
 impl From<api::SourceName> for SourceName {
     fn from(value: api::SourceName) -> Self {
         Self {
             title: value.title,
             subtitle: value.subtitle,
+            page: value.page.map(Into::into),
+            page_accent: value.page_accent,
         }
     }
 }
@@ -1748,13 +1827,15 @@ pub fn player_screen(input: PlayerScreenInput, language: String) -> PlayerScreen
     clippy::needless_pass_by_value,
     reason = "UniFFI takes owned optional strings"
 )]
-#[uniffi::export]
+#[uniffi::export(default(queue_context_page = None, station = None))]
 #[must_use]
 pub fn source_name(
     live_item: Option<crate::api::LiveTabRow>,
     queue_context_title: Option<String>,
     station_name: Option<String>,
     app_name: &str,
+    queue_context_page: Option<QueuePage>,
+    station: Option<StationKind>,
 ) -> SourceName {
     let live_item = live_item.map(|v| musicindex_api::LiveTabRow {
         is_explicit: v.is_explicit,
@@ -1796,6 +1877,8 @@ pub fn source_name(
         queue_context_title.as_deref(),
         station_name.as_deref(),
         app_name,
+        queue_context_page.map(Into::into).as_ref(),
+        station.map(Into::into).as_ref(),
     )
     .into()
 }

@@ -8,7 +8,9 @@
 //! The sources are `BrowserSearch.swift` and `MusicIndexAPI.swift` of Rainbrook
 //! at `ad915ba`. The module has no I/O.
 
+use crate::is_private_key;
 use musicindex_language::{Language, Message};
+use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
 use std::collections::HashSet;
 
@@ -246,7 +248,8 @@ pub enum SearchListEvent {
 }
 
 /// The screen that a row opens.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
 pub enum RowTarget {
     /// The release `feed_guid` with the title `title`.
     Release { feed_guid: String, title: String },
@@ -278,6 +281,31 @@ pub enum RowTarget {
     /// (musicindex ADR 0143 R-LINKSTATE-2 item 4). A group of singles with no
     /// page also gives it.
     Search { query: String },
+}
+
+impl RowTarget {
+    /// Tells if the index has the page. An empty GUID and the key of a private feed have no page.
+    pub(crate) fn can_open(&self) -> bool {
+        let public = |guid: &str| !guid.is_empty() && !is_private_key(guid);
+        match self {
+            Self::Release { feed_guid, .. }
+            | Self::Playlist { feed_guid, .. }
+            | Self::Curator { feed_guid, .. }
+            | Self::ArtistPublisher { feed_guid, .. }
+            | Self::Show { feed_guid, .. } => public(feed_guid),
+            Self::Track {
+                feed_guid,
+                track_guid,
+                ..
+            }
+            | Self::Episode {
+                feed_guid,
+                track_guid,
+                ..
+            } => public(feed_guid) && public(track_guid),
+            Self::ArtistName { .. } | Self::Search { .. } => true,
+        }
+    }
 }
 
 /// One row of a scope.

@@ -105,7 +105,8 @@ It gives the start time text of a show. A bell shows no pill (musicindex ADR 017
 It gives the pill of a removal and the pill of an addition, each with its undo (musicindex ADR 0174).
 The Library and the downloads keep the items that a batch added, and Undo removes only these items (musicindex ADR 0174).
 It also gives the steps that make, confirm, renew and delete the push registration of the phone (musicindex ADR 0172).
-The player gives the page and the color of the artist line and the album line (musicindex ADR 0173).
+The player gives the page of the top bar title, and the page and the color of the title, artist and album lines
+(musicindex ADR 0173). An episode has the show title in its third line. The queue keeps the page of its context.
 The station list gives the state for the second line of each row, and it reads the feeds again each 60 s
 (musicindex ADR 0140).
 The feed page tells if the feed has a live item, for the bell of the show page (musicindex ADR 0172).

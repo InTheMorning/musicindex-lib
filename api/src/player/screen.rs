@@ -10,10 +10,10 @@
 //! use musicindex_language::Language;
 //!
 //! assert_eq!(SeekRow::new(65.0, 200.0, Language::En).elapsed, "1:05");
-//! assert_eq!(source_name(None, None, None, "Rainbrook").title, "Rainbrook");
+//! assert_eq!(source_name(None, None, None, "Rainbrook", None, None).title, "Rainbrook");
 //! ```
-use super::{MainControl, PlaybackState, SeekRange, TransportSource, play_time};
-use crate::LiveTabRow;
+use super::{MainControl, PlaybackState, QueuePage, SeekRange, TransportSource, play_time};
+use crate::{LiveTabRow, MediumGroup, RowTarget, StationKind};
 use musicindex_language::{Language, Message, Value};
 use musicindex_stream::hls_window::HlsWindow;
 use serde::Serialize;
@@ -181,14 +181,38 @@ pub fn player_screen(input: &PlayerScreenInput, language: Language) -> PlayerScr
         seek_row,
     }
 }
-/// The source title and optional episode subtitle
+/// The source title, its page and the optional episode subtitle
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct SourceName {
     /// The source title
     pub title: String,
     /// The episode subtitle, or none
     pub subtitle: Option<String>,
+    /// The page that the source title opens.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<QueuePage>,
+    /// The source title uses the accent color, because it is a live item or a station with a page.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub page_accent: bool,
 }
+
+fn feed_page(feed_guid: &str, group: MediumGroup, title: &str) -> Option<QueuePage> {
+    let feed_guid = feed_guid.to_owned();
+    let title = title.to_owned();
+    let target = match group {
+        MediumGroup::Music => RowTarget::Release { feed_guid, title },
+        MediumGroup::Podcast => RowTarget::Show { feed_guid, title },
+    };
+    target.can_open().then_some(QueuePage::Target { target })
+}
+
+fn context_page_can_open(page: &QueuePage) -> bool {
+    match page {
+        QueuePage::Target { target } => target.can_open(),
+        QueuePage::App { .. } => true,
+    }
+}
+
 /// Gives the source name in source priority order
 #[must_use]
 pub fn source_name(
@@ -196,25 +220,43 @@ pub fn source_name(
     queue_context_title: Option<&str>,
     station_name: Option<&str>,
     app_name: &str,
+    queue_context_page: Option<&QueuePage>,
+    station: Option<&StationKind>,
 ) -> SourceName {
     if let Some(live) = live_item {
-        if let Some(show) = live.feed_title.as_deref().filter(|s| !s.is_empty()) {
-            return SourceName {
-                title: show.into(),
-                subtitle: Some(live.title.clone()),
-            };
-        }
+        let feed_title = live.feed_title.as_deref().filter(|s| !s.is_empty());
+        let title = feed_title.unwrap_or(&live.title);
+        let page = feed_page(&live.feed_guid, live.group, title);
         return SourceName {
-            title: live.title.clone(),
-            subtitle: None,
+            title: title.into(),
+            subtitle: feed_title.map(|_| live.title.clone()),
+            page_accent: page.is_some(),
+            page,
         };
     }
+    let (title, page, page_accent) =
+        if let Some(title) = queue_context_title.filter(|s| !s.is_empty()) {
+            (
+                title,
+                queue_context_page
+                    .filter(|page| context_page_can_open(page))
+                    .cloned(),
+                false,
+            )
+        } else if let Some(title) = station_name.filter(|s| !s.is_empty()) {
+            let page = match station {
+                Some(StationKind::Feed { feed_guid, group }) => feed_page(feed_guid, *group, title),
+                Some(StationKind::Typed) | None => None,
+            };
+            let accent = page.is_some();
+            (title, page, accent)
+        } else {
+            (app_name, None, false)
+        };
     SourceName {
-        title: queue_context_title
-            .filter(|s| !s.is_empty())
-            .or_else(|| station_name.filter(|s| !s.is_empty()))
-            .unwrap_or(app_name)
-            .into(),
+        title: title.into(),
         subtitle: None,
+        page,
+        page_accent,
     }
 }

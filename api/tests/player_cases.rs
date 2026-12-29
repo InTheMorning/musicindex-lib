@@ -5,6 +5,7 @@ use musicindex_api::player::{
     QueueEndAction, QueueEvent, QueueSelectedRow, StreamStartError, boost_threshold_seconds,
     launch_shown, queue_end_action_setting,
 };
+use musicindex_api::{MediumGroup, StationKind};
 use musicindex_language::Language;
 use serde_json::{Value, json};
 
@@ -309,12 +310,14 @@ fn screen_cases() {
                 let l = &c["live_item"];
                 let live = (!l.is_null()).then(|| musicindex_api::LiveTabRow {
                     is_explicit: false,
-                    group: musicindex_api::MediumGroup::Music,
+                    group: l.get("group").map_or(MediumGroup::Music, |group| {
+                        serde_json::from_value(group.clone()).unwrap()
+                    }),
                     status: "live".into(),
                     added: false,
                     id: "live".into(),
                     section: musicindex_api::LiveTabSection::LiveNow,
-                    feed_guid: "feed".into(),
+                    feed_guid: l["feed_guid"].as_str().unwrap_or("feed").into(),
                     title: l["title"].as_str().unwrap().into(),
                     feed_title: l["feed_title"].as_str().map(str::to_owned),
                     image_url: None,
@@ -327,11 +330,25 @@ fn screen_cases() {
                     shows_live_dot: true,
                     can_play: true,
                 });
+                let context_page: Option<QueuePage> =
+                    serde_json::from_value(c["queue_context_page"].clone()).unwrap();
+                let station = &c["station"];
+                let station = match station["type"].as_str() {
+                    Some("feed") => Some(StationKind::Feed {
+                        group: serde_json::from_value(station["group"].clone()).unwrap(),
+                        feed_guid: station["feed_guid"].as_str().unwrap().into(),
+                    }),
+                    Some("typed") => Some(StationKind::Typed),
+                    None => None,
+                    Some(kind) => panic!("Unknown station type: {kind}"),
+                };
                 serde_json::to_value(source_name(
                     live.as_ref(),
                     c["queue_context_title"].as_str(),
                     c["station_name"].as_str(),
                     c["app_name"].as_str().unwrap(),
+                    context_page.as_ref(),
+                    station.as_ref(),
                 ))
                 .unwrap()
             }

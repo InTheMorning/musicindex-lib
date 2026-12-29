@@ -108,8 +108,53 @@ private fun queueSelectionJson(value: QueueSelection) = obj(
     "rows" to value.rows, "count_text" to value.countText, "remove" to queueBatchItemJson(value.remove),
     "actions" to value.actions.map(::queueBatchItemJson), "actions_active" to value.actionsActive,
 )
+private fun readTarget(value: JSONObject): SearchListRowTarget = when (value.getString("type")) {
+    "release" -> SearchListRowTarget.Release(value.getString("feed_guid"), value.getString("title"))
+    "track" -> SearchListRowTarget.Track(value.getString("feed_guid"), value.getString("track_guid"), value.getString("title"))
+    "playlist" -> SearchListRowTarget.Playlist(value.getString("feed_guid"), value.getString("title"))
+    "curator" -> SearchListRowTarget.Curator(value.getString("feed_guid"), value.getString("name"))
+    "artist_publisher" -> SearchListRowTarget.ArtistPublisher(value.getString("feed_guid"), value.getString("name"))
+    "show" -> SearchListRowTarget.Show(value.getString("feed_guid"), value.getString("title"))
+    "episode" -> SearchListRowTarget.Episode(value.getString("feed_guid"), value.getString("track_guid"), value.getString("title"))
+    "artist_name" -> SearchListRowTarget.ArtistName(value.getString("artist_key"), value.getString("name"))
+    "search" -> SearchListRowTarget.Search(value.getString("query"))
+    else -> error("Unknown row target.")
+}
+private fun targetJson(target: SearchListRowTarget): JSONObject = when (target) {
+    is SearchListRowTarget.Release -> obj("type" to "release", "feed_guid" to target.feedGuid, "title" to target.title)
+    is SearchListRowTarget.Track -> obj("type" to "track", "feed_guid" to target.feedGuid, "track_guid" to target.trackGuid, "title" to target.title)
+    is SearchListRowTarget.Playlist -> obj("type" to "playlist", "feed_guid" to target.feedGuid, "title" to target.title)
+    is SearchListRowTarget.Curator -> obj("type" to "curator", "feed_guid" to target.feedGuid, "name" to target.name)
+    is SearchListRowTarget.ArtistPublisher -> obj("type" to "artist_publisher", "feed_guid" to target.feedGuid, "name" to target.name)
+    is SearchListRowTarget.Show -> obj("type" to "show", "feed_guid" to target.feedGuid, "title" to target.title)
+    is SearchListRowTarget.Episode -> obj("type" to "episode", "feed_guid" to target.feedGuid, "track_guid" to target.trackGuid, "title" to target.title)
+    is SearchListRowTarget.ArtistName -> obj("type" to "artist_name", "artist_key" to target.artistKey, "name" to target.name)
+    is SearchListRowTarget.Search -> obj("type" to "search", "query" to target.query)
+}
+private fun readPage(value: JSONObject): QueuePage = when (value.getString("type")) {
+    "target" -> QueuePage.Target(readTarget(value.getJSONObject("target")))
+    "app" -> QueuePage.App(value.getString("value"))
+    else -> error("Unknown queue page.")
+}
+private fun pageJson(page: QueuePage): JSONObject = when (page) {
+    is QueuePage.Target -> obj("type" to "target", "target" to targetJson(page.target))
+    is QueuePage.App -> obj("type" to "app", "value" to page.value)
+}
+private fun readStation(value: JSONObject): StationKind = when (value.getString("type")) {
+    "feed" -> StationKind.Feed(MediumGroup.valueOf(value.getString("group").uppercase()), value.getString("feed_guid"))
+    "typed" -> StationKind.Typed
+    else -> error("Unknown station type.")
+}
 private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
-    "start_context" -> QueueEvent.StartContext(v.getJSONArray("items").objects().map(::item), v.getInt("index").toUInt(), v.optionalString("title"), v.optBoolean("clear_up_next", false))
+    "start_context" -> {
+        val items = v.getJSONArray("items").objects().map(::item)
+        val index = v.getInt("index").toUInt()
+        val title = v.optionalString("title")
+        val clear = v.optBoolean("clear_up_next", false)
+        val page = v.optJSONObject("page")?.let(::readPage)
+        if (page == null) QueueEvent.StartContext(items, index, title, clear)
+        else QueueEvent.StartContext(items, index, title, clear, page)
+    }
     "play_next" -> {
         val items = v.getJSONArray("items").objects().map(::item)
         val state = v.optJSONObject("start_if_idle")?.let(::playbackState)
@@ -151,7 +196,7 @@ private fun queueView(v: QueueView) = obj(
     "context" to v.context.map(::itemJson), "context_title" to v.contextTitle, "context_position" to v.contextPosition?.toLong(),
     "up_next" to v.upNext.map(::itemJson), "history" to v.history.map(::itemJson), "current" to v.current?.let(::itemJson),
     "current_origin" to v.currentOrigin?.let(::origin), "resume_seconds" to v.resumeSeconds,
-)
+).apply { v.contextPage?.let { put("context_page", pageJson(it)) } }
 private fun onDemandEvent(v: JSONObject): OnDemandEvent = when (v.getString("type")) {
     "start" -> OnDemandEvent.Start(v.getString("item_id"), v.getString("play_id"), v.optionalDouble("duration_seconds"), v.getDouble("position"))
     "songs" -> OnDemandEvent.Songs(v.getString("item_id"), v.getJSONArray("ranges").objects().map {
@@ -345,9 +390,23 @@ private fun screenCases(root: String) {
                 }
                 c.getString("type")=="seek_row" -> seekRowJson(playerSeekRow(screenNumber(c.get("position")),screenNumber(c.get("duration_seconds")), language = "en"))
                 c.getString("type")=="source_name" -> {
-                    val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow(false,MediumGroup.MUSIC,"live",false,"live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),emptyList(),emptyList(),true,true) }
-                    val n=sourceName(live,c.optionalString("queue_context_title"),c.optionalString("station_name"),c.getString("app_name"))
-                    obj("title" to n.title,"subtitle" to n.subtitle)
+                    val live = c.optJSONObject("live_item")?.let { l ->
+                        val group = MediumGroup.valueOf(l.optString("group", "music").uppercase())
+                        LiveTabRow(false, group, "live", false, "live", LiveTabSection.LIVE_NOW,
+                            l.optString("feed_guid", "feed"), l.getString("title"), l.optionalString("feed_title"),
+                            null, null, null, null, emptyList(), emptyList(), emptyList(), true, true)
+                    }
+                    val contextTitle = c.optionalString("queue_context_title")
+                    val stationName = c.optionalString("station_name")
+                    val appName = c.getString("app_name")
+                    val page = c.optJSONObject("queue_context_page")?.let(::readPage)
+                    val station = c.optJSONObject("station")?.let(::readStation)
+                    val name = if (page == null && station == null) sourceName(live, contextTitle, stationName, appName)
+                        else sourceName(live, contextTitle, stationName, appName, page, station)
+                    obj("title" to name.title, "subtitle" to name.subtitle).apply {
+                        name.page?.let { put("page", pageJson(it)) }
+                        if (name.pageAccent) put("page_accent", true)
+                    }
                 }
                 else -> {
                     val i=c.getJSONObject("input")

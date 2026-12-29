@@ -10,7 +10,8 @@
       "is_live_stream": false,
       "feed_body": null,
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false}
+      "expected_track": "queue-track",
+      "expected_lines": {"title": {"type": "track", "feed_guid": "album", "track_guid": "queue-track", "title": "Current song"}, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false, "show_title": null}
     },
     {
       "name": "The indexed track uses the publisher title as the route name",
@@ -46,12 +47,19 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_track": "queue-track",
       "expected_lines": {
+        "title": {
+          "type": "track",
+          "feed_guid": "album",
+          "track_guid": "queue-track",
+          "title": "Current song"
+        },
+        "title_accent": false,
         "artist": {
-          "Publisher": {
-            "feed_guid": "artist",
-            "name": "The Artist"
-          }
+          "type": "artist_publisher",
+          "feed_guid": "artist",
+          "name": "The Artist"
         },
         "artist_accent": false,
         "release": {
@@ -59,7 +67,8 @@
           "title": "Current song",
           "group": "music"
         },
-        "release_accent": false
+        "release_accent": false,
+        "show_title": null
       },
       "expected_feed": {
         "title": "Feed title",
@@ -115,12 +124,19 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_track": "queue-track",
       "expected_lines": {
+        "title": {
+          "type": "track",
+          "feed_guid": "album",
+          "track_guid": "queue-track",
+          "title": "Current song"
+        },
+        "title_accent": false,
         "artist": {
-          "Publisher": {
-            "feed_guid": "artist",
-            "name": "The Artist"
-          }
+          "type": "artist_publisher",
+          "feed_guid": "artist",
+          "name": "The Artist"
         },
         "artist_accent": false,
         "release": {
@@ -128,7 +144,8 @@
           "title": "Current song",
           "group": "music"
         },
-        "release_accent": false
+        "release_accent": false,
+        "show_title": null
       }
     },
     {
@@ -140,12 +157,19 @@
       "is_live_stream": false,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
       "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_track": "queue-track",
       "expected_lines": {
+        "title": {
+          "type": "track",
+          "feed_guid": "album",
+          "track_guid": "queue-track",
+          "title": "Current song"
+        },
+        "title_accent": false,
         "artist": {
-          "Name": {
-            "key": "the artist",
-            "name": "The Artist"
-          }
+          "type": "artist_name",
+          "artist_key": "the artist",
+          "name": "The Artist"
         },
         "artist_accent": false,
         "release": {
@@ -153,7 +177,8 @@
           "title": "Current song",
           "group": "music"
         },
-        "release_accent": false
+        "release_accent": false,
+        "show_title": null
       },
       "expected_feed": {
         "title": "Feed title",
@@ -175,7 +200,7 @@
       }
     },
     {
-      "name": "The podcast group gives only a release route",
+      "name": "The episode uses the title of its show",
       "queue": {"feed_guid": "album", "group": "podcast", "track_guid": "queue-track", "title": "Queue title"},
       "payload": null,
       "title": "Current song",
@@ -183,7 +208,8 @@
       "is_live_stream": false,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
       "expected_song": {"feed_guid": "album", "group": "podcast"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "podcast"}, "release_accent": false}
+      "expected_track": "queue-track",
+      "expected_lines": {"title": {"type": "episode", "feed_guid": "album", "track_guid": "queue-track", "title": "Current song"}, "title_accent": false, "artist": {"type": "show", "feed_guid": "album", "title": "Feed title"}, "artist_accent": false, "release": {"feed_guid": "album", "title": "Feed title", "group": "podcast"}, "release_accent": false, "show_title": "Feed title"}
     },
     {
       "name": "The private feed GUID gives no page",
@@ -194,10 +220,11 @@
       "is_live_stream": false,
       "feed_body": null,
       "expected_song": {"feed_guid": "private:album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": "queue-track",
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
-      "name": "The live song has two accent flags",
+      "name": "The live song has three accent flags",
       "queue": null,
       "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music", "itemGuid": "relay-track"},
       "title": "Current song",
@@ -230,12 +257,19 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_track": "relay-track",
       "expected_lines": {
+        "title": {
+          "type": "track",
+          "feed_guid": "album",
+          "track_guid": "relay-track",
+          "title": "Current song"
+        },
+        "title_accent": true,
         "artist": {
-          "Publisher": {
-            "feed_guid": "artist",
-            "name": "The Artist"
-          }
+          "type": "artist_publisher",
+          "feed_guid": "artist",
+          "name": "The Artist"
         },
         "artist_accent": true,
         "release": {
@@ -243,11 +277,12 @@
           "title": "Current song",
           "group": "music"
         },
-        "release_accent": true
+        "release_accent": true,
+        "show_title": null
       }
     },
     {
-      "name": "The live song with a guest name has only a release accent flag",
+      "name": "The guest name and missing item GUID leave only the release accented",
       "queue": null,
       "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
       "title": "Current song",
@@ -280,7 +315,8 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true, "show_title": null}
     },
     {
       "name": "The live song before its answer has no route",
@@ -291,18 +327,20 @@
       "is_live_stream": true,
       "feed_body": null,
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
       "name": "The live song ignores a late answer",
       "queue": null,
-      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music"},
+      "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music", "itemGuid": "relay-track"},
       "title": "Current song",
       "artist_text": "The Artist",
       "is_live_stream": true,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "previous", "release_artist": "The Artist"}},
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": "relay-track",
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
       "name": "The live song ignores an answer without a feed GUID",
@@ -313,7 +351,8 @@
       "is_live_stream": true,
       "feed_body": {"data": {"title": "Feed title", "release_artist": "The Artist"}},
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false},
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null},
       "expected_feed": {
         "title": "Feed title",
         "website_url": null,
@@ -342,7 +381,8 @@
       "is_live_stream": true,
       "feed_body": {"error": "Not found"},
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
       "name": "The song without a feed GUID has no route",
@@ -353,7 +393,8 @@
       "is_live_stream": true,
       "feed_body": null,
       "expected_song": null,
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
       "name": "The song with a feed GUID and no item GUID uses its payload group",
@@ -364,7 +405,8 @@
       "is_live_stream": true,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
       "expected_song": {"feed_guid": "album", "group": "podcast"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "podcast"}, "release_accent": true}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": {"type": "show", "feed_guid": "album", "title": "Feed title"}, "artist_accent": true, "release": {"feed_guid": "album", "title": "Feed title", "group": "podcast"}, "release_accent": true, "show_title": "Feed title"}
     },
     {
       "name": "The dead block has no song feed",
@@ -375,7 +417,8 @@
       "is_live_stream": true,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
       "expected_song": null,
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
       "name": "The show payload has no song feed",
@@ -386,7 +429,8 @@
       "is_live_stream": true,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
       "expected_song": null,
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
       "name": "The payload without a type or an item GUID has no song feed",
@@ -397,7 +441,8 @@
       "is_live_stream": true,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
       "expected_song": null,
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
       "name": "The queue item applies before the relay payload",
@@ -408,7 +453,8 @@
       "is_live_stream": false,
       "feed_body": null,
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false}
+      "expected_track": "queue-track",
+      "expected_lines": {"title": {"type": "track", "feed_guid": "album", "track_guid": "queue-track", "title": "Current song"}, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false, "show_title": null}
     },
     {
       "name": "An empty queue feed GUID does not fall back to the payload",
@@ -419,7 +465,8 @@
       "is_live_stream": false,
       "feed_body": null,
       "expected_song": null,
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false}
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
     },
     {
       "name": "The release with two artists has no artist route",
@@ -469,7 +516,8 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false},
+      "expected_track": "queue-track",
+      "expected_lines": {"title": {"type": "track", "feed_guid": "album", "track_guid": "queue-track", "title": "Current song"}, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false, "show_title": null},
       "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": null, "feed_guid": "album", "artist": null}
     },
     {
@@ -481,12 +529,19 @@
       "is_live_stream": false,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
       "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_track": "queue-track",
       "expected_lines": {
+        "title": {
+          "type": "track",
+          "feed_guid": "album",
+          "track_guid": "queue-track",
+          "title": "Current song"
+        },
+        "title_accent": false,
         "artist": {
-          "Name": {
-            "key": "the artist",
-            "name": "The Artist"
-          }
+          "type": "artist_name",
+          "artist_key": "the artist",
+          "name": "The Artist"
         },
         "artist_accent": false,
         "release": {
@@ -494,7 +549,8 @@
           "title": "Current song",
           "group": "music"
         },
-        "release_accent": false
+        "release_accent": false,
+        "show_title": null
       }
     },
     {
@@ -506,7 +562,8 @@
       "is_live_stream": false,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist"}},
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false}
+      "expected_track": "queue-track",
+      "expected_lines": {"title": {"type": "track", "feed_guid": "album", "track_guid": "queue-track", "title": "Current song"}, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false, "show_title": null}
     },
     {
       "name": "A placeholder credit has no name route",
@@ -517,7 +574,8 @@
       "is_live_stream": false,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist", "release_artist_source": "placeholder"}},
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false},
+      "expected_track": "queue-track",
+      "expected_lines": {"title": {"type": "track", "feed_guid": "album", "track_guid": "queue-track", "title": "Current song"}, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false, "show_title": null},
       "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": null, "feed_guid": "album", "artist": null}
     },
     {
@@ -554,7 +612,8 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false},
+      "expected_track": "queue-track",
+      "expected_lines": {"title": {"type": "track", "feed_guid": "album", "track_guid": "queue-track", "title": "Current song"}, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false, "show_title": null},
       "expected_feed": {
         "title": "Feed title",
         "website_url": null,
@@ -607,12 +666,19 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
+      "expected_track": "queue-track",
       "expected_lines": {
+        "title": {
+          "type": "track",
+          "feed_guid": "album",
+          "track_guid": "queue-track",
+          "title": "Current song"
+        },
+        "title_accent": false,
         "artist": {
-          "Publisher": {
-            "feed_guid": "artist",
-            "name": "The Artist"
-          }
+          "type": "artist_publisher",
+          "feed_guid": "artist",
+          "name": "The Artist"
         },
         "artist_accent": false,
         "release": {
@@ -620,7 +686,8 @@
           "title": "Current song",
           "group": "music"
         },
-        "release_accent": false
+        "release_accent": false,
+        "show_title": null
       },
       "expected_feed": {
         "title": "Feed title",
@@ -689,7 +756,8 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false},
+      "expected_track": "queue-track",
+      "expected_lines": {"title": {"type": "track", "feed_guid": "album", "track_guid": "queue-track", "title": "Current song"}, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": false, "show_title": null},
       "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": null, "feed_guid": "album", "artist": null}
     },
     {
@@ -730,7 +798,8 @@
         }
       },
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true},
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true, "show_title": null},
       "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": "https://feed.example/rss", "feed_guid": "album", "artist": null}
     },
     {
@@ -742,7 +811,8 @@
       "is_live_stream": true,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "release_artist": "The Artist", "release_artist_source": true}},
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true},
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true, "show_title": null},
       "expected_feed": {"title": "Feed title", "website_url": null, "npub": null, "feed_url": null, "feed_guid": "album", "artist": null}
     },
     {
@@ -754,7 +824,8 @@
       "is_live_stream": true,
       "feed_body": {"data": {"title": "Feed title", "feed_guid": 123, "release_artist": "The Artist"}},
       "expected_song": {"feed_guid": "album", "group": "music"},
-      "expected_lines": {"artist": null, "artist_accent": false, "release": null, "release_accent": false},
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null},
       "expected_feed": {
         "title": "Feed title",
         "website_url": null,
@@ -773,6 +844,115 @@
           ]
         }
       }
-    }
+    },
+    {
+      "name": "The episode has routes before the feed answer",
+      "queue": {"feed_guid": "show", "group": "podcast", "track_guid": "episode", "title": "Current episode"},
+      "payload": null,
+      "title": "Current episode",
+      "artist_text": "Host",
+      "is_live_stream": false,
+      "feed_body": null,
+      "expected_song": {"feed_guid": "show", "group": "podcast"},
+      "expected_track": "episode",
+      "expected_lines": {"title": {"type": "episode", "feed_guid": "show", "track_guid": "episode", "title": "Current episode"}, "title_accent": false, "artist": {"type": "show", "feed_guid": "show", "title": "Current episode"}, "artist_accent": false, "release": {"feed_guid": "show", "title": "Current episode", "group": "podcast"}, "release_accent": false, "show_title": null}
+    },
+    {
+      "name": "A blank show title gives the song title",
+      "queue": {"feed_guid": "show", "group": "podcast", "track_guid": "episode", "title": "Current episode"},
+      "payload": null,
+      "title": "Current episode",
+      "artist_text": "Host",
+      "is_live_stream": false,
+      "feed_body": {"data": {"feed_guid": "show", "title": "  "}},
+      "expected_song": {"feed_guid": "show", "group": "podcast"},
+      "expected_track": "episode",
+      "expected_lines": {"title": {"type": "episode", "feed_guid": "show", "track_guid": "episode", "title": "Current episode"}, "title_accent": false, "artist": {"type": "show", "feed_guid": "show", "title": "Current episode"}, "artist_accent": false, "release": {"feed_guid": "show", "title": "Current episode", "group": "podcast"}, "release_accent": false, "show_title": null}
+    },
+    {
+      "name": "An answer for a different feed gives no show title",
+      "queue": {"feed_guid": "show", "group": "podcast", "track_guid": "episode", "title": "Current episode"},
+      "payload": null,
+      "title": "Current episode",
+      "artist_text": "Host",
+      "is_live_stream": false,
+      "feed_body": {"data": {"feed_guid": "other", "title": "The Show"}},
+      "expected_song": {"feed_guid": "show", "group": "podcast"},
+      "expected_track": "episode",
+      "expected_lines": {"title": {"type": "episode", "feed_guid": "show", "track_guid": "episode", "title": "Current episode"}, "title_accent": false, "artist": {"type": "show", "feed_guid": "show", "title": "Current episode"}, "artist_accent": false, "release": {"feed_guid": "show", "title": "Current episode", "group": "podcast"}, "release_accent": false, "show_title": null}
+    },
+    {
+      "name": "A blank podcast artist line has no route",
+      "queue": {"feed_guid": "show", "group": "podcast", "track_guid": "episode", "title": "Current episode"},
+      "payload": null,
+      "title": "Current episode",
+      "artist_text": "  ",
+      "is_live_stream": false,
+      "feed_body": {"data": {"feed_guid": "show", "title": "The Show"}},
+      "expected_song": {"feed_guid": "show", "group": "podcast"},
+      "expected_track": "episode",
+      "expected_lines": {"title": {"type": "episode", "feed_guid": "show", "track_guid": "episode", "title": "Current episode"}, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "show", "title": "The Show", "group": "podcast"}, "release_accent": false, "show_title": "The Show"}
+    },
+    {
+      "name": "The private episode has no route or show title",
+      "queue": {"feed_guid": "private:show", "group": "podcast", "track_guid": "episode", "title": "Current episode"},
+      "payload": null,
+      "title": "Current episode",
+      "artist_text": "Host",
+      "is_live_stream": false,
+      "feed_body": {"data": {"feed_guid": "private:show", "title": "The Show"}},
+      "expected_song": {"feed_guid": "private:show", "group": "podcast"},
+      "expected_track": "episode",
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
+    },
+    {
+      "name": "The live episode has no route before the feed answer",
+      "queue": null,
+      "payload": {"title": "Current episode", "eventGuid": "event", "blockGuid": "block", "feedGuid": "show", "type": "music", "group": "podcast", "itemGuid": "episode"},
+      "title": "Current episode",
+      "artist_text": "Host",
+      "is_live_stream": true,
+      "feed_body": null,
+      "expected_song": {"feed_guid": "show", "group": "podcast"},
+      "expected_track": "episode",
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": null, "release_accent": false, "show_title": null}
+    },
+    {
+      "name": "The live episode has three accent flags after the feed answer",
+      "queue": null,
+      "payload": {"title": "Current episode", "eventGuid": "event", "blockGuid": "block", "feedGuid": "show", "type": "music", "group": "podcast", "itemGuid": "episode"},
+      "title": "Current episode",
+      "artist_text": "Host",
+      "is_live_stream": true,
+      "feed_body": {"data": {"feed_guid": "show", "title": "The Show"}},
+      "expected_song": {"feed_guid": "show", "group": "podcast"},
+      "expected_track": "episode",
+      "expected_lines": {"title": {"type": "episode", "feed_guid": "show", "track_guid": "episode", "title": "Current episode"}, "title_accent": true, "artist": {"type": "show", "feed_guid": "show", "title": "The Show"}, "artist_accent": true, "release": {"feed_guid": "show", "title": "The Show", "group": "podcast"}, "release_accent": true, "show_title": "The Show"}
+    },
+    {
+      "name": "The live episode has no title route without an item GUID",
+      "queue": null,
+      "payload": {"title": "Current episode", "eventGuid": "event", "blockGuid": "block", "feedGuid": "show", "type": "music", "group": "podcast"},
+      "title": "Current episode",
+      "artist_text": "Host",
+      "is_live_stream": true,
+      "feed_body": {"data": {"feed_guid": "show", "title": "The Show"}},
+      "expected_song": {"feed_guid": "show", "group": "podcast"},
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": {"type": "show", "feed_guid": "show", "title": "The Show"}, "artist_accent": true, "release": {"feed_guid": "show", "title": "The Show", "group": "podcast"}, "release_accent": true, "show_title": "The Show"}
+    },
+    {
+      "name": "An empty queue track GUID gives no title route",
+      "queue": {"feed_guid": "show", "group": "music", "track_guid": "", "title": "Current track"},
+      "payload": null,
+      "title": "Current track",
+      "artist_text": "Host",
+      "is_live_stream": false,
+      "feed_body": null,
+      "expected_song": {"feed_guid": "show", "group": "music"},
+      "expected_track": null,
+      "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "show", "title": "Current track", "group": "music"}, "release_accent": false, "show_title": null}
+    },
+    {"name": "A private publisher and a private track GUID give no route", "queue": null, "payload": {"title": "Relay title", "eventGuid": "event", "blockGuid": "block", "feedGuid": "album", "type": "music", "itemGuid": "private:track"}, "title": "Current song", "artist_text": "The Artist", "is_live_stream": true, "feed_body": {"data": {"title": "Feed title", "feed_guid": "album", "publisher": [{"direction": "music_to_publisher", "music_feed_guid": "album", "music_names_publisher": true, "publisher_feed_guid": "private:artist", "publisher_link_resolution": "feed_guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "private:artist", "remote_feed_title": "The Artist", "role_source": "music_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}], "release_artist": "Artist Credit", "release_artist_source": "itunes_author"}}, "expected_song": {"feed_guid": "album", "group": "music"}, "expected_track": "private:track", "expected_lines": {"title": null, "title_accent": false, "artist": null, "artist_accent": false, "release": {"feed_guid": "album", "title": "Current song", "group": "music"}, "release_accent": true, "show_title": null}}
   ]
 }

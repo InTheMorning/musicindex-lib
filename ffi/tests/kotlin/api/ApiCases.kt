@@ -1628,6 +1628,13 @@ private fun runPlayerLines(file: File) {
         is LibraryArtistRoute.Publisher ->
             obj("Publisher" to obj("feed_guid" to route.feedGuid, "name" to route.name))
     }
+    fun targetJson(target: SearchListRowTarget): JSONObject {
+        if (target is SearchListRowTarget.ArtistName) {
+            return obj("type" to "artist_name", "artist_key" to target.artistKey, "name" to target.name)
+        }
+        val value = feedTarget(target)
+        return value.put("type", value.remove("kind"))
+    }
     for (c in cases) {
         val name = c.text("name")
         val queue = c.optJSONObject("queue")?.let {
@@ -1642,6 +1649,9 @@ private fun runPlayerLines(file: File) {
         val actualSong = song?.let { obj("feed_guid" to it.feedGuid, "group" to groupText(it.group)) }
         check(json(actualSong) == json(c.get("expected_song"))) { "Song feed differs in $name." }
 
+        val track = playerSongTrack(queue, payload)
+        check(json(track) == json(c.get("expected_track"))) { "Track GUID differs in $name." }
+
         val feed = c.optJSONObject("feed_body")?.let { readPlayFeed(it.toString().toByteArray()) }
         if (c.has("expected_feed")) {
             val actualFeed = feed?.let {
@@ -1652,12 +1662,13 @@ private fun runPlayerLines(file: File) {
             check(json(actualFeed) == json(c.get("expected_feed"))) { "Feed answer differs in $name." }
         }
         val lines = playerLines(PlayerLinesInput(song, c.text("title"), c.text("artist_text"),
-            c.getBoolean("is_live_stream"), feed))
+            c.getBoolean("is_live_stream"), feed, track))
         val release = lines.release?.let {
             obj("feed_guid" to it.feedGuid, "title" to it.title, "group" to groupText(it.group))
         }
-        val actual = obj("artist" to lines.artist?.let(::routeJson), "artist_accent" to lines.artistAccent,
-            "release" to release, "release_accent" to lines.releaseAccent)
+        val actual = obj("title" to lines.title?.let(::targetJson), "title_accent" to lines.titleAccent,
+            "artist" to lines.artist?.let(::targetJson), "artist_accent" to lines.artistAccent,
+            "release" to release, "release_accent" to lines.releaseAccent, "show_title" to lines.showTitle)
         check(json(actual) == json(c.get("expected_lines"))) { "Player lines differ in $name." }
     }
     println("Kotlin binding passes ${cases.size} player line cases.")

@@ -1,6 +1,8 @@
 //! Runs the shared player line cases (musicindex ADR 0173).
 
-use musicindex_api::player::{PlayerLinesInput, QueueItem, player_lines, player_song_feed};
+use musicindex_api::player::{
+    PlayerLinesInput, QueueItem, player_lines, player_song_feed, player_song_track,
+};
 use musicindex_api::{PlayFeed, read_play_feed};
 use musicindex_relay_client::live_value::decode_live_value;
 use serde_json::{Value, json};
@@ -56,6 +58,9 @@ fn cases() {
             .map(|song| json!({"feed_guid": song.feed_guid, "group": song.group}));
         assert_eq!(json!(actual_song), case["expected_song"], "{name}");
 
+        let track_guid = player_song_track(queue.as_ref(), payload.as_ref());
+        assert_eq!(json!(track_guid), case["expected_track"], "{name}");
+
         let feed = case["feed_body"]
             .is_object()
             .then(|| read_play_feed(&serde_json::to_vec(&case["feed_body"]).expect("feed JSON")))
@@ -73,6 +78,7 @@ fn cases() {
             artist_text: text(case, "artist_text").into(),
             is_live_stream: case["is_live_stream"].as_bool().expect("is_live_stream"),
             feed,
+            track_guid,
         });
         let release = lines.release.map(|release| {
             json!({
@@ -80,8 +86,10 @@ fn cases() {
             })
         });
         assert_eq!(
-            json!({"artist": lines.artist, "artist_accent": lines.artist_accent,
-                "release": release, "release_accent": lines.release_accent}),
+            json!({"title": lines.title, "title_accent": lines.title_accent,
+                "artist": lines.artist, "artist_accent": lines.artist_accent,
+                "release": release, "release_accent": lines.release_accent,
+                "show_title": lines.show_title}),
             case["expected_lines"],
             "{name}",
         );

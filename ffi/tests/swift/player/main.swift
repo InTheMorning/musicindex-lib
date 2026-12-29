@@ -114,9 +114,71 @@ func queueSelectionJSON(_ value: QueueSelection) -> Object {
     ["rows": value.rows, "count_text": value.countText, "remove": queueBatchItemJSON(value.remove),
      "actions": value.actions.map(queueBatchItemJSON), "actions_active": value.actionsActive]
 }
+func readTarget(_ value: Object) -> SearchListRowTarget {
+    switch text(value, "type") {
+    case "release": return .release(feedGuid: text(value, "feed_guid"), title: text(value, "title"))
+    case "track": return .track(feedGuid: text(value, "feed_guid"), trackGuid: text(value, "track_guid"), title: text(value, "title"))
+    case "playlist": return .playlist(feedGuid: text(value, "feed_guid"), title: text(value, "title"))
+    case "curator": return .curator(feedGuid: text(value, "feed_guid"), name: text(value, "name"))
+    case "artist_publisher": return .artistPublisher(feedGuid: text(value, "feed_guid"), name: text(value, "name"))
+    case "show": return .show(feedGuid: text(value, "feed_guid"), title: text(value, "title"))
+    case "episode": return .episode(feedGuid: text(value, "feed_guid"), trackGuid: text(value, "track_guid"), title: text(value, "title"))
+    case "artist_name": return .artistName(artistKey: text(value, "artist_key"), name: text(value, "name"))
+    case "search": return .search(query: text(value, "query"))
+    default: fatalError("Unknown row target.")
+    }
+}
+func targetJSON(_ target: SearchListRowTarget) -> Object {
+    switch target {
+    case .release(let feedGuid, let title): return ["type": "release", "feed_guid": feedGuid, "title": title]
+    case .track(let feedGuid, let trackGuid, let title): return ["type": "track", "feed_guid": feedGuid, "track_guid": trackGuid, "title": title]
+    case .playlist(let feedGuid, let title): return ["type": "playlist", "feed_guid": feedGuid, "title": title]
+    case .curator(let feedGuid, let name): return ["type": "curator", "feed_guid": feedGuid, "name": name]
+    case .artistPublisher(let feedGuid, let name): return ["type": "artist_publisher", "feed_guid": feedGuid, "name": name]
+    case .show(let feedGuid, let title): return ["type": "show", "feed_guid": feedGuid, "title": title]
+    case .episode(let feedGuid, let trackGuid, let title): return ["type": "episode", "feed_guid": feedGuid, "track_guid": trackGuid, "title": title]
+    case .artistName(let artistKey, let name): return ["type": "artist_name", "artist_key": artistKey, "name": name]
+    case .search(let query): return ["type": "search", "query": query]
+    }
+}
+func readPage(_ value: Object) -> QueuePage {
+    switch text(value, "type") {
+    case "target": return .target(target: readTarget(value["target"] as! Object))
+    case "app": return .app(value: text(value, "value"))
+    default: fatalError("Unknown queue page.")
+    }
+}
+func pageJSON(_ page: QueuePage) -> Object {
+    switch page {
+    case .target(let target): return ["type": "target", "target": targetJSON(target)]
+    case .app(let value): return ["type": "app", "value": value]
+    }
+}
+func mediumGroup(_ value: String) -> MediumGroup {
+    switch value {
+    case "music": return .music
+    case "podcast": return .podcast
+    default: fatalError("Unknown medium group.")
+    }
+}
+func readStation(_ value: Object) -> StationKind {
+    switch text(value, "type") {
+    case "feed": return .feed(group: mediumGroup(text(value, "group")), feedGuid: text(value, "feed_guid"))
+    case "typed": return .typed
+    default: fatalError("Unknown station type.")
+    }
+}
 func queueEvent(_ value: Object) -> QueueEvent {
     switch text(value,"type") {
-    case "start_context":return .startContext(items:(value["items"] as! [Object]).map(item),index:uint(value,"index"),title:value["title"] as? String,clearUpNext:value["clear_up_next"] as? Bool ?? false)
+    case "start_context":
+        let items = (value["items"] as! [Object]).map(item)
+        let index = uint(value, "index")
+        let title = value["title"] as? String
+        let clear = value["clear_up_next"] as? Bool ?? false
+        if let page = value["page"] as? Object {
+            return .startContext(items: items, index: index, title: title, clearUpNext: clear, page: readPage(page))
+        }
+        return .startContext(items: items, index: index, title: title, clearUpNext: clear)
     case "play_next":
         let items = (value["items"] as! [Object]).map(item)
         if let state = value["start_if_idle"] as? Object {
@@ -159,9 +221,11 @@ func queueResult(_ value: QueueResult) -> Object {
     }
 }
 func queueView(_ value: QueueView) -> Object {
-    ["context":value.context.map(itemJSON),"context_title":nullable(value.contextTitle),"context_position":nullable(value.contextPosition),
+    var result: Object = ["context":value.context.map(itemJSON),"context_title":nullable(value.contextTitle),"context_position":nullable(value.contextPosition),
      "up_next":value.upNext.map(itemJSON),"history":value.history.map(itemJSON),"current":value.current.map(itemJSON) ?? null,
      "current_origin":value.currentOrigin.map(origin) ?? null,"resume_seconds":value.resumeSeconds]
+    result["context_page"] = value.contextPage.map(pageJSON)
+    return result
 }
 func onDemandEvent(_ value: Object) -> OnDemandEvent {
     switch text(value,"type") {
@@ -371,9 +435,29 @@ for subject in ["transport","stream-start-error","play-time","screen"] {
         } else if text(c,"type") == "seek_row" {
             actual=seekRowJSON(playerSeekRow(position:screenNumber(c["position"]!),durationSeconds:screenNumber(c["duration_seconds"]!), language: "en"))
         } else if text(c,"type") == "source_name" {
-            let live=(c["live_item"] as? Object).map { l in LiveTabRow(isExplicit:false,group:.music,status:"live",added:false,id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,candidates:[], versions: [],liveValues:[],showsLiveDot:true,canPlay:true) }
-            let name=sourceName(liveItem:live,queueContextTitle:c["queue_context_title"] as? String,stationName:c["station_name"] as? String,appName:text(c,"app_name"))
-            actual=["title":name.title,"subtitle":nullable(name.subtitle)] as Object
+            let live = (c["live_item"] as? Object).map { l in
+                LiveTabRow(isExplicit: false, group: mediumGroup(l["group"] as? String ?? "music"),
+                           status: "live", added: false, id: "live", section: .liveNow,
+                           feedGuid: l["feed_guid"] as? String ?? "feed", title: text(l, "title"),
+                           feedTitle: l["feed_title"] as? String, imageUrl: nil, scheduledStart: nil,
+                           scheduledEnd: nil, streamUrl: nil, candidates: [], versions: [],
+                           liveValues: [], showsLiveDot: true, canPlay: true)
+            }
+            let contextTitle = c["queue_context_title"] as? String
+            let stationName = c["station_name"] as? String
+            let appName = text(c, "app_name")
+            let page = (c["queue_context_page"] as? Object).map(readPage)
+            let station = (c["station"] as? Object).map(readStation)
+            let name = if page == nil && station == nil {
+                sourceName(liveItem: live, queueContextTitle: contextTitle, stationName: stationName, appName: appName)
+            } else {
+                sourceName(liveItem: live, queueContextTitle: contextTitle, stationName: stationName, appName: appName,
+                           queueContextPage: page, station: station)
+            }
+            var result: Object = ["title": name.title, "subtitle": nullable(name.subtitle)]
+            result["page"] = name.page.map(pageJSON)
+            if name.pageAccent { result["page_accent"] = true }
+            actual = result
         } else {
             let i=c["input"] as! Object
             let window=(i["window"] as? Object).map { w in try! HlsWindow(start:double(w,"start"),liveEdge:double(w,"live_edge"),targetDuration:double(w,"target_duration"),bufferSetting:double(w,"buffer_setting")) }

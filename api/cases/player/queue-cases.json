@@ -51960,6 +51960,165 @@
           }
         }
       ]
+    },
+    {
+      "name": "The context page stays as Up Next and History play",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "start_context", "items": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "index": 0, "title": "Album", "page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 0, "context_page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}}
+        },
+        {
+          "event": {"type": "add_to_queue", "items": [{"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}]},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [{"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}], "resume_seconds": 0, "context_page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}}
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {"type": "play", "item": {"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}, "current_origin": "upNext", "history": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "up_next": [], "resume_seconds": 0, "context_page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}}
+        },
+        {
+          "event": {"type": "play_row", "section": "history", "index": 0},
+          "result": {"type": "play", "item": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "history", "history": [{"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}, {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "up_next": [], "resume_seconds": 0, "context_page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}}
+        }
+      ]
+    },
+    {
+      "name": "The next start replaces the context page",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "start_context", "items": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "index": 0, "title": "Album", "page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 0, "context_page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}}
+        },
+        {
+          "event": {"type": "start_context", "items": [{"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}], "index": 0, "title": "Personal playlist", "page": {"type": "app", "value": "playlist:personal"}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}], "context_title": "Personal playlist", "context_position": 0, "current": {"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}, "current_origin": "context", "history": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "up_next": [], "resume_seconds": 0, "context_page": {"type": "app", "value": "playlist:personal"}}
+        },
+        {
+          "event": {"type": "start_context", "items": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "index": 0, "title": "No page"},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "No page", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [{"id": "next", "feedGuid": "show", "trackGuid": "next", "title": "Episode", "audioURL": "https://example.com/next.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/next.mp3"]}]}, {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "up_next": [], "resume_seconds": 0}
+        }
+      ]
+    },
+    {
+      "name": "Each context page survives a stored round trip",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12, "context_page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}}
+        },
+        {
+          "event": {"type": "roundtrip"},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12, "context_page": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": {"type": "target", "target": {"type": "release", "feed_guid": "album", "title": "Album"}}}
+        },
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": {"type": "app", "value": "playlist:personal"}}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12, "context_page": {"type": "app", "value": "playlist:personal"}}
+        },
+        {
+          "event": {"type": "roundtrip"},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12, "context_page": {"type": "app", "value": "playlist:personal"}},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": {"type": "app", "value": "playlist:personal"}}
+        }
+      ]
+    },
+    {
+      "name": "An old queue file has no context page",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}
+        }
+      ]
+    },
+    {
+      "name": "The queue keeps its state when the stored page has an unknown type",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": {"type": "future_page"}}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}
+        }
+      ]
+    },
+    {
+      "name": "The queue keeps its state when the stored page has a missing field",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": {"type": "app"}}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}
+        }
+      ]
+    },
+    {
+      "name": "The queue keeps its state when the stored page has a string",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": "page"}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}
+        }
+      ]
+    },
+    {
+      "name": "The queue keeps its state when the stored page has an array",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": ["app", "playlist"]}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}
+        }
+      ]
+    },
+    {
+      "name": "The queue keeps its state when the stored page has an unknown row target",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": {"type": "target", "target": {"type": "future_target"}}}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}
+        }
+      ]
+    },
+    {
+      "name": "The queue keeps its state when the stored page has a row target with a missing field",
+      "owner": "musicindex ADR 0173",
+      "steps": [
+        {
+          "event": {"type": "read", "body": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12, "contextPage": {"type": "target", "target": {"type": "release", "title": "Album"}}}},
+          "result": {"type": "none"},
+          "view": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "context_title": "Album", "context_position": 0, "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "current_origin": "context", "history": [], "up_next": [], "resume_seconds": 12},
+          "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}
+        }
+      ]
     }
   ]
 }
