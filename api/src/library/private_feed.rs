@@ -284,7 +284,7 @@ pub fn private_feed_release(
     let track_word = match feed.medium.as_str() {
         "music" | "musicL" => word,
         _ if group == MediumGroup::Music => "Track",
-        _ => "Episode",
+        _ => super::STORED_EPISODE_WORD,
     };
     let channel = blocks(&feed.value_blocks);
     let mut remaining = previous.to_vec();

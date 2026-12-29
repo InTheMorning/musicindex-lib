@@ -253,8 +253,8 @@
       "type_word": "Show"
     },
     {
-      "name": "Library podcast track with an unknown kind and a track count keeps Show",
-      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 1 (api task 052)",
+      "name": "A Library podcast track with an unknown release type and a track count gets Episode",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 6",
       "collection": "singleTracks",
       "stored": {
         "feedGuid": "feed",
@@ -279,7 +279,34 @@
       },
       "group": "podcast",
       "writes_group": true,
-      "type_word": "Show"
+      "type_word": "Episode"
+    },
+    {
+      "name": "A Library podcast track without a release type or track count gets Episode",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 6",
+      "collection": "singleTracks",
+      "stored": {
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "artist": "Host",
+        "releaseTitle": "Show",
+        "typeWord": "Show",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ],
+        "group": "podcast"
+      },
+      "group": "podcast",
+      "writes_group": true,
+      "type_word": "Episode"
     },
     {
       "name": "Library music release with an unknown kind and a track count gets a music word",

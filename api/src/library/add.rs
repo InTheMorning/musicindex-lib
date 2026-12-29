@@ -182,7 +182,7 @@ impl LibraryTrack {
             artist: track.artist.unwrap_or_default(),
             artist_inputs: Some(release.into()),
             release_title: release.title.clone(),
-            type_word: super::stored_release_type_word(
+            type_word: super::stored_track_type_word(
                 track.group,
                 release.release_kind.as_deref(),
                 (release.track_count > 0)

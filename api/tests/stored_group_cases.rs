@@ -1,6 +1,8 @@
 //! Tests the stored group of queue items and Library records.
 
-use musicindex_api::{LibraryEvent, LibraryModel, library::LibraryContents, player::PlaybackQueue};
+use musicindex_api::{
+    LibraryEffect, LibraryEvent, LibraryModel, library::LibraryContents, player::PlaybackQueue,
+};
 use musicindex_language::Language;
 use serde_json::{Value, json};
 
@@ -100,7 +102,7 @@ fn stored_library_groups() {
         };
         assert_eq!(mark, case["stored"]["isExplicit"] == true);
         let effects = LibraryModel::new().update(event);
-        let [musicindex_api::LibraryEffect::SaveLibrary { json }] = effects.as_slice() else {
+        let [LibraryEffect::SaveLibrary { json }] = effects.as_slice() else {
             panic!("Expected one Library save");
         };
         assert_eq!(LibraryContents::read(Some(json)).write(), *json);
@@ -113,6 +115,45 @@ fn stored_library_groups() {
             assert_eq!(word, expected, "{}", case["name"]);
         }
     }
+}
+
+#[test]
+fn library_load_corrects_the_podcast_track_word() {
+    let stored = json!({
+        "releases": [{
+            "feedGuid": "feed",
+            "title": "Show",
+            "artist": "Host",
+            "typeWord": "Show",
+            "group": "podcast",
+            "tracks": [{
+                "feedGuid": "feed",
+                "trackGuid": "episode",
+                "title": "Episode",
+                "artist": "Host",
+                "releaseTitle": "Show",
+                "typeWord": "Show",
+                "audioURL": "https://example.com/episode.mp3",
+                "group": "podcast"
+            }]
+        }],
+        "singleTracks": []
+    });
+    let mut model = LibraryModel::new();
+    let effects = model.update(LibraryEvent::Load {
+        library: Some(serde_json::to_vec(&stored).unwrap()),
+        follows: None,
+    });
+    let view = model.view(Language::En);
+    assert_eq!(view.releases[0].type_word, "Show");
+    assert_eq!(view.releases[0].tracks[0].type_word, "Episode");
+
+    let [LibraryEffect::SaveLibrary { json }] = effects.as_slice() else {
+        panic!("Expected one Library save");
+    };
+    let saved = LibraryContents::read(Some(json));
+    assert_eq!(saved.releases[0].type_word, "Show");
+    assert_eq!(saved.releases[0].tracks[0].type_word, "Episode");
 }
 
 #[test]

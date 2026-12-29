@@ -800,3 +800,35 @@ fn from_page_stores_the_english_release_kind() {
     assert_eq!(stored.type_word, "EP");
     assert!(stored.tracks.iter().all(|track| track.type_word == "EP"));
 }
+
+#[test]
+fn podcast_page_gives_show_and_episode_words() {
+    use musicindex_api::library::{LibraryAddTarget, LibraryRelease, LibraryTrack};
+
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/library-read-add-cases.json")).unwrap();
+    let case = file["add_cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["name"] == "A podcast track target reads the podcast page")
+        .unwrap();
+    let script = &case["pages"][0];
+    let feed_guid = script["feed_guid"].as_str().unwrap();
+    let target = LibraryAddTarget::Track {
+        feed_guid: feed_guid.into(),
+        track_guid: script["track_guid"].as_str().unwrap().into(),
+        group: group(script),
+    };
+    let view = add_page(case, script, target.page_open().unwrap());
+    let release = view.release.as_ref().unwrap();
+    let item = view.rows.iter().find_map(|row| row.item.as_ref()).unwrap();
+    assert_eq!(
+        LibraryTrack::from_page(item, release).unwrap().type_word,
+        "Episode"
+    );
+
+    let stored = LibraryRelease::from_page(feed_guid, &view).unwrap();
+    assert_eq!(stored.type_word, "Show");
+    assert_eq!(stored.tracks[0].type_word, "Episode");
+}

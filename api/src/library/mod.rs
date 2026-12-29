@@ -49,6 +49,8 @@ use serde_json::Number;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use stored::{same_key, stored_date, unix_date};
 
+const STORED_EPISODE_WORD: &str = "Episode";
+
 /// An input to the Library step function
 #[derive(Clone, Debug, PartialEq)]
 #[expect(
@@ -1045,33 +1047,35 @@ impl LibraryContents {
                 count,
             );
             for track in &mut release.tracks {
-                track.type_word = type_word(
-                    track.group,
-                    &track.type_word,
-                    track.release_kind.as_deref(),
-                    track.track_count,
-                    count,
-                );
+                track.set_type_word_again(count);
             }
         }
         for track in &mut self.single_tracks {
-            if track.is_private() {
-                continue;
-            }
-            track.type_word = type_word(
-                track.group,
-                &track.type_word,
-                track.release_kind.as_deref(),
-                track.track_count,
-                0,
-            );
+            track.set_type_word_again(0);
         }
     }
 }
 
-/// Gives the type word from the group, the stated kind, the count, or the
-/// earlier stored word. A podcast record gives the podcast word of the page
-/// add (musicindex ADR 0149 R-PODSEARCH-5 item 1).
+impl LibraryTrack<Number> {
+    fn set_type_word_again(&mut self, stored_track_count: i64) {
+        if self.is_private() {
+            return;
+        }
+        self.type_word = match self.group {
+            crate::MediumGroup::Podcast => STORED_EPISODE_WORD.to_owned(),
+            crate::MediumGroup::Music => type_word(
+                self.group,
+                &self.type_word,
+                self.release_kind.as_deref(),
+                self.track_count,
+                stored_track_count,
+            ),
+        };
+    }
+}
+
+/// Gives the release type word from the group, release type, track count, or stored word
+/// (musicindex ADR 0149 R-PODSEARCH-5 item 1).
 #[must_use]
 pub fn type_word(
     group: crate::MediumGroup,
@@ -1110,6 +1114,17 @@ fn stored_release_type_word(
     }
 }
 
+fn stored_track_type_word(
+    group: crate::MediumGroup,
+    kind: Option<&str>,
+    count: Option<i64>,
+) -> &'static str {
+    match group {
+        crate::MediumGroup::Podcast => STORED_EPISODE_WORD,
+        crate::MediumGroup::Music => stored_release_type_word(group, kind, count),
+    }
+}
+
 /// Gives the display text of a stored Library type word
 #[must_use]
 pub fn stored_type_word_text(type_word: &str, language: Language) -> String {
@@ -1119,7 +1134,7 @@ pub fn stored_type_word_text(type_word: &str, language: Language) -> String {
         "Single" => Message::KindSingle,
         "Release" => Message::RowRelease,
         "Show" => Message::RowShow,
-        "Episode" => Message::RowEpisode,
+        STORED_EPISODE_WORD => Message::RowEpisode,
         "Track" => Message::RowTrack,
         "Playlist" => Message::RowPlaylist,
         _ => return type_word.to_owned(),
