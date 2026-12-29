@@ -26,11 +26,10 @@ pub enum QueueToolReason {
     /// The current item has a group other than Music, or its saved release is a show or has a group other than Music.
     /// For example, the current item is a podcast episode.
     Episode,
-    /// The queue has all other playable releases of the artist, for example when Up Next has the only one.
-    /// The queue includes the context tracks that are before the current item, but not the history.
+    /// The queue has one or more tracks of each other playable release of the artist.
     ArtistReleasesInQueue,
-    /// The context is the album, the artist is known, and the Library has no other music release of the artist.
-    /// For example, the context has the artist's only saved album.
+    /// The context is the album, or the queue has each other playable track of the album.
+    /// The artist is known, and the Library has no other music release of the artist.
     AlbumInQueue,
     /// The menu is empty for a different cause, for example when the album has only the current track.
     NothingToAdd,
@@ -474,14 +473,18 @@ impl PlaybackQueue {
     pub(crate) fn context_is_album(&self, feed_guid: &str) -> bool {
         self.context.len() > 1 && self.context.iter().all(|item| item.feed_guid == feed_guid)
     }
-    /// Gives unique feed GUIDs from the current item, Up Next, then the context
-    #[must_use]
-    pub fn feed_guids(&self) -> Vec<String> {
-        let mut seen = BTreeSet::new();
+    /// Borrows the current item and all items in Up Next and the context
+    pub(crate) fn queued_items(&self) -> impl Iterator<Item = &QueueItem> {
         self.current
             .iter()
             .chain(&self.up_next)
             .chain(&self.context)
+    }
+    /// Gives unique feed GUIDs from the current item, Up Next, then the context
+    #[must_use]
+    pub fn feed_guids(&self) -> Vec<String> {
+        let mut seen = BTreeSet::new();
+        self.queued_items()
             .map(|item| &item.feed_guid)
             .filter(|guid| seen.insert(guid.as_str()))
             .cloned()

@@ -397,7 +397,7 @@ private fun runQueueMoreCases(fixture: JSONObject) {
             }
             PlaybackQueue().use { queue ->
                 queue.update(QueueEvent.StartContext(
-                    c.getJSONArray("context").objects().map(::item), 0u, null, false, null,
+                    c.getJSONArray("context").objects().map(::item), c.optInt("context_index").toUInt(), null, false, null,
                 ))
                 queue.update(QueueEvent.AddToQueue(c.getJSONArray("up_next").objects().map(::item), null))
                 if (c.optBoolean("play_up_next")) {
@@ -417,7 +417,6 @@ private fun runQueueMoreCases(fixture: JSONObject) {
                 check((actual == null) == (album == null)) { name }
                 if (actual != null && album != null) {
                     check(actual.feedGuid == album.getString("feed_guid")) { name }
-                    check(actual.trackGuid == album.getString("track_guid")) { name }
                     check(actual.title == (album.opt("title") as? String)) { name }
                     check((actual.release != null) == album.getBoolean("in_library")) { name }
                     val release = if (c.optBoolean("read_album")) {
@@ -428,7 +427,7 @@ private fun runQueueMoreCases(fixture: JSONObject) {
                     } else {
                         actual.release
                     }
-                    val tracks = release?.let { queueMoreTracks(it.tracks, actual.trackGuid) }.orEmpty()
+                    val tracks = release?.let { queueMoreTracks(it.tracks, queue) }.orEmpty()
                     check(tracks.map { it.trackGuid } == expected.strings("other_tracks")) { name }
                 }
                 check(artist?.feedGuid == (expected.opt("artist_release") as? String)) { name }

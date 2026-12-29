@@ -7,7 +7,7 @@ use musicindex_api::library::{
     FollowKind, FollowList, LibraryContents, LibraryEffect, LibraryEvent, LibraryModel,
     LibraryNameField, QueueMore, RandomAlbum, queue_more_tracks,
 };
-use musicindex_api::player::{PlaybackQueue, QueueEvent, QueueSection, QueueToolReason};
+use musicindex_api::player::{PlaybackQueue, QueueEvent, QueueItem, QueueSection, QueueToolReason};
 use musicindex_api::{EntityArtwork, entity_artwork};
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -332,7 +332,9 @@ fn queue_more_cases() {
         let mut queue = PlaybackQueue::new();
         queue.update(QueueEvent::StartContext {
             items: serde_json::from_value(case["context"].clone()).unwrap(),
-            index: 0,
+            index: case
+                .get("context_index")
+                .map_or(0, |index| serde_json::from_value(index.clone()).unwrap()),
             title: None,
             clear_up_next: false,
             page: None,
@@ -368,7 +370,6 @@ fn queue_more_cases() {
         let album = album.map(|album| {
             let record = json!({
                 "feed_guid": album.feed_guid,
-                "track_guid": album.track_guid,
                 "title": album.title,
                 "in_library": album.release.is_some()
             });
@@ -382,7 +383,7 @@ fn queue_more_cases() {
             };
             let tracks: Vec<_> = release
                 .into_iter()
-                .flat_map(|release| queue_more_tracks(release.tracks, &album.track_guid))
+                .flat_map(|release| queue_more_tracks(release.tracks, &queue))
                 .map(|track| track.track_guid)
                 .collect();
             assert_eq!(json!(tracks), expected["other_tracks"], "{name}");
@@ -395,6 +396,66 @@ fn queue_more_cases() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn a_second_album_tap_has_no_album_item() {
+    let data: Value =
+        serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
+    let release = data["queue_more"]["releases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|release| release["feedGuid"] == "read")
+        .unwrap();
+    let mut model = LibraryModel::new();
+    model.update(event(&json!({
+        "type": "load",
+        "library": {"releases": [release], "singleTracks": []}
+    })));
+    let mut queue = PlaybackQueue::new();
+    let start_track = |track| QueueEvent::StartContext {
+        items: vec![queue_more_item("read", track)],
+        index: 0,
+        title: None,
+        clear_up_next: false,
+        page: None,
+    };
+    queue.update(start_track("read1"));
+    queue.update(start_track("read2"));
+    assert_eq!(queue.view().history[0].track_guid, "read1");
+    let QueueMore::Album { album, .. } = model.queue_more(&queue, None) else {
+        panic!("The first tap must give an album.");
+    };
+    let tracks = queue_more_tracks(album.release.unwrap().tracks, &queue);
+    assert_eq!(
+        tracks
+            .iter()
+            .map(|track| track.track_guid.as_str())
+            .collect::<Vec<_>>(),
+        ["read1", "read3"]
+    );
+    queue.update(QueueEvent::AddToQueue {
+        items: tracks
+            .iter()
+            .map(|track| queue_more_item(&track.feed_guid, &track.track_guid))
+            .collect(),
+        start_if_idle: None,
+    });
+    assert_eq!(
+        model.queue_more(&queue, None),
+        QueueMore::NotAvailable {
+            reason: QueueToolReason::AlbumInQueue
+        }
+    );
+}
+
+fn queue_more_item(feed: &str, track: &str) -> QueueItem {
+    serde_json::from_value(json!({
+        "id": track, "feedGuid": feed, "trackGuid": track, "title": track,
+        "artist": "Artist", "audioURL": "https://example.com/track.mp3"
+    }))
+    .unwrap()
 }
 
 #[test]
@@ -412,16 +473,9 @@ fn the_next_tap_gives_the_next_artist_release() {
         "type": "load",
         "library": {"releases": releases, "singleTracks": []}
     })));
-    let item = |feed: &str, track: &str| {
-        serde_json::from_value(json!({
-            "id": track, "feedGuid": feed, "trackGuid": track, "title": track,
-            "artist": "Artist", "audioURL": "https://example.com/track.mp3"
-        }))
-        .unwrap()
-    };
     let mut queue = PlaybackQueue::new();
     queue.update(QueueEvent::StartContext {
-        items: vec![item("one", "one1")],
+        items: vec![queue_more_item("one", "one1")],
         index: 0,
         title: None,
         clear_up_next: false,
@@ -438,7 +492,7 @@ fn the_next_tap_gives_the_next_artist_release() {
         queue.update(QueueEvent::AddToQueue {
             items: tracks
                 .iter()
-                .map(|track| item(&release.feed_guid, track))
+                .map(|track| queue_more_item(&release.feed_guid, track))
                 .collect(),
             start_if_idle: None,
         });

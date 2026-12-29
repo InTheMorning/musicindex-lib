@@ -332,11 +332,10 @@ pub enum QueueToolReason {
     /// The current item has a group other than Music, or its saved release is a show or has a group other than Music.
     /// For example, the current item is a podcast episode.
     Episode,
-    /// The queue has all other playable releases of the artist, for example when Up Next has the only one.
-    /// The queue includes the context tracks that are before the current item, but not the history.
+    /// The queue has one or more tracks of each other playable release of the artist.
     ArtistReleasesInQueue,
-    /// The context is the album, the artist is known, and the Library has no other music release of the artist.
-    /// For example, the context has the artist's only saved album.
+    /// The context is the album, or the queue has each other playable track of the album.
+    /// The artist is known, and the Library has no other music release of the artist.
     AlbumInQueue,
     /// The menu is empty for a different cause, for example when the album has only the current track.
     NothingToAdd,
@@ -1251,7 +1250,7 @@ pub struct PlaybackQueue {
 impl PlaybackQueue {
     /// Locks the queue for More from… (Rainbrook ADR 0034)
     ///
-    /// First lock the Library model.
+    /// If a function also locks the Library model, it locks the Library model first.
     pub(crate) fn lock_model(&self) -> std::sync::MutexGuard<'_, api::PlaybackQueue> {
         crate::lock(&self.model)
     }

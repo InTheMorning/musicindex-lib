@@ -376,7 +376,8 @@ func runQueueMoreCases(_ fixture: Object) throws {
         let model = c["load"] as? Bool == false ? LibraryModel() : try load(c["saved"] as! [String])
         let queue = PlaybackQueue()
         _ = queue.update(event: .startContext(items: (c["context"] as! [Object]).map(item),
-                                             index: 0, title: nil, clearUpNext: false, page: nil))
+                                             index: (c["context_index"] as? UInt32) ?? 0,
+                                             title: nil, clearUpNext: false, page: nil))
         _ = queue.update(event: .addToQueue(items: (c["up_next"] as! [Object]).map(item), startIfIdle: nil))
         if c["play_up_next"] as? Bool == true {
             _ = queue.update(event: .playRow(section: .upNext, index: 0))
@@ -398,14 +399,13 @@ func runQueueMoreCases(_ fixture: Object) throws {
         precondition((actualAlbum == nil) == (album == nil), name)
         if let actual = actualAlbum, let album {
             precondition(actual.feedGuid == text(album, "feed_guid"), name)
-            precondition(actual.trackGuid == text(album, "track_guid"), name)
             precondition(actual.title == album["title"] as? String, name)
             precondition((actual.release != nil) == (album["in_library"] as! Bool), name)
             var release = actual.release
             if c["read_album"] as? Bool == true {
                 release = try load([actual.feedGuid]).view(language: "en").releases.first!
             }
-            let tracks = try release.map { try queueMoreTracks(tracks: $0.tracks, trackGuid: actual.trackGuid) } ?? []
+            let tracks = try release.map { try queueMoreTracks(tracks: $0.tracks, queue: queue) } ?? []
             precondition(tracks.map(\.trackGuid) == expected["other_tracks"] as! [String], name)
         }
         precondition(artist?.feedGuid == expected["artist_release"] as? String, name)

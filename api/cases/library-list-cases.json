@@ -18421,6 +18421,13 @@
     {"feedGuid": "read","trackGuid": "read2","title": "read2","artist": "Artist","releaseTitle": "Title read","typeWord": "Track","audioURL": "https://example.com/track.mp3"},
     {"feedGuid": "read","trackGuid": "read3","title": "read3","artist": "Artist","releaseTitle": "Title read","typeWord": "Track","audioURL": "https://example.com/track.mp3"}
    ]},
+   {"feedGuid": "long","title": "Title long","artist": "Artist","typeWord": "Album", "tracks": [
+    {"feedGuid": "long","trackGuid": "long1","title": "long1","artist": "Artist","releaseTitle": "Title long","typeWord": "Track","audioURL": "https://example.com/track.mp3"},
+    {"feedGuid": "long","trackGuid": "long2","title": "long2","artist": "Artist","releaseTitle": "Title long","typeWord": "Track","audioURL": "https://example.com/track.mp3"},
+    {"feedGuid": "long","trackGuid": "long3","title": "long3","artist": "Artist","releaseTitle": "Title long","typeWord": "Track","audioURL": "https://example.com/track.mp3"},
+    {"feedGuid": "long","trackGuid": "long4","title": "long4","artist": "Artist","releaseTitle": "Title long","typeWord": "Track","audioURL": "https://example.com/track.mp3"},
+    {"feedGuid": "long","trackGuid": "long5","title": "long5","artist": "Artist","releaseTitle": "Title long","typeWord": "Track","audioURL": "https://example.com/track.mp3"}
+   ]},
    {"feedGuid": "read-one","title": "Title read-one","artist": "Artist","typeWord": "Album", "tracks": [
     {"feedGuid": "read-one","trackGuid": "read-one1","title": "read-one1","artist": "Artist","releaseTitle": "Title read-one","typeWord": "Track","audioURL": "https://example.com/track.mp3"}
    ]}
@@ -18435,7 +18442,7 @@
     ],
     "up_next": [],
     "album_title": "Player title",
-    "expected": {"album": {"feed_guid": "a","track_guid": "a2","title": "Title a","in_library": true},"other_tracks": ["a1","a3"],"artist_release": null}
+    "expected": {"album": {"feed_guid": "a","title": "Title a","in_library": true},"other_tracks": ["a1","a3"],"artist_release": null}
    },
    {
     "name": "The complete album is in the context",
@@ -18469,7 +18476,7 @@
     ],
     "up_next": [],
     "album_title": "From the player",
-    "expected": {"album": {"feed_guid": "a","track_guid": "a1","title": "From the player","in_library": false},"other_tracks": [],"artist_release": null}
+    "expected": {"album": {"feed_guid": "a","title": "From the player","in_library": false},"other_tracks": [],"artist_release": null}
    },
    {
     "name": "The artist item gives the first release",
@@ -18550,7 +18557,7 @@
     ],
     "play_up_next": true,
     "album_title": null,
-    "expected": {"album": {"feed_guid": "a","track_guid": "a2","title": "Title a","in_library": true},"other_tracks": ["a1","a3"],"artist_release": null}
+    "expected": {"album": {"feed_guid": "a","title": "Title a","in_library": true},"other_tracks": ["a1","a3"],"artist_release": null}
    },
    {
     "name": "The current item came from Up Next and its album is in the context",
@@ -18575,7 +18582,7 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": {"feed_guid": "private:album","track_guid": "private:a1","title": "Title private:album","in_library": true},"other_tracks": ["private:a2"],"artist_release": null}
+    "expected": {"album": {"feed_guid": "private:album","title": "Title private:album","in_library": true},"other_tracks": ["private:a2"],"artist_release": null}
    },
    {
     "name": "The Library lacks the private feed GUID",
@@ -18638,7 +18645,7 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": {"feed_guid": "a","track_guid": "a1","title": null,"in_library": false},"other_tracks": [],"artist_release": "name"}
+    "expected": {"album": {"feed_guid": "a","title": null,"in_library": false},"other_tracks": [],"artist_release": "name"}
    },
    {
     "name": "The artist name uses a decomposed accent",
@@ -18648,7 +18655,7 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": {"feed_guid": "a","track_guid": "a1","title": null,"in_library": false},"other_tracks": [],"artist_release": "nfc"}
+    "expected": {"album": {"feed_guid": "a","title": null,"in_library": false},"other_tracks": [],"artist_release": "nfc"}
    },
    {
     "name": "The other album tracks have no media",
@@ -18679,7 +18686,7 @@
     ],
     "up_next": [],
     "album_title": "Player title",
-    "expected": {"album": {"feed_guid": "blank","track_guid": "blank1","title": null,"in_library": true},"other_tracks": ["blank2"],"artist_release": null}
+    "expected": {"album": {"feed_guid": "blank","title": null,"in_library": true},"other_tracks": ["blank2"],"artist_release": null}
    },
    {
     "name": "The current artist is empty and the album title is unknown",
@@ -18689,7 +18696,7 @@
     ],
     "up_next": [],
     "album_title": null,
-    "expected": {"album": {"feed_guid": "a","track_guid": "a1","title": null,"in_library": false},"other_tracks": [],"artist_release": null}
+    "expected": {"album": {"feed_guid": "a","title": null,"in_library": false},"other_tracks": [],"artist_release": null}
    },
    {
     "name": "The app reads the album at the current feed GUID",
@@ -18700,7 +18707,7 @@
     "up_next": [],
     "read_album": true,
     "album_title": "",
-    "expected": {"album": {"feed_guid": "read","track_guid": "read2","title": null,"in_library": false},"other_tracks": ["read1","read3"],"artist_release": null}
+    "expected": {"album": {"feed_guid": "read","title": null,"in_library": false},"other_tracks": ["read1","read3"],"artist_release": null}
    },
    {
     "name": "The album that the app reads has no other tracks",
@@ -18711,7 +18718,7 @@
     "up_next": [],
     "read_album": true,
     "album_title": null,
-    "expected": {"album": {"feed_guid": "read-one","track_guid": "read-one1","title": null,"in_library": false},"other_tracks": [],"artist_release": null}
+    "expected": {"album": {"feed_guid": "read-one","title": null,"in_library": false},"other_tracks": [],"artist_release": null}
    },
    {
     "name": "A music item is current before Load",
@@ -18832,6 +18839,122 @@
     "album_title": null,
     "expected": {"album": null,"other_tracks": [],"artist_release": null},
     "reason": "nothing_to_add"
+   },
+   {
+    "name": "Up Next has some tracks of the album",
+    "saved": ["long"],
+    "context": [
+     {"id": "context-0","feedGuid": "long","trackGuid": "long3","title": "long3","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [
+     {"id": "up_next-0","feedGuid": "long","trackGuid": "long4","title": "long4","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "up_next-1","feedGuid": "long","trackGuid": "long1","title": "long1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "album_title": null,
+    "expected": {"album": {"feed_guid": "long","title": "Title long","in_library": true},"other_tracks": ["long2","long5"],"artist_release": null}
+   },
+   {
+    "name": "Up Next has all other tracks of the album",
+    "saved": ["read"],
+    "context": [
+     {"id": "context-0","feedGuid": "read","trackGuid": "read2","title": "read2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [
+     {"id": "up_next-0","feedGuid": "read","trackGuid": "read1","title": "read1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "up_next-1","feedGuid": "read","trackGuid": "read3","title": "read3","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "album_in_queue"
+   },
+   {
+    "name": "Up Next has all other album tracks and the artist item gives the other release",
+    "saved": ["read", "b"],
+    "context": [
+     {"id": "context-0","feedGuid": "read","trackGuid": "read2","title": "read2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [
+     {"id": "up_next-0","feedGuid": "read","trackGuid": "read1","title": "read1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "up_next-1","feedGuid": "read","trackGuid": "read3","title": "read3","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": "b"}
+   },
+   {
+    "name": "The playlist has album tracks before and after the current track",
+    "saved": ["long"],
+    "context": [
+     {"id": "context-0","feedGuid": "long","trackGuid": "long1","title": "long1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "long","trackGuid": "long3","title": "long3","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-2","feedGuid": "long","trackGuid": "long4","title": "long4","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-3","feedGuid": "c","trackGuid": "c1","title": "c1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "context_index": 1,
+    "album_title": null,
+    "expected": {"album": {"feed_guid": "long","title": "Title long","in_library": true},"other_tracks": ["long2","long5"],"artist_release": null}
+   },
+   {
+    "name": "The album context hides the album item when the saved release has more tracks",
+    "saved": ["long"],
+    "context": [
+     {"id": "context-0","feedGuid": "long","trackGuid": "long1","title": "long1","artist": "Artist","audioURL": "https://example.com/track.mp3"},
+     {"id": "context-1","feedGuid": "long","trackGuid": "long3","title": "long3","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "album_in_queue"
+   },
+   {
+    "name": "The only album track outside the queue has no media",
+    "saved": ["a"],
+    "context": [
+     {"id": "context-0","feedGuid": "a","trackGuid": "a1","title": "a1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [
+     {"id": "up_next-0","feedGuid": "a","trackGuid": "a2","title": "a2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "album_title": null,
+    "expected": {"album": null,"other_tracks": [],"artist_release": null},
+    "reason": "album_in_queue"
+   },
+   {
+    "name": "Up Next has the same track GUID with a different feed GUID",
+    "saved": ["read"],
+    "context": [
+     {"id": "context-0","feedGuid": "read","trackGuid": "read2","title": "read2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [
+     {"id": "up_next-0","feedGuid": "c","trackGuid": "read1","title": "read1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "album_title": null,
+    "expected": {"album": {"feed_guid": "read","title": "Title read","in_library": true},"other_tracks": ["read1","read3"],"artist_release": null}
+   },
+   {
+    "name": "The app reads an album with a track in Up Next",
+    "saved": [],
+    "context": [
+     {"id": "context-0","feedGuid": "read","trackGuid": "read2","title": "read2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [
+     {"id": "up_next-0","feedGuid": "read","trackGuid": "read1","title": "read1","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "read_album": true,
+    "album_title": null,
+    "expected": {"album": {"feed_guid": "read","title": null,"in_library": false},"other_tracks": ["read3"],"artist_release": null}
+   },
+   {
+    "name": "The artist item skips a release with one track in Up Next",
+    "saved": ["read", "b", "d"],
+    "context": [
+     {"id": "context-0","feedGuid": "read","trackGuid": "read2","title": "read2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "up_next": [
+     {"id": "up_next-0","feedGuid": "b","trackGuid": "b2","title": "b2","artist": "Artist","audioURL": "https://example.com/track.mp3"}
+    ],
+    "album_title": null,
+    "expected": {"album": {"feed_guid": "read","title": "Title read","in_library": true},"other_tracks": ["read1","read3"],"artist_release": "d"}
    }
   ]
  }

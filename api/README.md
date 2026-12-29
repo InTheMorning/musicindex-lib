@@ -82,7 +82,7 @@ musicindex ADR 0019 item 4 owns the row, and Stophammer ADR 0136 §6 owns the fi
 Play Next and Add to Queue on the Play button can start Up Next when the player is idle (Rainbrook ADR 0034).
 Random Album gives an album or EP that the queue does not have, or a cause (Rainbrook ADR 0034).
 More from… gives one or two menu items, or a cause (Rainbrook ADR 0034).
-The menu items are for the album and the artist release.
+The album item adds only the tracks that the queue does not have. The artist item skips a release that is partly in the queue.
 The History tool gives the history rows, newest first, or the cause of empty history (Rainbrook ADR 0034).
 
 The app supplies identities and times. It keeps the files, settings store, audio player and clock.

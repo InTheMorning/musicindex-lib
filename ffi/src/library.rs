@@ -984,7 +984,13 @@ impl LibraryModel {
     /// Use this method after each queue or Library change.
     /// Also use it after `Load`.
     /// For each tap, call this method again.
-    /// Use `queue_more_tracks` for the album. Use all tracks of the artist release.
+    ///
+    /// At the tap, call `queue_more_tracks` with the album tracks and the queue.
+    /// After the app reads an album, an empty result means that the queue has all its tracks.
+    /// For a saved album, the album item requires a playable track that the queue does not have.
+    /// The artist item skips a release if the queue has one or more of its tracks.
+    ///
+    /// Use all tracks of the artist release.
     /// Make queue items with new identities.
     /// Send `AddToQueue` with those items.
     #[must_use]
@@ -1006,7 +1012,6 @@ impl LibraryModel {
             } => QueueMore::Album {
                 album: QueueMoreAlbum {
                     feed_guid: album.feed_guid,
-                    track_guid: album.track_guid,
                     title: album.title,
                     release: album.release.map(Into::into),
                 },
@@ -1058,33 +1063,33 @@ pub enum QueueMore {
 pub struct QueueMoreAlbum {
     /// The feed GUID that the app uses to read the album.
     pub feed_guid: String,
-    /// The track GUID of the current track.
-    pub track_guid: String,
     /// The album title when available.
     pub title: Option<String>,
     /// The complete Library release. If the Library has no release, the app reads the album.
     pub release: Option<LibraryRelease>,
 }
 
-/// Gives the tracks of an album in sequence with the current track removed
+/// Gives the album tracks that the queue does not have
 ///
 /// Use the tracks of the saved release or the release that the app read.
+/// Compare the feed GUID and track GUID with the current item, Up Next and the context.
+/// The result keeps the album sequence.
+/// The app can add a track from history again.
 ///
 /// # Errors
 /// Returns an error if a track has an invalid JSON field.
 #[uniffi::export]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn queue_more_tracks(
     tracks: Vec<LibraryTrack>,
-    track_guid: &str,
+    queue: Arc<crate::player::PlaybackQueue>,
 ) -> Result<Vec<LibraryTrack>, LibraryBindingError> {
     let tracks = tracks
         .into_iter()
         .map(TryInto::try_into)
         .collect::<Result<_, _>>()?;
-    Ok(core::queue_more_tracks(tracks, track_guid)
-        .into_iter()
-        .map(Into::into)
-        .collect())
+    let tracks = core::queue_more_tracks(tracks, &queue.lock_model());
+    Ok(tracks.into_iter().map(Into::into).collect())
 }
 
 #[cfg(test)]

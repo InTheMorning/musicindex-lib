@@ -30,8 +30,6 @@ pub enum QueueMore {
 pub struct QueueMoreAlbum {
     /// The feed GUID that the app uses to read the album.
     pub feed_guid: String,
-    /// The track GUID of the current track.
-    pub track_guid: String,
     /// The album title when available.
     pub title: Option<String>,
     /// The complete Library release. If the Library has no release, the app reads the album.
@@ -44,7 +42,13 @@ impl LibraryModel {
     /// Use this method after each queue or Library change.
     /// Also use it after `Load`.
     /// For each tap, call this method again.
-    /// Use [`queue_more_tracks`] for the album. Use all tracks of the artist release.
+    ///
+    /// At the tap, call [`queue_more_tracks`] with the album tracks and the queue.
+    /// After the app reads an album, an empty result means that the queue has all its tracks.
+    /// For a saved album, the album item requires a playable track that the queue does not have.
+    /// The artist item skips a release if the queue has one or more of its tracks.
+    ///
+    /// Use all tracks of the artist release.
     /// Make queue items with new identities.
     /// Send `AddToQueue` with those items.
     ///
@@ -91,15 +95,17 @@ impl LibraryModel {
         let album_in_context = queue.context_is_album(&current.feed_guid);
         let album_available = !album_in_context
             && match release {
-                Some(release) => release
-                    .tracks
-                    .iter()
-                    .any(|track| track.track_guid != current.track_guid && has_queue_media(track)),
+                Some(release) => {
+                    let outside_queue = track_outside_queue(queue);
+                    release
+                        .tracks
+                        .iter()
+                        .any(|track| has_queue_media(track) && outside_queue(track))
+                }
                 None => !is_private_key(&current.feed_guid) && !is_private_key(&current.track_guid),
             };
         let album = album_available.then(|| QueueMoreAlbum {
             feed_guid: current.feed_guid.clone(),
-            track_guid: current.track_guid.clone(),
             title: release
                 .map(|release| release.title.as_str())
                 .or(album_title)
@@ -144,7 +150,17 @@ impl LibraryModel {
             (None, None) => QueueMore::NotAvailable {
                 reason: if playable_release_in_queue {
                     QueueToolReason::ArtistReleasesInQueue
-                } else if album_in_context && !artist.is_empty() && !different_release {
+                } else if !artist.is_empty()
+                    && !different_release
+                    && (album_in_context
+                        || release.is_some_and(|release| {
+                            release.tracks.iter().any(|track| {
+                                has_queue_media(track)
+                                    && (track.feed_guid != current.feed_guid
+                                        || track.track_guid != current.track_guid)
+                            })
+                        }))
+                {
                     QueueToolReason::AlbumInQueue
                 } else {
                     QueueToolReason::NothingToAdd
@@ -154,11 +170,25 @@ impl LibraryModel {
     }
 }
 
-/// Gives the tracks of an album in sequence with the current track removed
+/// Gives the album tracks that the queue does not have
 ///
 /// Use the tracks of the saved release or the release that the app read.
+/// Compare the feed GUID and track GUID with the current item, Up Next and the context.
+/// The result keeps the album sequence.
+/// The app can add a track from history again.
 #[must_use]
-pub fn queue_more_tracks(mut tracks: Vec<LibraryTrack>, track_guid: &str) -> Vec<LibraryTrack> {
-    tracks.retain(|track| track.track_guid != track_guid);
+pub fn queue_more_tracks(
+    mut tracks: Vec<LibraryTrack>,
+    queue: &PlaybackQueue,
+) -> Vec<LibraryTrack> {
+    tracks.retain(track_outside_queue(queue));
     tracks
+}
+
+fn track_outside_queue<D>(queue: &PlaybackQueue) -> impl Fn(&LibraryTrack<D>) -> bool + '_ {
+    let queued: HashSet<_> = queue
+        .queued_items()
+        .map(|item| (item.feed_guid.as_str(), item.track_guid.as_str()))
+        .collect();
+    move |track| !queued.contains(&(track.feed_guid.as_str(), track.track_guid.as_str()))
 }
