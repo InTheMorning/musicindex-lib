@@ -1484,11 +1484,14 @@ private fun runPageHeader(path: String) {
                 }
                 "plain_description" -> plainDescription(if (c.isNull("text")) null else c.text("text"))
                 "shuffle_order" -> {
-                    val count = c.getInt("count").toUInt()
+                    val keys = c.optJSONArray("keys")?.objects()?.map { key ->
+                        ShuffleKey(artist = if (key.isNull("artist")) null else key.getString("artist"),
+                            release = key.getString("release"))
+                    } ?: List(c.getInt("count")) { ShuffleKey(release = "release") }
                     val seed = c.getLong("seed").toULong()
-                    val order = shuffleOrder(count, seed)
-                    check(order == shuffleOrder(count, seed))
-                    check(order.sorted() == (0u until count).toList())
+                    val order = shuffleOrder(keys, seed)
+                    check(order == shuffleOrder(keys, seed))
+                    check(order.sorted() == (0u until keys.size.toUInt()).toList())
                     JSONArray(order.map { it.toLong() })
                 }
                 "page_queue" -> {

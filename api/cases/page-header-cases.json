@@ -462,6 +462,98 @@
         6,
         5
       ]
+    },
+    {
+      "name": "equal-artists",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
+      "source": "queue-task-shuffle-001",
+      "keys": [
+        {"artist": "A", "release": "r1"},
+        {"artist": "B", "release": "r2"},
+        {"artist": "A", "release": "r1"},
+        {"artist": "B", "release": "r2"},
+        {"artist": "A", "release": "r1"},
+        {"artist": "B", "release": "r2"}
+      ],
+      "seed": 42,
+      "expected": [3, 4, 5, 0, 1, 2]
+    },
+    {
+      "name": "one-artist-three-releases",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
+      "source": "queue-task-shuffle-001",
+      "keys": [
+        {"artist": "Same", "release": "a"},
+        {"artist": "Same", "release": "a"},
+        {"artist": "Same", "release": "b"},
+        {"artist": "Same", "release": "c"},
+        {"artist": "Same", "release": "b"},
+        {"artist": "Same", "release": "a"}
+      ],
+      "seed": 8,
+      "expected": [5, 2, 3, 0, 4, 1]
+    },
+    {
+      "name": "trim-and-lowercase",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
+      "source": "queue-task-shuffle-001",
+      "keys": [
+        {"artist": " Å ", "release": "a"},
+        {"artist": "B", "release": "b"},
+        {"artist": "å", "release": "c"},
+        {"artist": "b", "release": "b"},
+        {"artist": "Å", "release": "a"}
+      ],
+      "seed": 13,
+      "expected": [4, 3, 2, 1, 0]
+    },
+    {
+      "name": "unknown-artists-use-release",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
+      "source": "queue-task-shuffle-001",
+      "keys": [
+        {"release": "A"},
+        {"artist": " ", "release": "A"},
+        {"artist": "a", "release": "A"},
+        {"release": "B"},
+        {"artist": "A", "release": "B"},
+        {"release": "A"}
+      ],
+      "seed": 23,
+      "expected": [3, 1, 2, 0, 4, 5]
+    },
+    {
+      "name": "dominant-artist",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
+      "source": "queue-task-shuffle-001",
+      "keys": [
+        {"artist": "A", "release": "one"},
+        {"artist": "A", "release": "one"},
+        {"artist": "A", "release": "one"},
+        {"artist": "A", "release": "one"},
+        {"artist": "A", "release": "one"},
+        {"artist": "A", "release": "one"},
+        {"artist": "B", "release": "two"},
+        {"artist": "C", "release": "three"}
+      ],
+      "seed": 101,
+      "expected": [5, 2, 3, 6, 1, 0, 7, 4]
+    },
+    {
+      "name": "different-artists",
+      "owner": "musicindex ADR 0166 R-PAGEHEADER-5",
+      "source": "queue-task-shuffle-001",
+      "keys": [
+        {"artist": "0", "release": "release"},
+        {"artist": "1", "release": "release"},
+        {"artist": "2", "release": "release"},
+        {"artist": "3", "release": "release"},
+        {"artist": "4", "release": "release"},
+        {"artist": "5", "release": "release"},
+        {"artist": "6", "release": "release"}
+      ],
+      "seed": 50,
+      "expected": [5, 4, 6, 2, 0, 1, 3]
     }
   ],
   "artist_play_items": [

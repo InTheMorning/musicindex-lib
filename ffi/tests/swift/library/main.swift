@@ -340,13 +340,38 @@ func runNameCases(_ path: URL) throws {
     }
 }
 
+func runRandomAlbumCases(_ fixture: Object) throws {
+    let releases = fixture["releases"] as! [Object]
+    for c in fixture["cases"] as! [Object] {
+        let name = text(c, "name")
+        let saved = c["saved"] as! [String]
+        let library = try JSONSerialization.data(withJSONObject: [
+            "releases": releases.filter { saved.contains(text($0, "feedGuid")) },
+            "singleTracks": [],
+        ])
+        let model = LibraryModel()
+        _ = try model.update(event: .load(library: library, follows: nil))
+        let album = model.randomAlbum(queueFeedGuids: c["queued"] as! [String], seed: 0)
+        precondition(album?.feedGuid == c["expected"] as? String, name)
+        let found = Set((0..<200).compactMap { model.randomAlbum(queueFeedGuids: c["queued"] as! [String], seed: $0)?.feedGuid })
+        precondition(found == Set(c["eligible"] as! [String]), name)
+        if let album {
+            let stored = releases.first { text($0, "feedGuid") == album.feedGuid }!
+            let tracks = (stored["tracks"] as! [Object]).map { text($0, "trackGuid") }
+            precondition(album.tracks.map(\.trackGuid) == tracks, name)
+        }
+    }
+}
+
 precondition(libraryListSorts(list: .artists).map(sortText) == ["AToZ", "ZToA", "Newest", "Oldest"])
 precondition(libraryListSorts(list: .releases).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
 precondition(libraryListSorts(list: .tracks).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
 let path = URL(fileURLWithPath: CommandLine.arguments[1])
 let storedCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: path)) as! Object)["cases"] as! [Object]
 let listPath = path.deletingLastPathComponent().appendingPathComponent("library-list-cases.json")
-let listCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: listPath)) as! Object)["cases"] as! [Object]
+let listFixture = try JSONSerialization.jsonObject(with: Data(contentsOf: listPath)) as! Object
+let listCases = listFixture["cases"] as! [Object]
+try runRandomAlbumCases(listFixture["random_album"] as! Object)
 let extraPath = path.deletingLastPathComponent().appendingPathComponent("library-read-add-cases.json")
 let extra = try! JSONSerialization.jsonObject(with: Data(contentsOf: extraPath)) as! Object
 let publicPath = path.deletingLastPathComponent().appendingPathComponent("library-public-cases.json")

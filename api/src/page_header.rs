@@ -632,40 +632,6 @@ pub fn plain_description(text: Option<&str>) -> Option<String> {
     (!result.is_empty()).then_some(result)
 }
 
-/// Gives a seeded shuffle sequence (ADR 0166 Open Point 1)
-///
-/// # Examples
-///
-/// ```
-/// assert_eq!(musicindex_api::shuffle_order(1, 42), vec![0]);
-/// ```
-#[must_use]
-pub fn shuffle_order(count: u32, mut seed: u64) -> Vec<u32> {
-    let mut order: Vec<_> = (0..count).collect();
-    for index in (1..count).rev() {
-        order.swap(
-            index as usize,
-            shuffle_index(u64::from(index) + 1, &mut seed),
-        );
-    }
-    order
-}
-
-fn shuffle_index(bound: u64, seed: &mut u64) -> usize {
-    // Rejecting the lowest values removes bias from the bounded random number.
-    let threshold = bound.wrapping_neg() % bound;
-    loop {
-        *seed = seed.wrapping_add(0x9e37_79b9_7f4a_7c15);
-        let mut value = *seed;
-        value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-        value = (value ^ (value >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
-        value ^= value >> 31;
-        if value >= threshold {
-            return usize::try_from(value % bound).expect("index fits usize");
-        }
-    }
-}
-
 /// One artist release for playback (ADR 0166 Open Point 2)
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistRelease {

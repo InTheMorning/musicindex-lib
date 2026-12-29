@@ -18192,5 +18192,161 @@
     }
    ]
   }
- ]
+ ],
+ "random_album": {
+  "releases": [
+   {"feedGuid": "album", "title": "album", "artist": "Artist", "typeWord": "Album",
+    "tracks": [
+     {"feedGuid": "album", "trackGuid": "a2", "title": "a2", "artist": "Artist", "releaseTitle": "album", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"},
+     {"feedGuid": "album", "trackGuid": "a1", "title": "a1", "artist": "Artist", "releaseTitle": "album", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"}
+    ]
+   },
+   {"feedGuid": "ep", "title": "ep", "artist": "Artist", "typeWord": "EP", "releaseKind": "ep", "trackCount": 1,
+    "tracks": [
+     {"feedGuid": "ep", "trackGuid": "e1", "title": "e1", "artist": "Artist", "releaseTitle": "ep", "typeWord": "Track", "audioURL": "", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/ep.mp3"]}]}
+    ]
+   },
+   {"feedGuid": "unknown", "title": "unknown", "artist": "Artist", "typeWord": "Release", "releaseKind": "unknown",
+    "tracks": [
+     {"feedGuid": "unknown", "trackGuid": "u2", "title": "u2", "artist": "Artist", "releaseTitle": "unknown", "typeWord": "Track", "audioURL": ""},
+     {"feedGuid": "unknown", "trackGuid": "u1", "title": "u1", "artist": "Artist", "releaseTitle": "unknown", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"}
+    ]
+   },
+   {"feedGuid": "single", "title": "single", "artist": "Artist", "typeWord": "Single", "releaseKind": "single",
+    "tracks": [
+     {"feedGuid": "single", "trackGuid": "s1", "title": "s1", "artist": "Artist", "releaseTitle": "single", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"},
+     {"feedGuid": "single", "trackGuid": "s2", "title": "s2", "artist": "Artist", "releaseTitle": "single", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"}
+    ]
+   },
+   {"feedGuid": "show", "title": "show", "artist": "Artist", "typeWord": "Show", "group": "podcast", "releaseKind": "album",
+    "tracks": [
+     {"feedGuid": "show", "trackGuid": "p1", "title": "p1", "artist": "Artist", "releaseTitle": "show", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"}
+    ]
+   },
+   {"feedGuid": "explicit", "title": "explicit", "artist": "Artist", "typeWord": "Album", "isExplicit": true,
+    "tracks": [
+     {"feedGuid": "explicit", "trackGuid": "x1", "title": "x1", "artist": "Artist", "releaseTitle": "explicit", "typeWord": "Track", "audioURL": "https://example.com/track.mp3", "isExplicit": true}
+    ]
+   },
+   {"feedGuid": "private", "title": "private", "artist": "Artist", "typeWord": "Album", "source": {"privateFeed": {"url": "https://example.com/feed.xml"}},
+    "tracks": [
+     {"feedGuid": "private", "trackGuid": "r1", "title": "r1", "artist": "Artist", "releaseTitle": "private", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"},
+     {"feedGuid": "private", "trackGuid": "r2", "title": "r2", "artist": "Artist", "releaseTitle": "private", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"}
+    ]
+   },
+   {"feedGuid": "silent", "title": "silent", "artist": "Artist", "typeWord": "Album",
+    "tracks": [
+     {"feedGuid": "silent", "trackGuid": "n1", "title": "n1", "artist": "Artist", "releaseTitle": "silent", "typeWord": "Track", "audioURL": ""}
+    ]
+   },
+   {"feedGuid": "no-source", "title": "no-source", "artist": "Artist", "typeWord": "Album",
+    "tracks": [
+     {"feedGuid": "no-source", "trackGuid": "o1", "title": "o1", "artist": "Artist", "releaseTitle": "no-source", "typeWord": "Track", "audioURL": "", "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": []}]}
+    ]
+   },
+   {"feedGuid": "one-unknown", "title": "one-unknown", "artist": "Artist", "typeWord": "Release", "releaseKind": "unknown",
+    "tracks": [
+     {"feedGuid": "one-unknown", "trackGuid": "one1", "title": "one1", "artist": "Artist", "releaseTitle": "one-unknown", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"}
+    ]
+   },
+   {"feedGuid": "known-count-single", "title": "known-count-single", "artist": "Artist", "typeWord": "Release", "trackCount": 1,
+    "tracks": [
+     {"feedGuid": "known-count-single", "trackGuid": "k1", "title": "k1", "artist": "Artist", "releaseTitle": "known-count-single", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"},
+     {"feedGuid": "known-count-single", "trackGuid": "k2", "title": "k2", "artist": "Artist", "releaseTitle": "known-count-single", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"}
+    ]
+   },
+   {"feedGuid": "private-show", "title": "Private Show", "artist": "Artist", "typeWord": "Show", "source": {"privateFeed": {"url": "https://example.com/feed.xml"}}, "trackCount": 2,
+    "tracks": [
+     {"feedGuid": "private-show", "trackGuid": "show-r1", "title": "r1", "artist": "Artist", "releaseTitle": "private", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"},
+     {"feedGuid": "private-show", "trackGuid": "show-r2", "title": "r2", "artist": "Artist", "releaseTitle": "private", "typeWord": "Track", "audioURL": "https://example.com/track.mp3"}
+    ]
+   }
+  ],
+  "cases": [
+   {
+    "name": "one of three albums is in the queue",
+    "saved": ["album", "ep", "unknown"],
+    "queued": ["album"],
+    "eligible": ["ep", "unknown"],
+    "expected": "unknown"
+   },
+   {
+    "name": "all albums are in the queue",
+    "saved": ["album", "ep", "unknown"],
+    "queued": ["album", "ep", "unknown"],
+    "eligible": ["album", "ep", "unknown"],
+    "expected": "ep"
+   },
+   {
+    "name": "each of three albums can be selected",
+    "saved": ["album", "ep", "unknown"],
+    "queued": [],
+    "eligible": ["album", "ep", "unknown"],
+    "expected": "ep"
+   },
+   {
+    "name": "the Library has only a single and a show",
+    "saved": ["single", "show"],
+    "queued": [],
+    "eligible": [],
+    "expected": null
+   },
+   {
+    "name": "the Library has an explicit album",
+    "saved": ["explicit"],
+    "queued": [],
+    "eligible": ["explicit"],
+    "expected": "explicit"
+   },
+   {
+    "name": "the Library has a private album",
+    "saved": ["private"],
+    "queued": [],
+    "eligible": ["private"],
+    "expected": "private"
+   },
+   {
+    "name": "the Library is empty",
+    "saved": [],
+    "queued": [],
+    "eligible": [],
+    "expected": null
+   },
+   {
+    "name": "an album has no media",
+    "saved": ["silent"],
+    "queued": [],
+    "eligible": [],
+    "expected": null
+   },
+   {
+    "name": "an album has media with no source",
+    "saved": ["no-source"],
+    "queued": [],
+    "eligible": [],
+    "expected": null
+   },
+   {
+    "name": "the count gives a single",
+    "saved": ["one-unknown", "known-count-single"],
+    "queued": [],
+    "eligible": [],
+    "expected": null
+   },
+   {
+    "name": "an ineligible release does not prevent a repeat",
+    "saved": ["album", "silent"],
+    "queued": ["album", "unrelated"],
+    "eligible": ["album"],
+    "expected": "album"
+   },
+   {
+    "name": "the Library has a private show",
+    "saved": ["private-show"],
+    "queued": [],
+    "eligible": [],
+    "expected": null
+   }
+  ]
+ }
 }

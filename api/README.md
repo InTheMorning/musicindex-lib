@@ -77,6 +77,11 @@ musicindex ADR 0019 item 4 owns the row, and Stophammer ADR 0136 §6 owns the fi
 
 ## Player and boosts
 
+`shuffle` spreads tracks of the same artist and release apart (musicindex ADR 0166).
+`ShuffleUpNext` shuffles the items in Up Next one time (Rainbrook ADR 0034).
+Play Next and Add to Queue on the Play button can start Up Next when the player is idle (Rainbrook ADR 0034).
+The Library model selects a random album or EP that is not in the queue (Rainbrook ADR 0034).
+
 The app supplies identities and times. It keeps the files, settings store, audio player and clock.
 The app runs the timer to each playback limit deadline and applies the resulting actions.
 

@@ -4701,11 +4701,28 @@ pub fn plain_description(text: Option<String>) -> Option<String> {
     api::plain_description(text.as_deref())
 }
 
+/// The artist and release of one item
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct ShuffleKey {
+    /// The artist name. Use `None` if the item has no artist name.
+    #[uniffi(default = None)]
+    pub artist: Option<String>,
+    /// The release identifier.
+    pub release: String,
+}
+
 /// The binding of `shuffle_order` (musicindex ADR 0166 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
-pub fn shuffle_order(count: u32, seed: u64) -> Vec<u32> {
-    api::shuffle_order(count, seed)
+pub fn shuffle_order(keys: Vec<ShuffleKey>, seed: u64) -> Vec<u32> {
+    let keys: Vec<_> = keys
+        .into_iter()
+        .map(|key| api::ShuffleKey {
+            artist: key.artist,
+            release: key.release,
+        })
+        .collect();
+    api::shuffle_order(&keys, seed)
 }
 
 /// The binding of `artist_play_items` (musicindex ADR 0166 R-PAGEHEADER-5)

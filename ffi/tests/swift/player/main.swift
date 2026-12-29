@@ -117,8 +117,19 @@ func queueSelectionJSON(_ value: QueueSelection) -> Object {
 func queueEvent(_ value: Object) -> QueueEvent {
     switch text(value,"type") {
     case "start_context":return .startContext(items:(value["items"] as! [Object]).map(item),index:uint(value,"index"),title:value["title"] as? String,clearUpNext:value["clear_up_next"] as? Bool ?? false)
-    case "play_next":return .playNext(items:(value["items"] as! [Object]).map(item))
-    case "add_to_queue":return .addToQueue(items:(value["items"] as! [Object]).map(item))
+    case "play_next":
+        let items = (value["items"] as! [Object]).map(item)
+        if let state = value["start_if_idle"] as? Object {
+            return .playNext(items: items, startIfIdle: playbackState(state))
+        }
+        return .playNext(items: items)
+    case "add_to_queue":
+        let items = (value["items"] as! [Object]).map(item)
+        if let state = value["start_if_idle"] as? Object {
+            return .addToQueue(items: items, startIfIdle: playbackState(state))
+        }
+        return .addToQueue(items: items)
+    case "shuffle_up_next":return .shuffleUpNext(seed: (value["seed"] as! NSNumber).uint64Value)
     case "move_up_next":return .moveUpNext(from:(value["from"] as! [NSNumber]).map { $0.uint32Value },to:uint(value,"to"))
     case "remove_added":return .removeAdded(ids:value["ids"] as! [String])
     case "remove_up_next":return .removeUpNext(at:(value["at"] as! [NSNumber]).map { $0.uint32Value })
@@ -262,6 +273,12 @@ for subject in ["queue","queue-select","end-action","on-demand","log","launch-so
                 default:result=queueResult(queue.update(event:queueEvent(ev)))
                 }
                 if let view = step["view"] { check(queueView(queue.view()), view, at+" view") }
+                if let expected = step["can_shuffle_up_next"] {
+                    check(queue.canShuffleUpNext(), expected, at+" can shuffle Up Next")
+                }
+                if let expected = step["feed_guids"] {
+                    check(queue.feedGuids(), expected, at+" feed GUIDs")
+                }
                 if let rows = step["rows"] { check(queue.rows().map(queueRowJSON), rows, at+" rows") }
                 if let selection = step["selection"] as? Object {
                     let input = (selection["input"] as! [Object]).map(queueSelectedRow)

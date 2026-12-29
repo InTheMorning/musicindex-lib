@@ -863,6 +863,40 @@ impl LibraryModel {
         lists::show_episodes(&self.contents, feed_guid)
     }
 
+    /// Selects a random saved album or EP and keeps its track sequence
+    ///
+    /// If all eligible releases are in the queue, the method selects from all of them.
+    /// If no release is eligible, this method returns `None`.
+    ///
+    /// For each tap, pass `PlaybackQueue::feed_guids()` and a new random seed.
+    /// Make queue items with new identities.
+    /// Send `AddToQueue` with those items.
+    #[must_use]
+    pub fn random_album(
+        &self,
+        queue_feed_guids: &[String],
+        mut seed: u64,
+    ) -> Option<LibraryRelease> {
+        let mut candidates: Vec<_> = self
+            .contents
+            .releases
+            .iter()
+            .filter(|release| is_queue_album(release))
+            .collect();
+        let queued: HashSet<_> = queue_feed_guids.iter().map(String::as_str).collect();
+        if candidates
+            .iter()
+            .any(|release| !queued.contains(release.feed_guid.as_str()))
+        {
+            candidates.retain(|release| !queued.contains(release.feed_guid.as_str()));
+        }
+        if candidates.is_empty() {
+            return None;
+        }
+        let index = crate::shuffle::shuffle_index(candidates.len() as u64, &mut seed);
+        Some(candidates[index].clone().map_date(|date| unix_date(&date)))
+    }
+
     /// `true` when the Library has a release with this feed GUID. It builds no view.
     #[must_use]
     pub fn contains_feed(&self, feed_guid: &str) -> bool {
@@ -1054,6 +1088,28 @@ impl LibraryContents {
             track.set_type_word_again(0);
         }
     }
+}
+
+fn is_queue_album(release: &LibraryRelease<Number>) -> bool {
+    // The Library stores private shows in the Music group with the Show type word.
+    if release.group != crate::MediumGroup::Music || release.type_word == "Show" {
+        return false;
+    }
+    let stated = release.release_kind.as_deref();
+    let kind = ReleaseKind::resolve_with_count(stated, release.track_count).unwrap_or_else(|| {
+        ReleaseKind::resolve(stated.or(Some(&release.type_word)), release.tracks.len())
+    });
+    matches!(kind, ReleaseKind::Album | ReleaseKind::Ep)
+        && release.tracks.iter().any(|track| {
+            if track.candidates.is_empty() {
+                musicindex_feed::MediaCandidate::from_url(&track.audio_url).is_some()
+            } else {
+                track
+                    .candidates
+                    .iter()
+                    .any(|media| !media.sources.is_empty())
+            }
+        })
 }
 
 impl LibraryTrack<Number> {

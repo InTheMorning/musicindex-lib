@@ -202,9 +202,21 @@ impl PlaybackQueue {
                     .collect();
                 let ids = items.iter().map(|item| item.id.clone()).collect();
                 let (event, place) = if action == PlayNext {
-                    (QueueEvent::PlayNext { items }, UpNextPlace::Next)
+                    (
+                        QueueEvent::PlayNext {
+                            items,
+                            start_if_idle: None,
+                        },
+                        UpNextPlace::Next,
+                    )
                 } else {
-                    (QueueEvent::AddToQueue { items }, UpNextPlace::End)
+                    (
+                        QueueEvent::AddToQueue {
+                            items,
+                            start_if_idle: None,
+                        },
+                        UpNextPlace::End,
+                    )
                 };
                 self.update(event);
                 QueueResult::Copied { place, tracks, ids }

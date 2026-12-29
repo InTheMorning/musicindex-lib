@@ -378,11 +378,26 @@ pub enum QueueEvent {
     PlayNext {
         /// The app supplies items in playback order.
         items: Vec<QueueItem>,
+        /// Give a `PlaybackState` for a tap or menu selection on the Play button of a page.
+        /// Give `None` for all other actions.
+        #[uniffi(default = None)]
+        start_if_idle: Option<PlaybackState>,
     },
     /// The app puts these items last in Up Next.
     AddToQueue {
         /// The app supplies items in playback order.
         items: Vec<QueueItem>,
+        /// Give a `PlaybackState` for a tap or menu selection on the Play button of a page.
+        /// Give `None` for all other actions.
+        #[uniffi(default = None)]
+        start_if_idle: Option<PlaybackState>,
+    },
+    /// Shuffles the items in Up Next one time
+    ///
+    /// Give a new random seed for each tap.
+    ShuffleUpNext {
+        /// The app supplies this seed.
+        seed: u64,
     },
     /// The app moves selected Up Next items.
     MoveUpNext {
@@ -451,12 +466,21 @@ impl From<QueueEvent> for api::QueueEvent {
                 title,
                 clear_up_next,
             },
-            QueueEvent::PlayNext { items } => Self::PlayNext {
+            QueueEvent::PlayNext {
+                items,
+                start_if_idle,
+            } => Self::PlayNext {
                 items: items.into_iter().map(Into::into).collect(),
+                start_if_idle: start_if_idle.map(Into::into),
             },
-            QueueEvent::AddToQueue { items } => Self::AddToQueue {
+            QueueEvent::AddToQueue {
+                items,
+                start_if_idle,
+            } => Self::AddToQueue {
                 items: items.into_iter().map(Into::into).collect(),
+                start_if_idle: start_if_idle.map(Into::into),
             },
+            QueueEvent::ShuffleUpNext { seed } => Self::ShuffleUpNext { seed },
             QueueEvent::MoveUpNext { from, to } => Self::MoveUpNext { from, to },
             QueueEvent::RemoveAdded { ids } => Self::RemoveAdded { ids },
             QueueEvent::RemoveUpNext { at } => Self::RemoveUpNext { at },
@@ -503,12 +527,21 @@ impl From<api::QueueEvent> for QueueEvent {
                 title,
                 clear_up_next,
             },
-            api::QueueEvent::PlayNext { items } => Self::PlayNext {
+            api::QueueEvent::PlayNext {
+                items,
+                start_if_idle,
+            } => Self::PlayNext {
                 items: items.into_iter().map(Into::into).collect(),
+                start_if_idle: start_if_idle.map(Into::into),
             },
-            api::QueueEvent::AddToQueue { items } => Self::AddToQueue {
+            api::QueueEvent::AddToQueue {
+                items,
+                start_if_idle,
+            } => Self::AddToQueue {
                 items: items.into_iter().map(Into::into).collect(),
+                start_if_idle: start_if_idle.map(Into::into),
             },
+            api::QueueEvent::ShuffleUpNext { seed } => Self::ShuffleUpNext { seed },
             api::QueueEvent::MoveUpNext { from, to } => Self::MoveUpNext { from, to },
             api::QueueEvent::RemoveAdded { ids } => Self::RemoveAdded { ids },
             api::QueueEvent::RemoveUpNext { at } => Self::RemoveUpNext { at },
@@ -1096,6 +1129,16 @@ impl PlaybackQueue {
     #[must_use]
     pub fn view(&self) -> QueueView {
         crate::lock(&self.model).view().into()
+    }
+    /// Gives unique feed GUIDs from the current item, Up Next, then the context
+    #[must_use]
+    pub fn feed_guids(&self) -> Vec<String> {
+        crate::lock(&self.model).feed_guids()
+    }
+    /// Tells if Up Next has two or more items
+    #[must_use]
+    pub fn can_shuffle_up_next(&self) -> bool {
+        crate::lock(&self.model).can_shuffle_up_next()
     }
     /// Gives the selectable queue rows in the sequence of the screen
     #[must_use]

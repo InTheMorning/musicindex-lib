@@ -366,14 +366,40 @@ private fun runBatchCases(file: File) {
     println("Kotlin binding: ${cases.size} Library batch cases pass.")
 }
 
+private fun runRandomAlbumCases(fixture: JSONObject) {
+    val releases = fixture.getJSONArray("releases").objects()
+    for (c in fixture.getJSONArray("cases").objects()) {
+        val name = c.getString("name")
+        val saved = c.strings("saved")
+        val library = JSONObject()
+            .put("releases", JSONArray(releases.filter { it.getString("feedGuid") in saved }))
+            .put("singleTracks", JSONArray())
+        LibraryModel().use { model ->
+            model.update(LibraryEvent.Load(library.toString().encodeToByteArray(), null))
+            val album = model.randomAlbum(c.strings("queued"), 0uL)
+            val expected = if (c.isNull("expected")) null else c.getString("expected")
+            check(album?.feedGuid == expected) { name }
+            val found = (0 until 200).mapNotNull { model.randomAlbum(c.strings("queued"), it.toULong())?.feedGuid }.toSet()
+            check(found == c.strings("eligible").toSet()) { name }
+            if (album != null) {
+                val stored = releases.first { it.getString("feedGuid") == album.feedGuid }
+                val tracks = stored.getJSONArray("tracks").objects().map { it.getString("trackGuid") }
+                check(album.tracks.map { it.trackGuid } == tracks) { name }
+            }
+        }
+    }
+}
+
 fun main(args: Array<String>) {
     check(libraryListSorts(LibraryList.ARTISTS).map(::sortText) == listOf("AToZ", "ZToA", "Newest", "Oldest"))
     for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
     val file = File(args[0])
     runNameCases(File(file.parentFile, "library-name-cases.json"))
     runBatchCases(File(file.parentFile, "library-batch-cases.json"))
+    val listFixture = JSONObject(File(file.parentFile, "library-list-cases.json").readText())
+    runRandomAlbumCases(listFixture.getJSONObject("random_album"))
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects() +
-        JSONObject(File(file.parentFile, "library-list-cases.json").readText()).getJSONArray("cases").objects() +
+        listFixture.getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-public-cases.json").readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-podcast-cases.json").readText()).getJSONArray("cases").objects()

@@ -49410,6 +49410,2556 @@
           }
         }
       ]
+    },
+    {
+      "name": "feed-guids-follow-queue-order",
+      "owner": "Rainbrook ADR 0034",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"feedGuid": "context-first", "trackGuid": "t1", "id": "t1", "title": "t1", "audioURL": "https://example.com/track.mp3"},
+                {"feedGuid": "current", "trackGuid": "t0", "id": "t0", "title": "t0", "audioURL": "https://example.com/track.mp3"},
+                {"feedGuid": "up-next-first", "trackGuid": "t2", "id": "t2", "title": "t2", "audioURL": "https://example.com/track.mp3"},
+                {"feedGuid": "context-last", "trackGuid": "t3", "id": "t3", "title": "t3", "audioURL": "https://example.com/track.mp3"}
+              ],
+              "contextID": 1,
+              "contextPosition": 1,
+              "upNext": [
+                {"feedGuid": "up-next-first", "trackGuid": "t4", "id": "t4", "title": "t4", "audioURL": "https://example.com/track.mp3"},
+                {"feedGuid": "current", "trackGuid": "t5", "id": "t5", "title": "t5", "audioURL": "https://example.com/track.mp3"},
+                {"feedGuid": "up-next-last", "trackGuid": "t6", "id": "t6", "title": "t6", "audioURL": "https://example.com/track.mp3"},
+                {"feedGuid": "up-next-first", "trackGuid": "t7", "id": "t7", "title": "t7", "audioURL": "https://example.com/track.mp3"}
+              ],
+              "historyEntries": [
+                {
+                  "item": {"feedGuid": "history", "trackGuid": "t8", "id": "t8", "title": "t8", "audioURL": "https://example.com/track.mp3"},
+                  "origin": "context",
+                  "contextID": 0
+                }
+              ],
+              "current": {"feedGuid": "current", "trackGuid": "t0", "id": "t0", "title": "t0", "audioURL": "https://example.com/track.mp3"},
+              "currentOrigin": "context",
+              "resumeSeconds": 0
+            }
+          },
+          "result": {"type": "none"},
+          "feed_guids": ["current", "up-next-first", "up-next-last", "context-first", "context-last"]
+        }
+      ]
+    },
+    {
+      "name": "shuffle-up-next-with-context",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3"
+              },
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3"
+              },
+              {
+                "id": "following",
+                "feedGuid": "alt",
+                "trackGuid": "following",
+                "title": "following",
+                "artist": "A",
+                "audioURL": "https://example.com/following.mp3"
+              }
+            ],
+            "index": 0,
+            "title": "Context"
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "play_row", "section": "context", "index": 1},
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            }
+          }
+        },
+        {"event": {"type": "set_resume_seconds", "seconds": 12}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {"id": "q0", "feedGuid": "a", "trackGuid": "q0", "title": "q0", "artist": "A", "audioURL": "https://example.com/q0.mp3"},
+              {"id": "q1", "feedGuid": "alt", "trackGuid": "q1", "title": "q1", "artist": "A", "audioURL": "https://example.com/q1.mp3"},
+              {"id": "q2", "feedGuid": "a", "trackGuid": "q2", "title": "q2", "artist": "A", "audioURL": "https://example.com/q2.mp3"},
+              {"id": "q3", "feedGuid": "b", "trackGuid": "q3", "title": "q3", "artist": "B", "audioURL": "https://example.com/q3.mp3"},
+              {"id": "q4", "feedGuid": "b", "trackGuid": "q4", "title": "q4", "artist": "B", "audioURL": "https://example.com/q4.mp3"},
+              {"id": "q5", "feedGuid": "alt-b", "trackGuid": "q5", "title": "q5", "artist": "B", "audioURL": "https://example.com/q5.mp3"}
+            ]
+          },
+          "result": {"type": "none"},
+          "can_shuffle_up_next": true
+        },
+        {
+          "event": {"type": "shuffle_up_next", "seed": 42},
+          "result": {"type": "none"},
+          "can_shuffle_up_next": true,
+          "view": {
+            "context": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              },
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              },
+              {
+                "id": "following",
+                "feedGuid": "alt",
+                "trackGuid": "following",
+                "title": "following",
+                "artist": "A",
+                "audioURL": "https://example.com/following.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/following.mp3"]}]
+              }
+            ],
+            "context_position": 1,
+            "context_title": "Context",
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "current_origin": "context",
+            "up_next": [
+              {
+                "id": "q4",
+                "feedGuid": "b",
+                "trackGuid": "q4",
+                "title": "q4",
+                "artist": "B",
+                "audioURL": "https://example.com/q4.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q4.mp3"]}]
+              },
+              {
+                "id": "q0",
+                "feedGuid": "a",
+                "trackGuid": "q0",
+                "title": "q0",
+                "artist": "A",
+                "audioURL": "https://example.com/q0.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q0.mp3"]}]
+              },
+              {
+                "id": "q5",
+                "feedGuid": "alt-b",
+                "trackGuid": "q5",
+                "title": "q5",
+                "artist": "B",
+                "audioURL": "https://example.com/q5.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q5.mp3"]}]
+              },
+              {
+                "id": "q1",
+                "feedGuid": "alt",
+                "trackGuid": "q1",
+                "title": "q1",
+                "artist": "A",
+                "audioURL": "https://example.com/q1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q1.mp3"]}]
+              },
+              {
+                "id": "q3",
+                "feedGuid": "b",
+                "trackGuid": "q3",
+                "title": "q3",
+                "artist": "B",
+                "audioURL": "https://example.com/q3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q3.mp3"]}]
+              },
+              {
+                "id": "q2",
+                "feedGuid": "a",
+                "trackGuid": "q2",
+                "title": "q2",
+                "artist": "A",
+                "audioURL": "https://example.com/q2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q2.mp3"]}]
+              }
+            ],
+            "history": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              }
+            ],
+            "resume_seconds": 12
+          }
+        }
+      ]
+    },
+    {
+      "name": "shuffle-up-next-one-item",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ]
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "shuffle_up_next", "seed": 42},
+          "result": {"type": "none"},
+          "can_shuffle_up_next": false,
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "shuffle-up-next-without-current",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {"id": "q0", "feedGuid": "a", "trackGuid": "q0", "title": "q0", "artist": "A", "audioURL": "https://example.com/q0.mp3"},
+              {"id": "q1", "feedGuid": "alt", "trackGuid": "q1", "title": "q1", "artist": "A", "audioURL": "https://example.com/q1.mp3"},
+              {"id": "q2", "feedGuid": "a", "trackGuid": "q2", "title": "q2", "artist": "A", "audioURL": "https://example.com/q2.mp3"},
+              {"id": "q3", "feedGuid": "b", "trackGuid": "q3", "title": "q3", "artist": "B", "audioURL": "https://example.com/q3.mp3"},
+              {"id": "q4", "feedGuid": "b", "trackGuid": "q4", "title": "q4", "artist": "B", "audioURL": "https://example.com/q4.mp3"},
+              {"id": "q5", "feedGuid": "alt-b", "trackGuid": "q5", "title": "q5", "artist": "B", "audioURL": "https://example.com/q5.mp3"}
+            ]
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "shuffle_up_next", "seed": 42},
+          "result": {"type": "none"},
+          "can_shuffle_up_next": true,
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "q0",
+                "feedGuid": "a",
+                "trackGuid": "q0",
+                "title": "q0",
+                "artist": "A",
+                "audioURL": "https://example.com/q0.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q0.mp3"]}]
+              },
+              {
+                "id": "q4",
+                "feedGuid": "b",
+                "trackGuid": "q4",
+                "title": "q4",
+                "artist": "B",
+                "audioURL": "https://example.com/q4.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q4.mp3"]}]
+              },
+              {
+                "id": "q1",
+                "feedGuid": "alt",
+                "trackGuid": "q1",
+                "title": "q1",
+                "artist": "A",
+                "audioURL": "https://example.com/q1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q1.mp3"]}]
+              },
+              {
+                "id": "q5",
+                "feedGuid": "alt-b",
+                "trackGuid": "q5",
+                "title": "q5",
+                "artist": "B",
+                "audioURL": "https://example.com/q5.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q5.mp3"]}]
+              },
+              {
+                "id": "q2",
+                "feedGuid": "a",
+                "trackGuid": "q2",
+                "title": "q2",
+                "artist": "A",
+                "audioURL": "https://example.com/q2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q2.mp3"]}]
+              },
+              {
+                "id": "q3",
+                "feedGuid": "b",
+                "trackGuid": "q3",
+                "title": "q3",
+                "artist": "B",
+                "audioURL": "https://example.com/q3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/q3.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "shuffle-up-next-empty",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {"type": "shuffle_up_next", "seed": 42},
+          "result": {"type": "none"},
+          "can_shuffle_up_next": false,
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-play_next-stopped",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"},
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "queued",
+              "feedGuid": "a",
+              "trackGuid": "queued",
+              "title": "queued",
+              "artist": "A",
+              "audioURL": "https://example.com/queued.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": {
+              "id": "queued",
+              "feedGuid": "a",
+              "trackGuid": "queued",
+              "title": "queued",
+              "artist": "A",
+              "audioURL": "https://example.com/queued.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-play_next-paused",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"},
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "paused"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "queued",
+                "feedGuid": "a",
+                "trackGuid": "queued",
+                "title": "queued",
+                "artist": "A",
+                "audioURL": "https://example.com/queued.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+              },
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-play_next-playing",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"},
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "playing"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "queued",
+                "feedGuid": "a",
+                "trackGuid": "queued",
+                "title": "queued",
+                "artist": "A",
+                "audioURL": "https://example.com/queued.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+              },
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-play_next-absent",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"},
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ]
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "queued",
+                "feedGuid": "a",
+                "trackGuid": "queued",
+                "title": "queued",
+                "artist": "A",
+                "audioURL": "https://example.com/queued.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+              },
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-add_to_queue-stopped",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"},
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "queued",
+              "feedGuid": "a",
+              "trackGuid": "queued",
+              "title": "queued",
+              "artist": "A",
+              "audioURL": "https://example.com/queued.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": {
+              "id": "queued",
+              "feedGuid": "a",
+              "trackGuid": "queued",
+              "title": "queued",
+              "artist": "A",
+              "audioURL": "https://example.com/queued.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-add_to_queue-paused",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"},
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "paused"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "queued",
+                "feedGuid": "a",
+                "trackGuid": "queued",
+                "title": "queued",
+                "artist": "A",
+                "audioURL": "https://example.com/queued.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+              },
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-add_to_queue-playing",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"},
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "playing"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "queued",
+                "feedGuid": "a",
+                "trackGuid": "queued",
+                "title": "queued",
+                "artist": "A",
+                "audioURL": "https://example.com/queued.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+              },
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-add_to_queue-absent",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"},
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ]
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "queued",
+                "feedGuid": "a",
+                "trackGuid": "queued",
+                "title": "queued",
+                "artist": "A",
+                "audioURL": "https://example.com/queued.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+              },
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-add-keeps-up-next-order",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [{"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"}]
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "queued",
+              "feedGuid": "a",
+              "trackGuid": "queued",
+              "title": "queued",
+              "artist": "A",
+              "audioURL": "https://example.com/queued.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": {
+              "id": "queued",
+              "feedGuid": "a",
+              "trackGuid": "queued",
+              "title": "queued",
+              "artist": "A",
+              "audioURL": "https://example.com/queued.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-empty-items",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [{"id": "queued", "feedGuid": "a", "trackGuid": "queued", "title": "queued", "artist": "A", "audioURL": "https://example.com/queued.mp3"}]
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "play_next", "items": [], "start_if_idle": {"type": "stopped"}},
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "queued",
+                "feedGuid": "a",
+                "trackGuid": "queued",
+                "title": "queued",
+                "artist": "A",
+                "audioURL": "https://example.com/queued.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        },
+        {
+          "event": {"type": "add_to_queue", "items": [], "start_if_idle": {"type": "stopped"}},
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "queued",
+                "feedGuid": "a",
+                "trackGuid": "queued",
+                "title": "queued",
+                "artist": "A",
+                "audioURL": "https://example.com/queued.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/queued.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-with-released-current",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3"
+              },
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3"
+              },
+              {
+                "id": "following",
+                "feedGuid": "alt",
+                "trackGuid": "following",
+                "title": "following",
+                "artist": "A",
+                "audioURL": "https://example.com/following.mp3"
+              }
+            ],
+            "index": 1,
+            "title": "Context"
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3"
+              }
+            ]
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "released"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              },
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              },
+              {
+                "id": "following",
+                "feedGuid": "alt",
+                "trackGuid": "following",
+                "title": "following",
+                "artist": "A",
+                "audioURL": "https://example.com/following.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/following.mp3"]}]
+              }
+            ],
+            "context_position": 1,
+            "context_title": "Context",
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "current_origin": "context",
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              },
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-after-cue",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3"
+              }
+            ],
+            "index": 0,
+            "title": "Context"
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {
+            "type": "cue",
+            "item": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            }
+          }
+        },
+        {"event": {"type": "set_resume_seconds", "seconds": 0}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [],
+            "history": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              },
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "resume_seconds": 0
+          }
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              }
+            ],
+            "history": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              },
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-after-station-end",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3"
+              }
+            ],
+            "index": 0,
+            "title": "Context"
+          },
+          "result": {"type": "none"}
+        },
+        {"event": {"type": "next", "end_action": "playStation", "has_station": true}, "result": {"type": "play_station"}},
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "playing"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "current_origin": "context",
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        },
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              }
+            ],
+            "history": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-after-empty-context-end",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "durationSeconds": 60
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "durationSeconds": 60,
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            }
+          }
+        },
+        {"event": {"type": "next", "end_action": "stop", "has_station": false}, "result": {"type": "end_of_queue"}},
+        {"event": {"type": "set_resume_seconds", "seconds": 59}, "result": {"type": "none"}},
+        {"event": {"type": "roundtrip"}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [],
+            "history": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "durationSeconds": 60,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-after-cued-track-played-and-stopped",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3"
+              }
+            ],
+            "index": 0,
+            "title": "Context"
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {
+            "type": "cue",
+            "item": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            }
+          }
+        },
+        {"event": {"type": "set_resume_seconds", "seconds": 18}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "current_origin": "context",
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "resume_seconds": 18
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-with-stopped-current",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3"
+              },
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3"
+              },
+              {
+                "id": "following",
+                "feedGuid": "alt",
+                "trackGuid": "following",
+                "title": "following",
+                "artist": "A",
+                "audioURL": "https://example.com/following.mp3"
+              }
+            ],
+            "index": 1,
+            "title": "Context"
+          },
+          "result": {"type": "none"}
+        },
+        {"event": {"type": "set_resume_seconds", "seconds": 12}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              },
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              },
+              {
+                "id": "following",
+                "feedGuid": "alt",
+                "trackGuid": "following",
+                "title": "following",
+                "artist": "A",
+                "audioURL": "https://example.com/following.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/following.mp3"]}]
+              }
+            ],
+            "context_position": 1,
+            "context_title": "Context",
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "current_origin": "context",
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 12
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-while-station-plays-without-current",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "connecting"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "playing"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [],
+            "context_position": null,
+            "context_title": null,
+            "current": null,
+            "current_origin": null,
+            "up_next": [
+              {
+                "id": "previous",
+                "feedGuid": "b",
+                "trackGuid": "previous",
+                "title": "previous",
+                "artist": "B",
+                "audioURL": "https://example.com/previous.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/previous.mp3"]}]
+              },
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-read-without-end-field",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {
+                  "id": "current",
+                  "feedGuid": "a",
+                  "trackGuid": "current",
+                  "title": "current",
+                  "artist": "A",
+                  "audioURL": "https://example.com/current.mp3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+                }
+              ],
+              "contextTitle": "Context",
+              "contextPosition": 0,
+              "contextID": 1,
+              "upNext": [],
+              "historyEntries": [],
+              "current": {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              },
+              "currentOrigin": "context",
+              "resumeSeconds": 0.0
+            }
+          },
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "contextTitle": "Context",
+            "contextPosition": 0,
+            "contextID": 1,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0
+          }
+        },
+        {
+          "event": {"type": "roundtrip"},
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "contextTitle": "Context",
+            "contextPosition": 0,
+            "contextID": 1,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0
+          }
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "current_origin": "context",
+            "up_next": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+              }
+            ],
+            "history": [],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-read-with-cued-end",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {
+                  "id": "current",
+                  "feedGuid": "a",
+                  "trackGuid": "current",
+                  "title": "current",
+                  "artist": "A",
+                  "audioURL": "https://example.com/current.mp3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+                }
+              ],
+              "contextTitle": "Context",
+              "contextPosition": 0,
+              "contextID": 1,
+              "upNext": [],
+              "historyEntries": [],
+              "current": {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              },
+              "currentOrigin": "context",
+              "resumeSeconds": 0.0,
+              "queueEnd": "cued"
+            }
+          },
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "contextTitle": "Context",
+            "contextPosition": 0,
+            "contextID": 1,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0,
+            "queueEnd": "cued"
+          }
+        },
+        {
+          "event": {"type": "roundtrip"},
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "contextTitle": "Context",
+            "contextPosition": 0,
+            "contextID": 1,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0,
+            "queueEnd": "cued"
+          }
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [],
+            "history": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-read-with-finished-end",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {
+                  "id": "current",
+                  "feedGuid": "a",
+                  "trackGuid": "current",
+                  "title": "current",
+                  "artist": "A",
+                  "audioURL": "https://example.com/current.mp3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+                }
+              ],
+              "contextTitle": "Context",
+              "contextPosition": 0,
+              "contextID": 1,
+              "upNext": [],
+              "historyEntries": [],
+              "current": {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              },
+              "currentOrigin": "context",
+              "resumeSeconds": 0.0,
+              "queueEnd": "finished"
+            }
+          },
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "contextTitle": "Context",
+            "contextPosition": 0,
+            "contextID": 1,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0,
+            "queueEnd": "finished"
+          }
+        },
+        {
+          "event": {"type": "roundtrip"},
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "contextTitle": "Context",
+            "contextPosition": 0,
+            "contextID": 1,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+            },
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0,
+            "queueEnd": "finished"
+          }
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [],
+            "history": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}]
+              }
+            ],
+            "resume_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "start-if-idle-read-with-finished-end-position",
+      "owner": "Rainbrook ADR 0034",
+      "source": "queue-task-shuffle-002",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {
+                  "id": "current",
+                  "feedGuid": "a",
+                  "trackGuid": "current",
+                  "title": "current",
+                  "artist": "A",
+                  "audioURL": "https://example.com/current.mp3",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}],
+                  "durationSeconds": 60.0
+                }
+              ],
+              "contextTitle": "Context",
+              "contextPosition": 0,
+              "contextID": 1,
+              "upNext": [],
+              "historyEntries": [],
+              "current": {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}],
+                "durationSeconds": 60.0
+              },
+              "currentOrigin": "context",
+              "resumeSeconds": 60.0,
+              "queueEnd": "finished"
+            }
+          },
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}],
+                "durationSeconds": 60.0
+              }
+            ],
+            "contextTitle": "Context",
+            "contextPosition": 0,
+            "contextID": 1,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}],
+              "durationSeconds": 60.0
+            },
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0,
+            "queueEnd": "finished"
+          }
+        },
+        {
+          "event": {"type": "roundtrip"},
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}],
+                "durationSeconds": 60.0
+              }
+            ],
+            "contextTitle": "Context",
+            "contextPosition": 0,
+            "contextID": 1,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {
+              "id": "current",
+              "feedGuid": "a",
+              "trackGuid": "current",
+              "title": "current",
+              "artist": "A",
+              "audioURL": "https://example.com/current.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}],
+              "durationSeconds": 60.0
+            },
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0,
+            "queueEnd": "finished"
+          }
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {
+                "id": "pending",
+                "feedGuid": "d",
+                "trackGuid": "pending",
+                "title": "pending",
+                "artist": "D",
+                "audioURL": "https://example.com/pending.mp3"
+              }
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {
+            "type": "play",
+            "item": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            }
+          },
+          "view": {
+            "context": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}],
+                "durationSeconds": 60.0
+              }
+            ],
+            "context_position": 0,
+            "context_title": "Context",
+            "current": {
+              "id": "pending",
+              "feedGuid": "d",
+              "trackGuid": "pending",
+              "title": "pending",
+              "artist": "D",
+              "audioURL": "https://example.com/pending.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/pending.mp3"]}]
+            },
+            "current_origin": "upNext",
+            "up_next": [],
+            "history": [
+              {
+                "id": "current",
+                "feedGuid": "a",
+                "trackGuid": "current",
+                "title": "current",
+                "artist": "A",
+                "audioURL": "https://example.com/current.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/current.mp3"]}],
+                "durationSeconds": 60.0
+              }
+            ],
+            "resume_seconds": 0
+          }
+        }
+      ]
     }
   ]
 }

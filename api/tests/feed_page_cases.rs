@@ -777,7 +777,7 @@ fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
 #[test]
 fn page_header_cases() {
     use musicindex_api::{
-        ArtistRelease, artist_metadata_line, artist_play_items, page_metadata_text,
+        ArtistRelease, ShuffleKey, artist_metadata_line, artist_play_items, page_metadata_text,
         page_total_text, plain_description, playlist_metadata_line, release_metadata_line,
         shuffle_order,
     };
@@ -820,13 +820,31 @@ fn page_header_cases() {
                 )),
                 "plain_description" => json!(plain_description(c["text"].as_str())),
                 "shuffle_order" => {
-                    let count = u32::try_from(c["count"].as_u64().unwrap()).unwrap();
+                    let keys = if let Some(keys) = c["keys"].as_array() {
+                        keys.iter()
+                            .map(|key| ShuffleKey {
+                                artist: key["artist"].as_str().map(str::to_owned),
+                                release: key["release"].as_str().unwrap().to_owned(),
+                            })
+                            .collect()
+                    } else {
+                        vec![
+                            ShuffleKey {
+                                artist: None,
+                                release: "release".into()
+                            };
+                            usize::try_from(c["count"].as_u64().unwrap()).unwrap()
+                        ]
+                    };
                     let seed = c["seed"].as_u64().unwrap();
-                    let order = shuffle_order(count, seed);
-                    assert_eq!(order, shuffle_order(count, seed));
+                    let order = shuffle_order(&keys, seed);
+                    assert_eq!(order, shuffle_order(&keys, seed));
                     let mut sorted = order.clone();
                     sorted.sort_unstable();
-                    assert_eq!(sorted, (0..count).collect::<Vec<_>>());
+                    assert_eq!(
+                        sorted,
+                        (0..u32::try_from(keys.len()).unwrap()).collect::<Vec<_>>()
+                    );
                     json!(order)
                 }
                 "page_queue" => page_queue_json(c),

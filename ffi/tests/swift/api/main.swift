@@ -1622,11 +1622,13 @@ func runPageHeader(_ path: String) throws {
                     : pageTotalText(durations: durations, group: c["group"] as? String == "podcast" ? .podcast : .music, language: "en"))
             case "plain_description": actual = nullable(plainDescription(text: c["text"] as? String))
             case "shuffle_order":
-                let count = UInt32(number(c, "count"))
+                let keys = (c["keys"] as? [Object])?.map {
+                    ShuffleKey(artist: $0["artist"] as? String, release: text($0, "release"))
+                } ?? Array(repeating: ShuffleKey(release: "release"), count: Int(number(c, "count")))
                 let seed = number(c, "seed")
-                let order = shuffleOrder(count: count, seed: seed)
-                precondition(order == shuffleOrder(count: count, seed: seed))
-                precondition(order.sorted() == Array(0..<count))
+                let order = shuffleOrder(keys: keys, seed: seed)
+                precondition(order == shuffleOrder(keys: keys, seed: seed))
+                precondition(order.sorted() == Array(0..<UInt32(keys.count)))
                 actual = order.map(Int64.init)
             case "page_queue":
                 let rows = (c["rows"] as! [Object]).map { row in

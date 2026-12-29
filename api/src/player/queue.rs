@@ -1,6 +1,7 @@
 //! The playback queue (Rainbrook ADRs 0034 and 0035, and musicindex ADR 0170).
 
-use super::QueueEndAction;
+use super::{PlaybackState, QueueEndAction};
+use crate::shuffle::{ShuffleKey, shuffle_after};
 use crate::{FeedPageItem, MediumGroup, UpNextPlace};
 use musicindex_feed::MediaCandidate;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -144,11 +145,26 @@ pub enum QueueEvent {
     PlayNext {
         /// The app supplies items in playback order.
         items: Vec<QueueItem>,
+        /// Give a `PlaybackState` for a tap or menu selection on the Play button of a page.
+        /// Give `None` for all other actions.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        start_if_idle: Option<PlaybackState>,
     },
     /// The app puts these items last in Up Next.
     AddToQueue {
         /// The app supplies items in playback order.
         items: Vec<QueueItem>,
+        /// Give a `PlaybackState` for a tap or menu selection on the Play button of a page.
+        /// Give `None` for all other actions.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        start_if_idle: Option<PlaybackState>,
+    },
+    /// Shuffles the items in Up Next one time
+    ///
+    /// Give a new random seed for each tap.
+    ShuffleUpNext {
+        /// The app supplies this seed.
+        seed: u64,
     },
     /// Takes back the added rows that stay in Up Next.
     RemoveAdded { ids: Vec<String> },
@@ -286,6 +302,13 @@ struct HistoryEntry {
     context_id: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum QueueEnd {
+    Cued,
+    Finished,
+}
+
 /// A stored queue error that the app can report
 #[derive(Debug)]
 pub struct QueueReadError(serde_json::Error);
@@ -326,6 +349,8 @@ pub struct PlaybackQueue {
     #[serde(skip_serializing_if = "Option::is_none")]
     current_origin: Option<QueueOrigin>,
     resume_seconds: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    queue_end: Option<QueueEnd>,
 }
 
 impl Serialize for PlaybackQueue {
@@ -371,6 +396,19 @@ impl PlaybackQueue {
     pub fn to_json(&self) -> Vec<u8> {
         serde_json::to_vec(self).unwrap_or_default()
     }
+    /// Gives unique feed GUIDs from the current item, Up Next, then the context
+    #[must_use]
+    pub fn feed_guids(&self) -> Vec<String> {
+        let mut seen = BTreeSet::new();
+        self.current
+            .iter()
+            .chain(&self.up_next)
+            .chain(&self.context)
+            .map(|item| &item.feed_guid)
+            .filter(|guid| seen.insert(guid.as_str()))
+            .cloned()
+            .collect()
+    }
     /// Gives the complete queue view for the app
     #[must_use]
     pub fn view(&self) -> QueueView {
@@ -389,6 +427,11 @@ impl PlaybackQueue {
             resume_seconds: self.resume_seconds,
         }
     }
+    /// Tells if Up Next has two or more items
+    #[must_use]
+    pub fn can_shuffle_up_next(&self) -> bool {
+        self.up_next.len() >= 2
+    }
     /// Applies an app event and gives the next app operation
     pub fn update(&mut self, event: QueueEvent) -> QueueResult {
         match event {
@@ -406,16 +449,26 @@ impl PlaybackQueue {
                 self.context_position = self.current.as_ref().map(|_| index);
                 self.current_origin = self.current.as_ref().map(|_| QueueOrigin::Context);
                 self.resume_seconds = 0.0;
+                self.queue_end = None;
                 if clear_up_next && !self.up_next.is_empty() {
                     return QueueResult::Removed {
                         items: self.clear_up_next(),
                     };
                 }
             }
-            QueueEvent::PlayNext { items } => {
-                self.up_next.splice(0..0, items);
+            QueueEvent::PlayNext {
+                items,
+                start_if_idle,
+            } => {
+                return self.queue_items(items, UpNextPlace::Next, start_if_idle.as_ref());
             }
-            QueueEvent::AddToQueue { items } => self.up_next.extend(items),
+            QueueEvent::AddToQueue {
+                items,
+                start_if_idle,
+            } => {
+                return self.queue_items(items, UpNextPlace::End, start_if_idle.as_ref());
+            }
+            QueueEvent::ShuffleUpNext { seed } => self.shuffle_up_next(seed),
             QueueEvent::RemoveAdded { ids } => {
                 let ids: BTreeSet<_> = ids.into_iter().collect();
                 self.up_next.retain(|item| !ids.contains(&item.id));
@@ -459,7 +512,7 @@ impl PlaybackQueue {
                         .insert((entry.index as usize).min(self.up_next.len()), entry.item);
                 }
             }
-            QueueEvent::SetResumeSeconds { seconds } => self.resume_seconds = seconds,
+            QueueEvent::SetResumeSeconds { seconds } => self.set_resume_seconds(seconds),
             QueueEvent::PlayRow { section, index } => return self.play_row(section, index),
             QueueEvent::Batch {
                 action,
@@ -479,6 +532,51 @@ impl PlaybackQueue {
             }
         }
         QueueResult::None
+    }
+    fn queue_items(
+        &mut self,
+        items: Vec<QueueItem>,
+        place: UpNextPlace,
+        start_if_idle: Option<&PlaybackState>,
+    ) -> QueueResult {
+        if items.is_empty() {
+            return QueueResult::None;
+        }
+        match place {
+            UpNextPlace::Next => {
+                self.up_next.splice(..0, items);
+            }
+            UpNextPlace::End => self.up_next.extend(items),
+        }
+        if start_if_idle.is_some_and(|state| !state.can_stop())
+            && (self.current.is_none() || self.queue_end.is_some())
+        {
+            return self.play_row(QueueSection::UpNext, 0);
+        }
+        QueueResult::None
+    }
+    fn shuffle_up_next(&mut self, seed: u64) {
+        if !self.can_shuffle_up_next() {
+            return;
+        }
+        let key = |item: &QueueItem| ShuffleKey {
+            artist: item.artist.clone(),
+            release: item.feed_guid.clone(),
+        };
+        let previous = self.current.as_ref().map(key);
+        let keys: Vec<_> = self.up_next.iter().map(key).collect();
+        let order = shuffle_after(&keys, seed, previous.as_ref());
+        let mut destinations = vec![0; order.len()];
+        for (new, old) in order.into_iter().enumerate() {
+            destinations[old as usize] = new;
+        }
+        for index in 0..destinations.len() {
+            while destinations[index] != index {
+                let destination = destinations[index];
+                self.up_next.swap(index, destination);
+                destinations.swap(index, destination);
+            }
+        }
     }
     fn play_row(&mut self, section: QueueSection, index: u32) -> QueueResult {
         let row = index as usize;
@@ -512,6 +610,7 @@ impl PlaybackQueue {
         self.current = Some(item.clone());
         self.current_origin = Some(origin);
         self.resume_seconds = 0.0;
+        self.queue_end = None;
         QueueResult::Play { item }
     }
     fn previous(&mut self, position_seconds: f64) -> QueueResult {
@@ -541,6 +640,7 @@ impl PlaybackQueue {
             self.current_origin = Some(QueueOrigin::History);
         }
         self.resume_seconds = 0.0;
+        self.queue_end = None;
         QueueResult::Play { item: entry.item }
     }
     fn next(&mut self, end_action: QueueEndAction, has_station: bool) -> QueueResult {
@@ -548,12 +648,7 @@ impl PlaybackQueue {
             return QueueResult::None;
         }
         if !self.up_next.is_empty() {
-            self.record_current();
-            let item = self.up_next.remove(0);
-            self.current = Some(item.clone());
-            self.current_origin = Some(QueueOrigin::UpNext);
-            self.resume_seconds = 0.0;
-            return QueueResult::Play { item };
+            return self.play_row(QueueSection::UpNext, 0);
         }
         if let Some(index) = self.context_position.and_then(|v| v.checked_add(1))
             && let Some(item) = self.context.get(index as usize).cloned()
@@ -563,12 +658,15 @@ impl PlaybackQueue {
             self.current = Some(item.clone());
             self.current_origin = Some(QueueOrigin::Context);
             self.resume_seconds = 0.0;
+            self.queue_end = None;
             return QueueResult::Play { item };
         }
         if end_action == QueueEndAction::PlayStation && has_station {
+            self.queue_end = Some(QueueEnd::Finished);
             return QueueResult::PlayStation;
         }
         let Some(item) = self.context.first().cloned() else {
+            self.queue_end = Some(QueueEnd::Finished);
             return QueueResult::EndOfQueue;
         };
         self.record_current();
@@ -577,9 +675,17 @@ impl PlaybackQueue {
         self.current_origin = Some(QueueOrigin::Context);
         self.resume_seconds = 0.0;
         if end_action == QueueEndAction::RepeatContext {
+            self.queue_end = None;
             QueueResult::Play { item }
         } else {
+            self.queue_end = Some(QueueEnd::Cued);
             QueueResult::Cue { item }
+        }
+    }
+    fn set_resume_seconds(&mut self, seconds: f64) {
+        self.resume_seconds = seconds;
+        if self.queue_end == Some(QueueEnd::Cued) && seconds > 0.0 {
+            self.queue_end = None;
         }
     }
     fn record_current(&mut self) {
@@ -742,5 +848,48 @@ pub fn launch_shown(
         LaunchShown::QueueItem
     } else {
         LaunchShown::Nothing
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn shuffle_uses_the_artist_of_the_current_item() {
+        let item = |id: &str, artist: &str| -> QueueItem {
+            serde_json::from_value(json!({
+                "id": id, "title": id, "trackGuid": id, "feedGuid": "feed",
+                "artist": artist, "audioURL": "https://example.com/track.mp3"
+            }))
+            .unwrap()
+        };
+        let mut up_next: Vec<_> = (0..20)
+            .map(|id| item(&id.to_string(), "artist a"))
+            .collect();
+        up_next.push(item("other", "Artist B"));
+        for origin in [
+            QueueOrigin::Context,
+            QueueOrigin::UpNext,
+            QueueOrigin::History,
+        ] {
+            let queue = PlaybackQueue {
+                context: vec![item("context", "Artist B")],
+                context_position: Some(0),
+                current: Some(item("current", " Artist A ")),
+                current_origin: Some(origin),
+                up_next: up_next.clone(),
+                ..PlaybackQueue::new()
+            };
+            for seed in 0..128 {
+                let mut queue = queue.clone();
+                assert_eq!(
+                    queue.update(QueueEvent::ShuffleUpNext { seed }),
+                    QueueResult::None
+                );
+                assert_eq!(queue.up_next[0].id, "other");
+            }
+        }
     }
 }

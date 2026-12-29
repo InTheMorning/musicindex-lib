@@ -301,6 +301,75 @@ fn library_cases() {
 }
 
 #[test]
+fn random_album_cases() {
+    use std::collections::BTreeSet;
+
+    let data: Value =
+        serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
+    let cases = &data["random_album"];
+    for case in cases["cases"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        let saved = case["saved"].as_array().unwrap();
+        let releases: Vec<_> = cases["releases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|release| saved.contains(&release["feedGuid"]))
+            .collect();
+        let mut model = LibraryModel::new();
+        model.update(LibraryEvent::Load {
+            library: Some(
+                serde_json::to_vec(&json!({"releases": releases, "singleTracks": []})).unwrap(),
+            ),
+            follows: None,
+        });
+        let queued: Vec<String> = serde_json::from_value(case["queued"].clone()).unwrap();
+        let selected = model.random_album(&queued, 0);
+        assert_eq!(selected, model.random_album(&queued, 0), "{name}");
+        for show_explicit in [false, true] {
+            model.update(event(&json!({
+                "type": "filter",
+                "filter": {"text": "", "show_explicit": show_explicit}
+            })));
+            assert_eq!(selected, model.random_album(&queued, 0), "{name}");
+        }
+        assert_eq!(
+            selected.as_ref().map(|release| release.feed_guid.as_str()),
+            case["expected"].as_str(),
+            "{name}"
+        );
+        let eligible: BTreeSet<String> = serde_json::from_value(case["eligible"].clone()).unwrap();
+        let found: BTreeSet<_> = (0..200)
+            .filter_map(|seed| {
+                let release = model.random_album(&queued, seed);
+                assert_eq!(release.is_none(), eligible.is_empty(), "{name}: {seed}");
+                release
+            })
+            .map(|release| {
+                let stored = releases
+                    .iter()
+                    .find(|stored| stored["feedGuid"] == release.feed_guid)
+                    .unwrap();
+                let expected: Vec<_> = stored["tracks"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|track| track["trackGuid"].as_str().unwrap())
+                    .collect();
+                let observed: Vec<_> = release
+                    .tracks
+                    .iter()
+                    .map(|t| t.track_guid.as_str())
+                    .collect();
+                assert_eq!(observed, expected, "{name}");
+                release.feed_guid
+            })
+            .collect();
+        assert_eq!(found, eligible, "{name}");
+    }
+}
+
+#[test]
 fn library_batch_cases() {
     let data: Value =
         serde_json::from_str(include_str!("../cases/library-batch-cases.json")).unwrap();

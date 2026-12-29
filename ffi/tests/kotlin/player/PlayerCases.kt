@@ -110,8 +110,17 @@ private fun queueSelectionJson(value: QueueSelection) = obj(
 )
 private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
     "start_context" -> QueueEvent.StartContext(v.getJSONArray("items").objects().map(::item), v.getInt("index").toUInt(), v.optionalString("title"), v.optBoolean("clear_up_next", false))
-    "play_next" -> QueueEvent.PlayNext(v.getJSONArray("items").objects().map(::item))
-    "add_to_queue" -> QueueEvent.AddToQueue(v.getJSONArray("items").objects().map(::item))
+    "play_next" -> {
+        val items = v.getJSONArray("items").objects().map(::item)
+        val state = v.optJSONObject("start_if_idle")?.let(::playbackState)
+        if (state == null) QueueEvent.PlayNext(items) else QueueEvent.PlayNext(items, state)
+    }
+    "add_to_queue" -> {
+        val items = v.getJSONArray("items").objects().map(::item)
+        val state = v.optJSONObject("start_if_idle")?.let(::playbackState)
+        if (state == null) QueueEvent.AddToQueue(items) else QueueEvent.AddToQueue(items, state)
+    }
+    "shuffle_up_next" -> QueueEvent.ShuffleUpNext(v.getLong("seed").toULong())
     "move_up_next" -> QueueEvent.MoveUpNext(indices(v.getJSONArray("from")), v.getInt("to").toUInt())
     "remove_added" -> QueueEvent.RemoveAdded(v.getJSONArray("ids").let { ids -> List(ids.length()) { ids.getString(it) } })
     "remove_up_next" -> QueueEvent.RemoveUpNext(indices(v.getJSONArray("at")))
@@ -254,6 +263,12 @@ fun main(args: Array<String>) {
                         else -> result = queueResult(queue.update(queueEvent(ev)))
                     }
                     if (step.has("view")) check(queueView(queue.view()), step.get("view"), "$at view")
+                    if (step.has("can_shuffle_up_next")) {
+                        check(queue.canShuffleUpNext(), step.get("can_shuffle_up_next"), "$at can shuffle Up Next")
+                    }
+                    if (step.has("feed_guids")) {
+                        check(queue.feedGuids(), step.get("feed_guids"), "$at feed GUIDs")
+                    }
                     if (step.has("rows")) check(queue.rows().map(::queueRowJson), step.get("rows"), "$at rows")
                     step.optJSONObject("selection")?.let { selection ->
                         val input = selection.getJSONArray("input").objects().map(::queueSelectedRow)

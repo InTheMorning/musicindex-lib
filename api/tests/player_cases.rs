@@ -80,6 +80,16 @@ fn run_queue_cases(subject: &str) {
                 normalize(step["result"].clone()),
                 "{label}: result"
             );
+            if let Some(expected) = step["can_shuffle_up_next"].as_bool() {
+                assert_eq!(
+                    model.can_shuffle_up_next(),
+                    expected,
+                    "{label}: can shuffle Up Next"
+                );
+            }
+            if let Some(expected) = step.get("feed_guids") {
+                assert_eq!(&json!(model.feed_guids()), expected, "{label}: feed GUIDs");
+            }
             if let Some(view) = step.get("view") {
                 assert_eq!(
                     normalize(json!(model.view())),

@@ -955,6 +955,19 @@ impl LibraryModel {
             .map(Into::into)
             .collect()
     }
+
+    /// Selects a random saved album or EP and keeps its track sequence
+    ///
+    /// For each tap, pass the queue feed GUIDs and a new random seed.
+    /// Make queue items with new identities.
+    /// Send `AddToQueue` with those items.
+    #[must_use]
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn random_album(&self, queue_feed_guids: Vec<String>, seed: u64) -> Option<LibraryRelease> {
+        crate::lock(&self.model)
+            .random_album(&queue_feed_guids, seed)
+            .map(Into::into)
+    }
 }
 
 #[cfg(test)]
