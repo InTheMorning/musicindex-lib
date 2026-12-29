@@ -412,6 +412,7 @@ messages! {
     PillAddReleases => "pill-add-releases",
     PillAddPlaylist => "pill-add-playlist",
     PillAddDownloads => "pill-add-downloads",
+    PillAddAlbum => "pill-add-album",
     PillUndoRemoveAll => "pill-undo-remove-all",
     PillUndo => "pill-undo",
     PushBellLabel => "push-bell-label",

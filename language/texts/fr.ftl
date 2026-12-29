@@ -475,6 +475,7 @@ pill-add-downloads = { PLURAL($count) ->
     [one] { NUMBER($count) } piste ajoutée aux téléchargements
    *[other] { NUMBER($count) } pistes ajoutées aux téléchargements
     }
+pill-add-album = « { $title } » ajouté à la file d’attente
 pill-undo-remove-all = Annuler la suppression
 pill-undo = Annuler
 push-bell-label = Notifications pour { $title }

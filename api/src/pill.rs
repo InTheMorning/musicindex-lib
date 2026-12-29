@@ -108,18 +108,27 @@ impl UpNextPlace {
 pub enum AddedTo {
     LibraryTracks,
     LibraryReleases,
-    Playlist { title: String },
+    Playlist {
+        title: String,
+    },
     Downloads,
-    UpNext { place: UpNextPlace },
+    UpNext {
+        place: UpNextPlace,
+    },
+    /// An album that **Add a Random Album** added to **Queue**.
+    /// The pill always shows with its undo, also for an album with one track.
+    UpNextAlbum {
+        title: String,
+    },
 }
 
 /// The items that one action of the person added
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Addition {
     pub to: AddedTo,
-    /// The number of selected items. It decides if the pill shows.
+    /// The number of selected items. With 1, only `UpNext` and `UpNextAlbum` show a pill.
     pub selected: u32,
-    /// The number of added items. The pill text shows it.
+    /// The number of added items. With 0, the current pill does not change. `UpNextAlbum` does not show it in its text.
     pub added: u32,
 }
 
@@ -139,6 +148,9 @@ impl Addition {
                 );
             }
             AddedTo::UpNext { place } => return place.text(self.added, language),
+            AddedTo::UpNextAlbum { title } => {
+                return language.text(Message::PillAddAlbum, &[("title", Value::Text(title))]);
+            }
         };
         language.text(message, &[count])
     }
@@ -367,7 +379,9 @@ impl PillModel {
                 time,
                 now_ms,
             } if addition.added > 0 => {
-                let (undo, end) = if addition.selected > 1 {
+                let (undo, end) = if addition.selected > 1
+                    || matches!(addition.to, AddedTo::UpNextAlbum { .. })
+                {
                     (Some(undo), time.ends_at_ms(now_ms))
                 } else if matches!(addition.to, AddedTo::UpNext { .. }) {
                     (None, Some(now_ms.saturating_add(SHORT_PILL_MS)))

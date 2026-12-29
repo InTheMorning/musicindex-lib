@@ -1188,6 +1188,7 @@ func pillEvent(_ value: Object) -> PillEvent {
         case "downloads": to = .downloads
         case "playlist": to = .playlist(title: text(target, "title"))
         case "up_next": to = .upNext(place: text(target, "place") == "next" ? .next : .end)
+        case "up_next_album": to = .upNextAlbum(title: text(target, "title"))
         default: fatalError("Unknown addition destination")
         }
         return .added(undo: number(value, "undo"),

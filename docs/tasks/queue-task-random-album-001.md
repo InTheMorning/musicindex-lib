@@ -1,5 +1,7 @@
 # Queue Task: A Random Album Of The Library
 
+Change item 3 is replaced by [task 002](queue-task-random-album-002.md).
+
 Owner: Rainbrook ADR 0034 §Start, add and remove. Musicindex ADR 0164 R-EXPLICIT-3 item 3 owns the explicit items of the Library.
 Operator decision, 2026-12-29: an action adds one random album of the Library to the end of **Queue**, in its track sequence. The operator taps
 it some times in sequence, one album for each tap. The orchestrator session relayed it.

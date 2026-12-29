@@ -865,8 +865,9 @@ impl LibraryModel {
 
     /// Selects a random saved album or EP and keeps its track sequence
     ///
-    /// If all eligible releases are in the queue, the method selects from all of them.
-    /// If no release is eligible, this method returns `None`.
+    /// The method does not select a release that is in the queue.
+    /// If no eligible release is available, this method returns `None`.
+    /// The control is not available if this method returns `None`.
     ///
     /// For each tap, pass `PlaybackQueue::feed_guids()` and a new random seed.
     /// Make queue items with new identities.
@@ -884,12 +885,7 @@ impl LibraryModel {
             .filter(|release| is_queue_album(release))
             .collect();
         let queued: HashSet<_> = queue_feed_guids.iter().map(String::as_str).collect();
-        if candidates
-            .iter()
-            .any(|release| !queued.contains(release.feed_guid.as_str()))
-        {
-            candidates.retain(|release| !queued.contains(release.feed_guid.as_str()));
-        }
+        candidates.retain(|release| !queued.contains(release.feed_guid.as_str()));
         if candidates.is_empty() {
             return None;
         }

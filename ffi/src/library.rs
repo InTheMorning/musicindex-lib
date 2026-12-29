@@ -958,6 +958,8 @@ impl LibraryModel {
 
     /// Selects a random saved album or EP and keeps its track sequence
     ///
+    /// The method does not select a release that is in the queue.
+    /// The control is not available if this method returns `None`.
     /// For each tap, pass the queue feed GUIDs and a new random seed.
     /// Make queue items with new identities.
     /// Send `AddToQueue` with those items.

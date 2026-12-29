@@ -475,6 +475,7 @@ pill-add-downloads = { PLURAL($count) ->
     [one] Added { NUMBER($count) } track to downloads
    *[other] Added { NUMBER($count) } tracks to downloads
     }
+pill-add-album = Added "{ $title }" to Queue
 pill-undo-remove-all = Undo remove all
 pill-undo = Undo
 push-bell-label = Notifications for { $title }

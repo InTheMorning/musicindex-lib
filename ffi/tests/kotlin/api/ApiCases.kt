@@ -1083,6 +1083,7 @@ private fun pillEvent(value: JSONObject): PillEvent = when (value.text("type")) 
             "downloads" -> AddedTo.Downloads
             "playlist" -> AddedTo.Playlist(target.text("title"))
             "up_next" -> AddedTo.UpNext(UpNextPlace.valueOf(target.text("place").uppercase()))
+            "up_next_album" -> AddedTo.UpNextAlbum(target.text("title"))
             else -> error("Unknown addition destination")
         }
         PillEvent.Added(value.unsigned("undo"),

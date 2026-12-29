@@ -3250,6 +3250,62 @@
         {"event": {"type": "undo", "undo": 1, "now_ms": 2000}, "result": [{"type": "put_back", "undo": 1}], "view": {"pill": {"number": 2, "text": "Added 1 track to Library", "undo": 2, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 2}},
         {"event": {"type": "undo", "undo": 2, "now_ms": 2001}, "result": [{"type": "put_back", "undo": 2}], "view": {"pill": null, "undo": null}}
       ]
+    },
+    {
+      "name": "One album added to Queue shows its title and undo in English",
+      "owner": "Rainbrook ADR 0034 §Add a random album items 2, 3 and 5; musicindex ADR 0174 R-NOTICE-6 item 15",
+      "source": "Queue task random album 002",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 1, "addition": {"to": {"type": "up_next_album", "title": "A"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added \"A\" to Queue", "undo": 1, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 1}}
+      ]
+    },
+    {
+      "name": "One album added to Queue shows its title and undo in French",
+      "owner": "Rainbrook ADR 0034 §Add a random album items 2, 3 and 5; musicindex ADR 0174 R-NOTICE-6 item 15",
+      "source": "Queue task random album 002",
+      "language": "fr",
+      "steps": [
+        {"event": {"type": "added", "undo": 1, "addition": {"to": {"type": "up_next_album", "title": "A"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "« A » ajouté à la file d’attente", "undo": 1, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 1}}
+      ]
+    },
+    {
+      "name": "One album added to Queue shows its title and undo in Canadian French",
+      "owner": "Rainbrook ADR 0034 §Add a random album items 2, 3 and 5; musicindex ADR 0174 R-NOTICE-6 item 15",
+      "source": "Queue task random album 002",
+      "language": "fr-CA",
+      "steps": [
+        {"event": {"type": "added", "undo": 1, "addition": {"to": {"type": "up_next_album", "title": "A"}, "selected": 1, "added": 1}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "« A » ajouté à la file d’attente", "undo": 1, "undo_word": "Annuler", "ends_at_ms": 11000}, "undo": 1}}
+      ]
+    },
+    {
+      "name": "Each added album keeps its own undo",
+      "owner": "Rainbrook ADR 0034 §Add a random album items 2, 3 and 5; musicindex ADR 0174 R-NOTICE-6 item 15",
+      "source": "Queue task random album 002",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 1, "addition": {"to": {"type": "up_next_album", "title": "First"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added \"First\" to Queue", "undo": 1, "undo_word": "Undo", "ends_at_ms": 11000}, "undo": 1}},
+        {"event": {"type": "added", "undo": 2, "addition": {"to": {"type": "up_next_album", "title": "Second"}, "selected": 12, "added": 12}, "time": {"type": "usual"}, "now_ms": 2000}, "result": [{"type": "keep_addition", "undo": 1}], "view": {"pill": {"number": 2, "text": "Added \"Second\" to Queue", "undo": 2, "undo_word": "Undo", "ends_at_ms": 12000}, "undo": 2}},
+        {"event": {"type": "undo", "undo": 2, "now_ms": 3000}, "result": [{"type": "put_back", "undo": 2}], "view": {"pill": null, "undo": null}}
+      ]
+    },
+    {
+      "name": "The accessibility time extends the pill of an album",
+      "owner": "musicindex ADR 0174 R-NOTICE-6 item 15",
+      "source": "Queue task random album 002",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 1, "addition": {"to": {"type": "up_next_album", "title": "A"}, "selected": 0, "added": 1}, "time": {"type": "at_least", "ms": 20000}, "now_ms": 1000}, "result": [], "view": {"pill": {"number": 1, "text": "Added \"A\" to Queue", "undo": 1, "undo_word": "Undo", "ends_at_ms": 21000}, "undo": 1}}
+      ]
+    },
+    {
+      "name": "Adding no album shows no pill",
+      "owner": "Rainbrook ADR 0034 §Add a random album items 2, 3 and 5; musicindex ADR 0174 R-NOTICE-6 item 15",
+      "source": "Queue task random album 002",
+      "language": "en",
+      "steps": [
+        {"event": {"type": "added", "undo": 1, "addition": {"to": {"type": "up_next_album", "title": "A"}, "selected": 1, "added": 0}, "time": {"type": "usual"}, "now_ms": 1000}, "result": [], "view": {"pill": null, "undo": null}}
+      ]
     }
   ]
 }

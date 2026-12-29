@@ -18274,8 +18274,8 @@
     "name": "all albums are in the queue",
     "saved": ["album", "ep", "unknown"],
     "queued": ["album", "ep", "unknown"],
-    "eligible": ["album", "ep", "unknown"],
-    "expected": "ep"
+    "eligible": [],
+    "expected": null
    },
    {
     "name": "each of three albums can be selected",
@@ -18334,11 +18334,11 @@
     "expected": null
    },
    {
-    "name": "an ineligible release does not prevent a repeat",
+    "name": "an ineligible release is not selected when the album is in the queue",
     "saved": ["album", "silent"],
     "queued": ["album", "unrelated"],
-    "eligible": ["album"],
-    "expected": "album"
+    "eligible": [],
+    "expected": null
    },
    {
     "name": "the Library has a private show",
