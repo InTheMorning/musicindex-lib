@@ -80,6 +80,10 @@ and musicindex ADR 0165.
 
 `nwc/` gives the Nostr Wallet Connect messages and the session. Owner: musicindex ADR 0123.
 
+`moodbar/` calculates the colors of the seek bar from the loaded parts of an MP3 or MP4 file. It tells the app which
+bytes it reads next and which bytes the app must load. It uses the Symphonia decoder (MPL-2.0). Owner: musicindex ADR
+0176.
+
 `api/` is the client of the musicindex API in the view model form. It holds the shared logic of the two phone apps:
 search, browse, pages, the Information sheet, Library, player, boost and download.
 Browse Releases gives the choice of a release kind, the groups of singles and the group page. An artist page gives a
@@ -112,8 +116,6 @@ time. Owner: musicindex ADR 0117.
 
 The client crates have no network call, no timer and no async runtime (musicindex ADR 0121 R-IO-1). The app does the
 I/O.
-
-No ADR accepts `moodbar/`, and it has no folder.
 
 ## How An App Uses This Code
 

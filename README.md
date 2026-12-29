@@ -21,6 +21,7 @@ Each folder holds one subject:
 - `relay-client`: the client of the live relay.
 - `stream`: the stream metadata and the HLS playlists.
 - `nwc`: the Nostr Wallet Connect messages.
+- `moodbar`: the colors of the seek bar of a track.
 - `api`: the client of the musicindex API and the shared logic of the phone apps.
 - `api-codegen`: the tool that writes the response types of `api`.
 - `ffi`: the Swift and Kotlin binding crate for the client apps.

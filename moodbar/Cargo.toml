@@ -1,0 +1,19 @@
+[package]
+name = "musicindex-moodbar"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
+publish = false
+description = "Moodbar colors from MP3 and AAC-LC (musicindex ADR 0176)."
+
+[dependencies]
+symphonia-core = { version = "=0.6.1", default-features = false }
+symphonia-bundle-mp3 = { version = "=0.6.1", default-features = false, features = ["mp3"] }
+symphonia-codec-aac = { version = "=0.6.1", default-features = false }
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints.clippy]
+pedantic = "warn"

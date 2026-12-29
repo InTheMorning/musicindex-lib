@@ -37,9 +37,16 @@ module musicindex_ffiFFI {
 }
 MAP
 
-for subject in value search publisher relay stream nwc feed node language api library player boost download push push_registration; do
-    swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" \
-        "$out/gen/musicindex_ffi.swift" "ffi/tests/swift/$subject/main.swift" \
+# The runners use one copy of the generated binding.
+swiftc -swift-version 6 -O -parse-as-library -emit-module -emit-object \
+    -module-cache-path "$out/module-cache" -I "$out/include" \
+    -module-name MusicindexFFIBindings -emit-module-path "$out/MusicindexFFIBindings.swiftmodule" \
+    "$out/gen/musicindex_ffi.swift" -o "$out/bindings.o"
+
+for subject in value search publisher relay stream nwc feed node language api library player boost download push push_registration moodbar; do
+    { printf 'import MusicindexFFIBindings\n'; cat "ffi/tests/swift/$subject/main.swift"; } > "$out/$subject.swift"
+    swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" -I "$out" \
+        "$out/$subject.swift" "$out/bindings.o" \
         target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
         -module-name "${subject^}Cases" -o "$out/$subject-cases"
 done
@@ -73,3 +80,4 @@ done
 
 "$out/push-cases" api/cases/push-cases.json
 "$out/push_registration-cases" api/cases/push-registration-cases.json
+"$out/moodbar-cases" moodbar/cases/moodbar-cases.json

@@ -14,6 +14,7 @@ pub mod download;
 pub mod feed;
 pub mod language;
 pub mod library;
+pub mod moodbar;
 pub mod node;
 pub mod nwc;
 pub mod playlists;

@@ -24,6 +24,7 @@ bindgen = ["uniffi/cli"]
 musicindex-api = { path = "../api" }
 musicindex-language = { path = "../language" }
 musicindex-feed = { path = "../feed" }
+musicindex-moodbar = { path = "../moodbar" }
 musicindex-node = { path = "../node" }
 musicindex-nwc = { path = "../nwc" }
 musicindex-publisher = { path = "../publisher" }
