@@ -32,12 +32,14 @@ pub use new_items::{NewHeading, NewRow, NewRowKind, NewSection, NewView};
 pub use public::{LibraryCuratorData, LibraryFollowRoute, LibraryFollowRow};
 use remote::FILTERED_PLAYLISTS_SOURCE;
 mod lists;
+mod queue_more;
 mod stored;
 pub use artists::{LibraryArtistKind, LibraryArtistRoute, LibraryArtistRow};
 pub use lists::{
     LibraryList, LibraryListsView, LibraryNameField, LibraryNameRow, LibraryPodcastsView,
     LibrarySearchRow, LibrarySection, LibrarySegment, LibraryShowRow, ListSort, PodcastView,
 };
+pub use queue_more::{QueueMore, QueueMoreAlbum, queue_more_tracks};
 pub use stored::{
     APPLE_EPOCH_OFFSET, Follow, FollowKind, FollowList, LibraryArtistInputs, LibraryContents,
     LibraryPublisher, LibraryPushFeed, LibraryRelease, LibraryTrack,
@@ -1087,8 +1089,7 @@ impl LibraryContents {
 }
 
 fn is_queue_album(release: &LibraryRelease<Number>) -> bool {
-    // The Library stores private shows in the Music group with the Show type word.
-    if release.group != crate::MediumGroup::Music || release.type_word == "Show" {
+    if !is_queue_music_release(release) {
         return false;
     }
     let stated = release.release_kind.as_deref();
@@ -1096,16 +1097,23 @@ fn is_queue_album(release: &LibraryRelease<Number>) -> bool {
         ReleaseKind::resolve(stated.or(Some(&release.type_word)), release.tracks.len())
     });
     matches!(kind, ReleaseKind::Album | ReleaseKind::Ep)
-        && release.tracks.iter().any(|track| {
-            if track.candidates.is_empty() {
-                musicindex_feed::MediaCandidate::from_url(&track.audio_url).is_some()
-            } else {
-                track
-                    .candidates
-                    .iter()
-                    .any(|media| !media.sources.is_empty())
-            }
-        })
+        && release.tracks.iter().any(has_queue_media)
+}
+
+fn is_queue_music_release(release: &LibraryRelease<Number>) -> bool {
+    // The Library stores private shows in the Music group with the Show type word.
+    release.group == crate::MediumGroup::Music && release.type_word != "Show"
+}
+
+fn has_queue_media(track: &LibraryTrack<Number>) -> bool {
+    if track.candidates.is_empty() {
+        musicindex_feed::MediaCandidate::from_url(&track.audio_url).is_some()
+    } else {
+        track
+            .candidates
+            .iter()
+            .any(|media| !media.sources.is_empty())
+    }
 }
 
 impl LibraryTrack<Number> {

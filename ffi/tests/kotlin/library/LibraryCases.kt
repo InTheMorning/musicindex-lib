@@ -366,6 +366,56 @@ private fun runBatchCases(file: File) {
     println("Kotlin binding: ${cases.size} Library batch cases pass.")
 }
 
+private fun runQueueMoreCases(fixture: JSONObject) {
+    val releases = fixture.getJSONArray("releases").objects()
+    fun library(saved: List<String>) = JSONObject()
+        .put("releases", JSONArray(releases.filter { it.getString("feedGuid") in saved }))
+        .put("singleTracks", JSONArray())
+        .toString().encodeToByteArray()
+    fun item(value: JSONObject) = QueueItem(
+        false, group(value), value.getString("id"), value.getString("feedGuid"), value.getString("trackGuid"),
+        value.getString("title"), value.opt("artist") as? String, null, value.getString("audioURL"),
+        emptyList(), emptyList(), null,
+    )
+    for (c in fixture.getJSONArray("cases").objects()) {
+        val name = c.getString("name")
+        LibraryModel().use { model ->
+            model.update(LibraryEvent.Load(library(c.strings("saved")), null))
+            PlaybackQueue().use { queue ->
+                queue.update(QueueEvent.StartContext(
+                    c.getJSONArray("context").objects().map(::item), 0u, null, false, null,
+                ))
+                queue.update(QueueEvent.AddToQueue(c.getJSONArray("up_next").objects().map(::item), null))
+                if (c.optBoolean("play_up_next")) {
+                    queue.update(QueueEvent.PlayRow(QueueSection.UP_NEXT, 0u))
+                }
+                val more = model.queueMore(queue, c.opt("album_title") as? String)
+                val expected = c.getJSONObject("expected")
+                val album = expected.optJSONObject("album")
+                val actual = more.album
+                check((actual == null) == (album == null)) { name }
+                if (actual != null && album != null) {
+                    check(actual.feedGuid == album.getString("feed_guid")) { name }
+                    check(actual.trackGuid == album.getString("track_guid")) { name }
+                    check(actual.title == (album.opt("title") as? String)) { name }
+                    check((actual.release != null) == album.getBoolean("in_library")) { name }
+                    val release = if (c.optBoolean("read_album")) {
+                        LibraryModel().use { reader ->
+                            reader.update(LibraryEvent.Load(library(listOf(actual.feedGuid)), null))
+                            reader.view("en").releases.first()
+                        }
+                    } else {
+                        actual.release
+                    }
+                    val tracks = release?.let { queueMoreTracks(it.tracks, actual.trackGuid) }.orEmpty()
+                    check(tracks.map { it.trackGuid } == expected.strings("other_tracks")) { name }
+                }
+                check(more.artistRelease?.feedGuid == (expected.opt("artist_release") as? String)) { name }
+            }
+        }
+    }
+}
+
 private fun runRandomAlbumCases(fixture: JSONObject) {
     val releases = fixture.getJSONArray("releases").objects()
     for (c in fixture.getJSONArray("cases").objects()) {
@@ -398,6 +448,7 @@ fun main(args: Array<String>) {
     runBatchCases(File(file.parentFile, "library-batch-cases.json"))
     val listFixture = JSONObject(File(file.parentFile, "library-list-cases.json").readText())
     runRandomAlbumCases(listFixture.getJSONObject("random_album"))
+    runQueueMoreCases(listFixture.getJSONObject("queue_more"))
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects() +
         listFixture.getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects() +

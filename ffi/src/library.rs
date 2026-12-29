@@ -2,7 +2,7 @@
 
 use musicindex_api::library as core;
 use musicindex_language::Language;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 /// A JSON field that the binding could not read
 #[derive(Debug, uniffi::Error)]
@@ -970,6 +970,78 @@ impl LibraryModel {
             .random_album(&queue_feed_guids, seed)
             .map(Into::into)
     }
+
+    /// Gives the items for More from… (Rainbrook ADR 0034)
+    ///
+    /// For each tap, call this method again.
+    /// Use `queue_more_tracks` for the album. Use all tracks of `artist_release`.
+    /// Make queue items with new identities.
+    /// Send `AddToQueue` with those items.
+    #[must_use]
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn queue_more(
+        &self,
+        queue: Arc<crate::player::PlaybackQueue>,
+        album_title: Option<String>,
+    ) -> QueueMore {
+        let result = {
+            let library = crate::lock(&self.model);
+            let queue = queue.lock_model();
+            library.queue_more(&queue, album_title.as_deref())
+        };
+        QueueMore {
+            album: result.album.map(|album| QueueMoreAlbum {
+                feed_guid: album.feed_guid,
+                track_guid: album.track_guid,
+                title: album.title,
+                release: album.release.map(Into::into),
+            }),
+            artist_release: result.artist_release.map(Into::into),
+        }
+    }
+}
+
+/// The menu items for More from… (Rainbrook ADR 0034)
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct QueueMore {
+    /// The album of the current track when the menu can offer it.
+    pub album: Option<QueueMoreAlbum>,
+    /// The first eligible release of the artist in Library sequence.
+    pub artist_release: Option<LibraryRelease>,
+}
+
+/// The album of the current track
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct QueueMoreAlbum {
+    /// The feed GUID that the app uses to read the album.
+    pub feed_guid: String,
+    /// The track GUID of the current track.
+    pub track_guid: String,
+    /// The album title when available.
+    pub title: Option<String>,
+    /// The complete Library release. If the Library has no release, the app reads the album.
+    pub release: Option<LibraryRelease>,
+}
+
+/// Gives the tracks of an album in sequence with the current track removed
+///
+/// Use the tracks of the saved release or the release that the app read.
+///
+/// # Errors
+/// Returns an error if a track has an invalid JSON field.
+#[uniffi::export]
+pub fn queue_more_tracks(
+    tracks: Vec<LibraryTrack>,
+    track_guid: &str,
+) -> Result<Vec<LibraryTrack>, LibraryBindingError> {
+    let tracks = tracks
+        .into_iter()
+        .map(TryInto::try_into)
+        .collect::<Result<_, _>>()?;
+    Ok(core::queue_more_tracks(tracks, track_guid)
+        .into_iter()
+        .map(Into::into)
+        .collect())
 }
 
 #[cfg(test)]

@@ -15,6 +15,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use unicode_normalization::UnicodeNormalization;
 
+pub(super) fn name_key(name: &str) -> String {
+    sort_key(&name.nfc().collect::<String>())
+}
+
 /// The search field that supplies Library names
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -420,7 +424,7 @@ impl LibraryModel {
     /// ```
     #[must_use]
     pub fn field_names(&self, field: LibraryNameField, prefix: &str) -> Vec<LibraryNameRow> {
-        let prefix = sort_key(&prefix.nfc().collect::<String>());
+        let prefix = name_key(prefix);
         if prefix.is_empty() {
             return Vec::new();
         }
@@ -460,7 +464,7 @@ impl LibraryModel {
         let mut names: Vec<_> = sources
             .into_iter()
             .filter_map(|(name, is_explicit)| {
-                let key = sort_key(&name.nfc().collect::<String>());
+                let key = name_key(name);
                 key.starts_with(&prefix)
                     .then(|| (order_key(name), name, key, is_explicit))
             })

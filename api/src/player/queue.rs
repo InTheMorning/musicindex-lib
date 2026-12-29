@@ -430,6 +430,14 @@ impl PlaybackQueue {
     pub fn to_json(&self) -> Vec<u8> {
         serde_json::to_vec(self).unwrap_or_default()
     }
+    /// Borrows the current item for More from… (Rainbrook ADR 0034)
+    pub(crate) fn current_item(&self) -> Option<&QueueItem> {
+        self.current.as_ref()
+    }
+    /// Checks if the context has two or more tracks of one album (Rainbrook ADR 0034)
+    pub(crate) fn context_is_album(&self, feed_guid: &str) -> bool {
+        self.context.len() > 1 && self.context.iter().all(|item| item.feed_guid == feed_guid)
+    }
     /// Gives unique feed GUIDs from the current item, Up Next, then the context
     #[must_use]
     pub fn feed_guids(&self) -> Vec<String> {

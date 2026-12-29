@@ -1184,6 +1184,14 @@ impl From<api::LogEvent> for LogEvent {
 pub struct PlaybackQueue {
     model: Mutex<api::PlaybackQueue>,
 }
+impl PlaybackQueue {
+    /// Locks the queue for More from… (Rainbrook ADR 0034)
+    ///
+    /// First lock the Library model.
+    pub(crate) fn lock_model(&self) -> std::sync::MutexGuard<'_, api::PlaybackQueue> {
+        crate::lock(&self.model)
+    }
+}
 #[uniffi::export]
 impl PlaybackQueue {
     /// Makes an empty model for the app

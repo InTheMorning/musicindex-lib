@@ -340,6 +340,53 @@ func runNameCases(_ path: URL) throws {
     }
 }
 
+func runQueueMoreCases(_ fixture: Object) throws {
+    let releases = fixture["releases"] as! [Object]
+    func load(_ saved: [String]) throws -> LibraryModel {
+        let library = try JSONSerialization.data(withJSONObject: [
+            "releases": releases.filter { saved.contains(text($0, "feedGuid")) },
+            "singleTracks": [],
+        ])
+        let model = LibraryModel()
+        _ = try model.update(event: .load(library: library, follows: nil))
+        return model
+    }
+    func item(_ value: Object) -> QueueItem {
+        QueueItem(isExplicit: false, group: group(value), id: text(value, "id"),
+                  feedGuid: text(value, "feedGuid"), trackGuid: text(value, "trackGuid"),
+                  title: text(value, "title"), artist: value["artist"] as? String, imageUrl: nil,
+                  audioUrl: text(value, "audioURL"), candidates: [], versions: [], durationSeconds: nil)
+    }
+    for c in fixture["cases"] as! [Object] {
+        let name = text(c, "name")
+        let model = try load(c["saved"] as! [String])
+        let queue = PlaybackQueue()
+        _ = queue.update(event: .startContext(items: (c["context"] as! [Object]).map(item),
+                                             index: 0, title: nil, clearUpNext: false, page: nil))
+        _ = queue.update(event: .addToQueue(items: (c["up_next"] as! [Object]).map(item), startIfIdle: nil))
+        if c["play_up_next"] as? Bool == true {
+            _ = queue.update(event: .playRow(section: .upNext, index: 0))
+        }
+        let more = model.queueMore(queue: queue, albumTitle: c["album_title"] as? String)
+        let expected = c["expected"] as! Object
+        let album = expected["album"] as? Object
+        precondition((more.album == nil) == (album == nil), name)
+        if let actual = more.album, let album {
+            precondition(actual.feedGuid == text(album, "feed_guid"), name)
+            precondition(actual.trackGuid == text(album, "track_guid"), name)
+            precondition(actual.title == album["title"] as? String, name)
+            precondition((actual.release != nil) == (album["in_library"] as! Bool), name)
+            var release = actual.release
+            if c["read_album"] as? Bool == true {
+                release = try load([actual.feedGuid]).view(language: "en").releases.first!
+            }
+            let tracks = try release.map { try queueMoreTracks(tracks: $0.tracks, trackGuid: actual.trackGuid) } ?? []
+            precondition(tracks.map(\.trackGuid) == expected["other_tracks"] as! [String], name)
+        }
+        precondition(more.artistRelease?.feedGuid == expected["artist_release"] as? String, name)
+    }
+}
+
 func runRandomAlbumCases(_ fixture: Object) throws {
     let releases = fixture["releases"] as! [Object]
     for c in fixture["cases"] as! [Object] {
@@ -372,6 +419,7 @@ let listPath = path.deletingLastPathComponent().appendingPathComponent("library-
 let listFixture = try JSONSerialization.jsonObject(with: Data(contentsOf: listPath)) as! Object
 let listCases = listFixture["cases"] as! [Object]
 try runRandomAlbumCases(listFixture["random_album"] as! Object)
+try runQueueMoreCases(listFixture["queue_more"] as! Object)
 let extraPath = path.deletingLastPathComponent().appendingPathComponent("library-read-add-cases.json")
 let extra = try! JSONSerialization.jsonObject(with: Data(contentsOf: extraPath)) as! Object
 let publicPath = path.deletingLastPathComponent().appendingPathComponent("library-public-cases.json")
