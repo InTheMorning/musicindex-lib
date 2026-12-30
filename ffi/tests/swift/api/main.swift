@@ -928,8 +928,13 @@ func runPageActions(_ path: String) throws {
     let stateTextCases = file["release_state_text_cases"] as! [Object]
     for c in stateTextCases {
         let menu = (c["menu"] as! [String]).map { menuItems[$0]! }
+        let sign: MoreSign = switch text(c, "sign") {
+        case "horizontal": .horizontal
+        case "vertical": .vertical
+        default: fatalError("Unknown menu sign.")
+        }
         let actual = releaseStateText(state: pageDownloadState(c["state"]!)!, trackCount: UInt32(number(c, "track_count")),
-            menu: menu, language: text(c, "language"))
+            menu: menu, sign: sign, language: text(c, "language"))
         precondition(actual.text == text(c, "text") && actual.spoken == text(c, "spoken"), "release state text: \(c)")
     }
     for c in file["follow_word_cases"] as! [Object] {

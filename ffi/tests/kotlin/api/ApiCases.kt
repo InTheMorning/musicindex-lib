@@ -849,8 +849,13 @@ private fun runPageActions(path: String) {
     val stateTextCases = file.getJSONArray("release_state_text_cases").objects()
     for (c in stateTextCases) {
         val menu = c.getJSONArray("menu").strings().map { PageMenuItem.valueOf(it.uppercase()) }
+        val sign = when (c.text("sign")) {
+            "horizontal" -> MoreSign.HORIZONTAL
+            "vertical" -> MoreSign.VERTICAL
+            else -> error("Unknown menu sign.")
+        }
         val actual = releaseStateText(pageDownloadState(c.getJSONObject("state")), c.getLong("track_count").toUInt(),
-            menu, c.text("language"))
+            menu, sign, c.text("language"))
         check(actual.text == c.text("text") && actual.spoken == c.text("spoken")) { "release state text: $c" }
     }
     for (c in file.getJSONArray("follow_word_cases").objects()) {

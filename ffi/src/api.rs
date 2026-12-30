@@ -4301,6 +4301,24 @@ pub fn page_actions(
     .into()
 }
 
+/// The sign of the menu button on the phone
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum MoreSign {
+    /// The sign `⋯` of Rainbrook.
+    Horizontal,
+    /// The sign `⋮` of Rainbrook for Android.
+    Vertical,
+}
+
+impl From<MoreSign> for api::MoreSign {
+    fn from(value: MoreSign) -> Self {
+        match value {
+            MoreSign::Horizontal => Self::Horizontal,
+            MoreSign::Vertical => Self::Vertical,
+        }
+    }
+}
+
 /// The binding of the text of the release state icon
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct ReleaseStateText {
@@ -4318,6 +4336,7 @@ pub fn release_state_text(
     state: LibraryItemState,
     track_count: u32,
     menu: Vec<PageMenuItem>,
+    sign: MoreSign,
     language: String,
 ) -> ReleaseStateText {
     let menu: Vec<_> = menu.into_iter().map(Into::into).collect();
@@ -4325,6 +4344,7 @@ pub fn release_state_text(
         &state.into(),
         track_count,
         &menu,
+        sign.into(),
         Language::from_tag(&language),
     );
     ReleaseStateText {

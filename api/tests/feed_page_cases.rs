@@ -5,9 +5,9 @@ use musicindex_api::download::LibraryItemState;
 use musicindex_api::library::{LibraryArtistRoute, LibraryEvent, LibraryModel};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, LiveTabRow,
-    LiveTabSection, MediumGroup, PageActions, PageDownloads, PageKind, PageLibrary, PageMenuItem,
-    PagePlay, PageRightIcon, PageWork, RowTarget, library_track, page_actions, page_follow_word,
-    release_state_text, reverse_item, track_order,
+    LiveTabSection, MediumGroup, MoreSign, PageActions, PageDownloads, PageKind, PageLibrary,
+    PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget, library_track, page_actions,
+    page_follow_word, release_state_text, reverse_item, track_order,
 };
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -563,10 +563,16 @@ fn release_state_text_cases() {
                 item => panic!("Unknown menu item: {item}"),
             })
             .collect();
+        let sign = match case["sign"].as_str().expect("sign") {
+            "horizontal" => MoreSign::Horizontal,
+            "vertical" => MoreSign::Vertical,
+            _ => panic!("Unknown menu sign."),
+        };
         let actual = release_state_text(
             &state,
             u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
             &menu,
+            sign,
             Language::from_tag(case["language"].as_str().expect("language")),
         );
         assert_eq!(json!(actual.text), case["text"], "{case}");

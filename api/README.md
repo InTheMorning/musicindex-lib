@@ -55,7 +55,7 @@ The app supplies the two local days and their texts for the date range.
 The sheet has Links, Payments and Credits. musicindex ADR 0167 owns the sheet.
 musicindex ADR 0166 owns the Information button and the page menu.
 `release_state_text` gives the text of the state icon on a public release page. The text names an action only when the
-menu has it (musicindex ADR 0126).
+menu has it (musicindex ADR 0126). The app gives the sign of its menu button, ⋯ or ⋮.
 
 `FeedPage` gives the Information button and the sheet from the interactive page reads.
 The background Library read skips the sheet data.

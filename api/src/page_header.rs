@@ -288,6 +288,15 @@ pub fn page_actions(
     }
 }
 
+/// The sign of the menu button on the phone
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MoreSign {
+    /// The sign `⋯` of Rainbrook.
+    Horizontal,
+    /// The sign `⋮` of Rainbrook for Android.
+    Vertical,
+}
+
 /// The text of the state icon on a public release page
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReleaseStateText {
@@ -304,9 +313,16 @@ pub struct ReleaseStateText {
 /// # Examples
 ///
 /// ```
-/// use musicindex_api::{PageMenuItem, download::LibraryItemState, release_state_text};
+/// use musicindex_api::{MoreSign, PageMenuItem, download::LibraryItemState, release_state_text};
 /// use musicindex_language::Language;
-/// let notice = release_state_text(&LibraryItemState::Queued, 1, &[PageMenuItem::StopDownloads], Language::En);
+/// let notice = release_state_text(
+///     &LibraryItemState::Queued,
+///     1,
+///     &[PageMenuItem::StopDownloads],
+///     MoreSign::Horizontal,
+///     Language::En,
+/// );
+/// assert_eq!(notice.text, "Waiting to download. Use ⋯ to stop the download.");
 /// assert_eq!(notice.spoken, "Waiting to download. Use More to stop the download.");
 /// ```
 #[must_use]
@@ -314,6 +330,7 @@ pub fn release_state_text(
     state: &LibraryItemState,
     track_count: u32,
     menu: &[PageMenuItem],
+    sign: MoreSign,
     language: Language,
 ) -> ReleaseStateText {
     use Message::{
@@ -365,9 +382,13 @@ pub fn release_state_text(
         );
         format!("{text} {hint}")
     };
+    let sign = match sign {
+        MoreSign::Horizontal => "⋯",
+        MoreSign::Vertical => "⋮",
+    };
     let more = language.text(Message::PageMore, &[]);
     ReleaseStateText {
-        text: with_hint("⋯"),
+        text: with_hint(sign),
         spoken: with_hint(&more),
     }
 }
