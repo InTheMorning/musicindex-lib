@@ -8,7 +8,7 @@ use musicindex_api::library::{
     LibraryNameField, QueueMore, RandomAlbum, queue_more_tracks,
 };
 use musicindex_api::player::{PlaybackQueue, QueueEvent, QueueItem, QueueSection, QueueToolReason};
-use musicindex_api::{EntityArtwork, entity_artwork};
+use musicindex_api::{EntityArtwork, LiveTabRow, LiveTabSection, MediumGroup, entity_artwork};
 use musicindex_language::Language;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -126,6 +126,62 @@ fn event(value: &Value) -> LibraryEvent {
         "app_paused" => LibraryEvent::AppPaused,
         "app_resumed" => LibraryEvent::AppResumed,
         other => panic!("Unknown event: {other}"),
+    }
+}
+
+fn live_tab_row(row: &Value) -> LiveTabRow {
+    let section = match row["section"].as_str().unwrap() {
+        "live_now" => LiveTabSection::LiveNow,
+        "starting_soon" => LiveTabSection::StartingSoon,
+        other => panic!("Unknown section: {other}"),
+    };
+    LiveTabRow {
+        is_explicit: false,
+        group: MediumGroup::Podcast,
+        status: String::new(),
+        added: false,
+        id: row["id"].as_str().unwrap().to_owned(),
+        section,
+        feed_guid: row["feed_guid"].as_str().unwrap().to_owned(),
+        title: String::new(),
+        feed_title: None,
+        image_url: None,
+        scheduled_start: None,
+        scheduled_end: None,
+        stream_url: None,
+        candidates: Vec::new(),
+        versions: Vec::new(),
+        live_values: Vec::new(),
+        shows_live_dot: false,
+        can_play: false,
+    }
+}
+
+#[test]
+fn library_live_row_cases() {
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/library/live-row-cases.json")).unwrap();
+    let rows = |key| {
+        file[key]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(live_tab_row)
+            .collect()
+    };
+    let mut model = LibraryModel::with_base_url("https://node.example");
+    for case in file["cases"].as_array().unwrap() {
+        if let Some(events) = case["events"].as_array() {
+            for input in events {
+                model.update(event(input));
+            }
+        }
+        let follow = &case["follow"];
+        let kind = serde_json::from_value(follow["kind"].clone()).unwrap();
+        let key = follow["key"].as_str().unwrap();
+        let actual = model.live_rows(kind, key, rows("live_now"), rows("starting_soon"));
+        let ids: Vec<_> = actual.iter().map(|row| &row.id).collect();
+        assert_eq!(json!(ids), case["expected"], "{}", case["name"]);
     }
 }
 

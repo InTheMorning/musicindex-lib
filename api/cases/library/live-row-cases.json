@@ -1,0 +1,116 @@
+{
+  "row_fields": {
+    "feed_title": "Artist live feed",
+    "image_url": "https://feed.example/cover.png",
+    "scheduled_start": 10,
+    "scheduled_end": 60,
+    "stream_url": "https://feed.example/live.mp3",
+    "media": {
+      "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://feed.example/live.mp3"]}]
+    },
+    "alternate_media": {
+      "candidates": [{"kind": "alternate", "mimeType": "audio/aac", "sources": ["https://feed.example/live.aac"], "title": "AAC", "bitrate": 128000, "lang": "en", "codecs": "mp4a.40.2"}]
+    },
+    "live_value_uri": "https://feed.example/live-value.json",
+    "live_value_protocol": "musicindex"
+  },
+  "live_now": [
+    {"id": "live-linked", "feed_guid": "e\u0301mission", "section": "live_now"},
+    {"id": "live-other", "feed_guid": "other-feed", "section": "live_now"},
+    {"id": "live-publisher", "feed_guid": "Caf\u00e9", "section": "live_now"},
+    {"id": "live-artist", "feed_guid": "artist-feed", "section": "live_now"},
+    {"id": "live-artist-second", "feed_guid": "artist-feed", "section": "live_now"},
+    {"id": "live-linked", "feed_guid": "e\u0301mission", "section": "live_now"}
+  ],
+  "starting_soon": [
+    {"id": "soon-artist", "feed_guid": "artist-feed", "section": "starting_soon"},
+    {"id": "soon-linked", "feed_guid": "\u00e9mission", "section": "starting_soon"},
+    {"id": "soon-publisher", "feed_guid": "Caf\u00e9", "section": "starting_soon"}
+  ],
+  "recently_live": [
+    {"id": "recent-publisher", "feed_guid": "Caf\u00e9", "section": "recently_live"}
+  ],
+  "music": [
+    {"id": "music-publisher", "feed_guid": "Caf\u00e9", "section": "live_now"}
+  ],
+  "podcasts": [
+    {"id": "podcast-artist", "feed_guid": "artist-feed", "section": "live_now"}
+  ],
+  "cases": [
+    {
+      "name": "A follow with no completed feed read gives no rows",
+      "follow": {"kind": "artistPublisher", "key": "Caf\u00e9", "name": "Caf\u00e9"},
+      "expected": [],
+      "events": [
+        {
+          "type": "load",
+          "follows": {"follows": [{"kind": "artistPublisher", "key": "Caf\u00e9", "name": "Caf\u00e9"}, {"kind": "artistName", "key": "artist", "name": "Artist"}]}
+        },
+        {
+          "type": "read_followed_feeds",
+          "now_ms": 10000,
+          "unix_secs": 10,
+          "refresh": true
+        }
+      ]
+    },
+    {
+      "name": "An artist publisher gives rows from two feeds in Live tab sequence",
+      "follow": {"kind": "artistPublisher", "key": "Caf\u00e9", "name": "Caf\u00e9"},
+      "expected": ["live-linked", "live-publisher", "live-linked", "soon-linked", "soon-publisher"],
+      "events": [
+        {
+          "type": "response",
+          "request": 1,
+          "status": 200,
+          "now_ms": 10001,
+          "body": {"data": {"feed_guid": "Caf\u00e9", "feed_url": "https://feed.example/rss", "title": "Caf\u00e9", "raw_medium": "publisher", "explicit": false, "created_at": 1, "updated_at": 1, "copy_count": 0, "publisher": [{"direction": "publisher_to_music", "music_feed_guid": "\u00e9mission", "music_names_publisher": false, "publisher_feed_guid": "Caf\u00e9", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": false, "remote_feed_guid": "\u00e9mission", "remote_feed_medium": "podcast", "role_source": "default", "two_way_validated": false}]}, "meta": {"api_version": "v1", "node_pubkey": "key"}, "pagination": {"cursor": null, "has_more": false}}
+        },
+        {
+          "type": "response",
+          "request": 2,
+          "status": 200,
+          "now_ms": 10001,
+          "body": {"data": [{"feed_guid": "artist-feed", "feed_url": "https://feed.example/rss", "title": "artist-feed", "raw_medium": "podcast", "explicit": false, "created_at": 1, "updated_at": 1, "copy_count": 0}], "meta": {"api_version": "v1", "node_pubkey": "key"}, "pagination": {"cursor": null, "has_more": false}}
+        }
+      ]
+    },
+    {
+      "name": "An artist name gives only its own rows",
+      "follow": {"kind": "artistName", "key": "artist", "name": "Artist"},
+      "expected": ["live-artist", "live-artist-second", "soon-artist"]
+    },
+    {
+      "name": "A missing follow gives no rows when other follows have live rows",
+      "follow": {"kind": "artistPublisher", "key": "artist-feed", "name": "Absent"},
+      "expected": []
+    },
+    {
+      "name": "The same key with a different FollowKind gives no rows",
+      "follow": {"kind": "artistName", "key": "Caf\u00e9", "name": "Caf\u00e9"},
+      "expected": []
+    },
+    {
+      "name": "A key and feed GUID in different Unicode forms agree",
+      "follow": {"kind": "artistPublisher", "key": "Cafe\u0301", "name": "Caf\u00e9"},
+      "expected": ["live-linked", "live-publisher", "live-linked", "soon-linked", "soon-publisher"]
+    },
+    {
+      "name": "A removed follow gives no rows",
+      "follow": {"kind": "artistPublisher", "key": "Caf\u00e9", "name": "Caf\u00e9"},
+      "expected": [],
+      "events": [
+        {
+          "type": "unfollow",
+          "kind": "artistPublisher",
+          "key": "Caf\u00e9"
+        }
+      ]
+    },
+    {
+      "name": "The other follow gives a row from each list after Unfollow",
+      "follow": {"kind": "artistName", "key": "artist", "name": "Artist"},
+      "expected": ["live-artist", "live-artist-second", "soon-artist"]
+    }
+  ]
+}

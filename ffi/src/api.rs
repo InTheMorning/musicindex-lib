@@ -2524,6 +2524,34 @@ impl From<api::LiveTabRow> for LiveTabRow {
         }
     }
 }
+impl From<LiveTabRow> for api::LiveTabRow {
+    fn from(value: LiveTabRow) -> Self {
+        Self {
+            is_explicit: value.is_explicit,
+            group: value.group.into(),
+            status: value.status,
+            added: value.added,
+            id: value.id,
+            section: match value.section {
+                LiveTabSection::LiveNow => api::LiveTabSection::LiveNow,
+                LiveTabSection::StartingSoon => api::LiveTabSection::StartingSoon,
+                LiveTabSection::RecentlyLive => api::LiveTabSection::RecentlyLive,
+            },
+            feed_guid: value.feed_guid,
+            title: value.title,
+            feed_title: value.feed_title,
+            image_url: value.image_url,
+            scheduled_start: value.scheduled_start,
+            scheduled_end: value.scheduled_end,
+            stream_url: value.stream_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
+            versions: value.versions.into_iter().map(Into::into).collect(),
+            live_values: value.live_values.into_iter().map(Into::into).collect(),
+            shows_live_dot: value.shows_live_dot,
+            can_play: value.can_play,
+        }
+    }
+}
 impl LiveTabView {
     fn from_core(value: api::LiveTabView, language: Language) -> Self {
         Self {

@@ -946,6 +946,24 @@ impl LibraryModel {
         crate::lock(&self.model).is_followed(kind.into(), key)
     }
 
+    /// Gives the rows of the **Live** section of an artist page
+    ///
+    /// The app calls this method only for an artist follow.
+    /// The app calls this method again after each Library change and after each new Live tab view.
+    #[must_use]
+    pub fn live_rows(
+        &self,
+        follow: Follow,
+        live_tab: crate::api::LiveTabView,
+    ) -> Vec<crate::api::LiveTabRow> {
+        let follow = core::Follow::from(follow);
+        let live_now = live_tab.live_now.into_iter().map(Into::into).collect();
+        let starting_soon = live_tab.starting_soon.into_iter().map(Into::into).collect();
+        let rows =
+            crate::lock(&self.model).live_rows(follow.kind, &follow.key, live_now, starting_soon);
+        rows.into_iter().map(Into::into).collect()
+    }
+
     /// Gives the saved episodes of one show for its Library page, with the newest publish date first (musicindex
     /// ADR 0151 R-LIBPOD-4 item 3)
     #[must_use]

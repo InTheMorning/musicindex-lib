@@ -489,11 +489,59 @@ private fun runRandomAlbumCases(fixture: JSONObject) {
     }
 }
 
+private fun liveTabRow(row: JSONObject, fields: JSONObject, group: MediumGroup): LiveTabRow {
+    val section = when (row.getString("section")) {
+        "live_now" -> LiveTabSection.LIVE_NOW
+        "starting_soon" -> LiveTabSection.STARTING_SOON
+        "recently_live" -> LiveTabSection.RECENTLY_LIVE
+        else -> error("Unknown Live tab section.")
+    }
+    val id = row.getString("id")
+    val url = fields.getString("stream_url")
+    return LiveTabRow(
+        isExplicit = true, group = group, status = if (section == LiveTabSection.LIVE_NOW) "live" else "pending",
+        added = true, id = id, section = section, feedGuid = row.getString("feed_guid"), title = "Title of $id",
+        feedTitle = fields.getString("feed_title"), imageUrl = fields.getString("image_url"),
+        scheduledStart = fields.getLong("scheduled_start"), scheduledEnd = fields.getLong("scheduled_end"),
+        streamUrl = url, candidates = readCandidates(fields.getJSONObject("media"), url),
+        versions = readCandidates(fields.getJSONObject("alternate_media"), url),
+        liveValues = listOf(LiveValueTag(fields.getString("live_value_uri"), fields.getString("live_value_protocol"))),
+        showsLiveDot = section == LiveTabSection.LIVE_NOW, canPlay = section != LiveTabSection.STARTING_SOON,
+    )
+}
+
+private fun runLiveRowCases(root: File) {
+    val fixture = JSONObject(File(root, "library/live-row-cases.json").readText())
+    val fields = fixture.getJSONObject("row_fields")
+    fun rows(key: String, group: MediumGroup = MediumGroup.PODCAST) =
+        fixture.getJSONArray(key).objects().map { liveTabRow(it, fields, group) }
+
+    val baseUrl = "https://node.example"
+    val emptyTab = LiveTabList(baseUrl).use { it.view("en") }
+    val tab = emptyTab.copy(
+        liveNow = rows("live_now"), startingSoon = rows("starting_soon"), recentlyLive = rows("recently_live"),
+        music = emptyTab.music.copy(liveNow = rows("music", MediumGroup.MUSIC)),
+        podcasts = emptyTab.podcasts.copy(liveNow = rows("podcasts")),
+    )
+    val candidates = tab.liveNow + tab.startingSoon
+    LibraryModel.withBaseUrl(baseUrl).use { model ->
+        for (c in fixture.getJSONArray("cases").objects()) {
+            for (input in c.optJSONArray("events")?.objects().orEmpty()) {
+                model.update(event(input, root))
+            }
+            val result = model.liveRows(follow(c.getJSONObject("follow")), tab)
+            val expected = c.strings("expected").map { id -> candidates.first { it.id == id } }
+            check(result == expected) { c.getString("name") }
+        }
+    }
+}
+
 fun main(args: Array<String>) {
     check(libraryListSorts(LibraryList.ARTISTS).map(::sortText) == listOf("AToZ", "ZToA", "Newest", "Oldest"))
     for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
     val file = File(args[0])
     runNameCases(File(file.parentFile, "library-name-cases.json"))
+    runLiveRowCases(file.parentFile)
     runBatchCases(File(file.parentFile, "library-batch-cases.json"))
     val listFixture = JSONObject(File(file.parentFile, "library-list-cases.json").readText())
     runRandomAlbumCases(listFixture.getJSONObject("random_album"))

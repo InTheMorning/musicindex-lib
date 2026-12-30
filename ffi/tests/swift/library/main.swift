@@ -461,6 +461,55 @@ func runRandomAlbumCases(_ fixture: Object) throws {
     }
 }
 
+func liveTabRow(_ row: Object, _ fields: Object, group: MediumGroup) -> LiveTabRow {
+    let section: LiveTabSection
+    switch text(row, "section") {
+    case "live_now": section = .liveNow
+    case "starting_soon": section = .startingSoon
+    case "recently_live": section = .recentlyLive
+    default: preconditionFailure("Unknown Live tab section.")
+    }
+    let id = text(row, "id")
+    let url = text(fields, "stream_url")
+    return LiveTabRow(isExplicit: true, group: group, status: section == .liveNow ? "live" : "pending",
+                      added: true, id: id, section: section, feedGuid: text(row, "feed_guid"), title: "Title of \(id)",
+                      feedTitle: text(fields, "feed_title"), imageUrl: text(fields, "image_url"),
+                      scheduledStart: (fields["scheduled_start"] as! NSNumber).int64Value,
+                      scheduledEnd: (fields["scheduled_end"] as! NSNumber).int64Value, streamUrl: url,
+                      candidates: readCandidates(fields["media"] as! Object, url: url),
+                      versions: readCandidates(fields["alternate_media"] as! Object, url: url),
+                      liveValues: [LiveValueTag(uri: text(fields, "live_value_uri"),
+                                                protocol: text(fields, "live_value_protocol"))],
+                      showsLiveDot: section == .liveNow, canPlay: section != .startingSoon)
+}
+
+func runLiveRowCases(_ root: URL) throws {
+    let file = root.appendingPathComponent("library/live-row-cases.json")
+    let fixture = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! Object
+    let fields = fixture["row_fields"] as! Object
+    func rows(_ key: String, group: MediumGroup = .podcast) -> [LiveTabRow] {
+        (fixture[key] as! [Object]).map { liveTabRow($0, fields, group: group) }
+    }
+
+    let baseUrl = "https://node.example"
+    let model = LibraryModel.withBaseUrl(baseUrl: baseUrl)
+    var tab = LiveTabList(baseUrl: baseUrl).view(language: "en")
+    tab.liveNow = rows("live_now")
+    tab.startingSoon = rows("starting_soon")
+    tab.recentlyLive = rows("recently_live")
+    tab.music.liveNow = rows("music", group: .music)
+    tab.podcasts.liveNow = rows("podcasts")
+    let candidates = tab.liveNow + tab.startingSoon
+    for c in fixture["cases"] as! [Object] {
+        for input in c["events"] as? [Object] ?? [] {
+            _ = try model.update(event: event(input, root))
+        }
+        let result = model.liveRows(follow: follow(c["follow"] as! Object), liveTab: tab)
+        let expected = (c["expected"] as! [String]).map { id in candidates.first { $0.id == id }! }
+        precondition(result == expected, text(c, "name"))
+    }
+}
+
 precondition(libraryListSorts(list: .artists).map(sortText) == ["AToZ", "ZToA", "Newest", "Oldest"])
 precondition(libraryListSorts(list: .releases).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
 precondition(libraryListSorts(list: .tracks).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
@@ -478,6 +527,7 @@ let publicCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: publ
 let podcastPath = path.deletingLastPathComponent().appendingPathComponent("library-podcast-cases.json")
 let podcastCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: podcastPath)) as! Object)["cases"] as! [Object]
 try runNameCases(path.deletingLastPathComponent().appendingPathComponent("library-name-cases.json"))
+try runLiveRowCases(path.deletingLastPathComponent())
 let batchPath = path.deletingLastPathComponent().appendingPathComponent("library-batch-cases.json")
 let batchCases = (try JSONSerialization.jsonObject(with: Data(contentsOf: batchPath)) as! Object)["cases"] as! [Object]
 for c in batchCases {

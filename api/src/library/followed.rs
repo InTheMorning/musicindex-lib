@@ -380,18 +380,23 @@ impl Followed {
         result
     }
 
+    pub(super) fn feed_guids(&self, kind: FollowKind, key: &str) -> Option<&[String]> {
+        self.values
+            .iter()
+            .find(|(follow, _)| follow.kind == kind && same_key(&follow.key, key))
+            .map(|(_, values)| values.as_slice())
+    }
+
     /// Gives the GUIDs of each follow with a cached read, in the sequence of `follows`.
     pub fn feeds_by_follow(&self, follows: &[Follow]) -> Vec<super::LibraryFollowFeeds> {
         follows
             .iter()
             .filter_map(|follow| {
-                self.values
-                    .iter()
-                    .find(|(f, _)| same(f, follow))
-                    .map(|(_, values)| super::LibraryFollowFeeds {
+                self.feed_guids(follow.kind, &follow.key)
+                    .map(|values| super::LibraryFollowFeeds {
                         kind: follow.kind,
                         key: follow.key.clone(),
-                        feed_guids: values.clone(),
+                        feed_guids: values.to_vec(),
                     })
             })
             .collect()

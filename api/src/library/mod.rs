@@ -45,7 +45,7 @@ pub use stored::{
     LibraryPublisher, LibraryPushFeed, LibraryRelease, LibraryTrack,
 };
 
-use crate::player::QueueToolReason;
+use crate::{live_tab::LiveTabRow, player::QueueToolReason};
 use musicindex_language::{Language, Message};
 use musicindex_search::kind::ReleaseKind;
 use serde_json::Number;
@@ -942,6 +942,31 @@ impl LibraryModel {
     #[must_use]
     pub fn is_followed(&self, kind: FollowKind, key: &str) -> bool {
         self.follows.is_followed(kind, key)
+    }
+
+    /// Gives the rows of the **Live** section of an artist page
+    ///
+    /// The app calls this method only for an artist follow.
+    /// The app calls this method again after each Library change and after each new Live tab view.
+    #[must_use]
+    pub fn live_rows(
+        &self,
+        kind: FollowKind,
+        key: &str,
+        live_now: Vec<LiveTabRow>,
+        starting_soon: Vec<LiveTabRow>,
+    ) -> Vec<LiveTabRow> {
+        if !self.is_followed(kind, key) {
+            return Vec::new();
+        }
+        let Some(feed_guids) = self.followed.feed_guids(kind, key) else {
+            return Vec::new();
+        };
+        live_now
+            .into_iter()
+            .chain(starting_soon)
+            .filter(|row| feed_guids.iter().any(|guid| same_key(guid, &row.feed_guid)))
+            .collect()
     }
 
     /// Gives all rows in Library sequence, with Unix dates

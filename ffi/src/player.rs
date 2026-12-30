@@ -1938,41 +1938,7 @@ pub fn source_name(
     queue_context_page: Option<QueuePage>,
     station: Option<StationKind>,
 ) -> SourceName {
-    let live_item = live_item.map(|v| musicindex_api::LiveTabRow {
-        is_explicit: v.is_explicit,
-        group: v.group.into(),
-        status: v.status,
-        added: v.added,
-        id: v.id,
-        section: match v.section {
-            crate::api::LiveTabSection::LiveNow => musicindex_api::LiveTabSection::LiveNow,
-            crate::api::LiveTabSection::StartingSoon => {
-                musicindex_api::LiveTabSection::StartingSoon
-            }
-            crate::api::LiveTabSection::RecentlyLive => {
-                musicindex_api::LiveTabSection::RecentlyLive
-            }
-        },
-        feed_guid: v.feed_guid,
-        title: v.title,
-        feed_title: v.feed_title,
-        image_url: v.image_url,
-        scheduled_start: v.scheduled_start,
-        scheduled_end: v.scheduled_end,
-        stream_url: v.stream_url,
-        candidates: v.candidates.into_iter().map(Into::into).collect(),
-        versions: v.versions.into_iter().map(Into::into).collect(),
-        live_values: v
-            .live_values
-            .into_iter()
-            .map(|v| musicindex_relay_client::live_item::LiveValueTag {
-                uri: v.uri,
-                protocol: v.protocol,
-            })
-            .collect(),
-        shows_live_dot: v.shows_live_dot,
-        can_play: v.can_play,
-    });
+    let live_item = live_item.map(Into::into);
     api::source_name(
         live_item.as_ref(),
         queue_context_title.as_deref(),
