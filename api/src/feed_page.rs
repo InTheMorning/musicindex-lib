@@ -533,7 +533,7 @@ fn credit_target(feed: &FeedResponse, fallback: bool, name: String) -> Option<Ro
 /// An input to the feed page model
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum FeedPageEvent {
-    /// Sets `show` and the saved items for the next page.
+    /// Sets `show` and the saved items for the current and subsequent pages.
     ExplicitItems { show: bool, saved: SavedItems },
     /// Sets the options for subsequent requests.
     NodeOptions { options: NodeOptions },
@@ -1283,18 +1283,7 @@ impl OpenPage {
             if self.feed_page.has_next_page() {
                 self.feed_page.load_more();
             } else {
-                let mut seen = std::collections::HashSet::new();
-                self.keys = self
-                    .selected_entries()
-                    .filter(|(_, entry)| {
-                        !self
-                            .visibility
-                            .hides(entry.explicit, self.entry_saved(entry))
-                    })
-                    .filter_map(|(_, entry)| entry.key.as_ref())
-                    .filter(|key| seen.insert((*key).clone()))
-                    .cloned()
-                    .collect();
+                self.append_track_keys();
                 self.track_page = PagedRequest::new(!self.keys.is_empty());
             }
         }
@@ -1339,10 +1328,10 @@ impl OpenPage {
                 .is_some_and(|key| key.0 == answer.feed_guid && key.1 == answer.track_guid);
             if same_track
                 && self.selected_entries().next().is_some_and(|(_, entry)| {
-                    let explicit = is_explicit(entry.explicit, Some(answer.explicit));
-                    !self
-                        .visibility
-                        .hides(Some(explicit), self.entry_saved(entry))
+                    !self.visibility.hides(
+                        Self::entry_flag(entry, Some(answer)),
+                        self.entry_saved(entry),
+                    )
                 })
             {
                 let data = InformationData::track(answer, self.route_group);
@@ -1376,19 +1365,52 @@ impl OpenPage {
             })
     }
 
+    fn entry_flag(entry: &Entry, track: Option<&TrackResponse>) -> Option<bool> {
+        let track_flag = track.map(|track| track.explicit);
+        if is_explicit(entry.explicit, track_flag) {
+            Some(true)
+        } else {
+            track_flag.or(entry.explicit)
+        }
+    }
+
+    fn selected_track_hidden(&self) -> bool {
+        self.track_guid.is_some()
+            && self.selected_entries().next().is_some_and(|(_, entry)| {
+                let track = entry
+                    .key
+                    .as_ref()
+                    .and_then(|key| self.tracks.get(key))
+                    .and_then(Option::as_ref);
+                self.visibility
+                    .hides(Self::entry_flag(entry, track), self.entry_saved(entry))
+            })
+    }
+
+    fn append_track_keys(&mut self) {
+        let mut seen: std::collections::HashSet<_> = self.keys.iter().collect();
+        let new_keys: Vec<_> = self
+            .selected_entries()
+            .filter(|(_, entry)| {
+                !self
+                    .visibility
+                    .hides(entry.explicit, self.entry_saved(entry))
+            })
+            .filter_map(|(_, entry)| entry.key.as_ref())
+            .filter(|key| seen.insert(*key))
+            .cloned()
+            .collect();
+        self.keys.extend(new_keys);
+    }
+
     fn rows(&self, language: Language, hidden: &mut HiddenItems) -> Vec<FeedPageRow> {
         let mut queue_index = 0;
         self.selected_entries()
             .filter_map(|(id, entry)| {
                 let answer = entry.key.as_ref().and_then(|key| self.tracks.get(key));
                 let track = answer.and_then(Option::as_ref);
-                let track_flag = track.map(|track| track.explicit);
-                let explicit = is_explicit(entry.explicit, track_flag);
-                let flag = if explicit {
-                    Some(true)
-                } else {
-                    track_flag.or(entry.explicit)
-                };
+                let flag = Self::entry_flag(entry, track);
+                let explicit = flag == Some(true);
                 if hidden.record(&self.visibility, flag, self.entry_saved(entry)) {
                     return None;
                 }
@@ -1663,12 +1685,9 @@ impl FeedPage {
         match event {
             FeedPageEvent::NodeOptions { options } => self.options = options,
             FeedPageEvent::ExplicitItems { show, saved } => {
-                self.visibility.saved = saved;
-                if self.visibility.show == show {
+                if !self.set_explicit_items(show, saved, &mut effects) {
                     return effects;
                 }
-                self.visibility.show = show;
-                self.reopen(&mut effects);
             }
             FeedPageEvent::Open {
                 kind,
@@ -1755,6 +1774,47 @@ impl FeedPage {
             );
         }
         effects
+    }
+
+    fn set_explicit_items(
+        &mut self,
+        show: bool,
+        saved: SavedItems,
+        effects: &mut Vec<ListEffect>,
+    ) -> bool {
+        let show_changed = self.visibility.show != show;
+        if !show_changed && self.visibility.saved == saved {
+            return false;
+        }
+        self.visibility = Visibility { show, saved };
+        let Some(open) = &mut self.open else {
+            return false;
+        };
+        if show_changed {
+            self.reopen(effects);
+            return true;
+        }
+
+        let feed_done = open.feed_done();
+        let withheld = open.is_withheld();
+        let track_hidden = feed_done && open.selected_track_hidden();
+        open.visibility.saved = self.visibility.saved.clone();
+        if withheld != open.is_withheld()
+            || (feed_done && track_hidden != open.selected_track_hidden())
+        {
+            self.reopen(effects);
+            return true;
+        }
+        if !feed_done {
+            return false;
+        }
+        open.append_track_keys();
+        if !open.track_page.idle() || open.tracks.len() == open.keys.len() {
+            return false;
+        }
+        open.track_page = PagedRequest::new(true);
+        self.requests.wake(self.waiting(), effects);
+        true
     }
 
     fn clock(&mut self, now_ms: u64, unix_secs: i64, resumed: bool, effects: &mut Vec<ListEffect>) {

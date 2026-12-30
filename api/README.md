@@ -17,6 +17,8 @@ For an artist artwork mosaic in browse or search, the app must first get cover U
 On an artist page, the app supplies the tracks of each listed release for the download menu.
 Supply each track's `state` and `play_block` in a `PageTrackDownload`.
 Send `ExplicitItems` to the feed page with the value of **Show explicit content** and the saved item keys.
+Send it before `Open`, after each change of the setting and to each open page after each change of the Library.
+Do the effects that it returns. The open page then shows or hides its explicit items.
 A saved explicit row keeps its item and gives a play block when **Show explicit content** is off.
 `page_queue` skips blocked rows. See musicindex ADR 0164 R-EXPLICIT-3.
 The app keeps the scroll position, selected letter, dimensions and screen reader words of the browse rail.

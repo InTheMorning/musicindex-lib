@@ -24759,7 +24759,7 @@
       ]
     },
     {
-      "name": "release-hides-a-known-track-and-restarts-for-the-setting",
+      "name": "Saving a track shows its row before a setting change restarts the release",
       "owner": "musicindex ADR 0164 R-EXPLICIT-3 to R-EXPLICIT-5",
       "source": "Explicit task 002",
       "steps": [
@@ -24863,9 +24863,22 @@
           "expect": {
             "rows": [
               {
-                "id": 1
+                "id": 0,
+                "pending": true
+              },
+              {
+                "id": 1,
+                "pending": true
               }
-            ]
+            ],
+            "explicit": {
+              "hidden_count": 0,
+              "note": null,
+              "row_blocks": [
+                "explicit_setting",
+                null
+              ]
+            }
           }
         },
         {
@@ -25410,9 +25423,9 @@
       ]
     },
     {
-      "name": "explicit-feed-is-withheld-until-reopened-with-a-saved-feed",
+      "name": "Saving and removing an explicit release reopen its page",
       "owner": "musicindex ADR 0164 R-EXPLICIT-3 to R-EXPLICIT-5",
-      "source": "Explicit task 002",
+      "source": "Explicit Task 002 and Explicit Task 007",
       "steps": [
         {
           "event": {
@@ -25521,28 +25534,6 @@
             ],
             "tracks": {}
           },
-          "effects": [],
-          "expect": {
-            "explicit": {
-              "withheld": true
-            }
-          }
-        },
-        {
-          "event": {
-            "type": "closed"
-          },
-          "effects": [],
-          "expect": {
-            "header": null
-          }
-        },
-        {
-          "event": {
-            "type": "open",
-            "kind": "release",
-            "feed_guid": "f"
-          },
           "effects": [
             {
               "type": "send",
@@ -25550,7 +25541,10 @@
               "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
-          "expect": {}
+          "expect": {
+            "header": null,
+            "state": "loading"
+          }
         },
         {
           "event": {
@@ -25702,6 +25696,117 @@
                 true
               ]
             }
+          }
+        },
+        {
+          "event": {
+            "type": "explicit_items",
+            "show": false,
+            "feed_guids": [],
+            "tracks": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {
+            "header": null,
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": true,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a",
+                    "explicit": true
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b",
+                    "explicit": false
+                  }
+                ],
+                "release_date": 1764892800
+              },
+              "pagination": {
+                "has_more": true,
+                "cursor": "next"
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "expect": {
+            "header": {
+              "title": "Album",
+              "kind": "release",
+              "image_url": null,
+              "type_word": null,
+              "metadata_line": null,
+              "description": null,
+              "subtitle": null,
+              "funding_links": [],
+              "actions": {
+                "play": "none",
+                "right": null,
+                "menu": [
+                  "share",
+                  "report"
+                ]
+              }
+            },
+            "footer": null,
+            "rows": [],
+            "release": null,
+            "works": null,
+            "can_play": false,
+            "can_add_release": false,
+            "state": "idle",
+            "explicit": {
+              "withheld": true,
+              "note": "Explicit content is hidden.",
+              "header_mark": true,
+              "hidden_count": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "expect": {
+            "header": null
           }
         }
       ]
@@ -28714,6 +28819,986 @@
               "queue": ["a", "b"],
               "release_add": {"tracks": [["a", true], ["b", false]]}
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saving a release reads its hidden track and keeps its other track",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3 items 4 and 5",
+      "source": "Explicit Task 007",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a",
+                    "explicit": true
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b",
+                    "explicit": false
+                  }
+                ],
+                "release_date": 1764892800
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
+            }
+          ],
+          "expect": {"rows": [{"id": 1, "pending": true}]}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "b",
+                "title": "B",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/b",
+                "feed_image_url": "https://img.example/feed"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "rows": [{"id": 1, "item": {"track_guid": "b"}, "queue_index": 0}],
+            "explicit": {"hidden_count": 1, "note": "Explicit content is hidden.", "queue": ["b"]},
+            "state": "idle"
+          }
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": ["f"], "tracks": {}},
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
+            }
+          ],
+          "expect": {
+            "rows": [
+              {"id": 0, "pending": true, "queue_index": null},
+              {"id": 1, "pending": false, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "row_blocks": ["explicit_setting", null]},
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": true,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a",
+                "feed_image_url": "https://img.example/feed"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "rows": [
+              {"id": 0, "item": {"track_guid": "a"}, "queue_index": null},
+              {"id": 1, "item": {"track_guid": "b"}, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "hidden_count": 0, "row_blocks": ["explicit_setting", null], "queue": ["b"]},
+            "state": "idle"
+          }
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": ["f"], "tracks": {}},
+          "effects": [],
+          "expect": {
+            "rows": [
+              {"id": 0, "item": {"track_guid": "a"}, "queue_index": null},
+              {"id": 1, "item": {"track_guid": "b"}, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "hidden_count": 0, "row_blocks": ["explicit_setting", null], "queue": ["b"]},
+            "state": "idle"
+          }
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": [], "tracks": {}},
+          "effects": [],
+          "expect": {
+            "rows": [{"id": 1, "item": {"track_guid": "b"}, "queue_index": 0}],
+            "explicit": {"hidden_count": 1, "note": "Explicit content is hidden.", "queue": ["b"]},
+            "state": "idle"
+          }
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": ["f"], "tracks": {}},
+          "effects": [],
+          "expect": {
+            "rows": [
+              {"id": 0, "item": {"track_guid": "a"}, "queue_index": null},
+              {"id": 1, "item": {"track_guid": "b"}, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "hidden_count": 0, "row_blocks": ["explicit_setting", null], "queue": ["b"]},
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "explicit_items",
+            "show": false,
+            "feed_guids": ["f", "unrelated"],
+            "tracks": {"other": ["track"]}
+          },
+          "effects": [],
+          "expect": {
+            "rows": [
+              {"id": 0, "item": {"track_guid": "a"}, "queue_index": null},
+              {"id": 1, "item": {"track_guid": "b"}, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "hidden_count": 0, "row_blocks": ["explicit_setting", null], "queue": ["b"]},
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saving a release keeps its open track request",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3 items 4 and 5",
+      "source": "Explicit Task 007",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a",
+                    "explicit": true
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b",
+                    "explicit": false
+                  }
+                ],
+                "release_date": 1764892800
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
+            }
+          ],
+          "expect": {"rows": [{"id": 1, "pending": true}]}
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": ["f"], "tracks": {}},
+          "effects": [],
+          "expect": {"state": "loading", "rows": [{"id": 0}, {"id": 1}]}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "b",
+                "title": "B",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/b",
+                "feed_image_url": "https://img.example/feed"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
+            }
+          ],
+          "expect": {
+            "rows": [
+              {"id": 0, "pending": true, "queue_index": null},
+              {"id": 1, "pending": false, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "row_blocks": ["explicit_setting", null]},
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": true,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a",
+                "feed_image_url": "https://img.example/feed"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "rows": [
+              {"id": 0, "item": {"track_guid": "a"}, "queue_index": null},
+              {"id": 1, "item": {"track_guid": "b"}, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "hidden_count": 0, "row_blocks": ["explicit_setting", null], "queue": ["b"]},
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saving a release keeps its failed track request until retry",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3 items 4 and 5",
+      "source": "Explicit Task 007",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a",
+                    "explicit": true
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b",
+                    "explicit": false
+                  }
+                ],
+                "release_date": 1764892800
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
+            }
+          ],
+          "expect": {"rows": [{"id": 1, "pending": true}]}
+        },
+        {
+          "event": {"type": "network_failed", "request": 2},
+          "effects": [],
+          "expect": {"state": "failed:musicindex is not available"}
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": ["f"], "tracks": {}},
+          "effects": [],
+          "expect": {"state": "failed:musicindex is not available", "rows": [{"id": 0}, {"id": 1}]}
+        },
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
+            }
+          ],
+          "expect": {"state": "loading"}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "b",
+                "title": "B",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/b",
+                "feed_image_url": "https://img.example/feed"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
+            }
+          ],
+          "expect": {
+            "rows": [
+              {"id": 0, "pending": true, "queue_index": null},
+              {"id": 1, "pending": false, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "row_blocks": ["explicit_setting", null]},
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": true,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a",
+                "feed_image_url": "https://img.example/feed"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "rows": [
+              {"id": 0, "item": {"track_guid": "a"}, "queue_index": null},
+              {"id": 1, "item": {"track_guid": "b"}, "queue_index": 0}
+            ],
+            "explicit": {"note": null, "hidden_count": 0, "row_blocks": ["explicit_setting", null], "queue": ["b"]},
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saving an explicit track restores its Information sheet",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3 items 4 and 5",
+      "source": "Explicit Task 007",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f", "track_guid": "a"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a",
+                    "explicit": false
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b",
+                    "explicit": false
+                  }
+                ],
+                "release_date": 1764892800
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": true,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a",
+                "feed_image_url": "https://img.example/feed",
+                "source_contributors": [
+                  {
+                    "entity_id": "a",
+                    "entity_type": "track",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ]
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "rows": [],
+            "explicit": {
+              "has_information": false,
+              "withheld": false,
+              "hidden_count": 1,
+              "note": "Explicit content is hidden."
+            }
+          }
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": [], "tracks": {"f": ["a"]}},
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {"rows": [], "explicit": {"has_information": false}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a",
+                    "explicit": false
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b",
+                    "explicit": false
+                  }
+                ],
+                "release_date": 1764892800
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "expect": {"explicit": {"has_information": false}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": true,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a",
+                "feed_image_url": "https://img.example/feed",
+                "source_contributors": [
+                  {
+                    "entity_id": "a",
+                    "entity_type": "track",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ]
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "rows": [{"id": 0, "queue_index": null, "item": {"track_guid": "a"}}],
+            "explicit": {"has_information": true, "note": null, "withheld": false}
+          }
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": [], "tracks": {}},
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {"rows": [], "explicit": {"has_information": false}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a",
+                    "explicit": false
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b",
+                    "explicit": false
+                  }
+                ],
+                "release_date": 1764892800
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
+            }
+          ],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": true,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a",
+                "feed_image_url": "https://img.example/feed",
+                "source_contributors": [
+                  {
+                    "entity_id": "a",
+                    "entity_type": "track",
+                    "extraction_path": "podcast:person",
+                    "name": "First",
+                    "link_state": "confirmed",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "role": "Guitar",
+                    "resolved_feed_guid": "artist",
+                    "target_medium": "publisher"
+                  }
+                ]
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "rows": [],
+            "explicit": {
+              "has_information": false,
+              "withheld": false,
+              "hidden_count": 1,
+              "note": "Explicit content is hidden."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saving a playlist track reads it on the open page",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3 items 4 and 5",
+      "source": "Explicit Task 007",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "public_playlist", "feed_guid": "f"},
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "remote_items": [
+                  {
+                    "position": 0,
+                    "remote_feed_guid": "missing",
+                    "remote_track_title": "Unresolved",
+                    "remote_track_duration_secs": 9,
+                    "remote_track_image_url": "https://img.example/unresolved",
+                    "source": "rss",
+                    "remote_explicit": null
+                  },
+                  {
+                    "position": 2,
+                    "remote_feed_guid": "f1",
+                    "remote_track_guid": "a",
+                    "remote_track_title": "Remote A",
+                    "source": "rss",
+                    "remote_explicit": true
+                  },
+                  {
+                    "position": 3,
+                    "remote_feed_guid": "f2",
+                    "remote_track_guid": "b",
+                    "remote_track_title": "Remote B",
+                    "source": "rss",
+                    "remote_explicit": true
+                  }
+                ],
+                "publisher_feed_title": "Curator",
+                "description": "<p>One &amp; two</p><p>Three</p>",
+                "last_build_date": 1764892800,
+                "newest_item_at": 1704067200
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {"rows": [{"id": 0}], "explicit": {"hidden_count": 2}, "state": "idle"}
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "feed_guids": [], "tracks": {"f2": ["b"]}},
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f2/tracks/b?include=source_enclosures"
+            }
+          ],
+          "expect": {"rows": [{"id": 0}, {"id": 2, "pending": true}], "explicit": {"hidden_count": 1}}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f2",
+                "track_guid": "b",
+                "title": "B",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Singer",
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/b"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "rows": [{"id": 0}, {"id": 2, "item": {"track_guid": "b"}, "queue_index": null}],
+            "explicit": {"hidden_count": 1, "row_blocks": [null, "explicit_setting"]},
+            "state": "idle"
           }
         }
       ]

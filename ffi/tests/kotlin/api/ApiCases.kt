@@ -967,6 +967,7 @@ private fun explicitFeedView(view: FeedPageView): JSONObject = obj(
     "hidden_count" to view.hiddenCount.toLong(),
     "header_mark" to view.header?.isExplicit,
     "release_mark" to view.release?.isExplicit,
+    "has_information" to (view.header?.information != null),
     "row_marks" to JSONArray(view.rows.map { it.isExplicit }),
     "item_marks" to JSONArray(view.rows.mapNotNull { it.item?.isExplicit }),
     "queue" to pageQueue(view.rows, null)?.let { JSONArray(it.items.map { item -> item.trackGuid }) },

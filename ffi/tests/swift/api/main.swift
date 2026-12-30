@@ -1058,6 +1058,7 @@ func explicitFeedView(_ view: FeedPageView) -> Object {
         "hidden_count": Int64(view.hiddenCount),
         "header_mark": nullable(view.header?.isExplicit),
         "release_mark": nullable(view.release?.isExplicit),
+        "has_information": view.header?.information != nil,
         "row_marks": view.rows.map(\.isExplicit),
         "release_add": added,
         "row_blocks": view.rows.map { nullable($0.playBlock == .explicitSetting ? "explicit_setting" : nil) },

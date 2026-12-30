@@ -21,8 +21,7 @@ These choices of this session fill points that the record leaves open. The opera
   artist.
 - **Add to Library** saves each track of a release. See musicindex ADR 0164 R-EXPLICIT-3 item 10 and Explicit Task 006.
 - A stored record from before this task has no mark until the app writes that record again.
-- The saved items of a page are the items at the time when the page opens. A later change of the Library does not
-  close or change the open page.
+- The open page always uses the current saved items. See Explicit Task 007.
 
 ## Work: the pages
 
@@ -32,9 +31,9 @@ All paths are in `api/src/` when no folder is given.
    with `saved_items()`: each release, each track of a release, each single track, and the key of each follow that is a
    feed (not an artist name).
 2. A new event `FeedPageEvent::ExplicitItems { show: bool, saved: SavedItems }`. The model keeps the values. Before the
-   first event, `show` is `false` and no item is saved. The next page that opens uses the new saved items. A change of
-   `show` opens the open page again from its first request, and the model ignores an old response. The same `show`
-   starts no request.
+   first event, `show` is `false` and no item is saved. A change of
+   `show` opens the open page again from its first request, and the model ignores an old response. Explicit Task 007
+   gives the rule for a change of only the saved items.
 3. One function in `feed_page.rs` decides if a page hides an item. It uses `is_explicit` of `list_filter.rs`, `show` and
    the saved items.
 4. A release page or a playlist page removes each hidden row:
@@ -109,8 +108,8 @@ Criteria 1 to 9 are cases in the case files of `api/cases/`, so Swift and Kotlin
    full when the feed is saved.
 5. A saved track shows on a release page and on a playlist page that hide the other explicit tracks.
 6. An artist page and a curator page hide an explicit work, and the work count agrees.
-7. A change of `show` starts the first request again, and a response to the old request has no effect. A change of only
-   the saved items starts no request.
+7. A change of `show` starts the first request again, and a response to the old request has no effect. Explicit
+   Task 007 gives the result of a change of only the saved items.
 8. Add to Library saves all tracks after the app reads the release with `ExplicitItems { show: true }`.
    A page with hidden tracks gives `HiddenTracks`. See Explicit Task 006.
 9. An added track, an added release, a queue item and a personal playlist entry keep the mark after a write and a read.

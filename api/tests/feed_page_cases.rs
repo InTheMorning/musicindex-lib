@@ -258,6 +258,7 @@ fn explicit_view(page: &FeedPageView) -> Value {
         "hidden_count": page.hidden_count,
         "header_mark": page.header.as_ref().map(|header| header.is_explicit),
         "release_mark": page.release.as_ref().map(|release| release.is_explicit),
+        "has_information": page.header.as_ref().is_some_and(|header| header.information.is_some()),
         "row_marks": page.rows.iter().map(|row| row.is_explicit).collect::<Vec<_>>(),
         "release_add": release_add,
         "row_blocks": page.rows.iter().map(|row| row.play_block).collect::<Vec<_>>(),
