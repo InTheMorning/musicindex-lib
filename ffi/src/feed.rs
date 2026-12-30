@@ -86,6 +86,7 @@ pub fn cover_address(
 /// The values of a private feed.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PrivateFeed {
+    pub is_explicit: bool,
     /// The URL that the app gave, with no change.
     pub url: String,
     /// The `podcast:guid` of the channel, or `None`.
@@ -109,6 +110,7 @@ pub struct PrivateFeed {
 /// One item of a private feed: an episode or a track.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PrivateFeedItem {
+    pub is_explicit: bool,
     /// The `guid` of the item, or `None`.
     pub guid: Option<String>,
     /// The title of the item, or `None`.
@@ -228,6 +230,7 @@ impl From<feed::PrivateFeed> for PrivateFeed {
     fn from(found: feed::PrivateFeed) -> Self {
         Self {
             url: found.url,
+            is_explicit: found.is_explicit,
             feed_guid: found.feed_guid,
             title: found.title,
             medium: found.medium,
@@ -250,6 +253,7 @@ fn item(item: PrivateItem) -> PrivateFeedItem {
     } = item.enclosure;
     PrivateFeedItem {
         guid: item.guid,
+        is_explicit: item.is_explicit,
         title: item.title,
         author: item.author,
         description: item.description,
@@ -298,6 +302,7 @@ impl From<PrivateFeed> for feed::PrivateFeed {
         Self {
             url: v.url,
             feed_guid: v.feed_guid,
+            is_explicit: v.is_explicit,
             title: v.title,
             medium: v.medium,
             author: v.author,
@@ -314,6 +319,7 @@ impl From<PrivateFeedItem> for PrivateItem {
         Self {
             guid: v.guid,
             title: v.title,
+            is_explicit: v.is_explicit,
             author: v.author,
             description: v.description,
             pub_date: v.pub_date,

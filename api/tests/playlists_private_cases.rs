@@ -261,9 +261,18 @@ fn private_feed_cases() {
                     track_ids: (0..expected.len()).map(|i| i.to_string()).collect(),
                 });
                 let view = model.view(Language::En);
-                let tracks = &view.releases[0].tracks;
+                let release = &view.releases[0];
+                assert_eq!(
+                    release.is_explicit,
+                    c["release_explicit"].as_bool().unwrap_or_default()
+                );
+                let tracks = &release.tracks;
                 assert_eq!(tracks.len(), expected.len(), "{}", c["name"]);
                 for (track, expected) in tracks.iter().zip(expected) {
+                    assert_eq!(
+                        track.is_explicit,
+                        expected["explicit"].as_bool().unwrap_or_default()
+                    );
                     assert_eq!(
                         track.artist,
                         expected["artist"].as_str().unwrap(),

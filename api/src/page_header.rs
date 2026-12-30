@@ -112,7 +112,16 @@ pub struct PageDownloads {
     /// The app has the full track list.
     pub complete: bool,
     /// The state of each track. Use `None` for an unknown state.
-    pub states: Vec<Option<LibraryItemState>>,
+    pub states: Vec<PageTrackDownload>,
+}
+
+/// The download state and play block of one track
+#[derive(Clone, Debug, PartialEq)]
+pub struct PageTrackDownload {
+    /// Use `None` for an unknown state.
+    pub state: Option<LibraryItemState>,
+    /// The reason that the track cannot download.
+    pub play_block: Option<crate::PlayBlock>,
 }
 
 /// Gives the action row and menu (ADR 0166 R-PAGEHEADER-3)
@@ -128,11 +137,11 @@ pub struct PageDownloads {
 ///
 /// ```
 /// use musicindex_language::Language;
-/// use musicindex_api::{PageDownloads, PageKind, page_actions};
+/// use musicindex_api::{PageDownloads, PageKind, PageTrackDownload, page_actions};
 /// use musicindex_api::download::LibraryItemState;
 /// let downloads = PageDownloads {
 ///     complete: true,
-///     states: vec![Some(LibraryItemState::Downloaded)],
+///     states: vec![PageTrackDownload { state: Some(LibraryItemState::Downloaded), play_block: None }],
 /// };
 /// let actions = page_actions(PageKind::Release, true, false, false, 1, Some(&downloads), false, Language::En);
 /// assert_eq!(actions.download_word, None);
@@ -262,10 +271,10 @@ fn has_download(downloads: Option<&PageDownloads>) -> bool {
     use LibraryItemState::{Downloaded, Downloading, Queued};
 
     downloads.is_some_and(|downloads| {
-        downloads
-            .states
-            .iter()
-            .any(|state| matches!(state, Some(Queued | Downloading { .. } | Downloaded)))
+        downloads.states.iter().any(|track| {
+            matches!(track.state, Some(Queued | Downloading { .. } | Downloaded))
+                || (track.play_block.is_some() && track.state == Some(LibraryItemState::Failed))
+        })
     })
 }
 
@@ -281,11 +290,19 @@ fn download_entries(downloads: Option<&PageDownloads>, track_count: u32) -> (boo
     };
     let mut show_download = false;
     let mut show_remove = false;
-    for state in &downloads.states {
-        match state {
-            Some(NotInLibrary | InLibrary | Failed) => show_download = true,
+    for track in &downloads.states {
+        let can_download = track.play_block.is_none();
+        match track.state {
+            Some(NotInLibrary | InLibrary) => show_download |= can_download,
+            Some(Failed) => {
+                show_download |= can_download;
+                show_remove |= !can_download;
+            }
             Some(Queued | Downloading { .. } | Downloaded) => show_remove = true,
-            None | Some(Partly { .. }) => return (true, true),
+            None | Some(Partly { .. }) => {
+                show_download |= can_download;
+                show_remove = true;
+            }
         }
     }
     (show_download, show_remove)

@@ -34,6 +34,13 @@ pub enum DownloadOutcome {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum DownloadEvent {
+    /// Set the explicit setting before Launch and after each change.
+    ExplicitItems {
+        /// The current value of Show explicit content.
+        show: bool,
+        /// The current monotonic time.
+        now_ms: u64,
+    },
     /// Gives the stored files and the audio GUIDs found at launch.
     Launch {
         queue: Option<Vec<u8>>,
@@ -140,6 +147,7 @@ struct FailedJob {
 /// The download model without a clock, network client or file store
 #[derive(Clone, Debug, Default)]
 pub struct DownloadModel {
+    show_explicit: bool,
     queue: DownloadQueue,
     sequence: u64,
     job_sequences: BTreeMap<String, u64>,
@@ -170,12 +178,21 @@ impl DownloadModel {
     pub fn update(&mut self, event: DownloadEvent) -> Vec<DownloadEffect> {
         let mut effects = Vec::new();
         match event {
+            DownloadEvent::ExplicitItems { show, now_ms } => {
+                self.show_explicit = show;
+                if self.ready && self.remove_blocked_jobs(&mut effects) {
+                    self.advance(now_ms, &mut effects);
+                }
+            }
             DownloadEvent::Launch {
                 queue,
                 pending_deletions,
                 downloaded,
             } => {
-                *self = Self::new();
+                *self = Self {
+                    show_explicit: self.show_explicit,
+                    ..Self::new()
+                };
                 self.queue = queue
                     .as_deref()
                     .map(DownloadQueue::read)
@@ -195,9 +212,13 @@ impl DownloadModel {
                 effects.push(self.save_pending());
             }
             DownloadEvent::Recovered { tasks, now_ms } => {
+                let blocked = self.blocked_jobs();
                 for task in tasks {
                     if let Some(guid) = task.track_guid.filter(|g| {
-                        self.queue.state(g) == Some(DownloadJobState::Running) && task.live
+                        task.live
+                            && !blocked.contains(g)
+                            && !self.tasks.contains_key(g)
+                            && self.queue.state(g) == Some(DownloadJobState::Running)
                     }) {
                         self.tasks.insert(guid, task.task_id.clone());
                         effects.push(DownloadEffect::ResumeTask {
@@ -213,6 +234,7 @@ impl DownloadModel {
                 for (guid, task, outcome, _) in std::mem::take(&mut self.early_results) {
                     self.completed(&guid, &task, &outcome, now_ms, true, &mut effects);
                 }
+                self.remove_blocked_jobs(&mut effects);
                 self.queue
                     .requeue_running(&self.tasks.keys().cloned().collect());
                 self.ready = true;
@@ -327,6 +349,15 @@ impl DownloadModel {
         effects
     }
 
+    fn blocked_jobs(&self) -> BTreeSet<String> {
+        self.queue
+            .entries
+            .iter()
+            .filter(|entry| crate::play_block(entry.job.is_explicit, self.show_explicit).is_some())
+            .map(|entry| entry.job.id().to_owned())
+            .collect()
+    }
+
     fn enqueue(
         &mut self,
         jobs: Vec<DownloadJob>,
@@ -338,8 +369,10 @@ impl DownloadModel {
         let mut guids = BTreeSet::new();
         let mut pending = BTreeSet::new();
         let mut reused = BTreeMap::new();
+        let show = self.show_explicit;
         let jobs = jobs
             .into_iter()
+            .filter(|job| crate::play_block(job.is_explicit, show).is_none())
             .filter(|job| {
                 let guid = job.id();
                 if guids.contains(guid) {
@@ -451,11 +484,10 @@ impl DownloadModel {
         }
         self.remove_downloads(&guids, effects);
         let mut restored = false;
-        for failed in batch
-            .failed
-            .into_iter()
-            .filter(|failed| guids.contains(failed.entry.job.id()))
-        {
+        for failed in batch.failed.into_iter().filter(|failed| {
+            guids.contains(failed.entry.job.id())
+                && crate::play_block(failed.entry.job.is_explicit, self.show_explicit).is_none()
+        }) {
             if let Some(sequence) = failed.sequence {
                 self.job_sequences
                     .insert(failed.entry.job.id().to_owned(), sequence);
@@ -548,6 +580,10 @@ impl DownloadModel {
     #[must_use]
     pub fn may_store(&self, track_guid: &str, task_id: &str) -> bool {
         !self.canceled.contains(task_id)
+            && !self.queue.entries.iter().any(|entry| {
+                entry.job.id() == track_guid
+                    && crate::play_block(entry.job.is_explicit, self.show_explicit).is_some()
+            })
             && (!self.blocked.contains(track_guid)
                 || self.allowed.get(task_id).is_some_and(|g| g == track_guid))
     }
@@ -584,6 +620,29 @@ impl DownloadModel {
     }
 
     fn remove_downloads(&mut self, guids: &BTreeSet<String>, effects: &mut Vec<DownloadEffect>) {
+        self.remove_jobs(guids, effects);
+        effects.push(DownloadEffect::DeleteFiles {
+            track_guids: guids.iter().cloned().collect(),
+        });
+        self.files.retain(|g| !guids.contains(g));
+    }
+
+    fn remove_blocked_jobs(&mut self, effects: &mut Vec<DownloadEffect>) -> bool {
+        let guids = self.blocked_jobs();
+        if guids.is_empty() {
+            return false;
+        }
+        self.remove_jobs(&guids, effects);
+        let remains: Vec<_> = guids.difference(&self.files).cloned().collect();
+        if !remains.is_empty() {
+            effects.push(DownloadEffect::DeleteFiles {
+                track_guids: remains,
+            });
+        }
+        true
+    }
+
+    fn remove_jobs(&mut self, guids: &BTreeSet<String>, effects: &mut Vec<DownloadEffect>) {
         self.blocked.extend(guids.iter().cloned());
         self.allowed.retain(|_, guid| !guids.contains(guid));
         for guid in guids {
@@ -596,10 +655,6 @@ impl DownloadModel {
             }
         }
         self.queue.cancel(guids);
-        effects.push(DownloadEffect::DeleteFiles {
-            track_guids: guids.iter().cloned().collect(),
-        });
-        self.files.retain(|g| !guids.contains(g));
     }
     fn completed(
         &mut self,

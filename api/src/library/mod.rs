@@ -56,10 +56,6 @@ const STORED_EPISODE_WORD: &str = "Episode";
 
 /// An input to the Library step function
 #[derive(Clone, Debug, PartialEq)]
-#[expect(
-    clippy::large_enum_variant,
-    reason = "The app gives an owned Library track to the event."
-)]
 pub enum LibraryEvent {
     /// Adds the release of a private feed after an add fetch (Rainbrook ADR 0045).
     /// `track_ids` has one identifier for each feed item, in item sequence.
@@ -912,9 +908,21 @@ impl LibraryModel {
                 reason: QueueToolReason::AllAlbumsInQueue,
             };
         }
+        let show = self.remote.shows_explicit();
+        candidates.retain(|release| {
+            release
+                .tracks
+                .iter()
+                .any(|track| playable_track(track, show))
+        });
+        if candidates.is_empty() {
+            return RandomAlbum::NotAvailable {
+                reason: QueueToolReason::NothingToAdd,
+            };
+        }
         let index = crate::shuffle::shuffle_index(candidates.len() as u64, &mut seed);
         RandomAlbum::Available {
-            release: Box::new(candidates[index].clone().map_date(|date| unix_date(&date))),
+            release: Box::new(playable_release(candidates[index], show)),
         }
     }
 
@@ -1128,7 +1136,17 @@ fn is_queue_music_release(release: &LibraryRelease<Number>) -> bool {
     release.group == crate::MediumGroup::Music && release.type_word != "Show"
 }
 
-fn has_queue_media(track: &LibraryTrack<Number>) -> bool {
+fn playable_release(release: &LibraryRelease<Number>, show: bool) -> LibraryRelease {
+    let mut release = release.clone();
+    release.tracks.retain(|track| playable_track(track, show));
+    release.map_date(|date| unix_date(&date))
+}
+
+fn playable_track<D>(track: &LibraryTrack<D>, show: bool) -> bool {
+    has_queue_media(track) && crate::play_block(track.is_explicit, show).is_none()
+}
+
+fn has_queue_media<D>(track: &LibraryTrack<D>) -> bool {
     if track.candidates.is_empty() {
         musicindex_feed::MediaCandidate::from_url(&track.audio_url).is_some()
     } else {

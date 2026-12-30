@@ -7,7 +7,7 @@ use musicindex_feed::{
 use serde_json::{Value, json};
 
 fn feed_json(feed: &PrivateFeed) -> Value {
-    json!({
+    let mut value = json!({
         "url": feed.url,
         "feed_guid": feed.feed_guid,
         "title": feed.title,
@@ -17,7 +17,11 @@ fn feed_json(feed: &PrivateFeed) -> Value {
         "image_url": feed.image_url,
         "value_blocks": blocks_json(&feed.value_blocks),
         "items": feed.items.iter().map(item_json).collect::<Vec<_>>(),
-    })
+    });
+    if feed.is_explicit {
+        value["is_explicit"] = json!(true);
+    }
+    value
 }
 
 fn item_json(item: &PrivateItem) -> Value {
@@ -28,7 +32,7 @@ fn item_json(item: &PrivateItem) -> Value {
         candidates,
         ..
     } = &item.enclosure;
-    json!({
+    let mut value = json!({
         "guid": item.guid,
         "title": item.title,
         "author": item.author,
@@ -41,7 +45,11 @@ fn item_json(item: &PrivateItem) -> Value {
         "enclosure": { "url": url, "mime_type": mime_type, "bytes": bytes, "candidates": candidates },
         "image_url": item.image_url,
         "value_blocks": blocks_json(&item.value_blocks),
-    })
+    });
+    if item.is_explicit {
+        value["is_explicit"] = json!(true);
+    }
+    value
 }
 
 fn blocks_json(blocks: &[ValueBlock]) -> Value {

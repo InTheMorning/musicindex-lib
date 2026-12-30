@@ -21,6 +21,8 @@ use crate::sources::{
 /// The values of a private feed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PrivateFeed {
+    /// The channel has the explicit flag.
+    pub is_explicit: bool,
     /// The URL that the app gave, with no change. The app stores it
     /// (R-PRIVATE-3 item 1).
     pub url: String,
@@ -49,6 +51,8 @@ pub struct PrivateFeed {
 /// One item of a private feed: an episode or a track.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PrivateItem {
+    /// The item or its channel has the explicit flag.
+    pub is_explicit: bool,
     /// The `guid` of the item, or `None`.
     pub guid: Option<String>,
     /// The title of the item, or `None`.
@@ -185,6 +189,7 @@ pub fn parse_private_feed(text: &str, url: &str) -> Result<PrivateFeed, PrivateF
         return Err(PrivateFeedError::NoAudioEnclosure);
     }
     Ok(PrivateFeed {
+        is_explicit: feed.explicit,
         url: url.to_owned(),
         feed_guid: non_empty(feed.feed_guid.as_deref()),
         title: non_empty(feed.title.as_deref()),
@@ -199,6 +204,7 @@ pub fn parse_private_feed(text: &str, url: &str) -> Result<PrivateFeed, PrivateF
 
 fn private_item(feed: &FeedValues, track: &IngestTrackData<Option<String>>) -> Option<PrivateItem> {
     Some(PrivateItem {
+        is_explicit: track.explicit || feed.explicit,
         guid: non_empty(track.track_guid.as_deref()),
         title: non_empty(track.title.as_deref()),
         author: non_empty(track.itunes_author_name.as_deref()),

@@ -36,6 +36,9 @@ impl LibraryAddTarget {
     /// Gives the open event of the page that the add reads, or `None` when the
     /// target needs no page. The page reads the group of the target (musicindex
     /// ADR 0149 R-PODSEARCH-5 items 1 and 4).
+    ///
+    /// For a release add, read the page with `ExplicitItems { show: true }`.
+    /// Play Next and Add to Queue can use the same read, because the queue removes the blocked tracks.
     #[must_use]
     pub fn page_open(&self) -> Option<FeedPageEvent> {
         match self {
@@ -104,6 +107,8 @@ pub enum LibraryAddItems {
 /// A Library add that the page data cannot resolve
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibraryAddError {
+    /// The page hides one or more tracks of the release.
+    HiddenTracks,
     /// The page has no complete release with a playable track.
     UnplayableRelease,
     /// The page has no playable target track.
@@ -112,6 +117,7 @@ pub enum LibraryAddError {
 impl std::fmt::Display for LibraryAddError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
+            Self::HiddenTracks => "The page hides one or more tracks of the release",
             Self::UnplayableRelease => "The page has no complete release with a playable track",
             Self::UnresolvedTrack => "The track cannot be resolved",
         })
@@ -213,6 +219,9 @@ impl LibraryRelease {
     /// Makes a Library release from its playable page rows
     #[must_use]
     pub fn from_page(feed_guid: &str, view: &FeedPageView) -> Option<Self> {
+        if view.hidden_count > 0 {
+            return None;
+        }
         let release = view.release.as_ref()?;
         let tracks: Vec<_> = view
             .rows
@@ -255,6 +264,9 @@ impl LibraryRelease {
 
 /// Gives the items of a target from an optional resolved page
 ///
+/// For a release add, read the page with `ExplicitItems { show: true }`.
+/// Play Next and Add to Queue can use the same read, because the queue removes the blocked tracks.
+///
 /// # Errors
 /// Returns an error when the target has no complete release or no playable track.
 pub fn library_add_items(
@@ -264,16 +276,22 @@ pub fn library_add_items(
     match target {
         LibraryAddTarget::Release { release } => Ok(LibraryAddItems::Release { release }),
         LibraryAddTarget::Tracks { tracks } => Ok(LibraryAddItems::Tracks { tracks }),
-        LibraryAddTarget::ReleaseFeed { feed_guid, group } => page
-            .filter(|p| p.group == group)
-            .filter(|p| {
-                p.can_add_release
-                    && can_add_release(&p.state, p.release.as_ref(), &p.rows, p.hidden_count)
-            })
-            .filter(|p| p.release.as_ref().is_some_and(|r| r.feed_guid == feed_guid))
-            .and_then(|p| LibraryRelease::from_page(&feed_guid, p))
-            .map(|release| LibraryAddItems::Release { release })
-            .ok_or(LibraryAddError::UnplayableRelease),
+        LibraryAddTarget::ReleaseFeed { feed_guid, group } => {
+            let page = page
+                .filter(|p| p.group == group)
+                .filter(|p| {
+                    p.can_add_release
+                        && can_add_release(&p.state, p.release.as_ref(), &p.rows, p.hidden_count)
+                })
+                .filter(|p| p.release.as_ref().is_some_and(|r| r.feed_guid == feed_guid))
+                .ok_or(LibraryAddError::UnplayableRelease)?;
+            if page.hidden_count > 0 {
+                return Err(LibraryAddError::HiddenTracks);
+            }
+            LibraryRelease::from_page(&feed_guid, page)
+                .map(|release| LibraryAddItems::Release { release })
+                .ok_or(LibraryAddError::UnplayableRelease)
+        }
         LibraryAddTarget::Track {
             feed_guid,
             track_guid,

@@ -121,8 +121,11 @@ fn shared_download_cases() {
                         text(c, "bytes").as_bytes().to_vec()
                     };
                     if text(c, "op").starts_with("queue") {
-                        let result: Value =
-                            serde_json::from_slice(&DownloadQueue::read(&input).write()).unwrap();
+                        let written = DownloadQueue::read(&input).write();
+                        if c["exact_bytes"] == true {
+                            assert_eq!(written, input);
+                        }
+                        let result: Value = serde_json::from_slice(&written).unwrap();
                         let expected = c["expected"].clone();
                         assert_eq!(result, expected);
                     } else {
@@ -245,7 +248,11 @@ fn shared_download_cases() {
                         assert_eq!(json!(job), c["expected"]);
                     }
                     "source" => assert_eq!(
-                        json!(playback_source(&read(&c["item"]), &read(&c["downloaded"]))),
+                        json!(playback_source(
+                            &read(&c["item"]),
+                            &read(&c["downloaded"]),
+                            c["show_explicit"].as_bool().unwrap_or(false)
+                        )),
                         c["expected"]
                     ),
                     "setting" => {

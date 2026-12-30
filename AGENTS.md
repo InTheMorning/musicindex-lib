@@ -92,6 +92,8 @@ The API gives the song list, its marks and texts, navigation and boost targets f
 ADR 0047).
 The player gives the Quality menu and keeps the selection for stations and live items.
 The queue plays a tapped row of Up Next, the context or the history (musicindex ADR 0170).
+With the explicit setting off, an explicit track does not play or download, and its row gives the reason
+(musicindex ADR 0164).
 The shuffle module spreads tracks of the same artist and release apart (musicindex ADR 0166).
 The queue can shuffle the items in Up Next one time (Rainbrook ADR 0034).
 Play Next and Add to Queue on the Play button can start Up Next when the player is idle (Rainbrook ADR 0034).

@@ -15,6 +15,10 @@ The app supplies clocks, formats dates and draws the views.
 
 For an artist artwork mosaic in browse or search, the app must first get cover URLs for the row.
 On an artist page, the app supplies the tracks of each listed release for the download menu.
+Supply each track's `state` and `play_block` in a `PageTrackDownload`.
+Send `ExplicitItems` to the feed page with the value of **Show explicit content** and the saved item keys.
+A saved explicit row keeps its item and gives a play block when **Show explicit content** is off.
+`page_queue` skips blocked rows. See musicindex ADR 0164 R-EXPLICIT-3.
 The app keeps the scroll position, selected letter, dimensions and screen reader words of the browse rail.
 The app opens `RecentTracksList` only when `NodeOptions.recent_tracks` is true.
 
@@ -83,7 +87,14 @@ Play Next and Add to Queue on the Play button can start Up Next when the player 
 Random Album gives an album or EP that the queue does not have, or a cause (Rainbrook ADR 0034).
 More from… gives one or two menu items, or a cause (Rainbrook ADR 0034).
 The album item adds only the tracks that the queue does not have. The artist item skips a release that is partly in the queue.
+Random Album and More from… use `show_explicit` from the Library filter.
 The History tool gives the history rows, newest first, or the cause of empty history (Rainbrook ADR 0034).
+
+Send `QueueEvent::ExplicitItems` after construction, after a read and after each change to **Show explicit content**.
+The result gives the next playable item if the current item is blocked.
+Queue rows and the current item give the applicable `PlayBlock`.
+Use `play_block` for Library, playlist and search rows. For a blocked row, show the text that `PlayBlock::text` gives.
+Give the value of **Show explicit content** to `playback_source` before playback from each source.
 
 The app supplies identities and times. It keeps the files, settings store, audio player and clock.
 The app runs the timer to each playback limit deadline and applies the resulting actions.
@@ -114,9 +125,19 @@ The app gives its version, the playback position and the feed of the record. The
 The app runs the download effects in sequence. After the effect batch, it sends `TaskStarted` for each `StartDownload`,
 before the next different event.
 The app keeps the HTTP downloads, files, settings store and screens.
+
+Send `DownloadEvent::ExplicitItems` before `Launch` and after each change to **Show explicit content**.
+When **Show explicit content** is off, the model ignores new explicit downloads and stops existing explicit downloads.
+A stored `DownloadJob` without `isExplicit` has no explicit mark.
+Supply the play block to `track_row_actions` for the row menu and slide actions.
 The app reads Library files and performs each save effect.
 For a personal playlist, the app supplies identifiers and time and keeps the state for Undo.
 For a private feed, the app makes the HTTP request and returns the response.
+The Library keeps the explicit marks from the feed and its items.
+
+For Add to Library, read the release with `ExplicitItems { show: true }`.
+A page with hidden tracks gives `HiddenTracks` when the app tries to add the release.
+Play Next and Add to Queue can use the same read, because the queue removes the blocked tracks.
 
 An action on more than one item uses `AddBatch` for the Library and then `EnqueueBatch` for the downloads
 (musicindex ADR 0174). The app sends the two events with the undo number of the pill. When the action starts no

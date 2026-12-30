@@ -20,6 +20,9 @@ pub struct QueueRow {
     pub index: u32,
     /// The item of the row.
     pub item: QueueItem,
+    /// The reason that the row cannot play or download.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub play_block: Option<crate::PlayBlock>,
 }
 
 /// The identity and `LibraryItemState` of a selected row
@@ -74,6 +77,7 @@ struct Row<'a> {
     section: QueueSection,
     index: u32,
     item: &'a QueueItem,
+    play_block: Option<crate::PlayBlock>,
 }
 
 impl From<Row<'_>> for QueueRow {
@@ -83,6 +87,7 @@ impl From<Row<'_>> for QueueRow {
             section: row.section,
             index: row.index,
             item: row.item.clone(),
+            play_block: row.play_block,
         }
     }
 }
@@ -108,8 +113,9 @@ impl QueueBatchAction {
         match self {
             Self::Remove => row.section == QueueSection::UpNext,
             Self::AddToLibrary => state.can_add_to_library(),
-            Self::Download => state.can_download(),
-            Self::PlayNext | Self::AddToQueue | Self::AddToPlaylist => true,
+            Self::Download => row.play_block.is_none() && state.can_download(),
+            Self::PlayNext | Self::AddToQueue => row.play_block.is_none(),
+            Self::AddToPlaylist => true,
         }
     }
 }
@@ -337,6 +343,7 @@ impl PlaybackQueue {
                     section,
                     index: u32::try_from(index).ok()?,
                     item,
+                    play_block: self.block(item),
                 })
             })
     }

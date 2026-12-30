@@ -53,7 +53,7 @@ private fun item(item: PrivateFeedItem) = obj(
     "enclosure" to obj("url" to item.enclosure.url, "mime_type" to item.enclosure.mimeType, "candidates" to candidatesJson(item.enclosure.candidates),
         "bytes" to item.enclosure.bytes),
     "image_url" to item.imageUrl, "value_blocks" to blocks(item.valueBlocks),
-)
+).apply { if (item.isExplicit) put("is_explicit", true) }
 private fun word(error: PrivateFeedException): String = when (error) {
     is PrivateFeedException.Unreadable -> "unreadable"
     is PrivateFeedException.NoMedium -> "no_medium"
@@ -158,11 +158,13 @@ fun main(args: Array<String>) {
         val expected = c.getJSONObject("expected")
         val actual: JSONObject = try {
             val feed = parsePrivateFeed(c.text("feed"), c.text("url"))
-            obj("feed" to obj(
+            val value = obj(
                 "url" to feed.url, "feed_guid" to feed.feedGuid, "title" to feed.title, "medium" to feed.medium,
                 "author" to feed.author, "description" to feed.description, "image_url" to feed.imageUrl,
                 "value_blocks" to blocks(feed.valueBlocks), "items" to JSONArray(feed.items.map { item(it) }),
-            ))
+            )
+            if (feed.isExplicit) value.put("is_explicit", true)
+            obj("feed" to value)
         } catch (e: PrivateFeedException) {
             if (e is PrivateFeedException.Unreadable && e.detail.isEmpty()) {
                 obj("error" to "unreadable with no detail")

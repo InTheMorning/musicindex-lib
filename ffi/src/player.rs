@@ -301,6 +301,7 @@ impl From<api::QueueBatchAction> for QueueBatchAction {
 /// The binding type for `QueueRow`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct QueueRow {
+    pub play_block: Option<crate::api::PlayBlock>,
     pub id: String,
     pub section: QueueSection,
     pub index: u32,
@@ -314,6 +315,7 @@ impl From<api::QueueRow> for QueueRow {
             section: value.section.into(),
             index: value.index,
             item: value.item.into(),
+            play_block: value.play_block.map(Into::into),
         }
     }
 }
@@ -481,6 +483,13 @@ impl From<api::QueuePage> for QueuePage {
 /// The app uses this `QueueEvent` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum QueueEvent {
+    /// Set the explicit setting after construction, after a read and after each change.
+    ExplicitItems {
+        /// The current value of Show explicit content.
+        show: bool,
+        /// The current queue item is playing.
+        playing: bool,
+    },
     /// Starts a context and removes Up Next items when `clear_up_next` is `true`
     ///
     /// If the result is `None` or `Removed`, start playback of `view().current` if it exists.
@@ -593,6 +602,7 @@ impl From<QueueEvent> for api::QueueEvent {
                 clear_up_next,
                 page: page.map(Into::into),
             },
+            QueueEvent::ExplicitItems { show, playing } => Self::ExplicitItems { show, playing },
             QueueEvent::PlayNext {
                 items,
                 start_if_idle,
@@ -656,6 +666,9 @@ impl From<api::QueueEvent> for QueueEvent {
                 clear_up_next,
                 page: page.map(Into::into),
             },
+            api::QueueEvent::ExplicitItems { show, playing } => {
+                Self::ExplicitItems { show, playing }
+            }
             api::QueueEvent::PlayNext {
                 items,
                 start_if_idle,
@@ -715,6 +728,8 @@ impl From<musicindex_api::UpNextPlace> for UpNextPlace {
 /// The app uses this `QueueResult` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum QueueResult {
+    /// The app shows the reason that the track cannot play.
+    NotPlayable { reason: crate::api::PlayBlock },
     /// The app has no playback operation.
     None,
     /// The app keeps these items for undo.
@@ -731,13 +746,12 @@ pub enum QueueResult {
     Restart,
     /// The app starts its selected station.
     PlayStation,
-    /// The queue ended. The app shows this item, the first item of the context, at 0:00 and paused. It does not start
-    /// it.
+    /// The app shows this item at 0:00 and pauses playback.
     Cue {
         /// The app receives the complete item to show.
         item: QueueItem,
     },
-    /// The app stops playback at the end of the queue. The context has no item.
+    /// The app stops playback because the queue has no next playable item.
     EndOfQueue,
     /// The app shows a pill for the copies in Up Next.
     Copied {
@@ -756,6 +770,9 @@ pub enum QueueResult {
 impl From<QueueResult> for api::QueueResult {
     fn from(value: QueueResult) -> Self {
         match value {
+            QueueResult::NotPlayable { reason } => Self::NotPlayable {
+                reason: reason.into(),
+            },
             QueueResult::None => Self::None,
             QueueResult::Removed { items } => Self::Removed {
                 items: items.into_iter().map(Into::into).collect(),
@@ -780,6 +797,9 @@ impl From<QueueResult> for api::QueueResult {
 impl From<api::QueueResult> for QueueResult {
     fn from(value: api::QueueResult) -> Self {
         match value {
+            api::QueueResult::NotPlayable { reason } => Self::NotPlayable {
+                reason: reason.into(),
+            },
             api::QueueResult::None => Self::None,
             api::QueueResult::Removed { items } => Self::Removed {
                 items: items.into_iter().map(Into::into).collect(),
@@ -804,6 +824,7 @@ impl From<api::QueueResult> for QueueResult {
 /// The app uses this `QueueView` value
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct QueueView {
+    pub current_block: Option<crate::api::PlayBlock>,
     /// The app shows these context items in order.
     pub context: Vec<QueueItem>,
     /// The app shows this context title when present.
@@ -814,7 +835,7 @@ pub struct QueueView {
     pub up_next: Vec<QueueItem>,
     /// The app shows at most 50 history items, newest first.
     pub history: Vec<QueueItem>,
-    /// The app plays this item when present.
+    /// The current item, which can have a play block.
     pub current: Option<QueueItem>,
     /// The app identifies the current queue part with this value.
     pub current_origin: Option<QueueOrigin>,
@@ -837,6 +858,7 @@ impl From<QueueView> for api::QueueView {
             current: value.current.map(Into::into),
             current_origin: value.current_origin.map(Into::into),
             resume_seconds: value.resume_seconds,
+            current_block: value.current_block.map(Into::into),
         }
     }
 }
@@ -852,6 +874,7 @@ impl From<api::QueueView> for QueueView {
             current: value.current.map(Into::into),
             current_origin: value.current_origin.map(Into::into),
             resume_seconds: value.resume_seconds,
+            current_block: value.current_block.map(Into::into),
         }
     }
 }

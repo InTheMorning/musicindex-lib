@@ -63,7 +63,7 @@ private fun check(actual: Any?, expected: Any?, label: String) {
     check(json(actual) == json(expected)) { "$label: actual $actual, expected $expected" }
 }
 private fun item(v: JSONObject) = QueueItem(
-    false,
+    v.optBoolean("isExplicit"),
     if (v.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC, v.getString("id"), v.getString("feedGuid"), v.getString("trackGuid"), v.getString("title"),
     v.optionalString("artist"), v.optionalString("imageURL"), v.getString("audioURL"), readCandidates(v, v.getString("audioURL")), emptyList(), v.optionalDouble("durationSeconds"),
 )
@@ -73,6 +73,7 @@ private fun itemJson(v: QueueItem) = obj(
     v.artist?.let { put("artist", it) }
     v.imageUrl?.let { put("imageURL", it) }
     v.durationSeconds?.let { put("durationSeconds", it) }
+    if (v.isExplicit) put("isExplicit", true)
     if (v.group == MediumGroup.PODCAST) put("group", "podcast")
 }
 private fun indexed(v: JSONObject) = IndexedQueueItem(v.getInt("index").toUInt(), item(v.getJSONObject("item")))
@@ -101,7 +102,7 @@ private fun queueSelectedRow(value: JSONObject): QueueSelectedRow {
 }
 private fun queueRowJson(row: QueueRow) = obj(
     "id" to row.id, "section" to row.section.name.lowercase(), "index" to row.index.toLong(), "item_id" to row.item.id,
-)
+).apply { row.playBlock?.let { put("play_block", it.name.lowercase()) } }
 private fun queueBatchItemJson(item: QueueBatchItem) = obj(
     "action" to item.action.name.lowercase(), "label" to item.label, "active" to item.active,
 )
@@ -147,6 +148,7 @@ private fun readStation(value: JSONObject): StationKind = when (value.getString(
     else -> error("Unknown station type.")
 }
 private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
+    "explicit_items" -> QueueEvent.ExplicitItems(v.getBoolean("show"), v.getBoolean("playing"))
     "start_context" -> {
         val items = v.getJSONArray("items").objects().map(::item)
         val index = v.getInt("index").toUInt()
@@ -184,6 +186,7 @@ private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
 }
 private fun queueResult(v: QueueResult): JSONObject = when (v) {
     is QueueResult.None -> obj("type" to "none")
+    is QueueResult.NotPlayable -> obj("type" to "not_playable", "reason" to v.reason.name.lowercase())
     is QueueResult.Removed -> obj("type" to "removed", "items" to v.items.map(::indexedJson))
     is QueueResult.Play -> obj("type" to "play", "item" to itemJson(v.item))
     is QueueResult.Restart -> obj("type" to "restart")
@@ -197,7 +200,10 @@ private fun queueView(v: QueueView) = obj(
     "context" to v.context.map(::itemJson), "context_title" to v.contextTitle, "context_position" to v.contextPosition?.toLong(),
     "up_next" to v.upNext.map(::itemJson), "history" to v.history.map(::itemJson), "current" to v.current?.let(::itemJson),
     "current_origin" to v.currentOrigin?.let(::origin), "resume_seconds" to v.resumeSeconds,
-).apply { v.contextPage?.let { put("context_page", pageJson(it)) } }
+).apply {
+    v.contextPage?.let { put("context_page", pageJson(it)) }
+    v.currentBlock?.let { put("current_block", it.name.lowercase()) }
+}
 private fun onDemandEvent(v: JSONObject): OnDemandEvent = when (v.getString("type")) {
     "start" -> OnDemandEvent.Start(v.getString("item_id"), v.getString("play_id"), v.optionalDouble("duration_seconds"), v.getDouble("position"))
     "songs" -> OnDemandEvent.Songs(v.getString("item_id"), v.getJSONArray("ranges").objects().map {

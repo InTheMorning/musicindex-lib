@@ -306,6 +306,8 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
     reason = "The app reads each flag separately"
 )]
 pub struct FeedPageRow {
+    /// The reason that the row cannot play or download.
+    pub play_block: Option<crate::PlayBlock>,
     /// The item has the explicit mark.
     pub is_explicit: bool,
     /// The entry index, from zero.
@@ -328,7 +330,7 @@ pub struct FeedPageRow {
     pub image_url: Option<String>,
     /// `true` until the track request is done.
     pub pending: bool,
-    /// The playable item, if available.
+    /// The item with media, when available. A blocked row can have this item.
     pub item: Option<FeedPageItem>,
     /// The item index in the playable rows.
     pub queue_index: Option<u64>,
@@ -359,6 +361,7 @@ pub struct PageQueue {
 pub fn page_queue(rows: &[FeedPageRow], row_id: Option<u64>) -> Option<PageQueue> {
     let playable = rows
         .iter()
+        .filter(|row| row.play_block.is_none())
         .filter_map(|row| row.item.as_ref().map(|item| (row.id, item)));
     let start = match row_id {
         Some(row_id) => u32::try_from(playable.clone().position(|(id, _)| id == row_id)?).ok()?,
@@ -463,6 +466,9 @@ pub struct FeedPageView {
     /// `true` when one row or more has a playable item.
     pub can_play: bool,
     /// `true` when the page has a complete release that the Library can add.
+    ///
+    /// For Add to Library, read the release with `ExplicitItems { show: true }`.
+    /// Play Next and Add to Queue can use the same read, because the queue removes the blocked tracks.
     pub can_add_release: bool,
     /// The works of an artist publisher page or a curator page after the first
     /// feed answer. `None` on each other page.
@@ -1428,12 +1434,14 @@ impl OpenPage {
                         pub_date: track.pub_date,
                     })
                 });
-                let index = item.as_ref().map(|_| {
+                let play_block = crate::play_block(explicit, self.visibility.show);
+                let index = item.as_ref().filter(|_| play_block.is_none()).map(|_| {
                     let index = queue_index;
                     queue_index += 1;
                     index
                 });
                 Some(FeedPageRow {
+                    play_block,
                     is_explicit: explicit,
                     id: id as u64,
                     feed_guid: entry.key.as_ref().map(|key| key.0.clone()),
@@ -1853,7 +1861,9 @@ impl FeedPage {
                 open.works(language, &mut hidden),
             )
         };
-        let can_play = rows.iter().any(|row| row.item.is_some());
+        let can_play = rows
+            .iter()
+            .any(|row| row.item.is_some() && row.play_block.is_none());
         let state = self.state().view(language);
         FeedPageView {
             has_live_item: !open.live_items.is_empty(),
@@ -1868,25 +1878,35 @@ impl FeedPage {
             can_add_release: open.track_guid.is_none()
                 && can_add_release(&state, release.as_ref(), &rows, hidden.count),
             state,
-            header: open.header(
-                if open.kind == FeedPageKind::ArtistPublisher {
-                    // An artist page plays its releases (musicindex ADR 0166
-                    // R-PAGEHEADER-5 item 2).
-                    works.as_ref().is_some_and(|works| !works.listed.is_empty())
-                } else {
-                    can_play
-                },
-                if open.kind == FeedPageKind::ArtistPublisher {
-                    // The rows of the publisher feed are not the tracks of the
-                    // listed releases, so the count is not known (musicindex ADR
-                    // 0153 R-GROUPDL-1 item 7).
-                    0
-                } else {
-                    u32::try_from(rows.len()).unwrap_or(u32::MAX)
-                },
-                works.as_ref(),
-                language,
-            ),
+            header: open
+                .header(
+                    if open.kind == FeedPageKind::ArtistPublisher {
+                        // An artist page plays its releases (musicindex ADR 0166
+                        // R-PAGEHEADER-5 item 2).
+                        works.as_ref().is_some_and(|works| !works.listed.is_empty())
+                    } else {
+                        can_play
+                    },
+                    if open.kind == FeedPageKind::ArtistPublisher {
+                        // The rows of the publisher feed are not the tracks of the
+                        // listed releases, so the count is not known (musicindex ADR
+                        // 0153 R-GROUPDL-1 item 7).
+                        0
+                    } else {
+                        u32::try_from(rows.len()).unwrap_or(u32::MAX)
+                    },
+                    works.as_ref(),
+                    language,
+                )
+                .map(|mut header| {
+                    if !can_play
+                        && rows.iter().any(|row| row.play_block.is_some())
+                        && header.actions.play == crate::PagePlay::NotAvailable
+                    {
+                        header.actions.play = crate::PagePlay::None;
+                    }
+                    header
+                }),
             footer: open.feed.as_ref().and_then(|feed| {
                 page_total_text(
                     &rows.iter().map(|row| row.duration_secs).collect::<Vec<_>>(),

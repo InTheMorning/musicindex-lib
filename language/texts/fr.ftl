@@ -386,6 +386,7 @@ station-same-streams = L’autre flux audio doit être différent du flux audio.
 station-track-info = Saisissez l’adresse correcte de la valeur en direct, ou laissez ce champ vide.
 station-list-full = Supprimez d’abord une station. La liste contient déjà { NUMBER($count) } stations.
 page-explicit-hidden = Le contenu explicite est masqué.
+play-block-explicit-setting = Le contenu explicite est désactivé dans les Réglages.
 page-download-all = Tout télécharger
 page-remove-all-downloads = Supprimer tous les téléchargements
 page-following = Suivi

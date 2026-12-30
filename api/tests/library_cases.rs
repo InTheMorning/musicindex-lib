@@ -305,6 +305,10 @@ fn library_cases() {
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "The runner checks queue state and both menu items."
+)]
 fn queue_more_cases() {
     let data: Value =
         serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
@@ -324,12 +328,20 @@ fn queue_more_cases() {
     };
     for case in fixture["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
-        let model = if case["load"] == false {
+        let mut model = if case["load"] == false {
             LibraryModel::new()
         } else {
             load(case["saved"].as_array().unwrap())
         };
+        let show = case["show_explicit"].as_bool().unwrap_or_default();
+        model.update(event(
+            &json!({"type":"filter","filter":{"text":"","show_explicit":show}}),
+        ));
         let mut queue = PlaybackQueue::new();
+        queue.update(QueueEvent::ExplicitItems {
+            show,
+            playing: false,
+        });
         queue.update(QueueEvent::StartContext {
             items: serde_json::from_value(case["context"].clone()).unwrap(),
             index: case
@@ -373,6 +385,22 @@ fn queue_more_cases() {
                 "title": album.title,
                 "in_library": album.release.is_some()
             });
+            if let Some(expected) = expected.get("album_tracks") {
+                assert_eq!(
+                    json!(
+                        album
+                            .release
+                            .as_ref()
+                            .unwrap()
+                            .tracks
+                            .iter()
+                            .map(|track| &track.track_guid)
+                            .collect::<Vec<_>>()
+                    ),
+                    *expected,
+                    "{name}"
+                );
+            }
             let release = if case["read_album"] == true {
                 load(&[json!(album.feed_guid)])
                     .view(Language::from_tag("en"))
@@ -390,6 +418,21 @@ fn queue_more_cases() {
             record
         });
         assert_eq!(json!(album), expected["album"], "{name}");
+        if let Some(expected) = expected.get("artist_tracks") {
+            assert_eq!(
+                json!(
+                    artist_release
+                        .as_ref()
+                        .unwrap()
+                        .tracks
+                        .iter()
+                        .map(|track| &track.track_guid)
+                        .collect::<Vec<_>>()
+                ),
+                *expected,
+                "{name}"
+            );
+        }
         assert_eq!(
             json!(artist_release.map(|release| release.feed_guid)),
             expected["artist_release"],
@@ -533,15 +576,13 @@ fn random_album_cases() {
             });
         }
         let queued: Vec<String> = serde_json::from_value(case["queued"].clone()).unwrap();
+        let show_explicit = case["show_explicit"].as_bool().unwrap_or_default();
+        model.update(event(&json!({
+            "type": "filter",
+            "filter": {"text": "", "show_explicit": show_explicit}
+        })));
         let selected = model.random_album(&queued, 0);
         assert_eq!(selected, model.random_album(&queued, 0), "{name}");
-        for show_explicit in [false, true] {
-            model.update(event(&json!({
-                "type": "filter",
-                "filter": {"text": "", "show_explicit": show_explicit}
-            })));
-            assert_eq!(selected, model.random_album(&queued, 0), "{name}");
-        }
         let eligible: BTreeSet<String> = serde_json::from_value(case["eligible"].clone()).unwrap();
         let found: BTreeSet<_> = (0..200)
             .filter_map(|seed| match model.random_album(&queued, seed) {
@@ -568,12 +609,24 @@ fn random_album_cases() {
                     .iter()
                     .find(|stored| stored["feedGuid"] == release.feed_guid)
                     .unwrap();
-                let expected: Vec<_> = stored["tracks"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|track| track["trackGuid"].as_str().unwrap())
-                    .collect();
+                let expected: Vec<_> = if let Some(tracks) = case["expected_tracks"].as_array() {
+                    tracks.iter().map(|track| track.as_str().unwrap()).collect()
+                } else {
+                    stored["tracks"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter(|track| {
+                            track["audioURL"]
+                                .as_str()
+                                .is_some_and(|url| !url.is_empty())
+                                || track["candidates"]
+                                    .as_array()
+                                    .is_some_and(|v| !v.is_empty())
+                        })
+                        .map(|track| track["trackGuid"].as_str().unwrap())
+                        .collect()
+                };
                 let observed: Vec<_> = release
                     .tracks
                     .iter()
@@ -1023,10 +1076,11 @@ fn library_add_cases() {
             Ok(items) => assert_eq!(items, add_items(&case["expected"]), "{}", case["name"]),
             Err(error) => assert_eq!(
                 match error {
+                    LibraryAddError::HiddenTracks => "hidden_tracks",
                     LibraryAddError::UnplayableRelease => "unplayable_release",
                     LibraryAddError::UnresolvedTrack => "unresolved_track",
                 },
-                case["error"].as_str().unwrap(),
+                case["error"].as_str().unwrap_or("expected success"),
                 "{}",
                 case["name"]
             ),

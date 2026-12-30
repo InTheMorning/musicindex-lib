@@ -26,6 +26,8 @@ pub enum TrackRowPlace {
     reason = "The app supplies each row fact separately"
 )]
 pub struct TrackRowInput {
+    #[serde(default)]
+    pub play_block: Option<crate::PlayBlock>,
     pub place: TrackRowPlace,
     pub state: LibraryItemState,
     pub selecting: bool,
@@ -132,6 +134,7 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
     } else {
         RemoveDownload
     };
+    let show_download = input.play_block.is_none() || download == RemoveDownload;
     let library = if input.state.can_add_to_library() {
         AddToLibrary
     } else {
@@ -143,16 +146,15 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
         Playlist => RemoveFromPlaylist,
         Player => {
             return TrackRowActions {
-                menu: vec![
-                    library.item(language),
-                    AddToPlaylist.item(language),
-                    download.item(language),
-                ],
+                menu: vec![library.item(language), AddToPlaylist.item(language)]
+                    .into_iter()
+                    .chain(show_download.then(|| download.item(language)))
+                    .collect(),
                 ..TrackRowActions::default()
             };
         }
     };
-    let has_play_actions = input.place != UpNext && input.playable;
+    let has_play_actions = input.place != UpNext && input.playable && input.play_block.is_none();
     let leading = if has_play_actions {
         vec![PlayNext.item(language), AddToQueue.item(language)]
     } else {
@@ -160,19 +162,22 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
     };
 
     let mut menu = leading.clone();
-    if has_play_actions {
+    if input.place != UpNext && (input.playable || input.play_block.is_some()) {
         menu.push(AddToPlaylist.item(language));
     }
     if input.place != UpNext && input.private_feed {
         menu.push(CopyRssUrl.item(language));
     }
-    menu.extend([download.item(language), trailing_first.item(language)]);
+    menu.extend(show_download.then(|| download.item(language)));
+    menu.push(trailing_first.item(language));
     let (trailing, trailing_full) = if input.place == New {
         menu.push(MarkHeard.item(language));
         (vec![MarkHeard.item(language)], Some(MarkHeard))
     } else {
         (
-            vec![trailing_first.item(language), download.item(language)],
+            std::iter::once(trailing_first.item(language))
+                .chain(show_download.then(|| download.item(language)))
+                .collect(),
             matches!(input.place, UpNext | Playlist).then_some(trailing_first),
         )
     };

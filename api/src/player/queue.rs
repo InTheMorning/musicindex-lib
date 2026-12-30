@@ -183,6 +183,13 @@ fn read_context_page<'de, D: Deserializer<'de>>(
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum QueueEvent {
+    /// Set the explicit setting after construction, after a read and after each change.
+    ExplicitItems {
+        /// The current value of Show explicit content.
+        show: bool,
+        /// The current queue item is playing.
+        playing: bool,
+    },
     /// Starts a context and removes Up Next items when `clear_up_next` is `true`
     ///
     /// If the result is `None` or `Removed`, start playback of `view().current` if it exists.
@@ -286,6 +293,8 @@ pub enum QueueEvent {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum QueueResult {
+    /// The app shows the reason that the track cannot play.
+    NotPlayable { reason: crate::PlayBlock },
     /// The app has no playback operation.
     None,
     /// The app keeps these items for undo.
@@ -302,13 +311,12 @@ pub enum QueueResult {
     Restart,
     /// The app starts its selected station.
     PlayStation,
-    /// The queue ended. The app shows this item, the first item of the context, at 0:00 and paused. It does not start
-    /// it. Orchestrator choice of 2026-12-20, delegated by the operator.
+    /// The app shows this item at 0:00 and pauses playback.
     Cue {
         /// The app receives the complete item to show.
         item: QueueItem,
     },
-    /// The app stops playback at the end of the queue. The context has no item.
+    /// The app stops playback because the queue has no next playable item.
     EndOfQueue,
     /// The app shows a pill for the copies in Up Next.
     Copied {
@@ -331,6 +339,9 @@ pub enum QueueResult {
 /// The complete queue state that the app shows
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct QueueView {
+    /// The reason that the current item cannot play.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_block: Option<crate::PlayBlock>,
     /// The app shows these context items in order.
     pub context: Vec<QueueItem>,
     /// The app shows this context title when present.
@@ -344,7 +355,7 @@ pub struct QueueView {
     pub up_next: Vec<QueueItem>,
     /// The app shows at most 50 history items, newest first.
     pub history: Vec<QueueItem>,
-    /// The app plays this item when present.
+    /// The current item, which can have a play block.
     pub current: Option<QueueItem>,
     /// The app identifies the current queue part with this value.
     pub current_origin: Option<QueueOrigin>,
@@ -396,6 +407,8 @@ impl std::error::Error for QueueReadError {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(remote = "Self", rename_all = "camelCase")]
 pub struct PlaybackQueue {
+    #[serde(skip)]
+    show_explicit: bool,
     context: Vec<QueueItem>,
     #[serde(skip_serializing_if = "Option::is_none")]
     context_title: Option<String>,
@@ -465,6 +478,14 @@ impl PlaybackQueue {
     pub fn to_json(&self) -> Vec<u8> {
         serde_json::to_vec(self).unwrap_or_default()
     }
+    pub(crate) fn shows_explicit(&self) -> bool {
+        self.show_explicit
+    }
+
+    fn block(&self, item: &QueueItem) -> Option<crate::PlayBlock> {
+        crate::play_block(item.is_explicit, self.show_explicit)
+    }
+
     /// Borrows the current item for More from… (Rainbrook ADR 0034)
     pub(crate) fn current_item(&self) -> Option<&QueueItem> {
         self.current.as_ref()
@@ -494,6 +515,7 @@ impl PlaybackQueue {
     #[must_use]
     pub fn view(&self) -> QueueView {
         QueueView {
+            current_block: self.current.as_ref().and_then(|item| self.block(item)),
             context: self.context.clone(),
             context_title: self.context_title.clone(),
             context_page: self.context_page.clone(),
@@ -517,29 +539,16 @@ impl PlaybackQueue {
     /// Applies an app event and gives the next app operation
     pub fn update(&mut self, event: QueueEvent) -> QueueResult {
         match event {
+            QueueEvent::ExplicitItems { show, playing } => {
+                return self.explicit_items(show, playing);
+            }
             QueueEvent::StartContext {
                 items,
                 index,
                 title,
                 clear_up_next,
                 page,
-            } => {
-                self.record_current();
-                self.context = items;
-                self.context_title = title;
-                self.context_page = page;
-                self.context_id = self.context_id.wrapping_add(1);
-                self.current = self.context.get(index as usize).cloned();
-                self.context_position = self.current.as_ref().map(|_| index);
-                self.current_origin = self.current.as_ref().map(|_| QueueOrigin::Context);
-                self.resume_seconds = 0.0;
-                self.queue_end = None;
-                if clear_up_next && !self.up_next.is_empty() {
-                    return QueueResult::Removed {
-                        items: self.clear_up_next(),
-                    };
-                }
-            }
+            } => return self.start_context(items, index, title, clear_up_next, page),
             QueueEvent::PlayNext {
                 items,
                 start_if_idle,
@@ -617,14 +626,77 @@ impl PlaybackQueue {
         }
         QueueResult::None
     }
+    fn start_context(
+        &mut self,
+        mut items: Vec<QueueItem>,
+        mut index: u32,
+        title: Option<String>,
+        clear_up_next: bool,
+        page: Option<QueuePage>,
+    ) -> QueueResult {
+        if let Some(reason) = items.iter().find_map(|item| self.block(item)) {
+            let before = items
+                .iter()
+                .take(index as usize)
+                .filter(|item| self.block(item).is_none())
+                .count();
+            items.retain(|item| self.block(item).is_none());
+            if before >= items.len() {
+                return QueueResult::NotPlayable { reason };
+            }
+            index = u32::try_from(before).unwrap_or(index);
+        }
+        self.record_current();
+        self.context = items;
+        self.context_title = title;
+        self.context_page = page;
+        self.context_id = self.context_id.wrapping_add(1);
+        self.current = self.context.get(index as usize).cloned();
+        self.context_position = self.current.as_ref().map(|_| index);
+        self.current_origin = self.current.as_ref().map(|_| QueueOrigin::Context);
+        self.resume_seconds = 0.0;
+        self.queue_end = None;
+        if clear_up_next && !self.up_next.is_empty() {
+            return QueueResult::Removed {
+                items: self.clear_up_next(),
+            };
+        }
+        QueueResult::None
+    }
+
+    fn explicit_items(&mut self, show: bool, playing: bool) -> QueueResult {
+        self.show_explicit = show;
+        if self
+            .current
+            .as_ref()
+            .is_none_or(|item| self.block(item).is_none())
+        {
+            return QueueResult::None;
+        }
+        if let Some(QueueResult::Play { item }) = self.play_next_item() {
+            if playing {
+                return QueueResult::Play { item };
+            }
+            return QueueResult::Cue { item };
+        }
+        self.queue_end = Some(QueueEnd::Finished);
+        QueueResult::EndOfQueue
+    }
+
     fn queue_items(
         &mut self,
-        items: Vec<QueueItem>,
+        mut items: Vec<QueueItem>,
         place: UpNextPlace,
         start_if_idle: Option<&PlaybackState>,
     ) -> QueueResult {
         if items.is_empty() {
             return QueueResult::None;
+        }
+        if let Some(reason) = items.iter().find_map(|item| self.block(item)) {
+            items.retain(|item| self.block(item).is_none());
+            if items.is_empty() {
+                return QueueResult::NotPlayable { reason };
+            }
         }
         match place {
             UpNextPlace::Next => {
@@ -634,8 +706,9 @@ impl PlaybackQueue {
         }
         if start_if_idle.is_some_and(|state| !state.can_stop())
             && (self.current.is_none() || self.queue_end.is_some())
+            && let Some(index) = self.first_playable_up_next()
         {
-            return self.play_row(QueueSection::UpNext, 0);
+            return self.play_row(QueueSection::UpNext, index);
         }
         QueueResult::None
     }
@@ -665,49 +738,63 @@ impl PlaybackQueue {
     fn play_row(&mut self, section: QueueSection, index: u32) -> QueueResult {
         let row = index as usize;
         let (item, origin) = match section {
-            QueueSection::Context => {
-                if self.current_origin == Some(QueueOrigin::Context)
-                    && self.context_position == Some(index)
-                {
-                    return QueueResult::None;
-                }
-                (self.context.get(row).cloned(), QueueOrigin::Context)
-            }
-            QueueSection::UpNext if row < self.up_next.len() => {
-                (Some(self.up_next.remove(row)), QueueOrigin::UpNext)
-            }
-            QueueSection::UpNext => return QueueResult::None,
+            QueueSection::Context => (self.context.get(row), QueueOrigin::Context),
+            QueueSection::UpNext => (self.up_next.get(row), QueueOrigin::UpNext),
             QueueSection::History => (
-                self.history_entries
-                    .get(row)
-                    .map(|entry| entry.item.clone()),
+                self.history_entries.get(row).map(|entry| &entry.item),
                 QueueOrigin::History,
             ),
         };
         let Some(item) = item else {
             return QueueResult::None;
         };
+        if let Some(reason) = self.block(item) {
+            return QueueResult::NotPlayable { reason };
+        }
+        if section == QueueSection::Context
+            && self.current_origin == Some(QueueOrigin::Context)
+            && self.context_position == Some(index)
+        {
+            return QueueResult::None;
+        }
+        let item = if section == QueueSection::UpNext {
+            self.up_next.remove(row)
+        } else {
+            item.clone()
+        };
+        self.set_current(item.clone(), origin, index);
+        QueueResult::Play { item }
+    }
+    fn set_current(&mut self, item: QueueItem, origin: QueueOrigin, index: u32) {
         self.record_current();
-        if section == QueueSection::Context {
+        if origin == QueueOrigin::Context {
             self.context_position = Some(index);
         }
-        self.current = Some(item.clone());
+        self.current = Some(item);
         self.current_origin = Some(origin);
         self.resume_seconds = 0.0;
         self.queue_end = None;
-        QueueResult::Play { item }
     }
     fn previous(&mut self, position_seconds: f64) -> QueueResult {
-        if self.current.is_none() {
+        let Some(current) = &self.current else {
             return QueueResult::None;
-        }
-        if position_seconds.is_nan()
-            || position_seconds > super::RESTART_THRESHOLD_SECONDS
-            || self.history_entries.is_empty()
+        };
+        let current_block = self.block(current);
+        if current_block.is_none()
+            && (position_seconds.is_nan() || position_seconds > super::RESTART_THRESHOLD_SECONDS)
         {
             return QueueResult::Restart;
         }
-        let entry = self.history_entries.remove(0);
+        let Some(index) = self
+            .history_entries
+            .iter()
+            .position(|entry| self.block(&entry.item).is_none())
+        else {
+            return current_block.map_or(QueueResult::Restart, |reason| QueueResult::NotPlayable {
+                reason,
+            });
+        };
+        let entry = self.history_entries.remove(index);
         if self.current_origin == Some(QueueOrigin::UpNext)
             && let Some(current) = self.current.take()
         {
@@ -731,33 +818,19 @@ impl PlaybackQueue {
         if self.current.is_none() {
             return QueueResult::None;
         }
-        if !self.up_next.is_empty() {
-            return self.play_row(QueueSection::UpNext, 0);
-        }
-        if let Some(index) = self.context_position.and_then(|v| v.checked_add(1))
-            && let Some(item) = self.context.get(index as usize).cloned()
-        {
-            self.record_current();
-            self.context_position = Some(index);
-            self.current = Some(item.clone());
-            self.current_origin = Some(QueueOrigin::Context);
-            self.resume_seconds = 0.0;
-            self.queue_end = None;
-            return QueueResult::Play { item };
+        if let Some(result) = self.play_next_item() {
+            return result;
         }
         if end_action == QueueEndAction::PlayStation && has_station {
             self.queue_end = Some(QueueEnd::Finished);
             return QueueResult::PlayStation;
         }
-        let Some(item) = self.context.first().cloned() else {
+        let Some(index) = self.first_playable_context(0) else {
             self.queue_end = Some(QueueEnd::Finished);
             return QueueResult::EndOfQueue;
         };
-        self.record_current();
-        self.context_position = Some(0);
-        self.current = Some(item.clone());
-        self.current_origin = Some(QueueOrigin::Context);
-        self.resume_seconds = 0.0;
+        let item = self.context[index as usize].clone();
+        self.set_current(item.clone(), QueueOrigin::Context, index);
         if end_action == QueueEndAction::RepeatContext {
             self.queue_end = None;
             QueueResult::Play { item }
@@ -765,6 +838,31 @@ impl PlaybackQueue {
             self.queue_end = Some(QueueEnd::Cued);
             QueueResult::Cue { item }
         }
+    }
+    fn first_playable_up_next(&self) -> Option<u32> {
+        let index = self
+            .up_next
+            .iter()
+            .position(|item| self.block(item).is_none())?;
+        u32::try_from(index).ok()
+    }
+    fn first_playable_context(&self, start: u32) -> Option<u32> {
+        let index = self
+            .context
+            .iter()
+            .enumerate()
+            .skip(start as usize)
+            .find(|(_, item)| self.block(item).is_none())?
+            .0;
+        u32::try_from(index).ok()
+    }
+    fn play_next_item(&mut self) -> Option<QueueResult> {
+        if let Some(index) = self.first_playable_up_next() {
+            return Some(self.play_row(QueueSection::UpNext, index));
+        }
+        let start = self.context_position?.checked_add(1)?;
+        let index = self.first_playable_context(start)?;
+        Some(self.play_row(QueueSection::Context, index))
     }
     fn set_resume_seconds(&mut self, seconds: f64) {
         self.resume_seconds = seconds;

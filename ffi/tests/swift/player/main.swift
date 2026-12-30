@@ -58,7 +58,7 @@ func check(_ actual: Any, _ expected: Any, _ label: String, tolerance: Double = 
     if !equal(actual, expected, tolerance:tolerance) { fatalError("\(label): actual \(actual), expected \(expected)") }
 }
 func item(_ value: Object) -> QueueItem {
-    QueueItem(isExplicit: false, group: (value["group"] as? String) == "podcast" ? .podcast : .music, id: text(value,"id"), feedGuid: text(value,"feedGuid"), trackGuid: text(value,"trackGuid"),
+    QueueItem(isExplicit: value["isExplicit"] as? Bool ?? false, group: (value["group"] as? String) == "podcast" ? .podcast : .music, id: text(value,"id"), feedGuid: text(value,"feedGuid"), trackGuid: text(value,"trackGuid"),
               title: text(value,"title"), artist: value["artist"] as? String, imageUrl: value["imageURL"] as? String,
               audioUrl: text(value,"audioURL"), candidates: readCandidates(value, url: text(value,"audioURL")), versions: [], durationSeconds: value["durationSeconds"] as? Double)
 }
@@ -67,6 +67,7 @@ func itemJSON(_ item: QueueItem) -> Object {
     if let v=item.artist { value["artist"]=v }
     if let v=item.imageUrl { value["imageURL"]=v }
     if let v=item.durationSeconds { value["durationSeconds"]=v }
+    if item.isExplicit { value["isExplicit"] = true }
     if item.group == .podcast { value["group"]="podcast" }
     return value
 }
@@ -119,7 +120,9 @@ func queueSelectedRow(_ value: Object) -> QueueSelectedRow {
     return QueueSelectedRow(id: text(value, "id"), state: state)
 }
 func queueRowJSON(_ row: QueueRow) -> Object {
-    ["id": row.id, "section": queueSectionName(row.section), "index": row.index, "item_id": row.item.id]
+    var result: Object = ["id": row.id, "section": queueSectionName(row.section), "index": row.index, "item_id": row.item.id]
+    result["play_block"] = row.playBlock.map(playBlockKey)
+    return result
 }
 func queueBatchItemJSON(_ item: QueueBatchItem) -> Object {
     ["action": queueBatchActionName(item.action), "label": item.label, "active": item.active]
@@ -182,8 +185,12 @@ func readStation(_ value: Object) -> StationKind {
     default: fatalError("Unknown station type.")
     }
 }
+func playBlockKey(_ reason: PlayBlock) -> String {
+    switch reason { case .explicitSetting: return "explicit_setting" }
+}
 func queueEvent(_ value: Object) -> QueueEvent {
     switch text(value,"type") {
+    case "explicit_items":return .explicitItems(show: value["show"] as! Bool, playing: value["playing"] as! Bool)
     case "start_context":
         let items = (value["items"] as! [Object]).map(item)
         let index = uint(value, "index")
@@ -224,6 +231,7 @@ func queueEvent(_ value: Object) -> QueueEvent {
 func queueResult(_ value: QueueResult) -> Object {
     switch value {
     case .none:return ["type":"none"]
+    case .notPlayable(let reason):return ["type":"not_playable","reason":playBlockKey(reason)]
     case .removed(let items):return ["type":"removed","items":items.map(indexedJSON)]
     case .play(let item):return ["type":"play","item":itemJSON(item)]
     case .restart:return ["type":"restart"]
@@ -239,6 +247,7 @@ func queueView(_ value: QueueView) -> Object {
      "up_next":value.upNext.map(itemJSON),"history":value.history.map(itemJSON),"current":value.current.map(itemJSON) ?? null,
      "current_origin":value.currentOrigin.map(origin) ?? null,"resume_seconds":value.resumeSeconds]
     result["context_page"] = value.contextPage.map(pageJSON)
+    result["current_block"] = value.currentBlock.map(playBlockKey)
     return result
 }
 func onDemandEvent(_ value: Object) -> OnDemandEvent {

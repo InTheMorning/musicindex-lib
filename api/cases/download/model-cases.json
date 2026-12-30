@@ -2874,5 +2874,275 @@
       {"event": {"type": "undo_enqueue_batch", "undo": 1, "keep": [], "now_ms": 0}, "effects": [{"type": "save_pending_deletions", "json": ["queued", "running"]}], "queries": [{"track_guid": "queued", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "running", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}], "batch": {"undo": 1, "count": 0, "later_downloads": []}},
       {"event": {"type": "commit", "track_guids": ["queued", "running"], "now_ms": 0}, "effects": [{"type": "cancel_task", "task_id": "running"}, {"type": "delete_files", "track_guids": ["queued", "running"]}, {"type": "save_queue", "json": {"entries": []}}, {"type": "save_pending_deletions", "json": []}], "queries": [{"track_guid": "queued", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "running", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}]}
     ]
+  },
+  {
+    "name": "Explicit enqueue and batch leave pending deletion in place",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "steps": [
+      {
+        "event": {"type": "launch", "queue": null, "pending_deletions": null, "downloaded": ["file"]},
+        "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]
+      },
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": []}}]},
+      {
+        "event": {"type": "mark_for_deletion", "track_guids": ["file"]},
+        "effects": [{"type": "save_pending_deletions", "json": ["file"]}]
+      },
+      {
+        "event": {
+          "type": "enqueue",
+          "jobs": [
+            {
+              "isExplicit": true,
+              "feedGuid": "f",
+              "trackGuid": "x",
+              "audioURL": "https://example.org/x.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}],
+              "source": 0
+            },
+            {
+              "isExplicit": true,
+              "feedGuid": "f",
+              "trackGuid": "file",
+              "audioURL": "https://example.org/file.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/file.mp3"]}],
+              "source": 0
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [{"type": "save_queue", "json": {"entries": []}}],
+        "queries": [
+          {
+            "track_guid": "x",
+            "in_library": true,
+            "state": {"type": "in_library"},
+            "can_download": true,
+            "has_download": false,
+            "plays_from_file": false
+          },
+          {
+            "track_guid": "file",
+            "in_library": true,
+            "state": {"type": "in_library"},
+            "can_download": true,
+            "has_download": false,
+            "plays_from_file": true
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "enqueue_batch",
+          "jobs": [
+            {
+              "isExplicit": true,
+              "feedGuid": "f",
+              "trackGuid": "x",
+              "audioURL": "https://example.org/x.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}],
+              "source": 0
+            },
+            {
+              "isExplicit": true,
+              "feedGuid": "f",
+              "trackGuid": "file",
+              "audioURL": "https://example.org/file.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/file.mp3"]}],
+              "source": 0
+            }
+          ],
+          "now_ms": 0,
+          "undo": 7
+        },
+        "effects": [{"type": "save_queue", "json": {"entries": []}}],
+        "batch": {"undo": 7, "count": 0, "later_downloads": []},
+        "queries": [
+          {
+            "track_guid": "file",
+            "in_library": true,
+            "state": {"type": "in_library"},
+            "can_download": true,
+            "has_download": false,
+            "plays_from_file": true
+          }
+        ]
+      },
+      {
+        "event": {"type": "commit", "now_ms": 0, "track_guids": ["file"]},
+        "effects": [
+          {"type": "delete_files", "track_guids": ["file"]},
+          {"type": "save_queue", "json": {"entries": []}},
+          {"type": "save_pending_deletions", "json": []}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Turning the setting off stops a running explicit job and keeps a complete file",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "steps": [
+      {"event": {"type": "explicit_items", "show": true, "now_ms": 0}, "effects": []},
+      {
+        "event": {"type": "launch", "queue": null, "pending_deletions": null, "downloaded": ["file"]},
+        "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]
+      },
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 0}, "effects": [{"type": "save_queue", "json": {"entries": []}}]},
+      {
+        "event": {
+          "type": "enqueue",
+          "jobs": [
+            {
+              "isExplicit": true,
+              "feedGuid": "f",
+              "trackGuid": "x",
+              "audioURL": "https://example.org/x.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}],
+              "source": 0
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "isExplicit": true,
+              "feedGuid": "f",
+              "trackGuid": "x",
+              "audioURL": "https://example.org/x.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}],
+              "source": 0
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "isExplicit": true,
+                    "feedGuid": "f",
+                    "trackGuid": "x",
+                    "audioURL": "https://example.org/x.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}],
+                    "source": 0
+                  },
+                  "state": {"running": {}},
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {"type": "task_started", "track_guid": "x", "task_id": "task-x"},
+        "effects": [{"type": "resume_task", "task_id": "task-x"}]
+      },
+      {
+        "event": {"type": "explicit_items", "show": false, "now_ms": 0},
+        "effects": [
+          {"type": "cancel_task", "task_id": "task-x"},
+          {"type": "delete_files", "track_guids": ["x"]},
+          {"type": "save_queue", "json": {"entries": []}}
+        ],
+        "queries": [
+          {
+            "track_guid": "x",
+            "in_library": true,
+            "state": {"type": "in_library"},
+            "can_download": true,
+            "has_download": false,
+            "plays_from_file": false
+          },
+          {
+            "track_guid": "file",
+            "in_library": true,
+            "state": {"type": "downloaded"},
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": true
+          }
+        ],
+        "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]
+      },
+      {
+        "event": {"type": "explicit_items", "show": true, "now_ms": 0},
+        "effects": [],
+        "queries": [
+          {
+            "track_guid": "x",
+            "in_library": true,
+            "state": {"type": "in_library"},
+            "can_download": true,
+            "has_download": false,
+            "plays_from_file": false
+          },
+          {
+            "track_guid": "file",
+            "in_library": true,
+            "state": {"type": "downloaded"},
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Launch keeps blocked jobs until recovery cancels their tasks",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "steps": [
+      {"event": {"type": "launch", "queue": {"entries": [{"job": {"isExplicit": true, "feedGuid": "f", "trackGuid": "x", "audioURL": "https://example.org/x.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}, "pending_deletions": null, "downloaded": ["file"]}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]},
+      {"event": {"type": "recovered", "tasks": [{"track_guid": "x", "task_id": "task-x", "live": true}], "now_ms": 0}, "effects": [{"type": "cancel_task", "task_id": "task-x"}, {"type": "delete_files", "track_guids": ["x"]}, {"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "x", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]}
+    ]
+  },
+  {
+    "name": "An early Stored result keeps the file when the setting turns off",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "steps": [
+      {"event": {"type": "explicit_items", "show": true, "now_ms": 0}, "effects": []},
+      {"event": {"type": "launch", "queue": {"entries": [{"job": {"isExplicit": true, "feedGuid": "f", "trackGuid": "x", "audioURL": "https://example.org/x.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}, "pending_deletions": null, "downloaded": []}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": true}]},
+      {"event": {"type": "completed", "track_guid": "x", "task_id": "task-x", "outcome": {"type": "stored"}, "now_ms": 1}, "effects": []},
+      {"event": {"type": "explicit_items", "show": false, "now_ms": 0}, "effects": [], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]},
+      {"event": {"type": "recovered", "tasks": [], "now_ms": 2}, "effects": [{"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "x", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}]}
+    ]
+  },
+  {
+    "name": "A second launch keeps the blocked job for task cancellation",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "steps": [
+      {"event": {"type": "explicit_items", "show": false, "now_ms": 0}, "effects": []},
+      {"event": {"type": "launch", "queue": {"entries": [{"job": {"isExplicit": true, "feedGuid": "f", "trackGuid": "x", "audioURL": "https://example.org/x.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}, "pending_deletions": null, "downloaded": ["file"]}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]},
+      {"event": {"type": "launch", "queue": {"entries": [{"job": {"isExplicit": true, "feedGuid": "f", "trackGuid": "x", "audioURL": "https://example.org/x.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}, "pending_deletions": null, "downloaded": ["file"]}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]},
+      {"event": {"type": "recovered", "tasks": [{"track_guid": "x", "task_id": "task-x", "live": true}], "now_ms": 0}, "effects": [{"type": "cancel_task", "task_id": "task-x"}, {"type": "delete_files", "track_guids": ["x"]}, {"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "x", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]}
+    ]
+  },
+  {
+    "name": "Recovery keeps the complete file of a blocked job",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "steps": [
+      {"event": {"type": "launch", "queue": {"entries": [{"job": {"isExplicit": true, "feedGuid": "f", "trackGuid": "x", "audioURL": "https://example.org/x.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}, "pending_deletions": null, "downloaded": ["x"]}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]},
+      {"event": {"type": "recovered", "tasks": [{"track_guid": "x", "task_id": "task-x", "live": true}], "now_ms": 0}, "effects": [{"type": "cancel_task", "task_id": "task-x"}, {"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "x", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": false}]}
+    ]
+  },
+  {
+    "name": "Recovery cancels the second live task of an unmarked job",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "steps": [
+      {"event": {"type": "launch", "queue": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "x", "audioURL": "https://example.org/x.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}, "pending_deletions": null, "downloaded": []}, "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": true}]},
+      {"event": {"type": "recovered", "tasks": [{"track_guid": "x", "task_id": "task-x", "live": true}, {"track_guid": "x", "task_id": "extra", "live": true}], "now_ms": 0}, "effects": [{"type": "resume_task", "task_id": "task-x"}, {"type": "cancel_task", "task_id": "extra"}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "x", "audioURL": "https://example.org/x.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/x.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}}], "may_store": [{"track_guid": "x", "task_id": "task-x", "expected": true}, {"track_guid": "x", "task_id": "extra", "expected": false}]},
+      {"event": {"type": "completed", "track_guid": "x", "task_id": "extra", "outcome": {"type": "stored"}, "now_ms": 1}, "effects": []},
+      {"event": {"type": "completed", "track_guid": "x", "task_id": "task-x", "outcome": {"type": "stored"}, "now_ms": 1}, "effects": [{"type": "save_queue", "json": {"entries": []}}], "queries": [{"track_guid": "x", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}]}
+    ]
   }
 ]

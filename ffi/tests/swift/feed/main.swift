@@ -48,13 +48,15 @@ func blocks(_ blocks: [PrivateFeedValueBlock]) -> [Any] {
     }
 }
 func item(_ item: PrivateFeedItem) -> Object {
-    ["guid": nullable(item.guid), "title": nullable(item.title), "author": nullable(item.author),
+    var result: Object = ["guid": nullable(item.guid), "title": nullable(item.title), "author": nullable(item.author),
      "description": nullable(item.description), "pub_date": nullable(item.pubDate),
      "duration_secs": nullable(item.durationSecs), "track_number": nullable(item.trackNumber),
      "season": nullable(item.season), "has_songs": item.hasSongs,
      "enclosure": ["url": item.enclosure.url, "mime_type": nullable(item.enclosure.mimeType), "candidates": item.enclosure.candidates.map(candidateJSON),
                    "bytes": nullable(item.enclosure.bytes)] as Object,
      "image_url": nullable(item.imageUrl), "value_blocks": blocks(item.valueBlocks)]
+    if item.isExplicit { result["is_explicit"] = true }
+    return result
 }
 func word(_ error: PrivateFeedError) -> String {
     switch error {
@@ -66,10 +68,12 @@ func word(_ error: PrivateFeedError) -> String {
 func run(_ c: Object) -> Any {
     do {
         let feed = try parsePrivateFeed(text: text(c, "feed"), url: text(c, "url"))
-        return ["feed": ["url": feed.url, "feed_guid": nullable(feed.feedGuid), "title": nullable(feed.title),
+        var result: Object = ["url": feed.url, "feed_guid": nullable(feed.feedGuid), "title": nullable(feed.title),
                          "medium": feed.medium, "author": nullable(feed.author),
                          "description": nullable(feed.description), "image_url": nullable(feed.imageUrl),
-                         "value_blocks": blocks(feed.valueBlocks), "items": feed.items.map(item)] as Object]
+                         "value_blocks": blocks(feed.valueBlocks), "items": feed.items.map(item)]
+        if feed.isExplicit { result["is_explicit"] = true }
+        return ["feed": result]
     } catch let error as PrivateFeedError {
         if case .Unreadable(let detail) = error, detail.isEmpty {
             return ["error": "unreadable with no detail"]

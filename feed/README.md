@@ -7,6 +7,9 @@ Research: `research_notes/client-apps/private-feed-parse-brief.md` in `../musici
 ## App boundary
 
 The app fetches the feed and supplies its text and URL.
+`parse_private_feed` gives `is_explicit` for the channel and each item.
+An item has the mark if its own explicit flag or its channel flag is set (musicindex ADR 0164 R-EXPLICIT-1).
+
 The app filters candidates for its playable types and tries sources in sequence.
 Stored records keep `audioURL` for older app versions.
 A stored record without `candidates` reads as one candidate from `audioURL`.

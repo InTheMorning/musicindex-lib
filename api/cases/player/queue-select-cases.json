@@ -1795,6 +1795,169 @@
         {"event": {"type": "move_up_next", "from": [1], "to": 0}, "result": {"type": "none"}},
         {"event": {"type": "remove_added", "ids": ["copy-1", "copy-2"]}, "result": {"type": "none"}, "view": {"context": [{"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []}, {"id": "source-a", "feedGuid": "f", "trackGuid": "A", "title": "A", "audioURL": "", "candidates": []}, {"id": "source-b", "feedGuid": "f", "trackGuid": "B", "title": "B", "audioURL": "", "candidates": []}], "context_title": "Release", "context_position": 0, "up_next": [{"id": "before", "feedGuid": "f", "trackGuid": "A", "title": "A", "audioURL": "", "candidates": []}], "history": [{"id": "intro", "feedGuid": "f", "trackGuid": "intro", "title": "intro", "audioURL": "", "candidates": []}], "current": {"id": "copy-1", "feedGuid": "f", "trackGuid": "A", "title": "A", "audioURL": "", "candidates": []}, "current_origin": "upNext", "resume_seconds": 0.0}}
       ]
+    },
+    {
+      "name": "Batch actions exclude blocked rows only from playback and downloads",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}
+              ],
+              "contextID": 7,
+              "upNext": [
+                {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [
+                {
+                  "item": {"id": "z", "feedGuid": "f", "trackGuid": "z", "title": "z", "audioURL": "", "candidates": [], "isExplicit": true},
+                  "origin": "context",
+                  "contextPosition": 0,
+                  "contextID": 7
+                }
+              ],
+              "resumeSeconds": 0.0,
+              "contextPosition": 0,
+              "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"},
+          "rows": [
+            {"id": "up_next:x", "section": "up_next", "index": 0, "item_id": "x", "play_block": "explicit_setting"},
+            {"id": "up_next:b", "section": "up_next", "index": 1, "item_id": "b"},
+            {"id": "context:7:1", "section": "context", "index": 1, "item_id": "y", "play_block": "explicit_setting"},
+            {"id": "history:0", "section": "history", "index": 0, "item_id": "z", "play_block": "explicit_setting"}
+          ]
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "download",
+            "rows": [
+              {"id": "up_next:x", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "history:0", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "unused"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "download",
+            "items": [{"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}]
+          }
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_library",
+            "rows": [
+              {"id": "up_next:x", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "history:0", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "unused"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "add_to_library",
+            "items": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "z", "feedGuid": "f", "trackGuid": "z", "title": "z", "audioURL": "", "candidates": [], "isExplicit": true}
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_playlist",
+            "rows": [
+              {"id": "up_next:x", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "history:0", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "unused"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "add_to_playlist",
+            "items": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "z", "feedGuid": "f", "trackGuid": "z", "title": "z", "audioURL": "", "candidates": [], "isExplicit": true}
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "play_next",
+            "rows": [
+              {"id": "up_next:x", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "history:0", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "copy"
+          },
+          "result": {"type": "copied", "place": "next", "tracks": 1, "ids": ["copy-1"]}
+        },
+        {
+          "event": {
+            "type": "batch",
+            "action": "add_to_queue",
+            "rows": [
+              {"id": "up_next:x", "state": {"type": "not_in_library"}},
+              {"id": "up_next:b", "state": {"type": "not_in_library"}},
+              {"id": "context:7:1", "state": {"type": "not_in_library"}},
+              {"id": "history:0", "state": {"type": "not_in_library"}}
+            ],
+            "copy_id": "copy-2"
+          },
+          "result": {"type": "copied", "place": "end", "tracks": 1, "ids": ["copy-2-1"]}
+        },
+        {
+          "event": {"type": "batch", "action": "remove", "rows": [{"id": "up_next:x", "state": {"type": "not_in_library"}}], "copy_id": "unused"},
+          "result": {
+            "type": "removed",
+            "items": [
+              {
+                "index": 1,
+                "item": {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}
+              }
+            ]
+          }
+        },
+        {"event": {"type": "explicit_items", "show": true, "playing": false}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "batch",
+            "action": "download",
+            "rows": [{"id": "context:7:1", "state": {"type": "not_in_library"}}, {"id": "history:0", "state": {"type": "not_in_library"}}],
+            "copy_id": "unused"
+          },
+          "result": {
+            "type": "run_batch",
+            "action": "download",
+            "items": [
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "z", "feedGuid": "f", "trackGuid": "z", "title": "z", "audioURL": "", "candidates": [], "isExplicit": true}
+            ]
+          }
+        }
+      ]
     }
   ]
 }

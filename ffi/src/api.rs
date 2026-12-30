@@ -3190,6 +3190,8 @@ pub fn feed_page_library_track(
     reason = "The app reads each flag separately"
 )]
 pub struct FeedPageRow {
+    /// The reason that the row cannot play or download.
+    pub play_block: Option<PlayBlock>,
     /// The item has the explicit mark.
     pub is_explicit: bool,
     /// The entry index, from zero.
@@ -3212,7 +3214,7 @@ pub struct FeedPageRow {
     pub image_url: Option<String>,
     /// `true` until the track request is done.
     pub pending: bool,
-    /// The playable item, if available.
+    /// The item with media, when available. A blocked row can have this item.
     pub item: Option<FeedPageItem>,
     /// The item index in the playable rows.
     pub queue_index: Option<u64>,
@@ -3233,6 +3235,7 @@ impl From<api::FeedPageRow> for FeedPageRow {
             pending: value.pending,
             item: value.item.map(Into::into),
             queue_index: value.queue_index,
+            play_block: value.play_block.map(Into::into),
         }
     }
 }
@@ -3252,6 +3255,7 @@ impl From<FeedPageRow> for api::FeedPageRow {
             pending: value.pending,
             item: value.item.map(Into::into),
             queue_index: value.queue_index,
+            play_block: value.play_block.map(Into::into),
         }
     }
 }
@@ -4158,17 +4162,29 @@ pub struct PageDownloads {
     /// The app has the full track list.
     pub complete: bool,
     /// The state of each track. Use `None` for an unknown state.
-    pub states: Vec<Option<LibraryItemState>>,
+    pub states: Vec<PageTrackDownload>,
 }
+/// The binding of the download state and play block of one track
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PageTrackDownload {
+    pub state: Option<LibraryItemState>,
+    pub play_block: Option<PlayBlock>,
+}
+
+impl From<PageTrackDownload> for api::PageTrackDownload {
+    fn from(value: PageTrackDownload) -> Self {
+        Self {
+            state: value.state.map(Into::into),
+            play_block: value.play_block.map(Into::into),
+        }
+    }
+}
+
 impl From<PageDownloads> for api::PageDownloads {
     fn from(value: PageDownloads) -> Self {
         Self {
             complete: value.complete,
-            states: value
-                .states
-                .into_iter()
-                .map(|state| state.map(Into::into))
-                .collect(),
+            states: value.states.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -4751,4 +4767,41 @@ pub fn artist_play_items(releases: Vec<ArtistRelease>) -> Vec<FeedPageItem> {
     .into_iter()
     .map(Into::into)
     .collect()
+}
+
+/// The reason that a track cannot play or download
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum PlayBlock {
+    ExplicitSetting,
+}
+
+impl From<api::PlayBlock> for PlayBlock {
+    fn from(value: api::PlayBlock) -> Self {
+        match value {
+            api::PlayBlock::ExplicitSetting => Self::ExplicitSetting,
+        }
+    }
+}
+
+impl From<PlayBlock> for api::PlayBlock {
+    fn from(value: PlayBlock) -> Self {
+        match value {
+            PlayBlock::ExplicitSetting => Self::ExplicitSetting,
+        }
+    }
+}
+
+/// Checks if the explicit setting blocks a track
+#[uniffi::export]
+#[must_use]
+pub fn play_block(is_explicit: bool, show_explicit: bool) -> Option<PlayBlock> {
+    api::play_block(is_explicit, show_explicit).map(Into::into)
+}
+
+/// Gives the reason in the requested language
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn play_block_text(reason: PlayBlock, language: String) -> String {
+    api::PlayBlock::from(reason).text(Language::from_tag(&language))
 }

@@ -19,7 +19,7 @@ These choices of this session fill points that the record leaves open. The opera
 - On a playlist page, a followed playlist shows all its items. A saved track also shows on each other playlist page.
 - An artist page or a curator page always hides an explicit work that is not saved, also when the listener follows the
   artist.
-- "Add to Library" on a page with hidden tracks adds only the tracks that show.
+- **Add to Library** saves each track of a release. See musicindex ADR 0164 R-EXPLICIT-3 item 10 and Explicit Task 006.
 - A stored record from before this task has no mark until the app writes that record again.
 - The saved items of a page are the items at the time when the page opens. A later change of the Library does not
   close or change the open page.
@@ -61,8 +61,8 @@ All paths are in `api/src/` when no folder is given.
      track answer gave no flag. A row that the listener saved does not give it.
 8. Play, Shuffle, Download All, the footer and the track count of the page actions use only the rows that show. The type
    word of a release and `FeedPageRelease.track_count` continue to use each entry of the feed.
-9. `can_add_release` in `library/add.rs` accepts a page when the rows that show and the hidden rows together are all
-   entries of the release. A page of one selected track continues to be not complete.
+9. The Add button can show when a page hides tracks. Read the release with `ExplicitItems { show: true }` before the add.
+   `library_add_items` gives `HiddenTracks` if the release page hides tracks. See Explicit Task 006.
 10. `NewAdd` in `library/new_items.rs` always shows the explicit items, because it adds the items of a follow.
 
 ## Work: the marks
@@ -93,7 +93,7 @@ the flag of its response type, continue, and name the row in the report.
 | Feed page model | extend | api/src/feed_page.rs | It gets the setting and the saved items. |
 | Page actions | extend | api/src/page_header.rs | A withheld page has only Share. |
 | Library records | extend | api/src/library/stored.rs | They get the mark. |
-| Add to Library | extend | api/src/library/add.rs | It accepts the hidden rows. |
+| Add to Library | extend | api/src/library/add.rs | Explicit Task 006 requires a full release page. |
 | Queue items | extend | api/src/player/queue.rs | They get the mark. |
 | Client texts | extend | language/texts/en.ftl | It gets one message. |
 
@@ -111,7 +111,8 @@ Criteria 1 to 9 are cases in the case files of `api/cases/`, so Swift and Kotlin
 6. An artist page and a curator page hide an explicit work, and the work count agrees.
 7. A change of `show` starts the first request again, and a response to the old request has no effect. A change of only
    the saved items starts no request.
-8. A release with a hidden track can be added, and the record has only the tracks that show.
+8. Add to Library saves all tracks after the app reads the release with `ExplicitItems { show: true }`.
+   A page with hidden tracks gives `HiddenTracks`. See Explicit Task 006.
 9. An added track, an added release, a queue item and a personal playlist entry keep the mark after a write and a read.
    An earlier stored file with no key reads with no mark and writes with the same bytes.
 10. The add of an explicit item by "New" is the same as before this task.

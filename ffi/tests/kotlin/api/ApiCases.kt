@@ -830,7 +830,10 @@ private fun runPageActions(path: String) {
         val downloads = c.optJSONObject("downloads")?.let {
             val states = it.getJSONArray("states")
             PageDownloads(it.getBoolean("complete"), (0 until states.length()).map { index ->
-                if (states.isNull(index)) null else pageDownloadState(states.getJSONObject(index))
+                val track = states.optJSONObject(index)
+                val block = track?.optString("play_block")?.takeIf { it.isNotEmpty() }?.let { PlayBlock.valueOf(it.uppercase()) }
+                val state = if (track?.has("state") == true) track.optJSONObject("state") else track
+                PageTrackDownload(state?.let(::pageDownloadState), block)
             })
         }
         val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"), c.optBoolean("has_information"),
@@ -944,6 +947,20 @@ private fun feedView(view: FeedPageView): JSONObject = obj(
 )
 
 private fun explicitFeedView(view: FeedPageView): JSONObject = obj(
+    "release_add" to view.release?.let { release ->
+        try {
+            val saved = libraryAddItems(LibraryAddTarget.ReleaseFeed(release.feedGuid, view.group), view)
+            (saved as? LibraryAddItems.Release)?.let {
+                obj("tracks" to JSONArray(it.release.tracks.map { track -> listOf(track.trackGuid, track.isExplicit) }))
+            }
+        } catch (_: LibraryAddException.HiddenTracks) {
+            obj("error" to "hidden_tracks")
+        } catch (_: LibraryAddException) {
+            null
+        }
+    },
+    "row_blocks" to JSONArray(view.rows.map { it.playBlock?.name?.lowercase() ?: JSONObject.NULL }),
+    "queue_at_rows" to JSONArray(view.rows.map { pageQueue(view.rows, it.id)?.start?.toLong() ?: JSONObject.NULL }),
     "withheld" to view.isWithheld,
     "note" to view.explicitNote,
     "unknown" to view.explicitUnknown,
@@ -1384,10 +1401,13 @@ private fun runPrivate028(path: String) {
                 val expected=c.getJSONArray("tracks")
                 val model=LibraryModel()
                 model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",(0 until expected.length()).map { it.toString() }))
-                val tracks=model.view(language = "en").releases[0].tracks
+                val release = model.view(language = "en").releases[0]
+                check(release.isExplicit == c.optBoolean("release_explicit")) { c.getString("name") }
+                val tracks = release.tracks
                 check(tracks.size==expected.length()) { c.getString("name") }
                 tracks.forEachIndexed { i, track ->
                     val row=expected.getJSONObject(i)
+                    check(track.isExplicit == row.optBoolean("explicit")) { c.getString("name") }
                     check(track.artist==row.getString("artist")) { c.getString("name") }
                     check(privateTrackRow(track, language = "en").secondLine==row.getString("second_line")) { c.getString("name") }
                 }
@@ -1502,7 +1522,9 @@ private fun runPageHeader(path: String) {
                             FeedPageItem(false, MediumGroup.MUSIC, "feed", guid, guid, null, null,
                                 "https://example.org/audio.mp3", emptyList(), emptyList(), null)
                         }
-                        FeedPageRow(false, row.getLong("id").toULong(), item?.feedGuid, item?.trackGuid,
+                        val block = row.optString("play_block").takeIf { !row.isNull("play_block") }
+                            ?.let { PlayBlock.valueOf(it.uppercase()) }
+                        FeedPageRow(block, false, row.getLong("id").toULong(), item?.feedGuid, item?.trackGuid,
                             "", false, null, false, null,
                             null, false, item, if (row.isNull("queue_index")) null else row.getLong("queue_index").toULong())
                     }

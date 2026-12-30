@@ -525,6 +525,30 @@
       "kind": "private_key",
       "key": "privatelocal",
       "expect": false
+    },
+    {
+      "name": "A private feed item flag reaches the Library record",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "kind": "artist_rows",
+      "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><channel><title>Example album</title><itunes:author>Channel Artist</itunes:author><podcast:medium>music</podcast:medium><item><itunes:explicit>yes</itunes:explicit><guid>one</guid><title>First track</title><itunes:author>Item Artist</itunes:author><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>two</guid><title>Second track</title><enclosure url=\"https://example.org/two.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
+      "tracks": [
+        {"artist": "Item Artist", "second_line": "Item Artist · Example album", "explicit": true},
+        {"artist": "Channel Artist", "second_line": "Channel Artist · Example album", "explicit": false}
+      ],
+      "release_explicit": false
+    },
+    {
+      "name": "A private feed channel flag reaches the Library record",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "kind": "artist_rows",
+      "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><channel><itunes:explicit>yes</itunes:explicit><title>Example album</title><itunes:author>Channel Artist</itunes:author><podcast:medium>music</podcast:medium><item><guid>one</guid><title>First track</title><itunes:author>Item Artist</itunes:author><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>two</guid><title>Second track</title><enclosure url=\"https://example.org/two.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
+      "tracks": [
+        {"artist": "Item Artist", "second_line": "Item Artist · Example album", "explicit": true},
+        {"artist": "Channel Artist", "second_line": "Channel Artist · Example album", "explicit": true}
+      ],
+      "release_explicit": true
     }
   ]
 }

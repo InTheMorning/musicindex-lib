@@ -17202,7 +17202,7 @@
       }
     },
     {
-      "name": "Release add saves only the visible tracks",
+      "name": "Release add rejects a page with hidden tracks",
       "target": {
         "type": "release_feed",
         "feed_guid": "r"
@@ -17275,52 +17275,7 @@
           ]
         }
       ],
-      "expected": {
-        "type": "release",
-        "release": {
-          "feedGuid": "r",
-          "title": "Release",
-          "artist": "Artist",
-          "typeWord": "EP",
-          "releaseKind": "ep",
-          "trackCount": 2,
-          "releaseDate": 123,
-          "artworkURL": "https://example.org/art.jpg",
-          "tracks": [
-            {
-              "feedGuid": "r",
-              "trackGuid": "t",
-              "title": "Track",
-              "artist": "",
-              "releaseTitle": "Release",
-              "typeWord": "EP",
-              "releaseKind": "ep",
-              "trackCount": 2,
-              "releaseDate": 123,
-              "artworkURL": "https://example.org/art.jpg",
-              "audioURL": "https://example.org/t.mp3",
-              "artistInputs": {
-                "releaseArtist": "Artist",
-                "publishers": []
-              },
-              "durationSeconds": 42,
-              "candidates": [
-                {
-                  "kind": "enclosure",
-                  "mimeType": null,
-                  "sources": [
-                    "https://example.org/t.mp3"
-                  ]
-                }
-              ]
-            }
-          ],
-          "artistInputs": {
-            "releaseArtist": "Artist",
-            "publishers": []
-          }
-        }
-      }
+      "error": "hidden_tracks"
     },
     {
       "name": "All batch tracks resolve",

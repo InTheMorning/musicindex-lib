@@ -800,6 +800,17 @@
   ],
   "page_queue": [
     {
+      "name": "The selected row has a play block",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "rows": [
+        {"id": 5, "track_guid": "first", "queue_index": 0},
+        {"id": 6, "track_guid": "blocked", "queue_index": null, "play_block": "explicit_setting"}
+      ],
+      "row_id": 6,
+      "expected": null
+    },
+    {
       "name": "Play starts at the first playable row",
       "owner": "musicindex ADR 0117 R-CORE-1",
       "source": "api task 085",

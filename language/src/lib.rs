@@ -380,6 +380,7 @@ messages! {
     StationTrackInfo => "station-track-info",
     StationListFull => "station-list-full",
     PageExplicitHidden => "page-explicit-hidden",
+    PlayBlockExplicitSetting => "play-block-explicit-setting",
     PageDownloadAll => "page-download-all",
     PageRemoveAllDownloads => "page-remove-all-downloads",
     PageFollowing => "page-following",

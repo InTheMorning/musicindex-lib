@@ -90,5 +90,97 @@
     "default": false,
     "source": "testSettingDefaultsOffAndPersists",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "A blocked track cannot use a local file or a stream",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "op": "source",
+    "item": {
+      "id": "t",
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "title": "T",
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]},
+        {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}
+      ],
+      "isExplicit": true
+    },
+    "downloaded": ["t"],
+    "expected": {"type": "not_playable", "reason": "explicit_setting"}
+  },
+  {
+    "name": "A blocked track cannot stream",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "op": "source",
+    "item": {
+      "id": "t",
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "title": "T",
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]},
+        {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}
+      ],
+      "isExplicit": true
+    },
+    "downloaded": [],
+    "expected": {"type": "not_playable", "reason": "explicit_setting"}
+  },
+  {
+    "name": "An explicit track can use a local file with the setting on",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "op": "source",
+    "item": {
+      "id": "t",
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "title": "T",
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]},
+        {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}
+      ],
+      "isExplicit": true
+    },
+    "downloaded": ["t"],
+    "show_explicit": true,
+    "expected": {"type": "file", "track_guid": "t"}
+  },
+  {
+    "name": "A download job keeps the explicit mark",
+    "op": "job",
+    "track": {
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "title": "T",
+      "artist": "A",
+      "releaseTitle": "R",
+      "typeWord": "Album",
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]},
+        {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}
+      ],
+      "isExplicit": true
+    },
+    "expected": {
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [
+        {"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]},
+        {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}
+      ],
+      "source": 0,
+      "isExplicit": true
+    },
+    "source": "Explicit Task 006",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3"
   }
 ]

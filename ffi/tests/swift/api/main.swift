@@ -59,6 +59,9 @@ func equal(_ actual: Any, _ expected: Any) -> Bool {
     if let left = actual as? Int64, let right = expected as? NSNumber {
         return CFGetTypeID(right) != CFBooleanGetTypeID() && left == right.int64Value
     }
+    if let left = actual as? UInt32 {
+        return equal(Int64(left), expected)
+    }
     if let left = actual as? Double, let right = expected as? NSNumber {
         return CFGetTypeID(right) != CFBooleanGetTypeID() && left == right.doubleValue
     }
@@ -899,7 +902,11 @@ func runPageActions(_ path: String) throws {
     for c in cases {
         for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
         let downloads = (c["downloads"] as? Object).map { downloads in
-            PageDownloads(complete: flag(downloads, "complete"), states: (downloads["states"] as! [Any]).map(pageDownloadState))
+            PageDownloads(complete: flag(downloads, "complete"), states: (downloads["states"] as! [Any]).map { value in
+                let track = value as? Object
+                let block: PlayBlock? = track?["play_block"] as? String == "explicit_setting" ? .explicitSetting : nil
+                return PageTrackDownload(state: pageDownloadState(track?["state"] ?? value), playBlock: block)
+            })
         }
         let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
             hasInformation: c["has_information"] as? Bool ?? false,
@@ -1032,7 +1039,19 @@ func feedView(_ view: FeedPageView) -> Object {
 }
 
 func explicitFeedView(_ view: FeedPageView) -> Object {
-    [
+    var added: Any = null
+    if let release = view.release {
+        do {
+            if case .release(let saved) = try libraryAddItems(
+                target: .releaseFeed(feedGuid: release.feedGuid, group: view.group), page: view
+            ) {
+                added = ["tracks": saved.tracks.map { [$0.trackGuid, $0.isExplicit] as [Any] }]
+            }
+        } catch LibraryAddError.HiddenTracks {
+            added = ["error": "hidden_tracks"]
+        } catch {}
+    }
+    return [
         "withheld": view.isWithheld,
         "note": nullable(view.explicitNote),
         "unknown": view.explicitUnknown,
@@ -1040,6 +1059,9 @@ func explicitFeedView(_ view: FeedPageView) -> Object {
         "header_mark": nullable(view.header?.isExplicit),
         "release_mark": nullable(view.release?.isExplicit),
         "row_marks": view.rows.map(\.isExplicit),
+        "release_add": added,
+        "row_blocks": view.rows.map { nullable($0.playBlock == .explicitSetting ? "explicit_setting" : nil) },
+        "queue_at_rows": view.rows.map { nullable(pageQueue(rows: view.rows, rowId: $0.id)?.start) },
         "item_marks": view.rows.compactMap { $0.item?.isExplicit },
         "queue": nullable(pageQueue(rows: view.rows, rowId: nil)?.items.map(\.trackGuid)),
     ]
@@ -1521,9 +1543,12 @@ func runPrivate028(_ path: String) throws {
             let expected = c["tracks"] as! [Object]
             let model = LibraryModel()
             _ = try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:expected.indices.map { String($0) }))
-            let tracks = model.view(language: "en").releases[0].tracks
+            let release = model.view(language: "en").releases[0]
+            try check028(release.isExplicit == (c["release_explicit"] as? Bool ?? false), text(c,"name"))
+            let tracks = release.tracks
             try check028(tracks.count == expected.count, text(c,"name"))
             for (track, row) in zip(tracks, expected) {
+                try check028(track.isExplicit == (row["explicit"] as? Bool ?? false), text(c,"name"))
                 try check028(track.artist == text(row,"artist"), text(c,"name"))
                 try check028(try privateTrackRow(track:track, language: "en").secondLine == text(row,"second_line"), text(c,"name"))
             }
@@ -1638,7 +1663,8 @@ func runPageHeader(_ path: String) throws {
                             artist: nil, imageUrl: nil, audioUrl: "https://example.org/audio.mp3",
                             candidates: [], versions: [], durationSecs: nil)
                     }
-                    return FeedPageRow(isExplicit: false, id: number(row, "id"),
+                    let block: PlayBlock? = row["play_block"] as? String == "explicit_setting" ? .explicitSetting : nil
+                    return FeedPageRow(playBlock: block, isExplicit: false, id: number(row, "id"),
                         feedGuid: item?.feedGuid, trackGuid: item?.trackGuid, title: "", titleIsFallback: false,
                         artist: nil, artistIsFallback: false, durationSecs: nil, imageUrl: nil,
                         pending: false, item: item, queueIndex: (row["queue_index"] as? NSNumber)?.uint64Value)

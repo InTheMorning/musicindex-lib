@@ -385,7 +385,7 @@ private fun runQueueMoreCases(fixture: JSONObject) {
         .put("singleTracks", JSONArray())
         .toString().encodeToByteArray()
     fun item(value: JSONObject) = QueueItem(
-        false, group(value), value.getString("id"), value.getString("feedGuid"), value.getString("trackGuid"),
+        value.optBoolean("isExplicit"), group(value), value.getString("id"), value.getString("feedGuid"), value.getString("trackGuid"),
         value.getString("title"), value.opt("artist") as? String, null, value.getString("audioURL"),
         emptyList(), emptyList(), null,
     )
@@ -395,7 +395,10 @@ private fun runQueueMoreCases(fixture: JSONObject) {
             if (c.optBoolean("load", true)) {
                 model.update(LibraryEvent.Load(library(c.strings("saved")), null))
             }
+            val show = c.optBoolean("show_explicit")
+            model.update(LibraryEvent.Filter(ListFilter(show, "", FilterFields(emptyMap(), emptyMap()))))
             PlaybackQueue().use { queue ->
+                queue.update(QueueEvent.ExplicitItems(show, false))
                 queue.update(QueueEvent.StartContext(
                     c.getJSONArray("context").objects().map(::item), c.optInt("context_index").toUInt(), null, false, null,
                 ))
@@ -419,6 +422,9 @@ private fun runQueueMoreCases(fixture: JSONObject) {
                     check(actual.feedGuid == album.getString("feed_guid")) { name }
                     check(actual.title == (album.opt("title") as? String)) { name }
                     check((actual.release != null) == album.getBoolean("in_library")) { name }
+                    if (expected.has("album_tracks")) {
+                        check(actual.release?.tracks?.map { it.trackGuid } == expected.strings("album_tracks")) { name }
+                    }
                     val release = if (c.optBoolean("read_album")) {
                         LibraryModel().use { reader ->
                             reader.update(LibraryEvent.Load(library(listOf(actual.feedGuid)), null))
@@ -431,6 +437,9 @@ private fun runQueueMoreCases(fixture: JSONObject) {
                     check(tracks.map { it.trackGuid } == expected.strings("other_tracks")) { name }
                 }
                 check(artist?.feedGuid == (expected.opt("artist_release") as? String)) { name }
+                if (expected.has("artist_tracks")) {
+                    check(artist?.tracks?.map { it.trackGuid } == expected.strings("artist_tracks")) { name }
+                }
             }
         }
     }
@@ -448,6 +457,8 @@ private fun runRandomAlbumCases(fixture: JSONObject) {
             if (c.optBoolean("load", true)) {
                 model.update(LibraryEvent.Load(library.toString().encodeToByteArray(), null))
             }
+            val show = c.optBoolean("show_explicit")
+            model.update(LibraryEvent.Filter(ListFilter(show, "", FilterFields(emptyMap(), emptyMap()))))
             val eligible = c.strings("eligible").toSet()
             val queued = c.strings("queued")
             val found = (0 until 200).mapNotNull { seed ->
@@ -458,7 +469,10 @@ private fun runRandomAlbumCases(fixture: JSONObject) {
                         if (seed == 0) {
                             check(release.feedGuid == c.getString("expected")) { name }
                             val stored = releases.first { it.getString("feedGuid") == release.feedGuid }
-                            val tracks = stored.getJSONArray("tracks").objects().map { it.getString("trackGuid") }
+                            val tracks = if (c.has("expected_tracks")) c.strings("expected_tracks") else
+                                stored.getJSONArray("tracks").objects()
+                                    .filter { it.getString("audioURL").isNotEmpty() || (it.optJSONArray("candidates")?.length() ?: 0) > 0 }
+                                    .map { it.getString("trackGuid") }
                             check(release.tracks.map { it.trackGuid } == tracks) { name }
                         }
                         release.feedGuid
@@ -639,6 +653,7 @@ private fun runAdds(cases: List<JSONObject>) {
             check(normalized(obj(result)) == normalized(c.getJSONObject("expected"))) { "Add case: $c, result: ${obj(result)}" }
         } catch (error: LibraryAddException) {
             val name = when(error) {
+                is LibraryAddException.HiddenTracks -> "hidden_tracks"
                 is LibraryAddException.UnplayableRelease -> "unplayable_release"
                 is LibraryAddException.UnresolvedTrack -> "unresolved_track"
                 else -> throw error

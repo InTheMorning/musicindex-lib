@@ -49,8 +49,12 @@ func equal(_ a: Any, _ b: Any) -> Bool {
     return (a as? String).map { $0 == b as? String } ?? false
 }
 func check(_ actual: Any, _ expected: Any) { precondition(equal(actual,expected),"Actual: \(actual)\nExpected: \(expected)") }
-func job(_ v: Object) -> DownloadJob { DownloadJob(feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),source:(v["source"] as? NSNumber)?.uint32Value ?? 0) }
-func jobJSON(_ v: DownloadJob) -> Object { ["feedGuid":v.feedGuid,"trackGuid":v.trackGuid,"audioURL":v.audioUrl,"candidates":v.candidates.map(candidateJSON),"source":v.source] }
+func job(_ v: Object) -> DownloadJob { DownloadJob(isExplicit:v["isExplicit"] as? Bool ?? false,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),source:(v["source"] as? NSNumber)?.uint32Value ?? 0) }
+func jobJSON(_ v: DownloadJob) -> Object {
+    var result: Object = ["feedGuid":v.feedGuid,"trackGuid":v.trackGuid,"audioURL":v.audioUrl,"candidates":v.candidates.map(candidateJSON),"source":v.source]
+    if v.isExplicit { result["isExplicit"] = true }
+    return result
+}
 func jobState(_ v: Any?) -> DownloadJobState? { switch v as? String { case "queued": .queued;case "running": .running;case "failed": .failed;default:nil } }
 func jobStateJSON(_ v: DownloadJobState?) -> Any { switch v { case .queued:"queued";case .running:"running";case .failed:"failed";case nil:null } }
 func fraction(_ v: Any?) -> Double? { switch v as? String { case "nan": .nan;case "infinity": .infinity;case "-infinity": -.infinity;default:(v as? NSNumber)?.doubleValue } }
@@ -98,6 +102,7 @@ func checkTrackActions(_ c: Object) {
     default: fatalError("Unknown track row place.")
     }
     let actions = trackRowActions(input: TrackRowInput(
+        playBlock: input["play_block"] as? String == "explicit_setting" ? .explicitSetting : nil,
         place: place,
         state: state(input["state"] as! Object),
         selecting: flag(input, "selecting"),
@@ -128,6 +133,7 @@ func tapName(_ tap: DownloadTap) -> String {
 func event(_ e: Object) -> DownloadEvent {
     let now=uint(e,"now_ms")
     switch txt(e,"type") {
+    case "explicit_items": return .explicitItems(show:flag(e,"show"),nowMs:now)
     case "launch": return .launch(queue:(e["queue"] is NSNull) ? nil:data(e["queue"]!),pendingDeletions:(e["pending_deletions"] is NSNull) ? nil:data(e["pending_deletions"]!),downloaded:list(e,"downloaded"))
     case "recovered":return .recovered(tasks:(e["tasks"] as! [Object]).map { ExistingTask(trackGuid:$0["track_guid"] as? String,taskId:txt($0,"task_id"),live:flag($0,"live")) },nowMs:now)
     case "task_started":return .taskStarted(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"))
@@ -157,7 +163,7 @@ func effectJSON(_ e: DownloadEffect) -> Object {
     }
 }
 func libraryTrack(_ v: Object) -> LibraryTrack {
-    LibraryTrack(isExplicit: false, group:.music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")), versions: [],match:nil,itemGuid:nil,channelValueBlocks:nil)
+    LibraryTrack(isExplicit: v["isExplicit"] as? Bool ?? false, group:.music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")), versions: [],match:nil,itemGuid:nil,channelValueBlocks:nil)
 }
 let root=URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
 for subject in ["queue","stored","file-name","item-state","model","playback","track-actions"] {
@@ -187,7 +193,11 @@ for subject in ["queue","stored","file-name","item-state","model","playback","tr
             }
         case "stored":
             let input=(c["file"] as? String).map { try! Data(contentsOf:root.appendingPathComponent($0)) } ?? txt(c,"bytes").data(using:.utf8)!
-            if txt(c,"op").hasPrefix("queue") { check(json(DownloadQueue.read(bytes:input).write()),c["expected"] ?? json(input)) }
+            if txt(c,"op").hasPrefix("queue") {
+                let written = DownloadQueue.read(bytes:input).write()
+                if c["exact_bytes"] as? Bool == true { check(written == input, true) }
+                check(json(written),c["expected"] ?? json(input))
+            }
             else {
                 let got=readPendingDeletions(bytes:input)
                 let expected=c["expected"] as? [String] ?? (json(input) as! [String])
@@ -231,8 +241,8 @@ for subject in ["queue","stored","file-name","item-state","model","playback","tr
             case "setting":check(downloadWhatYouAddKey(),c["key"]!);check(downloadWhatYouAddDefault(),c["default"]!)
             case "source":
                 let v=c["item"] as! Object
-                let item=QueueItem(isExplicit: false, group:.music,id:txt(v,"id"),feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:nil,imageUrl:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")), versions: [],durationSeconds:nil)
-                let result:Object=switch playbackSource(item:item,downloaded:list(c,"downloaded")) {case .file(let g):["type":"file","track_guid":g];case .stream(let candidates):["type":"stream","candidates":candidates.map(candidateJSON)]}
+                let item=QueueItem(isExplicit: v["isExplicit"] as? Bool ?? false, group:.music,id:txt(v,"id"),feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:nil,imageUrl:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")), versions: [],durationSeconds:nil)
+                let result:Object=switch playbackSource(item:item,downloaded:list(c,"downloaded"),showExplicit:c["show_explicit"] as? Bool ?? false) {case .notPlayable(.explicitSetting):["type":"not_playable","reason":"explicit_setting"];case .file(let g):["type":"file","track_guid":g];case .stream(let candidates):["type":"stream","candidates":candidates.map(candidateJSON)]}
                 check(result,c["expected"]!)
             default:fatalError("Unknown operation")
             }

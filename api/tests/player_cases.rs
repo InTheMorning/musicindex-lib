@@ -103,7 +103,11 @@ fn run_queue_cases(subject: &str) {
             }
             if let Some(rows) = step.get("rows") {
                 let actual: Vec<_> = model.rows().into_iter().map(|row| {
-                    json!({"id":row.id, "section":row.section, "index":row.index, "item_id":row.item.id})
+                    let mut value = json!({"id":row.id, "section":row.section, "index":row.index, "item_id":row.item.id});
+                    if let Some(block) = row.play_block {
+                        value["play_block"] = json!(block);
+                    }
+                    value
                 }).collect();
                 assert_eq!(json!(actual), *rows, "{label}: rows");
             }

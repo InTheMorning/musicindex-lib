@@ -52119,6 +52119,796 @@
           "stored": {"context": [{"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}], "contextTitle": "Album", "contextPosition": 0, "contextID": 1, "upNext": [], "historyEntries": [], "current": {"id": "context", "feedGuid": "album", "trackGuid": "context", "title": "Track", "audioURL": "https://example.com/context.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/context.mp3"]}]}, "currentOrigin": "context", "resumeSeconds": 12}
         }
       ]
+    },
+    {
+      "name": "StartContext skips blocked tracks and selects the first playable item at the index",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "index": 2
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 1,
+            "up_next": [],
+            "history": [],
+            "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          }
+        },
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [{"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}]
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}
+            ],
+            "index": 0,
+            "clear_up_next": true
+          },
+          "result": {"type": "not_playable", "reason": "explicit_setting"},
+          "view": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 1,
+            "up_next": [{"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}],
+            "history": [],
+            "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          }
+        },
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}
+            ],
+            "index": 1,
+            "clear_up_next": true
+          },
+          "result": {"type": "not_playable", "reason": "explicit_setting"},
+          "view": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 1,
+            "up_next": [{"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}],
+            "history": [],
+            "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "play_next ignores blocked tracks and starts the first playable row when idle",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [],
+              "contextID": 7,
+              "upNext": [
+                {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [],
+              "resumeSeconds": 0.0
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "not_playable", "reason": "explicit_setting"}
+        },
+        {"event": {"type": "play_next", "items": []}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "play_next",
+            "items": [
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "play", "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+            "current_origin": "upNext",
+            "resume_seconds": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "add_to_queue ignores blocked tracks and starts the first playable row when idle",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [],
+              "contextID": 7,
+              "upNext": [
+                {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [],
+              "resumeSeconds": 0.0
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "not_playable", "reason": "explicit_setting"}
+        },
+        {"event": {"type": "add_to_queue", "items": []}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "play", "item": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}},
+          "view": {
+            "context": [],
+            "context_title": null,
+            "context_position": null,
+            "up_next": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "history": [],
+            "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+            "current_origin": "upNext",
+            "resume_seconds": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "PlayRow blocks the current context row and each section",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [
+                {"id": "z", "feedGuid": "f", "trackGuid": "z", "title": "z", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [
+                {
+                  "item": {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+                  "origin": "context",
+                  "contextPosition": 0,
+                  "contextID": 7
+                }
+              ],
+              "resumeSeconds": 0.0,
+              "contextPosition": 0,
+              "current": {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [
+              {"id": "z", "feedGuid": "f", "trackGuid": "z", "title": "z", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ],
+            "history": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+            "current": {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+            "current_origin": "context",
+            "resume_seconds": 0.0,
+            "current_block": "explicit_setting"
+          }
+        },
+        {
+          "event": {"type": "play_row", "section": "context", "index": 0},
+          "result": {"type": "not_playable", "reason": "explicit_setting"}
+        },
+        {
+          "event": {"type": "play_row", "section": "context", "index": 1},
+          "result": {"type": "not_playable", "reason": "explicit_setting"}
+        },
+        {
+          "event": {"type": "play_row", "section": "up_next", "index": 0},
+          "result": {"type": "not_playable", "reason": "explicit_setting"}
+        },
+        {
+          "event": {"type": "play_row", "section": "history", "index": 0},
+          "result": {"type": "not_playable", "reason": "explicit_setting"}
+        },
+        {"event": {"type": "explicit_items", "show": true, "playing": false}, "result": {"type": "none"}},
+        {"event": {"type": "play_row", "section": "context", "index": 0}, "result": {"type": "none"}},
+        {
+          "event": {"type": "play_row", "section": "context", "index": 1},
+          "result": {
+            "type": "play",
+            "item": {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}
+          }
+        },
+        {
+          "event": {"type": "play_row", "section": "up_next", "index": 0},
+          "result": {
+            "type": "play",
+            "item": {"id": "z", "feedGuid": "f", "trackGuid": "z", "title": "z", "audioURL": "", "candidates": [], "isExplicit": true}
+          }
+        },
+        {
+          "event": {"type": "play_row", "section": "history", "index": 0},
+          "result": {
+            "type": "play",
+            "item": {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Next skips blocked Up Next rows and context rows",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [
+                {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "historyEntries": [],
+              "resumeSeconds": 0.0,
+              "contextPosition": 0,
+              "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {"type": "play", "item": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}},
+          "view": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+            "history": [{"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}],
+            "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+            "current_origin": "upNext",
+            "resume_seconds": 0.0
+          }
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {"type": "play", "item": {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}},
+          "view": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 2,
+            "up_next": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+            "history": [
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Next checks the explicit setting for the repeat_context end action",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+              "historyEntries": [],
+              "resumeSeconds": 0.0,
+              "contextPosition": 2,
+              "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "next", "end_action": "repeatContext", "has_station": false},
+          "result": {"type": "play", "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}}
+        }
+      ]
+    },
+    {
+      "name": "Next checks the explicit setting for the stop end action",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+              "historyEntries": [],
+              "resumeSeconds": 0.0,
+              "contextPosition": 2,
+              "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "next", "end_action": "stop", "has_station": false},
+          "result": {"type": "cue", "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}}
+        }
+      ]
+    },
+    {
+      "name": "Next checks the explicit setting for the play_station end action",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [
+                {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+                {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+              ],
+              "contextID": 7,
+              "upNext": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+              "historyEntries": [],
+              "resumeSeconds": 0.0,
+              "contextPosition": 2,
+              "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {"event": {"type": "next", "end_action": "playStation", "has_station": true}, "result": {"type": "play_station"}}
+      ]
+    },
+    {
+      "name": "Next ends the queue when the context has no playable item",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [{"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}],
+              "contextID": 7,
+              "upNext": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+              "historyEntries": [],
+              "resumeSeconds": 0.0,
+              "contextPosition": 0,
+              "current": {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {"event": {"type": "next", "end_action": "repeatContext", "has_station": false}, "result": {"type": "end_of_queue"}}
+      ]
+    },
+    {
+      "name": "Previous removes only the newest playable history entry",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [{"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}, {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}, {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}],
+              "contextID": 7,
+              "upNext": [],
+              "historyEntries": [
+                {
+                  "item": {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+                  "origin": "context",
+                  "contextPosition": 0,
+                  "contextID": 7
+                },
+                {
+                  "item": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+                  "origin": "context",
+                  "contextPosition": 1,
+                  "contextID": 7
+                },
+                {
+                  "item": {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+                  "origin": "context",
+                  "contextPosition": 0,
+                  "contextID": 7
+                },
+                {
+                  "item": {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []},
+                  "origin": "context",
+                  "contextPosition": 0,
+                  "contextID": 7
+                }
+              ],
+              "resumeSeconds": 0.0,
+              "contextPosition": 2,
+              "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "previous", "position_seconds": 0.0},
+          "result": {"type": "play", "item": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}},
+          "view": {
+            "context": [{"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}, {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}, {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}],
+            "context_title": null,
+            "context_position": 1,
+            "up_next": [],
+            "history": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}
+            ],
+            "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          }
+        },
+        {
+          "event": {"type": "previous", "position_seconds": 0.0},
+          "result": {"type": "play", "item": {"id": "c", "feedGuid": "f", "trackGuid": "c", "title": "c", "audioURL": "", "candidates": []}}
+        },
+        {"event": {"type": "previous", "position_seconds": 0.0}, "result": {"type": "restart"}}
+      ]
+    },
+    {
+      "name": "Previous cannot restart a blocked item",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {
+          "event": {
+            "type": "read",
+            "body": {
+              "context": [{"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}],
+              "contextID": 7,
+              "upNext": [],
+              "historyEntries": [
+                {
+                  "item": {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+                  "origin": "context",
+                  "contextPosition": 0,
+                  "contextID": 7
+                }
+              ],
+              "resumeSeconds": 0.0,
+              "contextPosition": 0,
+              "current": {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              "currentOrigin": "context"
+            }
+          },
+          "result": {"type": "none"}
+        },
+        {"event": {"type": "previous", "position_seconds": 0.0}, "result": {"type": "not_playable", "reason": "explicit_setting"}}
+      ]
+    },
+    {
+      "name": "The setting change advances playback and keeps the skipped Up Next row",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {"event": {"type": "explicit_items", "show": true, "playing": false}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "index": 0
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}
+            ]
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "playing": true},
+          "result": {"type": "play", "item": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}},
+          "view": {
+            "context": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 0,
+            "up_next": [{"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true}],
+            "history": [{"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}],
+            "current": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []},
+            "current_origin": "upNext",
+            "resume_seconds": 0.0
+          }
+        },
+        {"event": {"type": "explicit_items", "show": false, "playing": true}, "result": {"type": "none"}}
+      ]
+    },
+    {
+      "name": "The setting change cues the next context item without starting a later add",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {"event": {"type": "explicit_items", "show": true, "playing": false}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "index": 0
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "playing": false},
+          "result": {"type": "cue", "item": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}}
+        },
+        {
+          "event": {
+            "type": "play_next",
+            "items": [{"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "none"},
+          "view": {
+            "context": [
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "y", "feedGuid": "f", "trackGuid": "y", "title": "y", "audioURL": "", "candidates": [], "isExplicit": true},
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []}
+            ],
+            "context_title": null,
+            "context_position": 2,
+            "up_next": [{"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}],
+            "history": [{"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}],
+            "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+            "current_origin": "context",
+            "resume_seconds": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "The setting change finishes without wrapping and permits a later idle start",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {"event": {"type": "explicit_items", "show": true, "playing": false}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}
+            ],
+            "index": 1
+          },
+          "result": {"type": "none"}
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "playing": true},
+          "result": {"type": "end_of_queue"},
+          "view": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}
+            ],
+            "context_title": null,
+            "context_position": 1,
+            "up_next": [],
+            "history": [],
+            "current": {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true},
+            "current_origin": "context",
+            "resume_seconds": 0.0,
+            "current_block": "explicit_setting"
+          }
+        },
+        {
+          "event": {
+            "type": "add_to_queue",
+            "items": [{"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}],
+            "start_if_idle": {"type": "stopped"}
+          },
+          "result": {"type": "play", "item": {"id": "b", "feedGuid": "f", "trackGuid": "b", "title": "b", "audioURL": "", "candidates": []}}
+        }
+      ]
+    },
+    {
+      "name": "The queue file has no explicit setting and a read starts with the setting off",
+      "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+      "source": "Explicit Task 006",
+      "steps": [
+        {"event": {"type": "explicit_items", "show": true, "playing": false}, "result": {"type": "none"}},
+        {
+          "event": {
+            "type": "start_context",
+            "items": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}
+            ],
+            "index": 0
+          },
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}
+            ],
+            "contextID": 1,
+            "contextPosition": 0,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0
+          }
+        },
+        {
+          "event": {"type": "explicit_items", "show": false, "playing": false},
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}
+            ],
+            "contextID": 1,
+            "contextPosition": 0,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0
+          }
+        },
+        {"event": {"type": "explicit_items", "show": true, "playing": false}, "result": {"type": "none"}},
+        {
+          "event": {"type": "roundtrip"},
+          "result": {"type": "none"},
+          "stored": {
+            "context": [
+              {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+              {"id": "x", "feedGuid": "f", "trackGuid": "x", "title": "x", "audioURL": "", "candidates": [], "isExplicit": true}
+            ],
+            "contextID": 1,
+            "contextPosition": 0,
+            "upNext": [],
+            "historyEntries": [],
+            "current": {"id": "a", "feedGuid": "f", "trackGuid": "a", "title": "a", "audioURL": "", "candidates": []},
+            "currentOrigin": "context",
+            "resumeSeconds": 0.0
+          }
+        },
+        {
+          "event": {"type": "play_row", "section": "context", "index": 1},
+          "result": {"type": "not_playable", "reason": "explicit_setting"}
+        }
+      ]
     }
   ]
 }

@@ -11,6 +11,7 @@ use std::sync::Mutex;
 /// The binding type for `DownloadJob`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct DownloadJob {
+    pub is_explicit: bool,
     /// The release identity.
     pub feed_guid: String,
     /// The job identity.
@@ -31,6 +32,7 @@ impl From<DownloadJob> for core::DownloadJob {
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             source: value.source,
+            is_explicit: value.is_explicit,
         }
     }
 }
@@ -42,6 +44,7 @@ impl From<core::DownloadJob> for DownloadJob {
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             source: value.source,
+            is_explicit: value.is_explicit,
         }
     }
 }
@@ -152,6 +155,7 @@ impl From<TrackRowPlace> for core::TrackRowPlace {
     reason = "The app supplies each row fact separately"
 )]
 pub struct TrackRowInput {
+    pub play_block: Option<crate::api::PlayBlock>,
     pub place: TrackRowPlace,
     pub state: LibraryItemState,
     pub selecting: bool,
@@ -238,6 +242,7 @@ pub fn track_row_actions(input: TrackRowInput, language: String) -> TrackRowActi
             playable: input.playable,
             private_feed: input.private_feed,
             has_guids: input.has_guids,
+            play_block: input.play_block.map(Into::into),
         },
         Language::from_tag(&language),
     );
@@ -384,6 +389,8 @@ impl From<core::DownloadOutcome> for DownloadOutcome {
 /// The binding type for `DownloadEvent`
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum DownloadEvent {
+    /// Set the explicit setting before Launch and after each change.
+    ExplicitItems { show: bool, now_ms: u64 },
     /// Gives the stored files and the audio GUIDs found at launch.
     Launch {
         queue: Option<Vec<u8>>,
@@ -450,6 +457,7 @@ pub enum DownloadEvent {
 impl From<DownloadEvent> for core::DownloadEvent {
     fn from(value: DownloadEvent) -> Self {
         match value {
+            DownloadEvent::ExplicitItems { show, now_ms } => Self::ExplicitItems { show, now_ms },
             DownloadEvent::Launch {
                 queue,
                 pending_deletions,
@@ -532,6 +540,9 @@ impl From<DownloadEvent> for core::DownloadEvent {
 impl From<core::DownloadEvent> for DownloadEvent {
     fn from(value: core::DownloadEvent) -> Self {
         match value {
+            core::DownloadEvent::ExplicitItems { show, now_ms } => {
+                Self::ExplicitItems { show, now_ms }
+            }
             core::DownloadEvent::Launch {
                 queue,
                 pending_deletions,
@@ -663,6 +674,8 @@ impl From<core::DownloadEffect> for DownloadEffect {
 /// The binding type for `PlaybackSource`
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum PlaybackSource {
+    /// The app shows the reason and does not start playback.
+    NotPlayable { reason: crate::api::PlayBlock },
     /// The app resolves the track GUID to a local file.
     File { track_guid: String },
     /// The app tries the media candidates in sequence.
@@ -674,6 +687,9 @@ pub enum PlaybackSource {
 impl From<PlaybackSource> for core::PlaybackSource {
     fn from(value: PlaybackSource) -> Self {
         match value {
+            PlaybackSource::NotPlayable { reason } => Self::NotPlayable {
+                reason: reason.into(),
+            },
             PlaybackSource::File { track_guid } => Self::File { track_guid },
             PlaybackSource::Stream { candidates } => Self::Stream {
                 candidates: candidates.into_iter().map(Into::into).collect(),
@@ -684,6 +700,9 @@ impl From<PlaybackSource> for core::PlaybackSource {
 impl From<core::PlaybackSource> for PlaybackSource {
     fn from(value: core::PlaybackSource) -> Self {
         match value {
+            core::PlaybackSource::NotPlayable { reason } => Self::NotPlayable {
+                reason: reason.into(),
+            },
             core::PlaybackSource::File { track_guid } => Self::File { track_guid },
             core::PlaybackSource::Stream { candidates } => Self::Stream {
                 candidates: candidates.into_iter().map(Into::into).collect(),
@@ -921,11 +940,20 @@ pub fn read_pending_deletions(bytes: Vec<u8>) -> Vec<String> {
 pub fn write_pending_deletions(track_guids: Vec<String>) -> Vec<u8> {
     core::write_pending_deletions(&track_guids.into_iter().collect())
 }
-/// Selects a file before the stream
+/// Checks the play block before selecting a file or stream
 #[uniffi::export]
 #[must_use]
-pub fn playback_source(item: crate::player::QueueItem, downloaded: Vec<String>) -> PlaybackSource {
-    core::playback_source(&item.into(), &downloaded.into_iter().collect()).into()
+pub fn playback_source(
+    item: crate::player::QueueItem,
+    downloaded: Vec<String>,
+    show_explicit: bool,
+) -> PlaybackSource {
+    core::playback_source(
+        &item.into(),
+        &downloaded.into_iter().collect(),
+        show_explicit,
+    )
+    .into()
 }
 /// Gives the setting key
 #[uniffi::export]

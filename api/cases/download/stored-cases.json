@@ -116,5 +116,28 @@
     },
     "source": "Rainbrook/Core/DownloadQueue.swift line 21 and Rainbrook/Core/DownloadStore.swift line 74 at 530cfdb",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "A job without an explicit mark keeps its stored bytes",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "op": "queue",
+    "bytes": "{\"entries\":[{\"job\":{\"feedGuid\":\"f\",\"trackGuid\":\"old\",\"audioURL\":\"https://example.org/old.mp3\",\"candidates\":[{\"kind\":\"enclosure\",\"mimeType\":null,\"sources\":[\"https://example.org/old.mp3\"]}],\"source\":0},\"state\":{\"running\":{}},\"tries\":0}]}",
+    "expected": {
+      "entries": [
+        {
+          "job": {
+            "feedGuid": "f",
+            "trackGuid": "old",
+            "audioURL": "https://example.org/old.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old.mp3"]}],
+            "source": 0
+          },
+          "state": {"running": {}},
+          "tries": 0
+        }
+      ]
+    },
+    "exact_bytes": true
   }
 ]

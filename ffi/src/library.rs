@@ -1755,6 +1755,8 @@ impl TryFrom<LibraryAddItems> for core::LibraryAddItems {
 /// A Library add that the binding cannot resolve
 #[derive(Debug, uniffi::Error)]
 pub enum LibraryAddError {
+    /// The page hides one or more tracks of the release.
+    HiddenTracks,
     /// The page has no complete release with a playable track.
     UnplayableRelease,
     /// The page has no playable target track.
@@ -1765,6 +1767,7 @@ pub enum LibraryAddError {
 impl std::fmt::Display for LibraryAddError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::HiddenTracks => f.write_str("The page hides one or more tracks of the release"),
             Self::UnplayableRelease => {
                 f.write_str("The page has no complete release with a playable track")
             }
@@ -1784,6 +1787,7 @@ impl From<LibraryBindingError> for LibraryAddError {
 impl From<core::LibraryAddError> for LibraryAddError {
     fn from(error: core::LibraryAddError) -> Self {
         match error {
+            core::LibraryAddError::HiddenTracks => Self::HiddenTracks,
             core::LibraryAddError::UnplayableRelease => Self::UnplayableRelease,
             core::LibraryAddError::UnresolvedTrack => Self::UnresolvedTrack,
         }
@@ -1835,6 +1839,9 @@ pub fn library_add_items(
 }
 /// Gives the open event of the page that a Library add reads, or `None` when
 /// the target needs no page (musicindex ADR 0149 R-PODSEARCH-5 items 1 and 4)
+///
+/// For a release add, read the page with `ExplicitItems { show: true }`.
+/// Play Next and Add to Queue can use the same read, because the queue removes the blocked tracks.
 ///
 /// # Errors
 /// Returns an error for an invalid record of the target.

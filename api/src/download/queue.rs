@@ -8,6 +8,9 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(remote = "Self", rename_all = "camelCase")]
 pub struct DownloadJob {
+    /// The track has the explicit mark.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_explicit: bool,
     /// The release identity.
     pub feed_guid: String,
     /// The job identity.
@@ -42,6 +45,7 @@ impl<'de> Deserialize<'de> for DownloadJob {
 impl<D> From<&LibraryTrack<D>> for DownloadJob {
     fn from(track: &LibraryTrack<D>) -> Self {
         Self {
+            is_explicit: track.is_explicit,
             feed_guid: track.feed_guid.clone(),
             track_guid: track.track_guid.clone(),
             audio_url: track.audio_url.clone(),

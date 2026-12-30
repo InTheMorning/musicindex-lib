@@ -59,8 +59,8 @@ private fun equal(a:Any?,b:Any?):Boolean {
 }
 private fun checkValue(a:Any?,b:Any?) { check(equal(a,b)) { "Actual: $a\nExpected: $b" } }
 private fun ul(v:ULong?):Any?=v?.let { java.math.BigInteger(it.toString()) }
-private fun job(v:JSONObject)=DownloadJob(v.getString("feedGuid"),v.getString("trackGuid"),v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),v.optLong("source").toUInt())
-private fun jobJson(v:DownloadJob)=obj("feedGuid" to v.feedGuid,"trackGuid" to v.trackGuid,"audioURL" to v.audioUrl,"candidates" to candidatesJson(v.candidates),"source" to v.source.toLong())
+private fun job(v:JSONObject) = DownloadJob(v.optBoolean("isExplicit"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),v.optLong("source").toUInt())
+private fun jobJson(v:DownloadJob)=obj("feedGuid" to v.feedGuid,"trackGuid" to v.trackGuid,"audioURL" to v.audioUrl,"candidates" to candidatesJson(v.candidates),"source" to v.source.toLong()).apply { if (v.isExplicit) put("isExplicit", true) }
 private fun jobState(v:Any?):DownloadJobState?=when(v) { "queued"->DownloadJobState.QUEUED;"running"->DownloadJobState.RUNNING;"failed"->DownloadJobState.FAILED;else->null }
 private fun jobStateJson(v:DownloadJobState?):Any?=v?.name?.lowercase()
 private fun fraction(v:Any?):Double?=when(v) { "nan"->Double.NaN;"infinity"->Double.POSITIVE_INFINITY;"-infinity"->Double.NEGATIVE_INFINITY;else->(v as? Number)?.toDouble() }
@@ -79,6 +79,7 @@ private fun trackItemJson(item: TrackRowItem): JSONObject = obj(
 private fun checkTrackActions(c: JSONObject) {
     val input = c.getJSONObject("input")
     val actions = trackRowActions(TrackRowInput(
+        playBlock = input.optString("play_block").takeIf { it.isNotEmpty() }?.let { PlayBlock.valueOf(it.uppercase()) },
         place = TrackRowPlace.valueOf(input.getString("place").uppercase()),
         state = state(input.getJSONObject("state")),
         selecting = input.getBoolean("selecting"),
@@ -101,6 +102,7 @@ private fun checkTrackActions(c: JSONObject) {
 private fun event(e:JSONObject):DownloadEvent {
     val now=e.u("now_ms")
     return when(e.getString("type")) {
+        "explicit_items"->DownloadEvent.ExplicitItems(e.getBoolean("show"),now)
         "launch"->DownloadEvent.Launch(e.optional("queue")?.let(::bytes),e.optional("pending_deletions")?.let(::bytes),e.strings("downloaded"))
         "recovered"->DownloadEvent.Recovered(e.objects("tasks").map { ExistingTask(it.optional("track_guid") as? String,it.getString("task_id"),it.getBoolean("live")) },now)
         "task_started"->DownloadEvent.TaskStarted(e.getString("track_guid"),e.getString("task_id"))
@@ -127,7 +129,7 @@ private fun effectJson(e:DownloadEffect):JSONObject=when(e) {
     is DownloadEffect.SavePendingDeletions->obj("type" to "save_pending_deletions","json" to json(e.json))
     is DownloadEffect.WakeAt->obj("type" to "wake_at","at_ms" to ul(e.atMs))
 }
-private fun libraryTrack(v:JSONObject)=LibraryTrack(isExplicit = false, group=MediumGroup.MUSIC,feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")), versions = emptyList(),match=null,itemGuid=null,channelValueBlocks=null)
+private fun libraryTrack(v:JSONObject)=LibraryTrack(isExplicit = v.optBoolean("isExplicit"), group=MediumGroup.MUSIC,feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")), versions = emptyList(),match=null,itemGuid=null,channelValueBlocks=null)
 fun main(args:Array<String>) {
     val root=File(args[0])
     for(subject in listOf("queue","stored","file-name","item-state","model","playback","track-actions")) {
@@ -154,7 +156,11 @@ fun main(args:Array<String>) {
                     checkValue(ul(queue.nextStart(now)),s.get("next_start"))
                 }}
                 "stored"->{val input=(c.optional("file") as? String)?.let { File(root,it).readBytes() }?:c.getString("bytes").toByteArray()
-                    if(c.getString("op").startsWith("queue"))checkValue(json(DownloadQueue.read(input).write()),c.optional("expected")?:json(input))
+                    if(c.getString("op").startsWith("queue")) {
+                        val written = DownloadQueue.read(input).write()
+                        if (c.optBoolean("exact_bytes")) check(written.contentEquals(input))
+                        checkValue(json(written),c.optional("expected")?:json(input))
+                    }
                     else {val got=readPendingDeletions(input);val arr=(c.optional("expected")?:json(input)) as JSONArray;val expected=(0 until arr.length()).map { arr.getString(it) }.toSet().sorted();checkValue(JSONArray(got.sorted()),JSONArray(expected));checkValue(json(writePendingDeletions(got)),JSONArray(got.sorted()))}
                 }
                 "file-name"->{if(c.getString("op")=="name") {checkValue(downloadFileStem(c.getString("track_guid")),c.get("stem"));checkValue(downloadFileName(c.getString("track_guid"),c.getString("audio_url")),c.get("file_name"))};checkValue(downloadTrackGuid(c.getString("file_name")),c.get("expected"))}
@@ -184,7 +190,7 @@ fun main(args:Array<String>) {
                 "playback"->when(c.getString("op")) {
                     "job"->checkValue(jobJson(downloadJob(libraryTrack(c.getJSONObject("track")))),c.get("expected"))
                     "setting"->{checkValue(downloadWhatYouAddKey(),c.get("key"));checkValue(downloadWhatYouAddDefault(),c.get("default"))}
-                    "source"->{val v=c.getJSONObject("item");val item=QueueItem(false, MediumGroup.MUSIC,v.getString("id"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("title"),null,null,v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),emptyList(),null);val result=when(val p=playbackSource(item,c.strings("downloaded"))) {is PlaybackSource.File->obj("type" to "file","track_guid" to p.trackGuid);is PlaybackSource.Stream->obj("type" to "stream","candidates" to candidatesJson(p.candidates))};checkValue(result,c.get("expected"))}
+                    "source"->{val v=c.getJSONObject("item");val item=QueueItem(v.optBoolean("isExplicit"), MediumGroup.MUSIC,v.getString("id"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("title"),null,null,v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),emptyList(),null);val result=when(val p=playbackSource(item,c.strings("downloaded"),c.optBoolean("show_explicit"))) {is PlaybackSource.NotPlayable->obj("type" to "not_playable","reason" to p.reason.name.lowercase());is PlaybackSource.File->obj("type" to "file","track_guid" to p.trackGuid);is PlaybackSource.Stream->obj("type" to "stream","candidates" to candidatesJson(p.candidates))};checkValue(result,c.get("expected"))}
                     else->error("Unknown operation")
                 }
             }

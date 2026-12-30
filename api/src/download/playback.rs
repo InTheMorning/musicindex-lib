@@ -13,14 +13,23 @@ pub const DOWNLOAD_WHAT_YOU_ADD_DEFAULT: bool = false;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum PlaybackSource {
+    /// The app shows the reason and does not start playback.
+    NotPlayable { reason: crate::PlayBlock },
     /// The app resolves the track GUID to a local file.
     File { track_guid: String },
     /// The app tries the media candidates in sequence.
     Stream { candidates: Vec<MediaCandidate> },
 }
-/// Selects the local file before the stream
+/// Checks the play block before selecting a file or stream
 #[must_use]
-pub fn playback_source(item: &QueueItem, downloaded: &BTreeSet<String>) -> PlaybackSource {
+pub fn playback_source(
+    item: &QueueItem,
+    downloaded: &BTreeSet<String>,
+    show_explicit: bool,
+) -> PlaybackSource {
+    if let Some(reason) = crate::play_block(item.is_explicit, show_explicit) {
+        return PlaybackSource::NotPlayable { reason };
+    }
     if downloaded.contains(&item.track_guid) {
         PlaybackSource::File {
             track_guid: item.track_guid.clone(),

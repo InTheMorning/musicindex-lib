@@ -309,7 +309,7 @@ pub fn private_feed_release(
             })
             .map(|i| remaining.remove(i));
         tracks.push(LibraryTrack {
-            is_explicit: false,
+            is_explicit: item.is_explicit,
             group: MediumGroup::Music,
             feed_guid: key.clone(),
             track_guid: old.map_or_else(|| format!("private:{id}"), |t| t.track_guid),
@@ -347,12 +347,13 @@ pub fn private_feed_release(
             .filter(|t| downloaded.contains(&t.track_guid))
             .map(|mut t| {
                 t.source = Some(source.write());
+                t.is_explicit |= feed.is_explicit;
                 t.channel_value_blocks = Some(channel.clone());
                 t
             }),
     );
     Some(LibraryRelease {
-        is_explicit: false,
+        is_explicit: feed.is_explicit,
         group: MediumGroup::Music,
         feed_guid: key,
         title,

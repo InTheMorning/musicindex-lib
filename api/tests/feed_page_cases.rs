@@ -231,6 +231,25 @@ fn podcast_page_gives_its_group_to_the_queue_and_library() {
 }
 
 fn explicit_view(page: &FeedPageView) -> Value {
+    use musicindex_api::library::{
+        LibraryAddError, LibraryAddItems, LibraryAddTarget, LibraryRelease, library_add_items,
+    };
+    let release_add = page.release.as_ref().map(|release| {
+        let feed_guid = release.feed_guid.clone();
+        let stored = LibraryRelease::from_page(&feed_guid, page);
+        if page.hidden_count > 0 {
+            assert!(stored.is_none());
+        }
+        let target = LibraryAddTarget::ReleaseFeed { feed_guid, group: page.group };
+        match library_add_items(target, Some(page)) {
+            Ok(LibraryAddItems::Release { release }) => json!({
+                "tracks": release.tracks.iter().map(|track| json!([track.track_guid, track.is_explicit])).collect::<Vec<_>>(),
+                "from_page": stored.is_some(),
+            }),
+            Err(LibraryAddError::HiddenTracks) => json!({"error":"hidden_tracks","from_page":stored.is_some()}),
+            _ => Value::Null,
+        }
+    });
     let queue = musicindex_api::page_queue(&page.rows, None);
     json!({
         "withheld": page.is_withheld,
@@ -240,6 +259,9 @@ fn explicit_view(page: &FeedPageView) -> Value {
         "header_mark": page.header.as_ref().map(|header| header.is_explicit),
         "release_mark": page.release.as_ref().map(|release| release.is_explicit),
         "row_marks": page.rows.iter().map(|row| row.is_explicit).collect::<Vec<_>>(),
+        "release_add": release_add,
+        "row_blocks": page.rows.iter().map(|row| row.play_block).collect::<Vec<_>>(),
+        "queue_at_rows": page.rows.iter().map(|row| musicindex_api::page_queue(&page.rows, Some(row.id)).map(|queue| queue.start)).collect::<Vec<_>>(),
         "item_marks": page.rows.iter().filter_map(|row| row.item.as_ref().map(|item| item.is_explicit)).collect::<Vec<_>>(),
         "queue": queue.map(|queue| queue.items.into_iter().map(|item| item.track_guid).collect::<Vec<_>>()),
     })
@@ -413,7 +435,25 @@ fn page_action_cases() {
         // The artist cases give one list of track states from all releases on the page.
         let downloads = case.get("downloads").map(|downloads| PageDownloads {
             complete: downloads["complete"].as_bool().expect("complete"),
-            states: serde_json::from_value(downloads["states"].clone()).expect("states"),
+            states: downloads["states"]
+                .as_array()
+                .expect("states")
+                .iter()
+                .map(|state| {
+                    let blocked = state.get("play_block");
+                    musicindex_api::PageTrackDownload {
+                        state: serde_json::from_value(if blocked.is_some() {
+                            state["state"].clone()
+                        } else {
+                            state.clone()
+                        })
+                        .expect("state"),
+                        play_block: blocked.map(|reason| {
+                            serde_json::from_value(reason.clone()).expect("play block")
+                        }),
+                    }
+                })
+                .collect(),
         });
         let actual = page_actions(
             kind(case["kind"].as_str().expect("kind")),
@@ -884,6 +924,7 @@ fn page_queue_json(c: &Value) -> Value {
         .unwrap()
         .iter()
         .map(|row| FeedPageRow {
+            play_block: serde_json::from_value(row["play_block"].clone()).expect("play block"),
             is_explicit: false,
             id: row["id"].as_u64().unwrap(),
             feed_guid: row["track_guid"].as_str().map(|_| "feed".into()),

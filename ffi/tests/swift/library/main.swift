@@ -366,7 +366,7 @@ func runQueueMoreCases(_ fixture: Object) throws {
         return model
     }
     func item(_ value: Object) -> QueueItem {
-        QueueItem(isExplicit: false, group: group(value), id: text(value, "id"),
+        QueueItem(isExplicit: value["isExplicit"] as? Bool ?? false, group: group(value), id: text(value, "id"),
                   feedGuid: text(value, "feedGuid"), trackGuid: text(value, "trackGuid"),
                   title: text(value, "title"), artist: value["artist"] as? String, imageUrl: nil,
                   audioUrl: text(value, "audioURL"), candidates: [], versions: [], durationSeconds: nil)
@@ -374,7 +374,10 @@ func runQueueMoreCases(_ fixture: Object) throws {
     for c in fixture["cases"] as! [Object] {
         let name = text(c, "name")
         let model = c["load"] as? Bool == false ? LibraryModel() : try load(c["saved"] as! [String])
+        let show = c["show_explicit"] as? Bool ?? false
+        _ = try model.update(event: .filter(filter: ListFilter(showExplicit: show, text: "", fields: FilterFields(search: [:], lists: [:]))))
         let queue = PlaybackQueue()
+        _ = queue.update(event: .explicitItems(show: show, playing: false))
         _ = queue.update(event: .startContext(items: (c["context"] as! [Object]).map(item),
                                              index: (c["context_index"] as? UInt32) ?? 0,
                                              title: nil, clearUpNext: false, page: nil))
@@ -402,6 +405,9 @@ func runQueueMoreCases(_ fixture: Object) throws {
             precondition(actual.title == album["title"] as? String, name)
             precondition((actual.release != nil) == (album["in_library"] as! Bool), name)
             var release = actual.release
+            if let tracks = expected["album_tracks"] as? [String] {
+                precondition(release?.tracks.map(\.trackGuid) == tracks, name)
+            }
             if c["read_album"] as? Bool == true {
                 release = try load([actual.feedGuid]).view(language: "en").releases.first!
             }
@@ -409,6 +415,9 @@ func runQueueMoreCases(_ fixture: Object) throws {
             precondition(tracks.map(\.trackGuid) == expected["other_tracks"] as! [String], name)
         }
         precondition(artist?.feedGuid == expected["artist_release"] as? String, name)
+        if let tracks = expected["artist_tracks"] as? [String] {
+            precondition(artist?.tracks.map(\.trackGuid) == tracks, name)
+        }
     }
 }
 
@@ -425,6 +434,8 @@ func runRandomAlbumCases(_ fixture: Object) throws {
         if c["load"] as? Bool != false {
             _ = try model.update(event: .load(library: library, follows: nil))
         }
+        let show = c["show_explicit"] as? Bool ?? false
+        _ = try model.update(event: .filter(filter: ListFilter(showExplicit: show, text: "", fields: FilterFields(search: [:], lists: [:]))))
         let eligible = Set(c["eligible"] as! [String])
         let queued = c["queued"] as! [String]
         var found = Set<String>()
@@ -435,7 +446,9 @@ func runRandomAlbumCases(_ fixture: Object) throws {
                 if seed == 0 {
                     precondition(release.feedGuid == text(c, "expected"), name)
                     let stored = releases.first { text($0, "feedGuid") == release.feedGuid }!
-                    let tracks = (stored["tracks"] as! [Object]).map { text($0, "trackGuid") }
+                    let tracks = c["expected_tracks"] as? [String] ?? (stored["tracks"] as! [Object])
+                        .filter { !text($0, "audioURL").isEmpty || ($0["candidates"] as? [Object])?.isEmpty == false }
+                        .map { text($0, "trackGuid") }
                     precondition(release.tracks.map(\.trackGuid) == tracks, name)
                 }
                 found.insert(release.feedGuid)
@@ -670,6 +683,7 @@ for c in extra["add_cases"] as! [Object] {
     } catch let error as LibraryAddError {
         let name: String
         switch error {
+        case .HiddenTracks: name = "hidden_tracks"
         case .UnplayableRelease: name = "unplayable_release"
         case .UnresolvedTrack: name = "unresolved_track"
         default: fatalError("Unexpected binding error: \(error)")

@@ -144,6 +144,10 @@ impl Remote {
             _ => FilterState::Off,
         }
     }
+    pub(super) fn shows_explicit(&self) -> bool {
+        shows_explicit(self.filter.as_ref())
+    }
+
     pub fn changes_public_filter(&self, event: &LibraryEvent) -> bool {
         match event {
             LibraryEvent::Filter { filter } => self.filter != *filter,

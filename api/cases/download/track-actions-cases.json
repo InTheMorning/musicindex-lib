@@ -1377,5 +1377,104 @@
       ],
       "trailing_full": null
     }
+  },
+  {
+    "name": "Blocked list row with no file",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "input": {
+      "place": "list",
+      "state": {"type": "not_in_library"},
+      "selecting": false,
+      "playable": true,
+      "private_feed": false,
+      "play_block": "explicit_setting"
+    },
+    "expected": {
+      "menu": [
+        {"action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false},
+        {"action": "add_to_library", "label": "Add to Library", "destructive": false},
+        {"action": "report", "label": "Report This Content", "destructive": false}
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [{"action": "add_to_library", "label": "Add to Library", "destructive": false}],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Blocked playlist row with a file",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "input": {
+      "place": "playlist",
+      "state": {"type": "downloaded"},
+      "selecting": false,
+      "playable": true,
+      "private_feed": false,
+      "play_block": "explicit_setting"
+    },
+    "expected": {
+      "menu": [
+        {"action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false},
+        {"action": "remove_download", "label": "Remove Download", "destructive": false},
+        {"action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true},
+        {"action": "report", "label": "Report This Content", "destructive": false}
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        {"action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true},
+        {"action": "remove_download", "label": "Remove Download", "destructive": false}
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Blocked player row with no file",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "input": {
+      "place": "player",
+      "state": {"type": "not_in_library"},
+      "selecting": false,
+      "playable": true,
+      "private_feed": false,
+      "play_block": "explicit_setting"
+    },
+    "expected": {
+      "menu": [
+        {"action": "add_to_library", "label": "Add to Library", "destructive": false},
+        {"action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false}
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Blocked player row with a file",
+    "owner": "musicindex ADR 0164 R-EXPLICIT-3",
+    "source": "Explicit Task 006",
+    "input": {
+      "place": "player",
+      "state": {"type": "downloaded"},
+      "selecting": false,
+      "playable": true,
+      "private_feed": false,
+      "play_block": "explicit_setting"
+    },
+    "expected": {
+      "menu": [
+        {"action": "remove_from_library", "label": "Remove from Library", "destructive": false},
+        {"action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false},
+        {"action": "remove_download", "label": "Remove Download", "destructive": false}
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
   }
 ]

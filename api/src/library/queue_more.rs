@@ -2,7 +2,7 @@
 
 use super::{
     LibraryModel, LibraryRelease, LibraryTrack, has_queue_media, is_queue_music_release,
-    lists::name_key, stored::unix_date,
+    lists::name_key, playable_release, playable_track,
 };
 use crate::{
     MediumGroup,
@@ -32,7 +32,7 @@ pub struct QueueMoreAlbum {
     pub feed_guid: String,
     /// The album title when available.
     pub title: Option<String>,
-    /// The complete Library release. If the Library has no release, the app reads the album.
+    /// The Library release with its playable tracks. If the Library has no release, the app reads the album.
     pub release: Option<LibraryRelease>,
 }
 
@@ -44,7 +44,7 @@ impl LibraryModel {
     /// For each tap, call this method again.
     ///
     /// At the tap, call [`queue_more_tracks`] with the album tracks and the queue.
-    /// After the app reads an album, an empty result means that the queue has all its tracks.
+    /// An empty result means that no playable track can be added.
     /// For a saved album, the album item requires a playable track that the queue does not have.
     /// The artist item skips a release if the queue has one or more of its tracks.
     ///
@@ -92,29 +92,26 @@ impl LibraryModel {
             };
         }
 
+        let show = self.remote.shows_explicit();
+        let playable = |track: &LibraryTrack<_>| playable_track(track, show);
         let album_in_context = queue.context_is_album(&current.feed_guid);
+        let outside_queue = track_outside_queue(queue);
+        let album_has_blocked_track = release.is_some_and(|release| {
+            release
+                .tracks
+                .iter()
+                .any(|track| has_queue_media(track) && !playable(track) && outside_queue(track))
+        });
         let album_available = !album_in_context
             && match release {
-                Some(release) => {
-                    let outside_queue = track_outside_queue(queue);
-                    release
-                        .tracks
-                        .iter()
-                        .any(|track| has_queue_media(track) && outside_queue(track))
-                }
+                Some(release) => release
+                    .tracks
+                    .iter()
+                    .any(|track| playable(track) && outside_queue(track)),
                 None => !is_private_key(&current.feed_guid) && !is_private_key(&current.track_guid),
             };
-        let album = album_available.then(|| QueueMoreAlbum {
-            feed_guid: current.feed_guid.clone(),
-            title: release
-                .map(|release| release.title.as_str())
-                .or(album_title)
-                .filter(|title| !title.is_empty())
-                .map(str::to_owned),
-            release: release
-                .cloned()
-                .map(|release| release.map_date(|date| unix_date(&date))),
-        });
+        let album =
+            album_available.then(|| album_item(&current.feed_guid, release, album_title, show));
 
         let artist = release
             .map(|release| release.artist.as_str())
@@ -132,9 +129,9 @@ impl LibraryModel {
                     && name_key(&release.artist) == artist
             }) {
                 different_release = true;
-                if release.tracks.iter().any(has_queue_media) {
+                if release.tracks.iter().any(playable) {
                     if !queued.contains(&release.feed_guid) {
-                        artist_release = Some(release.clone().map_date(|date| unix_date(&date)));
+                        artist_release = Some(playable_release(release, show));
                         break;
                     }
                     playable_release_in_queue = true;
@@ -150,12 +147,13 @@ impl LibraryModel {
             (None, None) => QueueMore::NotAvailable {
                 reason: if playable_release_in_queue {
                     QueueToolReason::ArtistReleasesInQueue
-                } else if !artist.is_empty()
+                } else if !album_has_blocked_track
+                    && !artist.is_empty()
                     && !different_release
                     && (album_in_context
                         || release.is_some_and(|release| {
                             release.tracks.iter().any(|track| {
-                                has_queue_media(track)
+                                playable(track)
                                     && (track.feed_guid != current.feed_guid
                                         || track.track_guid != current.track_guid)
                             })
@@ -170,6 +168,23 @@ impl LibraryModel {
     }
 }
 
+fn album_item(
+    feed_guid: &str,
+    release: Option<&LibraryRelease<serde_json::Number>>,
+    album_title: Option<&str>,
+    show: bool,
+) -> QueueMoreAlbum {
+    QueueMoreAlbum {
+        feed_guid: feed_guid.into(),
+        title: release
+            .map(|release| release.title.as_str())
+            .or(album_title)
+            .filter(|title| !title.is_empty())
+            .map(str::to_owned),
+        release: release.map(|release| playable_release(release, show)),
+    }
+}
+
 /// Gives the album tracks that the queue does not have
 ///
 /// Use the tracks of the saved release or the release that the app read.
@@ -181,7 +196,8 @@ pub fn queue_more_tracks(
     mut tracks: Vec<LibraryTrack>,
     queue: &PlaybackQueue,
 ) -> Vec<LibraryTrack> {
-    tracks.retain(track_outside_queue(queue));
+    let outside_queue = track_outside_queue(queue);
+    tracks.retain(|track| playable_track(track, queue.shows_explicit()) && outside_queue(track));
     tracks
 }
 
