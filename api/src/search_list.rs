@@ -277,9 +277,9 @@ pub enum RowTarget {
     },
     /// The releases of the artist name `artist_key`, which has no feed.
     ArtistName { artist_key: String, name: String },
-    /// A search for `query`. A release credit with no feed gives this target
-    /// (musicindex ADR 0143 R-LINKSTATE-2 item 4). A group of singles with no
-    /// page also gives it.
+    /// A search for `query`. A release credit with no page gives this target
+    /// (musicindex ADR 0143 R-LINKSTATE-2 items 4 and 5).
+    /// A group of singles with no page also gives this target.
     Search { query: String },
 }
 

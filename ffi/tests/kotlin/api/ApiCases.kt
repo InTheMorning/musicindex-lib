@@ -931,9 +931,9 @@ private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
         "track_guid" to value.trackGuid, "title" to value.title)
     is SearchListRowTarget.Playlist -> obj("kind" to "playlist", "feed_guid" to value.feedGuid, "title" to value.title)
     is SearchListRowTarget.ArtistPublisher -> obj("kind" to "artist_publisher", "feed_guid" to value.feedGuid, "name" to value.name)
+    is SearchListRowTarget.ArtistName -> obj("kind" to "artist_name", "artist_key" to value.artistKey, "name" to value.name)
     is SearchListRowTarget.Curator -> obj("kind" to "curator", "feed_guid" to value.feedGuid, "name" to value.name)
     is SearchListRowTarget.Search -> obj("kind" to "search", "query" to value.query)
-    else -> error("unexpected feed target")
 }
 private fun feedView(view: FeedPageView): JSONObject = obj(
     "kind" to view.kind?.let { feedKindText(it) }, "state" to state(view.state), "can_play" to view.canPlay,

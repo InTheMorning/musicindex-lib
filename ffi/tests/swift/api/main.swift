@@ -1029,9 +1029,9 @@ func feedTarget(_ value: SearchListRowTarget) -> Object {
         return ["kind":"episode", "feed_guid":feedGuid, "track_guid":trackGuid, "title":title]
     case .playlist(let feedGuid, let title): return ["kind":"playlist", "feed_guid":feedGuid, "title":title]
     case .artistPublisher(let feedGuid, let name): return ["kind":"artist_publisher", "feed_guid":feedGuid, "name":name]
+    case .artistName(let artistKey, let name): return ["kind":"artist_name", "artist_key":artistKey, "name":name]
     case .curator(let feedGuid, let name): return ["kind":"curator", "feed_guid":feedGuid, "name":name]
     case .search(let query): return ["kind":"search", "query":query]
-    default: fatalError("unexpected feed target")
     }
 }
 func feedView(_ view: FeedPageView) -> Object {

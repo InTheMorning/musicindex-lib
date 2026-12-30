@@ -2,6 +2,7 @@
 mod common;
 use common::{body, document, effect, state};
 use musicindex_api::download::LibraryItemState;
+use musicindex_api::library::{LibraryArtistRoute, LibraryEvent, LibraryModel};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, LiveTabRow,
     LiveTabSection, MediumGroup, PageActions, PageDownloads, PageKind, PageLibrary, PageMenuItem,
@@ -152,7 +153,9 @@ fn target(value: &RowTarget) -> Value {
         } => {
             json!({"kind":"track","feed_guid":feed_guid,"track_guid":track_guid,"title":title})
         }
-        RowTarget::ArtistName { .. } => panic!("unexpected target"),
+        RowTarget::ArtistName { artist_key, name } => {
+            json!({"kind":"artist_name","artist_key":artist_key,"name":name})
+        }
     }
 }
 fn work(value: &PageWork) -> Value {
@@ -359,6 +362,47 @@ fn feed_page_cases() {
             }
         }
     }
+}
+
+#[test]
+fn release_credit_and_library_artist_use_the_same_name_key() {
+    let file = document("feed-page");
+    let case = file["cases"]
+        .as_array()
+        .expect("cases")
+        .iter()
+        .find(|case| case["name"] == "release-credit-artist-name-with-accent")
+        .expect("artist name case");
+    let mut page = FeedPage::new(file["base_url"].as_str().expect("base_url"));
+    for step in case["steps"].as_array().expect("steps") {
+        page.update(event(&step["event"]));
+    }
+    let view = page.view(Language::En);
+    let subtitle = view.header.expect("header").subtitle.expect("credit");
+    let Some(RowTarget::ArtistName { artist_key, .. }) = subtitle.link else {
+        panic!("expected an artist name target");
+    };
+    let release = view.release.expect("release");
+    let mut library = LibraryModel::new();
+    library.update(LibraryEvent::AddRelease {
+        release: serde_json::from_value(json!({
+            "feedGuid": release.feed_guid,
+            "title": release.title,
+            "artist": subtitle.text,
+            "artistInputs": musicindex_api::library::LibraryArtistInputs::from(&release),
+            "typeWord": "",
+            "tracks": [],
+        }))
+        .expect("Library release"),
+    });
+    let artists = library.view(Language::En).lists.artists;
+    let [artist] = artists.as_slice() else {
+        panic!("expected one Library artist");
+    };
+    let Some(LibraryArtistRoute::Name { key, .. }) = &artist.route else {
+        panic!("expected a Library artist name route");
+    };
+    assert_eq!(&artist_key, key);
 }
 
 #[test]

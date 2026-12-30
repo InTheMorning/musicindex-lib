@@ -49,7 +49,7 @@ use musicindex_feed::{
 };
 use musicindex_language::{Language, Message};
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
-use musicindex_publisher::release_artist::ReleasePublisherRow;
+use musicindex_publisher::release_artist::{ReleaseArtist, ReleasePublisherRow, release_artist};
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
     RowDot, TypeWord, playlist_word, publisher_page_word, release_credit_line, release_type_word,
@@ -382,8 +382,8 @@ pub struct PageSubtitle {
     /// the fallback text, on a playlist page, on a credit whose link does not
     /// count, and when the node gives no publisher row for the link.
     pub state: Option<LinkState>,
-    /// The publisher or curator destination, or a search for a credit with no
-    /// feed (musicindex ADR 0143 R-LINKSTATE-2 item 4).
+    /// The publisher page, curator page, artist name page or search
+    /// (musicindex ADR 0143 R-LINKSTATE-2 items 4 and 5).
     pub link: Option<RowTarget>,
 }
 
@@ -514,20 +514,38 @@ fn credit_state(feed: &FeedResponse, fallback: bool) -> Option<LinkState> {
         .and_then(ReleasePublisherRow::link_state)
 }
 
-/// The page that a tap on the release credit opens. A credit with a feed opens
-/// the publisher page. A credit with no feed starts a search for the name
-/// (musicindex ADR 0143 R-LINKSTATE-2 item 4). A fallback text opens nothing.
-fn credit_target(feed: &FeedResponse, fallback: bool, name: String) -> Option<RowTarget> {
+/// Gives the target of the release credit (musicindex ADR 0143 R-LINKSTATE-2 item 5).
+/// A fallback text has no target. A credit with a feed opens the publisher page.
+/// A music release at the name level opens the artist name page.
+/// Each other credit starts a search.
+fn credit_target(
+    feed: &FeedResponse,
+    group: MediumGroup,
+    fallback: bool,
+    name: String,
+) -> Option<RowTarget> {
     if fallback {
         return None;
     }
-    Some(match &feed.publisher_feed_guid {
-        Some(guid) => RowTarget::ArtistPublisher {
+    if let Some(guid) = &feed.publisher_feed_guid {
+        return Some(RowTarget::ArtistPublisher {
             feed_guid: guid.clone(),
             name,
-        },
-        None => RowTarget::Search { query: name },
-    })
+        });
+    }
+    if group == MediumGroup::Music
+        && let ReleaseArtist::Name { key, .. } = release_artist(
+            feed.release_artist.as_deref(),
+            feed.release_artist_source.as_deref(),
+            &release_publishers(feed.publisher.as_deref()),
+        )
+    {
+        return Some(RowTarget::ArtistName {
+            artist_key: key,
+            name,
+        });
+    }
+    Some(RowTarget::Search { query: name })
 }
 
 /// An input to the feed page model
@@ -1563,7 +1581,7 @@ impl OpenPage {
                 text: line.text.clone(),
                 is_fallback: line.fallback,
                 state: credit_state(feed, line.fallback),
-                link: credit_target(feed, line.fallback, line.text),
+                link: credit_target(feed, self.route_group, line.fallback, line.text),
             }),
             FeedPageKind::PublicPlaylist => feed
                 .publisher_feed_title

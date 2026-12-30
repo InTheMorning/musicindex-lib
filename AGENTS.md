@@ -115,6 +115,8 @@ The station list gives the state for the second line of each row, and it reads t
 (musicindex ADR 0140).
 The page menu gives the Library actions and Stop Downloads for a public release, and the state icon gives a text
 (musicindex ADR 0126 and ADR 0166).
+The artist name in the header of a release opens the page of the name when no artist feed exists
+(musicindex ADR 0143).
 The Library gives the live rows of a followed artist for the artist page (Rainbrook ADR 0057).
 The feed page tells if the feed has a live item, for the bell of the show page (musicindex ADR 0172).
 It also gives the live row of the page, and it reads the live items again each 60 s (musicindex ADR 0140).

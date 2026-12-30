@@ -283,8 +283,9 @@ pub enum SearchListRowTarget {
     },
     /// The releases of the artist name `artist_key`, which has no feed.
     ArtistName { artist_key: String, name: String },
-    /// A search for `query`. Only a release credit with no feed gives this
-    /// target (musicindex ADR 0143 R-LINKSTATE-2 item 4).
+    /// A search for `query`. A release credit with no page gives this target
+    /// (musicindex ADR 0143 R-LINKSTATE-2 items 4 and 5).
+    /// A group of singles with no page also gives this target.
     Search { query: String },
 }
 
@@ -3355,8 +3356,8 @@ pub struct PageSubtitle {
     /// count, and when the node gives no publisher row for the link.
     #[uniffi(default = None)]
     pub state: Option<crate::publisher::LinkState>,
-    /// The publisher or curator destination, or a search for a credit with no
-    /// feed (musicindex ADR 0143 R-LINKSTATE-2 item 4).
+    /// The publisher page, curator page, artist name page or search
+    /// (musicindex ADR 0143 R-LINKSTATE-2 items 4 and 5).
     pub link: Option<SearchListRowTarget>,
 }
 impl From<api::PageSubtitle> for PageSubtitle {

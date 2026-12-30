@@ -8766,8 +8766,9 @@
                 "is_fallback": false,
                 "state": "name",
                 "link": {
-                  "kind": "search",
-                  "query": "Artist"
+                  "artist_key": "artist",
+                  "kind": "artist_name",
+                  "name": "Artist"
                 }
               },
               "image_url": null,
@@ -9428,8 +9429,9 @@
                 "is_fallback": false,
                 "state": "name",
                 "link": {
-                  "kind": "search",
-                  "query": "Release artist"
+                  "artist_key": "release artist",
+                  "kind": "artist_name",
+                  "name": "Release artist"
                 }
               },
               "image_url": "https://example.com/release.jpg",
@@ -9541,8 +9543,9 @@
                 "is_fallback": false,
                 "state": "name",
                 "link": {
-                  "kind": "search",
-                  "query": "Release artist"
+                  "artist_key": "release artist",
+                  "kind": "artist_name",
+                  "name": "Release artist"
                 }
               },
               "image_url": "https://example.com/release.jpg",
@@ -9663,8 +9666,9 @@
                 "is_fallback": false,
                 "state": "name",
                 "link": {
-                  "kind": "search",
-                  "query": "Release artist"
+                  "artist_key": "release artist",
+                  "kind": "artist_name",
+                  "name": "Release artist"
                 }
               },
               "image_url": "https://example.com/release.jpg",
@@ -9779,8 +9783,9 @@
                 "is_fallback": false,
                 "state": "name",
                 "link": {
-                  "kind": "search",
-                  "query": "Release artist"
+                  "artist_key": "release artist",
+                  "kind": "artist_name",
+                  "name": "Release artist"
                 }
               },
               "image_url": "https://example.com/release.jpg",
@@ -23242,6 +23247,395 @@
       ]
     },
     {
+      "name": "release-credit-artist-name-with-accent",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-2 item 5",
+      "source": "Release Artist Link Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f", "group": "music"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"header": null}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Écho Nord",
+                "release_artist_source": "itunes_author"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "header": {
+              "subtitle": {
+                "text": "Écho Nord",
+                "is_fallback": false,
+                "state": "name",
+                "link": {"kind": "artist_name", "artist_key": "écho nord", "name": "Écho Nord"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-credit-publisher-guid",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-2 item 5",
+      "source": "Release Artist Link Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f", "group": "music"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"header": null}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Écho Nord",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "header": {
+              "subtitle": {
+                "text": "Écho Nord",
+                "is_fallback": false,
+                "state": null,
+                "link": {"kind": "artist_publisher", "feed_guid": "artist", "name": "Écho Nord"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-credit-two-artist-feeds",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-2 item 5",
+      "source": "Release Artist Link Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f", "group": "music"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"header": null}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Écho Nord",
+                "release_artist_source": "itunes_author",
+                "publisher": [
+                  {
+                    "direction": "music_to_publisher",
+                    "publisher_feed_guid": "artist-one",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": true,
+                    "remote_feed_title": "artist-one",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "artist",
+                    "music_rel": "artist",
+                    "remote_feed_guid": "artist-one",
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": true,
+                    "role_source": "publisher_rel"
+                  },
+                  {
+                    "direction": "music_to_publisher",
+                    "publisher_feed_guid": "artist-two",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": true,
+                    "remote_feed_title": "artist-two",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "artist",
+                    "music_rel": "artist",
+                    "remote_feed_guid": "artist-two",
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": true,
+                    "role_source": "publisher_rel"
+                  }
+                ]
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "header": {
+              "subtitle": {
+                "text": "Écho Nord",
+                "is_fallback": false,
+                "state": "name",
+                "link": {"kind": "search", "query": "Écho Nord"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-credit-one-sided-artist-link",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-2 item 5",
+      "source": "Release Artist Link Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f", "group": "music"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"header": null}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Écho Nord",
+                "release_artist_source": "itunes_author",
+                "publisher": [
+                  {
+                    "direction": "music_to_publisher",
+                    "publisher_feed_guid": "artist",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": false,
+                    "remote_feed_title": "artist",
+                    "two_way_validated": false,
+                    "role_agreement": "one_side",
+                    "music_rel": "artist",
+                    "remote_feed_guid": "artist",
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": false,
+                    "role_source": "music_rel"
+                  }
+                ]
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "header": {
+              "subtitle": {
+                "text": "Écho Nord",
+                "is_fallback": false,
+                "state": "name",
+                "link": {"kind": "search", "query": "Écho Nord"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-credit-confirmed-label",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-2 item 5",
+      "source": "Release Artist Link Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f", "group": "music"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"header": null}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Écho Nord",
+                "release_artist_source": "itunes_author",
+                "publisher": [
+                  {
+                    "direction": "music_to_publisher",
+                    "publisher_feed_guid": "label",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": true,
+                    "remote_feed_title": "label",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "label",
+                    "music_rel": "label",
+                    "remote_feed_guid": "label",
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": true,
+                    "role_source": "publisher_rel"
+                  }
+                ]
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "header": {
+              "subtitle": {
+                "text": "Écho Nord",
+                "is_fallback": false,
+                "state": "name",
+                "link": {"kind": "artist_name", "artist_key": "écho nord", "name": "Écho Nord"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-credit-fallback",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-2 item 5",
+      "source": "Release Artist Link Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f", "group": "music"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"header": null}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Écho Nord",
+                "release_artist_source": "placeholder",
+                "publisher_feed_guid": "artist"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "header": {
+              "subtitle": {"text": "Unknown artist", "is_fallback": true, "state": null, "link": null}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-credit-podcast",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-2 item 5",
+      "source": "Release Artist Link Task 001",
+      "steps": [
+        {
+          "event": {"type": "open", "kind": "release", "feed_guid": "f", "group": "podcast"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/podcast/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "expect": {"header": null}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Écho Nord",
+                "release_artist_source": "itunes_author",
+                "raw_medium": "podcast"
+              },
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }
+          },
+          "effects": [],
+          "expect": {
+            "header": {
+              "subtitle": {
+                "text": "Écho Nord",
+                "is_fallback": false,
+                "state": "name",
+                "link": {"kind": "search", "query": "Écho Nord"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "release-credit-confirmed",
       "owner": "musicindex ADR 0143 R-LINKSTATE-1, ADR 0117 R-CORE-1",
       "source": "api task 032: a credit whose publisher row has two sides and the same role is confirmed",
@@ -24600,8 +24994,9 @@
               "subtitle": {
                 "is_fallback": false,
                 "link": {
-                  "kind": "search",
-                  "query": "Host"
+                  "artist_key": "host",
+                  "kind": "artist_name",
+                  "name": "Host"
                 },
                 "state": "name",
                 "text": "Host"
@@ -24707,8 +25102,9 @@
               "subtitle": {
                 "is_fallback": false,
                 "link": {
-                  "kind": "search",
-                  "query": "Host"
+                  "artist_key": "host",
+                  "kind": "artist_name",
+                  "name": "Host"
                 },
                 "state": "name",
                 "text": "Host"
