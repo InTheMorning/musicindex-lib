@@ -1,11 +1,12 @@
 //! Runs the feed page and page action cases through the Rust API
 mod common;
 use common::{body, document, effect, state};
+use musicindex_api::download::LibraryItemState;
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, LiveTabRow,
-    LiveTabSection, MediumGroup, PageActions, PageDownloads, PageKind, PageMenuItem, PagePlay,
-    PageRightIcon, PageWork, RowTarget, library_track, page_actions, page_follow_word,
-    reverse_item, track_order,
+    LiveTabSection, MediumGroup, PageActions, PageDownloads, PageKind, PageLibrary, PageMenuItem,
+    PagePlay, PageRightIcon, PageWork, RowTarget, library_track, page_actions, page_follow_word,
+    release_state_text, reverse_item, track_order,
 };
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -44,7 +45,9 @@ fn actions(value: &PageActions) -> Value {
         .map(|item| match item {
             PageMenuItem::PlayNext => "play_next",
             PageMenuItem::AddToQueue => "add_to_queue",
+            PageMenuItem::AddToLibrary => "add_to_library",
             PageMenuItem::Download => "download",
+            PageMenuItem::StopDownloads => "stop_downloads",
             PageMenuItem::RemoveDownloads => "remove_downloads",
             PageMenuItem::AddToPlaylist => "add_to_playlist",
             PageMenuItem::Follow => "follow",
@@ -53,6 +56,7 @@ fn actions(value: &PageActions) -> Value {
             PageMenuItem::Select => "select",
             PageMenuItem::ReverseOrder => "reverse_order",
             PageMenuItem::Share => "share",
+            PageMenuItem::RemoveFromLibrary => "remove_from_library",
             PageMenuItem::Report => "report",
         })
         .collect();
@@ -463,12 +467,22 @@ fn page_action_cases() {
             case["has_information"].as_bool().unwrap_or(false),
             u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
             downloads.as_ref(),
+            case.get("library").map(|library| PageLibrary {
+                in_library: library["in_library"].as_bool().expect("in_library"),
+                can_add: library["can_add"].as_bool().expect("can_add"),
+            }),
             case["private_feed"].as_bool().expect("private_feed"),
-            Language::En,
+            Language::from_tag(case["language"].as_str().unwrap_or("en")),
         );
         assert_eq!(
             actual.information,
             case["information"].as_bool().unwrap_or_default()
+        );
+        assert_eq!(
+            actual.stop_downloads_word.as_deref(),
+            case["stop_downloads_word"].as_str(),
+            "{}",
+            case["name"]
         );
         assert_eq!(
             actions(&actual),
@@ -482,6 +496,37 @@ fn page_action_cases() {
             "{}",
             case["name"]
         );
+    }
+}
+#[test]
+fn release_state_text_cases() {
+    let document = document("page-actions");
+    for case in document["release_state_text_cases"]
+        .as_array()
+        .expect("state text cases")
+    {
+        let state: LibraryItemState = serde_json::from_value(case["state"].clone()).expect("state");
+        let menu: Vec<_> = case["menu"]
+            .as_array()
+            .expect("menu")
+            .iter()
+            .map(|item| match item.as_str().expect("menu item") {
+                "add_to_library" => PageMenuItem::AddToLibrary,
+                "download" => PageMenuItem::Download,
+                "stop_downloads" => PageMenuItem::StopDownloads,
+                "remove_downloads" => PageMenuItem::RemoveDownloads,
+                "remove_from_library" => PageMenuItem::RemoveFromLibrary,
+                item => panic!("Unknown menu item: {item}"),
+            })
+            .collect();
+        let actual = release_state_text(
+            &state,
+            u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
+            &menu,
+            Language::from_tag(case["language"].as_str().expect("language")),
+        );
+        assert_eq!(json!(actual.text), case["text"], "{case}");
+        assert_eq!(json!(actual.spoken), case["spoken"], "{case}");
     }
 }
 #[test]

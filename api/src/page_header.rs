@@ -9,7 +9,7 @@
 //! ```
 //! use musicindex_language::Language;
 //! use musicindex_api::{MediumGroup, PageKind, PagePlay, page_actions, page_total_text};
-//! assert_eq!(page_actions(PageKind::Artist, true, false, false, 0, None, false, Language::En).play, PagePlay::Available);
+//! assert_eq!(page_actions(PageKind::Artist, true, false, false, 0, None, None, false, Language::En).play, PagePlay::Available);
 //! assert_eq!(page_total_text(&[Some(20)], MediumGroup::Music, Language::En).as_deref(), Some("1 track, 1 min"));
 //! ```
 
@@ -32,7 +32,7 @@ pub enum PagePlay {
 /// The right circular button (ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PageRightIcon {
-    /// Opens the Library controls.
+    /// Shows the Library and download state on a public release.
     Library,
     /// Opens the follow controls.
     Follow,
@@ -45,8 +45,15 @@ pub enum PageMenuItem {
     PlayNext,
     /// Adds the page to the queue.
     AddToQueue,
+    /// Adds the release to the Library.
+    AddToLibrary,
     /// Downloads the page.
     Download,
+    /// Stops the queued and running downloads of the release.
+    ///
+    /// The app sends [`DownloadEvent::Stop`](crate::download::DownloadEvent::Stop) with the track
+    /// GUIDs of the page. This event keeps the complete files.
+    StopDownloads,
     /// Stops downloads and removes downloaded files for the page.
     RemoveDownloads,
     /// Adds the page to a playlist.
@@ -61,6 +68,8 @@ pub enum PageMenuItem {
     ReverseOrder,
     /// Shares the page.
     Share,
+    /// Removes the release from the Library.
+    RemoveFromLibrary,
     /// Starts or stops a follow for the release (musicindex ADR 0155 R-NEW-2).
     Follow,
     /// Opens a report for the page.
@@ -80,6 +89,8 @@ pub struct PageActions {
     pub menu: Vec<PageMenuItem>,
     /// The label of the download entry, if present.
     pub download_word: Option<String>,
+    /// The label when the menu has the stop entry.
+    pub stop_downloads_word: Option<String>,
     /// The label of the remove entry, if present.
     pub remove_downloads_word: Option<String>,
 }
@@ -95,6 +106,7 @@ pub(crate) fn withheld_actions(kind: PageKind) -> PageActions {
         right: None,
         menu,
         download_word: None,
+        stop_downloads_word: None,
         remove_downloads_word: None,
     }
 }
@@ -124,7 +136,18 @@ pub struct PageTrackDownload {
     pub play_block: Option<crate::PlayBlock>,
 }
 
+/// The Library facts of a release page
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PageLibrary {
+    /// The Library has the release.
+    pub in_library: bool,
+    /// The app can add the release. [`FeedPageView::can_add_release`](crate::FeedPageView::can_add_release) gives this value.
+    pub can_add: bool,
+}
+
 /// Gives the action row and menu (ADR 0166 R-PAGEHEADER-3)
+///
+/// The app calls this function with the Library facts. Use `None` for no Library entry.
 ///
 /// `track_count` is the count of all tracks on the page. Reverse shows only when
 /// [`has_reverse`] is true.
@@ -143,7 +166,7 @@ pub struct PageTrackDownload {
 ///     complete: true,
 ///     states: vec![PageTrackDownload { state: Some(LibraryItemState::Downloaded), play_block: None }],
 /// };
-/// let actions = page_actions(PageKind::Release, true, false, false, 1, Some(&downloads), false, Language::En);
+/// let actions = page_actions(PageKind::Release, true, false, false, 1, Some(&downloads), None, false, Language::En);
 /// assert_eq!(actions.download_word, None);
 /// assert_eq!(actions.remove_downloads_word.as_deref(), Some("Remove Download"));
 /// ```
@@ -160,6 +183,7 @@ pub fn page_actions(
     has_information: bool,
     track_count: u32,
     downloads: Option<&PageDownloads>,
+    library: Option<PageLibrary>,
     private_feed: bool,
     language: Language,
 ) -> PageActions {
@@ -180,6 +204,9 @@ pub fn page_actions(
     let mut menu = Vec::new();
     let mut download_word = None;
     let mut remove_downloads_word = None;
+    let public_release = kind == PageKind::Release && !private_feed;
+    let library = library.filter(|_| public_release);
+    let show_stop = public_release && has_active_download(downloads);
     let track_list = matches!(
         kind,
         PageKind::Release | PageKind::PublicPlaylist | PageKind::PersonalPlaylist
@@ -192,6 +219,9 @@ pub fn page_actions(
         if can_play {
             menu.extend([PageMenuItem::PlayNext, PageMenuItem::AddToQueue]);
         }
+        if library.is_some_and(|library| !library.in_library && library.can_add) {
+            menu.push(PageMenuItem::AddToLibrary);
+        }
         if can_play && show_download {
             menu.push(PageMenuItem::Download);
             let word = if track_count == 1 {
@@ -200,6 +230,9 @@ pub fn page_actions(
                 language.text(Message::PageDownloadAll, &[])
             };
             download_word = Some(word);
+        }
+        if show_stop {
+            menu.push(PageMenuItem::StopDownloads);
         }
         if show_remove {
             menu.push(PageMenuItem::RemoveDownloads);
@@ -231,6 +264,9 @@ pub fn page_actions(
     if kind != PageKind::PersonalPlaylist {
         menu.push(PageMenuItem::Share);
     }
+    if library.is_some_and(|library| library.in_library) {
+        menu.push(PageMenuItem::RemoveFromLibrary);
+    }
     if !private_feed && can_report_page(kind) {
         menu.push(PageMenuItem::Report);
     }
@@ -242,8 +278,103 @@ pub fn page_actions(
         right,
         menu,
         download_word,
+        stop_downloads_word: show_stop.then(|| {
+            language.text(
+                Message::PageStopDownloads,
+                &[("count", download_grammar_count(track_count))],
+            )
+        }),
         remove_downloads_word,
     }
+}
+
+/// The text of the state icon on a public release page
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ReleaseStateText {
+    /// The text that the app shows.
+    pub text: String,
+    /// The text that the screen reader says.
+    pub spoken: String,
+}
+
+/// Gives the text of the state icon (musicindex ADR 0126 R-LIBRARY-7)
+///
+/// The second sentence shows only if the menu has all the actions that the sentence names.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_api::{PageMenuItem, download::LibraryItemState, release_state_text};
+/// use musicindex_language::Language;
+/// let notice = release_state_text(&LibraryItemState::Queued, 1, &[PageMenuItem::StopDownloads], Language::En);
+/// assert_eq!(notice.spoken, "Waiting to download. Use More to stop the download.");
+/// ```
+#[must_use]
+pub fn release_state_text(
+    state: &LibraryItemState,
+    track_count: u32,
+    menu: &[PageMenuItem],
+    language: Language,
+) -> ReleaseStateText {
+    use Message::{
+        ReleaseAddHint, ReleaseDownloadHint, ReleaseDownloaded, ReleaseDownloading, ReleaseFailed,
+        ReleaseInLibrary, ReleaseNotInLibrary, ReleasePartly, ReleaseQueued, ReleaseRemoveHint,
+        ReleaseRestHint, ReleaseRetryHint, ReleaseStopHint,
+    };
+    use PageMenuItem::{AddToLibrary, Download, RemoveDownloads, RemoveFromLibrary, StopDownloads};
+
+    let (status, hint, required): (_, _, &[_]) = match state {
+        LibraryItemState::NotInLibrary => (ReleaseNotInLibrary, ReleaseAddHint, &[AddToLibrary]),
+        LibraryItemState::InLibrary => (
+            ReleaseInLibrary,
+            ReleaseDownloadHint,
+            &[Download, RemoveFromLibrary],
+        ),
+        LibraryItemState::Queued => (ReleaseQueued, ReleaseStopHint, &[StopDownloads]),
+        LibraryItemState::Downloading { .. } => {
+            (ReleaseDownloading, ReleaseStopHint, &[StopDownloads])
+        }
+        LibraryItemState::Partly { .. } => (ReleasePartly, ReleaseRestHint, &[Download]),
+        LibraryItemState::Downloaded => (ReleaseDownloaded, ReleaseRemoveHint, &[RemoveDownloads]),
+        LibraryItemState::Failed => (ReleaseFailed, ReleaseRetryHint, &[Download]),
+    };
+    let text = if let LibraryItemState::Partly { downloaded, of } = *state {
+        language.text(
+            status,
+            &[
+                ("downloaded", Value::Count(i64::from(downloaded))),
+                ("total", Value::Count(i64::from(of))),
+            ],
+        )
+    } else {
+        language.text(status, &[])
+    };
+    if !required.iter().all(|entry| menu.contains(entry)) {
+        return ReleaseStateText {
+            spoken: text.clone(),
+            text,
+        };
+    }
+    let with_hint = |more: &str| {
+        let hint = language.text(
+            hint,
+            &[
+                ("more", Value::Text(more)),
+                ("count", download_grammar_count(track_count)),
+            ],
+        );
+        format!("{text} {hint}")
+    };
+    let more = language.text(Message::PageMore, &[]);
+    ReleaseStateText {
+        text: with_hint("⋯"),
+        spoken: with_hint(&more),
+    }
+}
+
+// Use singular text only for a release with one track.
+fn download_grammar_count(track_count: u32) -> Value<'static> {
+    Value::Count(if track_count == 1 { 1 } else { 2 })
 }
 
 /// Gives the label of the follow item (musicindex ADR 0155 R-NEW-2)
@@ -264,6 +395,17 @@ pub fn page_follow_word(following: bool, language: Language) -> String {
         Message::PageFollow
     };
     language.text(message, &[])
+}
+
+fn has_active_download(downloads: Option<&PageDownloads>) -> bool {
+    use LibraryItemState::{Downloading, Queued};
+
+    downloads.is_some_and(|downloads| {
+        downloads
+            .states
+            .iter()
+            .any(|track| matches!(track.state, Some(Queued | Downloading { .. })))
+    })
 }
 
 /// `true` when one track has a file or a running download.

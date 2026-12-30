@@ -864,7 +864,9 @@ func actionsJSON(_ actions: PageActions) -> Object {
         switch item {
         case .playNext: return "play_next"
         case .addToQueue: return "add_to_queue"
+        case .addToLibrary: return "add_to_library"
         case .download: return "download"
+        case .stopDownloads: return "stop_downloads"
         case .removeDownloads: return "remove_downloads"
         case .addToPlaylist: return "add_to_playlist"
         case .follow: return "follow"
@@ -873,6 +875,7 @@ func actionsJSON(_ actions: PageActions) -> Object {
         case .select: return "select"
         case .reverseOrder: return "reverse_order"
         case .share: return "share"
+        case .removeFromLibrary: return "remove_from_library"
         case .report: return "report"
         }
     }
@@ -910,10 +913,24 @@ func runPageActions(_ path: String) throws {
         }
         let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
             hasInformation: c["has_information"] as? Bool ?? false,
-            trackCount: UInt32(number(c, "track_count")), downloads: downloads, privateFeed: flag(c, "private_feed"), language: "en")
+            trackCount: UInt32(number(c, "track_count")), downloads: downloads,
+            library: (c["library"] as? Object).map { PageLibrary(inLibrary: flag($0, "in_library"), canAdd: flag($0, "can_add")) },
+            privateFeed: flag(c, "private_feed"), language: c["language"] as? String ?? "en")
         let expected = Object(uniqueKeysWithValues: ["play", "right", "menu", "download_word", "remove_downloads_word"].map { ($0, c[$0]!) })
         precondition(actual.information == (c["information"] as? Bool ?? false), "Information button: \(c)")
+        precondition(actual.stopDownloadsWord == (c["stop_downloads_word"] as? String), "Stop downloads word: \(c)")
         precondition(equal(actionsJSON(actual), expected), "page actions: \(c)")
+    }
+    let menuItems: [String: PageMenuItem] = [
+        "add_to_library": .addToLibrary, "download": .download, "stop_downloads": .stopDownloads,
+        "remove_downloads": .removeDownloads, "remove_from_library": .removeFromLibrary
+    ]
+    let stateTextCases = file["release_state_text_cases"] as! [Object]
+    for c in stateTextCases {
+        let menu = (c["menu"] as! [String]).map { menuItems[$0]! }
+        let actual = releaseStateText(state: pageDownloadState(c["state"]!)!, trackCount: UInt32(number(c, "track_count")),
+            menu: menu, language: text(c, "language"))
+        precondition(actual.text == text(c, "text") && actual.spoken == text(c, "spoken"), "release state text: \(c)")
     }
     for c in file["follow_word_cases"] as! [Object] {
         precondition(pageFollowWord(following: flag(c, "following"), language: "en") == text(c, "word"), "follow word: \(c)")
@@ -938,7 +955,7 @@ func runPageActions(_ path: String) throws {
         precondition(pageHasReverse(kind: kind, trackCount: count) == !(c["item"] is NSNull), "page reverse: \(c)")
         precondition(equal(["order": order, "item": item] as Object, ["order": c["order"]!, "item": c["item"]!]), "page reverse: \(c)")
     }
-    print("Swift binding: \(cases.count) page action cases and \(reverseCases.count) reverse cases pass.")
+    print("Swift binding: \(cases.count) page action cases, \(stateTextCases.count) release state text cases and \(reverseCases.count) reverse cases pass.")
 }
 func feedEvent(_ value: Object) -> FeedPageEvent {
     let unixSecs = (value["unix_secs"] as? NSNumber)?.int64Value ?? 0

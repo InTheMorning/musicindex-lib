@@ -2861,7 +2861,9 @@ impl From<api::PageRightIcon> for PageRightIcon {
 pub enum PageMenuItem {
     PlayNext,
     AddToQueue,
+    AddToLibrary,
     Download,
+    StopDownloads,
     RemoveDownloads,
     AddToPlaylist,
     AutoBoost,
@@ -2869,6 +2871,7 @@ pub enum PageMenuItem {
     Select,
     ReverseOrder,
     Share,
+    RemoveFromLibrary,
     Follow,
     Report,
 }
@@ -2877,7 +2880,9 @@ impl From<api::PageMenuItem> for PageMenuItem {
         match value {
             api::PageMenuItem::PlayNext => Self::PlayNext,
             api::PageMenuItem::AddToQueue => Self::AddToQueue,
+            api::PageMenuItem::AddToLibrary => Self::AddToLibrary,
             api::PageMenuItem::Download => Self::Download,
+            api::PageMenuItem::StopDownloads => Self::StopDownloads,
             api::PageMenuItem::RemoveDownloads => Self::RemoveDownloads,
             api::PageMenuItem::AddToPlaylist => Self::AddToPlaylist,
             api::PageMenuItem::AutoBoost => Self::AutoBoost,
@@ -2885,8 +2890,30 @@ impl From<api::PageMenuItem> for PageMenuItem {
             api::PageMenuItem::Select => Self::Select,
             api::PageMenuItem::ReverseOrder => Self::ReverseOrder,
             api::PageMenuItem::Share => Self::Share,
+            api::PageMenuItem::RemoveFromLibrary => Self::RemoveFromLibrary,
             api::PageMenuItem::Follow => Self::Follow,
             api::PageMenuItem::Report => Self::Report,
+        }
+    }
+}
+impl From<PageMenuItem> for api::PageMenuItem {
+    fn from(value: PageMenuItem) -> Self {
+        match value {
+            PageMenuItem::PlayNext => Self::PlayNext,
+            PageMenuItem::AddToQueue => Self::AddToQueue,
+            PageMenuItem::AddToLibrary => Self::AddToLibrary,
+            PageMenuItem::Download => Self::Download,
+            PageMenuItem::StopDownloads => Self::StopDownloads,
+            PageMenuItem::RemoveDownloads => Self::RemoveDownloads,
+            PageMenuItem::AddToPlaylist => Self::AddToPlaylist,
+            PageMenuItem::AutoBoost => Self::AutoBoost,
+            PageMenuItem::SupportLinks => Self::SupportLinks,
+            PageMenuItem::Select => Self::Select,
+            PageMenuItem::ReverseOrder => Self::ReverseOrder,
+            PageMenuItem::Share => Self::Share,
+            PageMenuItem::RemoveFromLibrary => Self::RemoveFromLibrary,
+            PageMenuItem::Follow => Self::Follow,
+            PageMenuItem::Report => Self::Report,
         }
     }
 }
@@ -2903,6 +2930,8 @@ pub struct PageActions {
     pub menu: Vec<PageMenuItem>,
     /// The label of the download entry, if present.
     pub download_word: Option<String>,
+    /// The label when the menu has the stop entry.
+    pub stop_downloads_word: Option<String>,
     /// The label of the remove entry, if present.
     pub remove_downloads_word: Option<String>,
 }
@@ -2914,6 +2943,7 @@ impl From<api::PageActions> for PageActions {
             right: value.right.map(Into::into),
             menu: value.menu.into_iter().map(Into::into).collect(),
             download_word: value.download_word,
+            stop_downloads_word: value.stop_downloads_word,
             remove_downloads_word: value.remove_downloads_word,
         }
     }
@@ -4217,6 +4247,24 @@ impl From<PageDownloads> for api::PageDownloads {
     }
 }
 
+/// The binding of the Library facts of a release page
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct PageLibrary {
+    /// The Library has the release.
+    pub in_library: bool,
+    /// The app can add the release.
+    pub can_add: bool,
+}
+
+impl From<PageLibrary> for api::PageLibrary {
+    fn from(value: PageLibrary) -> Self {
+        Self {
+            in_library: value.in_library,
+            can_add: value.can_add,
+        }
+    }
+}
+
 /// Gives the header actions in display sequence
 #[uniffi::export]
 #[must_use]
@@ -4233,6 +4281,7 @@ pub fn page_actions(
     has_information: bool,
     track_count: u32,
     downloads: Option<PageDownloads>,
+    library: Option<PageLibrary>,
     private_feed: bool,
     language: String,
 ) -> PageActions {
@@ -4244,10 +4293,43 @@ pub fn page_actions(
         has_information,
         track_count,
         downloads.as_ref(),
+        library.map(Into::into),
         private_feed,
         Language::from_tag(&language),
     )
     .into()
+}
+
+/// The binding of the text of the release state icon
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ReleaseStateText {
+    /// The text that the app shows.
+    pub text: String,
+    /// The text that the screen reader says.
+    pub spoken: String,
+}
+
+/// Gives the text of the state icon (musicindex ADR 0126 R-LIBRARY-7)
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn release_state_text(
+    state: LibraryItemState,
+    track_count: u32,
+    menu: Vec<PageMenuItem>,
+    language: String,
+) -> ReleaseStateText {
+    let menu: Vec<_> = menu.into_iter().map(Into::into).collect();
+    let text = api::release_state_text(
+        &state.into(),
+        track_count,
+        &menu,
+        Language::from_tag(&language),
+    );
+    ReleaseStateText {
+        text: text.text,
+        spoken: text.spoken,
+    }
 }
 
 /// Gives the label of the follow item (musicindex ADR 0155 R-NEW-2)

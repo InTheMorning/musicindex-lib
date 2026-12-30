@@ -321,6 +321,33 @@ action-copy-rss-url = Copier l’URL RSS
 action-remove-from-library = Retirer de la bibliothèque
 action-download = Télécharger
 action-remove-download = Supprimer le téléchargement
+page-stop-downloads = { PLURAL($count) ->
+    [one] Arrêter le téléchargement
+   *[other] Arrêter les téléchargements
+    }
+page-more = Plus
+release-not-in-library = Pas dans votre bibliothèque.
+release-in-library = Dans votre bibliothèque.
+release-queued = Téléchargement en attente.
+release-downloading = Téléchargement en cours.
+release-partly = { PLURAL($downloaded) ->
+    [one] { NUMBER($downloaded) } piste sur { NUMBER($total) } téléchargée.
+   *[other] { NUMBER($downloaded) } pistes sur { NUMBER($total) } téléchargées.
+    }
+release-downloaded = Téléchargé.
+release-failed = Échec du téléchargement.
+release-add-hint = Utilisez { $more } pour l’ajouter.
+release-download-hint = Utilisez { $more } pour télécharger ou retirer cet élément.
+release-stop-hint = { PLURAL($count) ->
+    [one] Utilisez { $more } pour arrêter le téléchargement.
+   *[other] Utilisez { $more } pour arrêter les téléchargements.
+    }
+release-rest-hint = Utilisez { $more } pour télécharger le reste.
+release-remove-hint = { PLURAL($count) ->
+    [one] Utilisez { $more } pour supprimer le téléchargement.
+   *[other] Utilisez { $more } pour supprimer les téléchargements.
+    }
+release-retry-hint = Utilisez { $more } pour télécharger à nouveau.
 action-remove-from-playlist = Retirer de la playlist
 action-remove-from-up-next = Retirer
 action-mark-heard = Marquer comme écouté

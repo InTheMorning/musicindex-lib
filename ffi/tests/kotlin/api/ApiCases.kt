@@ -837,11 +837,21 @@ private fun runPageActions(path: String) {
             })
         }
         val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"), c.optBoolean("has_information"),
-            c.getLong("track_count").toUInt(), downloads, c.getBoolean("private_feed"), language = "en")
+            c.getLong("track_count").toUInt(), downloads,
+            c.optJSONObject("library")?.let { PageLibrary(it.getBoolean("in_library"), it.getBoolean("can_add")) },
+            c.getBoolean("private_feed"), language = c.optString("language", "en"))
         val expected = obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu"),
             "download_word" to c.get("download_word"), "remove_downloads_word" to c.get("remove_downloads_word"))
         check(actual.information == c.optBoolean("information")) { "Information button: $c" }
+        check(actual.stopDownloadsWord == c.opt("stop_downloads_word") as? String) { "Stop downloads word: $c" }
         check(json(actionsJSON(actual)) == json(expected)) { "page actions: $c" }
+    }
+    val stateTextCases = file.getJSONArray("release_state_text_cases").objects()
+    for (c in stateTextCases) {
+        val menu = c.getJSONArray("menu").strings().map { PageMenuItem.valueOf(it.uppercase()) }
+        val actual = releaseStateText(pageDownloadState(c.getJSONObject("state")), c.getLong("track_count").toUInt(),
+            menu, c.text("language"))
+        check(actual.text == c.text("text") && actual.spoken == c.text("spoken")) { "release state text: $c" }
     }
     for (c in file.getJSONArray("follow_word_cases").objects()) {
         check(pageFollowWord(c.flag("following"), language = "en") == c.text("word")) { "follow word: $c" }
@@ -868,7 +878,7 @@ private fun runPageActions(path: String) {
         check(pageHasReverse(kind, count) == !c.isNull("item")) { "page reverse: $c" }
         check(json(obj("order" to order, "item" to item)) == json(obj("order" to c.get("order"), "item" to c.get("item")))) { "page reverse: $c" }
     }
-    println("Kotlin binding: ${cases.size} page action cases and ${reverseCases.size} reverse cases pass.")
+    println("Kotlin binding: ${cases.size} page action cases, ${stateTextCases.size} release state text cases and ${reverseCases.size} reverse cases pass.")
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
     "explicit_items" -> {
