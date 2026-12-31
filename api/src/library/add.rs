@@ -7,6 +7,7 @@ use crate::{
     FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageRow, FeedPageView,
     ListState, MediumGroup,
 };
+use musicindex_language::{Language, Message};
 
 /// The source of a Library add
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -152,25 +153,61 @@ impl From<&FeedPageRelease> for LibraryArtistInputs {
 fn has_audio(item: &FeedPageItem) -> bool {
     !item.candidates.is_empty()
 }
-/// Tells if a page has a complete release with a playable track.
-///
-/// The model also checks that the page reads the full release.
-pub(crate) fn can_add_release(
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum AddReleaseCondition {
+    Reading,
+    ReadFailed,
+    ExplicitHidden,
+    IncompleteTracks,
+    NoPlayableTracks,
+}
+
+impl AddReleaseCondition {
+    pub(crate) fn reason(self, language: Language) -> Option<String> {
+        let message = match self {
+            Self::IncompleteTracks => Message::PageIncompleteTracks,
+            Self::NoPlayableTracks => Message::PageNoPlayableTracks,
+            Self::Reading | Self::ReadFailed | Self::ExplicitHidden => return None,
+        };
+        Some(language.text(message, &[]))
+    }
+}
+
+/// Gives the first condition that prevents an addition (musicindex ADR 0179 R-LIBRARY-7 item 10)
+pub(crate) fn add_release_condition(
     state: &ListState,
     release: Option<&FeedPageRelease>,
     rows: &[FeedPageRow],
     hidden_count: u32,
-) -> bool {
-    *state == ListState::Idle
-        && release.is_some_and(|release| {
-            release.track_count == rows.len() as u64 + u64::from(hidden_count)
-        })
-        && rows.iter().all(|row| !row.pending)
-        && rows
-            .iter()
-            .filter_map(|row| row.item.as_ref())
-            .any(has_audio)
+    complete_tracks: bool,
+) -> Option<AddReleaseCondition> {
+    use AddReleaseCondition::{
+        ExplicitHidden, IncompleteTracks, NoPlayableTracks, ReadFailed, Reading,
+    };
+
+    match state {
+        ListState::Idle => {}
+        ListState::Loading | ListState::Paused { .. } => return Some(Reading),
+        ListState::Failed { .. } => return Some(ReadFailed),
+    }
+    let release = release.filter(|_| rows.iter().all(|row| !row.pending));
+    let Some(release) = release else {
+        return Some(Reading);
+    };
+    let with_audio = || {
+        rows.iter()
+            .filter(|row| row.item.as_ref().is_some_and(has_audio))
+    };
+    // A saved explicit track is a gray row that does not play.
+    if hidden_count > 0 && !with_audio().any(|row| row.play_block.is_none()) {
+        return Some(ExplicitHidden);
+    }
+    if !complete_tracks || release.track_count != rows.len() as u64 + u64::from(hidden_count) {
+        return Some(IncompleteTracks);
+    }
+    with_audio().next().is_none().then_some(NoPlayableTracks)
 }
+
 impl LibraryTrack {
     /// Makes a Library track with the shared release fallbacks
     #[must_use]
@@ -281,7 +318,14 @@ pub fn library_add_items(
                 .filter(|p| p.group == group)
                 .filter(|p| {
                     p.can_add_release
-                        && can_add_release(&p.state, p.release.as_ref(), &p.rows, p.hidden_count)
+                        && add_release_condition(
+                            &p.state,
+                            p.release.as_ref(),
+                            &p.rows,
+                            p.hidden_count,
+                            true,
+                        )
+                        .is_none()
                 })
                 .filter(|p| p.release.as_ref().is_some_and(|r| r.feed_guid == feed_guid))
                 .ok_or(LibraryAddError::UnplayableRelease)?;
@@ -425,4 +469,51 @@ pub fn library_batch_tracks(
         }
     }
     LibraryBatchTracks { tracks, unused }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn add_release_condition_uses_the_order_in_adr_0179() {
+        let release = FeedPageRelease {
+            is_explicit: false,
+            feed_guid: "release".into(),
+            title: "Release".into(),
+            release_date: None,
+            image_url: None,
+            release_kind: None,
+            track_count: 2,
+            type_word: None,
+            release_artist: None,
+            release_artist_source: None,
+            publishers: Vec::new(),
+        };
+        let failed = ListState::Failed {
+            text: String::new(),
+            failure: crate::request::ReadFailure::Answer,
+        };
+        for (state, release, hidden_count, expected) in [
+            (&failed, None, 1, AddReleaseCondition::ReadFailed),
+            (&failed, Some(&release), 1, AddReleaseCondition::ReadFailed),
+            (
+                &ListState::Idle,
+                Some(&release),
+                1,
+                AddReleaseCondition::ExplicitHidden,
+            ),
+            (
+                &ListState::Idle,
+                Some(&release),
+                0,
+                AddReleaseCondition::IncompleteTracks,
+            ),
+        ] {
+            assert_eq!(
+                add_release_condition(state, release, &[], hidden_count, true),
+                Some(expected)
+            );
+        }
+    }
 }

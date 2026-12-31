@@ -28,7 +28,7 @@ use crate::generated::{
 use crate::information::{
     InformationData, InformationSheet, SplitReads, TRACK_INFORMATION_INCLUDE, funding_links,
 };
-use crate::library::{SavedItems, can_add_release};
+use crate::library::{SavedItems, add_release_condition};
 use crate::list_filter::is_explicit;
 use crate::live_tab::{LiveTabRow, READ_INTERVAL_MS, feed_live_play_item};
 use crate::page_header::{
@@ -481,6 +481,8 @@ pub struct FeedPageView {
     /// For Add to Library, read the release with `ExplicitItems { show: true }`.
     /// Play Next and Add to Queue can use the same read, because the queue removes the blocked tracks.
     pub can_add_release: bool,
+    /// The reason for an incomplete track list or a release with no playable track.
+    pub add_release_reason: Option<String>,
     /// The works of an artist publisher page or a curator page after the first
     /// feed answer. `None` on each other page.
     pub works: Option<PageWorks>,
@@ -1693,6 +1695,18 @@ impl OpenPage {
             publishers: release_publishers(feed.publisher.as_deref()),
         })
     }
+    fn footer(&self, rows: &[FeedPageRow], language: Language) -> Option<PageFooter> {
+        let feed = self.feed.as_ref()?;
+        let durations: Vec<_> = rows.iter().map(|row| row.duration_secs).collect();
+        let total = page_total_text(&durations, self.route_group, language)?;
+        Some(PageFooter {
+            date: (self.kind == FeedPageKind::Release)
+                .then_some(feed.release_date)
+                .flatten(),
+            total,
+        })
+    }
+
     fn header(
         &self,
         can_play: bool,
@@ -2144,6 +2158,7 @@ impl FeedPage {
                 complete_tracks: false,
                 can_play: false,
                 can_add_release: false,
+                add_release_reason: None,
                 works: None,
             };
         };
@@ -2162,6 +2177,13 @@ impl FeedPage {
             .iter()
             .any(|row| row.item.is_some() && row.play_block.is_none());
         let state = self.state().view(language);
+        let add_condition = add_release_condition(
+            &state,
+            release.as_ref(),
+            &rows,
+            hidden.count,
+            open.track_guid.is_none() && open.complete_feed(),
+        );
         FeedPageView {
             has_live_item: !open.live_items.is_empty(),
             live_row: open.live_row(self.unix_secs),
@@ -2172,8 +2194,8 @@ impl FeedPage {
             explicit_unknown: hidden.unknown,
             group: open.route_group,
             kind: Some(open.kind),
-            can_add_release: open.track_guid.is_none()
-                && can_add_release(&state, release.as_ref(), &rows, hidden.count),
+            can_add_release: add_condition.is_none(),
+            add_release_reason: add_condition.and_then(|condition| condition.reason(language)),
             state,
             header: open
                 .header(
@@ -2204,19 +2226,7 @@ impl FeedPage {
                     }
                     header
                 }),
-            footer: open.feed.as_ref().and_then(|feed| {
-                page_total_text(
-                    &rows.iter().map(|row| row.duration_secs).collect::<Vec<_>>(),
-                    open.route_group,
-                    language,
-                )
-                .map(|total| PageFooter {
-                    date: (open.kind == FeedPageKind::Release)
-                        .then_some(feed.release_date)
-                        .flatten(),
-                    total,
-                })
-            }),
+            footer: open.footer(&rows, language),
             release,
             episodes: open.episodes(&rows, &self.requests, &self.selections, language),
             rows,

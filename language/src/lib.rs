@@ -391,6 +391,8 @@ messages! {
     StationTrackInfo => "station-track-info",
     StationListFull => "station-list-full",
     PageExplicitHidden => "page-explicit-hidden",
+    PageIncompleteTracks => "page-incomplete-tracks",
+    PageNoPlayableTracks => "page-no-playable-tracks",
     PlayBlockExplicitSetting => "play-block-explicit-setting",
     PageDownloadAll => "page-download-all",
     PageStopDownloads => "page-stop-downloads",

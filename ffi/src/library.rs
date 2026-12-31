@@ -1887,6 +1887,7 @@ fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
         complete_tracks: page.complete_tracks,
         can_play: page.can_play,
         can_add_release: page.can_add_release,
+        add_release_reason: page.add_release_reason,
         works: None,
         episodes: None,
         rows: page.rows.into_iter().map(Into::into).collect(),

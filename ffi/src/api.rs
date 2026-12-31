@@ -3753,6 +3753,7 @@ pub struct FeedPageView {
     /// `true` when the page has a complete release that the Library can add.
     #[uniffi(default = false)]
     pub can_add_release: bool,
+    pub add_release_reason: Option<String>,
     /// The works of a publisher page (musicindex ADR 0143 R-LINKSTATE-1).
     #[uniffi(default = None)]
     pub works: Option<PageWorks>,
@@ -3777,6 +3778,7 @@ impl From<api::FeedPageView> for FeedPageView {
             complete_tracks: value.complete_tracks,
             can_play: value.can_play,
             can_add_release: value.can_add_release,
+            add_release_reason: value.add_release_reason,
             works: value.works.map(Into::into),
         }
     }
@@ -4483,15 +4485,30 @@ pub fn page_actions(
 /// The binding of the state of the right button
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum PageButtonState {
-    Release { state: LibraryItemState },
-    Follow { following: bool },
+    Release {
+        state: LibraryItemState,
+        library: PageLibrary,
+        add_reason: Option<String>,
+        track_count: u32,
+    },
+    Follow {
+        following: bool,
+    },
 }
 
 impl From<PageButtonState> for api::PageButtonState {
     fn from(value: PageButtonState) -> Self {
         match value {
-            PageButtonState::Release { state } => Self::Release {
+            PageButtonState::Release {
+                state,
+                library,
+                add_reason,
+                track_count,
+            } => Self::Release {
                 state: state.into(),
+                library: library.into(),
+                add_reason,
+                track_count,
             },
             PageButtonState::Follow { following } => Self::Follow { following },
         }
@@ -4502,7 +4519,9 @@ impl From<PageButtonState> for api::PageButtonState {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum PageButtonAction {
     AddToLibrary,
+    NotAvailable,
     RemoveFromLibrary,
+    RemoveDownloads,
     Follow,
     Unfollow,
 }
@@ -4511,7 +4530,9 @@ impl From<api::PageButtonAction> for PageButtonAction {
     fn from(value: api::PageButtonAction) -> Self {
         match value {
             api::PageButtonAction::AddToLibrary => Self::AddToLibrary,
+            api::PageButtonAction::NotAvailable => Self::NotAvailable,
             api::PageButtonAction::RemoveFromLibrary => Self::RemoveFromLibrary,
+            api::PageButtonAction::RemoveDownloads => Self::RemoveDownloads,
             api::PageButtonAction::Follow => Self::Follow,
             api::PageButtonAction::Unfollow => Self::Unfollow,
         }
@@ -4523,9 +4544,10 @@ impl From<api::PageButtonAction> for PageButtonAction {
 pub struct PageButton {
     pub action: PageButtonAction,
     pub hint: Option<String>,
+    pub reason: Option<String>,
 }
 
-/// Gives the action and hint of the right button
+/// Gives the action, hint and reason of the right button
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
@@ -4534,6 +4556,7 @@ pub fn page_button(state: PageButtonState, language: String) -> PageButton {
     PageButton {
         action: button.action.into(),
         hint: button.hint,
+        reason: button.reason,
     }
 }
 

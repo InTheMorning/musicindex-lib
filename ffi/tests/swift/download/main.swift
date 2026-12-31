@@ -311,6 +311,12 @@ for subject in ["queue","stored","file-name","item-state","model","network","set
             for s in c["steps"] as! [Object] {
                 check(model.update(event:event(s["event"] as! Object)).map(effectJSON),s["effects"]!)
                 checkReasons(model, s)
+                if let expected = s["release_state"] {
+                    let tracks = (c["release_tracks"] as! [[Any]]).map {
+                        DownloadTrack(trackGuid: $0[0] as! String, inLibrary: $0[1] as! Bool)
+                    }
+                    check(stateJSON(model.releaseState(inLibrary: false, tracks: tracks)), expected)
+                }
                 if let batch = s["batch"] as? Object {
                     let undo = uint(batch,"undo")
                     check(model.batchCount(undo:undo),batch["count"]!)

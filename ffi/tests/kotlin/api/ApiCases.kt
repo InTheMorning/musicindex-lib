@@ -595,6 +595,18 @@ private fun runListCases(path: String) {
             if (path.contains("feed-page")) {
                 effects = JSONArray(feed.update(feedEvent(event)).map { effect(it) })
                 val page = feed.view(language = "en")
+                for (expected in step.optJSONArray("page_buttons")?.objects().orEmpty()) {
+                    val language = expected.text("language")
+                    val view = feed.view(language)
+                    val reason = expected.get("reason") as? String
+                    val button = pageButton(PageButtonState.Release(LibraryItemState.NotInLibrary,
+                        PageLibrary(false, view.canAddRelease), view.addReleaseReason, 0u), language)
+                    check(view.addReleaseReason == reason && button.reason == reason
+                        && button.hint == expected.get("hint") as? String
+                        && button.action == PageButtonAction.valueOf(expected.text("action").uppercase())) {
+                        "feed page button: $expected"
+                    }
+                }
                 actual = feedView(page)
                 if (step.has("expect") || expectedView?.has("has_live_item") == true) {
                     actual.put("has_live_item", page.hasLiveItem)
@@ -925,7 +937,7 @@ private fun runPageActions(path: String) {
         val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()),
             if (c.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC, c.flag("can_play"), c.flag("has_funding"), c.optBoolean("has_information"),
             c.getLong("track_count").toUInt(), c.optBoolean("complete_tracks", true), downloads,
-            c.optJSONObject("library")?.let { PageLibrary(it.getBoolean("in_library"), it.getBoolean("can_add")) },
+            c.optJSONObject("library")?.let(::pageLibrary),
             c.getBoolean("private_feed"), language = c.optString("language", "en"))
         val expected = obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu"),
             "download_word" to c.get("download_word"), "remove_downloads_word" to c.get("remove_downloads_word"))
@@ -937,14 +949,15 @@ private fun runPageActions(path: String) {
     for (c in buttonCases) {
         val input = c.getJSONObject("state")
         val state = when (input.text("type")) {
-            "release" -> PageButtonState.Release(pageDownloadState(input.getJSONObject("state")))
+            "release" -> PageButtonState.Release(pageDownloadState(input.getJSONObject("state")),
+                pageLibrary(input.getJSONObject("library")), input.opt("add_reason") as? String, input.getLong("track_count").toUInt())
             "follow" -> PageButtonState.Follow(input.getBoolean("following"))
             else -> error("Unknown page button state.")
         }
         val actual = pageButton(state, c.text("language"))
         val action = PageButtonAction.valueOf(c.text("action").uppercase())
         val hint = if (c.get("hint") == JSONObject.NULL) null else c.text("hint")
-        check(actual.action == action && actual.hint == hint) {
+        check(actual.action == action && actual.hint == hint && actual.reason == c.get("reason") as? String) {
             "page button: $c"
         }
     }
@@ -1032,6 +1045,9 @@ private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
     is SearchListRowTarget.Curator -> obj("kind" to "curator", "feed_guid" to value.feedGuid, "name" to value.name)
     is SearchListRowTarget.Search -> obj("kind" to "search", "query" to value.query)
 }
+private fun pageLibrary(input: JSONObject) =
+    PageLibrary(input.getBoolean("in_library"), input.getBoolean("can_add"))
+
 private fun feedView(view: FeedPageView): JSONObject = obj(
     "kind" to view.kind?.let { feedKindText(it) }, "state" to state(view.state), "can_play" to view.canPlay,
     "works" to view.works?.let { w -> obj("listed" to JSONArray(w.listed.map { workJSON(it) }), "claims" to JSONArray(w.claims.map { workJSON(it) }), "sections" to JSONArray(w.sections.map(::sectionJSON))) },

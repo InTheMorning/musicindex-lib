@@ -267,6 +267,10 @@ fn shared_download_cases() {
                             step["event"]
                         );
                         check_reasons(&model, step);
+                        if let Some(state) = step.get("release_state") {
+                            let tracks: Vec<(String, bool)> = read(&c["release_tracks"]);
+                            assert_eq!(json!(model.release_state(false, &tracks)), *state);
+                        }
                         if let Some(batch) = step.get("batch") {
                             let undo = batch["undo"].as_u64().unwrap();
                             assert_eq!(json!(model.batch_count(undo)), batch["count"]);

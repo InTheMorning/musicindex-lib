@@ -327,6 +327,35 @@ fn live_play_item(row: &LiveTabRow) -> Value {
     })
 }
 
+fn check_feed_page_buttons(page: &FeedPage, buttons: &Value) {
+    if let Some(buttons) = buttons.as_array() {
+        for expected in buttons {
+            let language = Language::from_tag(expected["language"].as_str().unwrap());
+            let view = page.view(language);
+            assert_eq!(
+                json!(view.add_release_reason),
+                expected["reason"],
+                "{expected}"
+            );
+            let button = page_button(
+                &PageButtonState::Release {
+                    state: musicindex_api::download::LibraryItemState::NotInLibrary,
+                    library: PageLibrary {
+                        in_library: false,
+                        can_add: view.can_add_release,
+                    },
+                    add_reason: view.add_release_reason,
+                    track_count: 0,
+                },
+                language,
+            );
+            assert_eq!(json!(button.action), expected["action"], "{expected}");
+            assert_eq!(json!(button.hint), expected["hint"], "{expected}");
+            assert_eq!(json!(button.reason), expected["reason"], "{expected}");
+        }
+    }
+}
+
 #[test]
 fn feed_page_cases() {
     let file = document("feed-page");
@@ -348,6 +377,7 @@ fn feed_page_cases() {
                 case["name"]
             );
             let page_view = page.view(Language::En);
+            check_feed_page_buttons(&page, &step["page_buttons"]);
             let mut actual = view(&page_view);
             if step.get("expect").is_some() || step["view"].get("has_live_item").is_some() {
                 actual["has_live_item"] = json!(page_view.has_live_item);
@@ -605,6 +635,7 @@ fn page_button_cases() {
         );
         assert_eq!(json!(actual.action), case["action"], "{case}");
         assert_eq!(json!(actual.hint), case["hint"], "{case}");
+        assert_eq!(json!(actual.reason), case["reason"], "{case}");
     }
 }
 #[test]
@@ -1529,6 +1560,7 @@ fn reverse_order_requires_the_last_feed_page() {
             assert!(view.can_play);
             assert_eq!(view.rows.len(), 2);
             assert_eq!(view.complete_tracks, complete);
+            assert!(complete || !view.can_add_release);
             assert_eq!(
                 view.header
                     .unwrap()

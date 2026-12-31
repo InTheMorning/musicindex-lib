@@ -256,6 +256,14 @@ fun main(args:Array<String>) {
                 "model", "network"->{val model=DownloadModel();for(s in c.objects("steps")) {
                     checkValue(JSONArray(model.update(event(s.getJSONObject("event"))).map(::effectJson)),s.get("effects"))
                     checkReasons(model, s)
+                    s.optJSONObject("release_state")?.let { expected ->
+                        val tracks = c.getJSONArray("release_tracks")
+                        val release = (0 until tracks.length()).map { index ->
+                            val track = tracks.getJSONArray(index)
+                            DownloadTrack(track.getString(0), track.getBoolean(1))
+                        }
+                        checkValue(stateJson(model.releaseState(false, release)), expected)
+                    }
                     s.optJSONObject("batch")?.let { batch ->
                         val undo = batch.u("undo")
                         checkValue(model.batchCount(undo).toLong(),batch.get("count"))

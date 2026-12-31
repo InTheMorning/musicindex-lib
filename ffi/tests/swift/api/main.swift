@@ -17,6 +17,11 @@ let phoneSorts: [String: ListSort] = [
     "PageOrder": .pageOrder, "PageOrderReversed": .pageOrderReversed,
 ]
 let phoneLayouts: [String: ListLayout] = ["Rows": .rows, "Tiles": .tiles]
+let pageButtonActions: [String: PageButtonAction] = [
+    "add_to_library": .addToLibrary, "not_available": .notAvailable,
+    "remove_from_library": .removeFromLibrary, "remove_downloads": .removeDownloads,
+    "follow": .follow, "unfollow": .unfollow
+]
 
 func candidateJSON(_ candidate: MediaCandidate) -> Object {
     let kind: String
@@ -643,6 +648,18 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             if path.contains("feed-page") {
                 effects = feed.update(event: feedEvent(event)).map(effect)
                 let page = feed.view(language: "en")
+                for expected in step["page_buttons"] as? [Object] ?? [] {
+                    let language = text(expected, "language")
+                    let view = feed.view(language: language)
+                    let reason = expected["reason"] as? String
+                    let button = pageButton(state: .release(state: .notInLibrary,
+                        library: PageLibrary(inLibrary: false, canAdd: view.canAddRelease),
+                        addReason: view.addReleaseReason, trackCount: 0), language: language)
+                    precondition(view.addReleaseReason == reason && button.reason == reason
+                        && button.hint == (expected["hint"] as? String)
+                        && button.action == pageButtonActions[text(expected, "action")],
+                        "feed page button: \(expected)")
+                }
                 var result = feedView(page)
                 if step["expect"] != nil || expectedView?["has_live_item"] != nil {
                     result["has_live_item"] = page.hasLiveItem
@@ -1010,28 +1027,27 @@ func runPageActions(_ path: String) throws {
         let actual = pageActions(kind: pageKind(text(c, "kind")), group: c["group"] as? String == "podcast" ? .podcast : .music, canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
             hasInformation: c["has_information"] as? Bool ?? false,
             trackCount: UInt32(number(c, "track_count")), completeTracks: c["complete_tracks"] as? Bool ?? true, downloads: downloads,
-            library: (c["library"] as? Object).map { PageLibrary(inLibrary: flag($0, "in_library"), canAdd: flag($0, "can_add")) },
+            library: (c["library"] as? Object).map(pageLibrary),
             privateFeed: flag(c, "private_feed"), language: c["language"] as? String ?? "en")
         let expected = Object(uniqueKeysWithValues: ["play", "right", "menu", "download_word", "remove_downloads_word"].map { ($0, c[$0]!) })
         precondition(actual.information == (c["information"] as? Bool ?? false), "Information button: \(c)")
         precondition(actual.stopDownloadsWord == (c["stop_downloads_word"] as? String), "Stop downloads word: \(c)")
         precondition(equal(actionsJSON(actual), expected), "page actions: \(c)")
     }
-    let buttonActions: [String: PageButtonAction] = [
-        "add_to_library": .addToLibrary, "remove_from_library": .removeFromLibrary,
-        "follow": .follow, "unfollow": .unfollow
-    ]
     let buttonCases = file["page_button_cases"] as! [Object]
     for c in buttonCases {
         let input = c["state"] as! Object
         let state: PageButtonState = switch text(input, "type") {
-        case "release": .release(state: pageDownloadState(input["state"]!)!)
+        case "release": .release(state: pageDownloadState(input["state"]!)!,
+            library: pageLibrary(input["library"] as! Object),
+            addReason: input["add_reason"] as? String, trackCount: UInt32(number(input, "track_count")))
         case "follow": .follow(following: input["following"] as! Bool)
         default: fatalError("Unknown page button state.")
         }
         let actual = pageButton(state: state, language: text(c, "language"))
         let hint = c["hint"] is NSNull ? nil : text(c, "hint")
-        precondition(actual.action == buttonActions[text(c, "action")]! && actual.hint == hint,
+        precondition(actual.action == pageButtonActions[text(c, "action")]! && actual.hint == hint
+                     && actual.reason == (c["reason"] as? String),
                      "page button: \(c)")
     }
     for c in file["follow_word_cases"] as! [Object] {
@@ -1138,6 +1154,10 @@ func feedTarget(_ value: SearchListRowTarget) -> Object {
     case .search(let query): return ["kind":"search", "query":query]
     }
 }
+func pageLibrary(_ input: Object) -> PageLibrary {
+    PageLibrary(inLibrary: flag(input, "in_library"), canAdd: flag(input, "can_add"))
+}
+
 func feedView(_ view: FeedPageView) -> Object {
     let header: Any = view.header.map { h -> Object in [
         "kind":pageKindText(h.kind), "title":h.title, "type_word":nullable(h.typeWord), "image_url":nullable(h.imageUrl),

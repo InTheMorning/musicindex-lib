@@ -137,7 +137,7 @@ pub struct PageTrackDownload {
 }
 
 /// The Library facts of a release page
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Deserialize)]
 pub struct PageLibrary {
     /// The Library has the release.
     pub in_library: bool,
@@ -211,7 +211,11 @@ pub fn page_actions(
         kind,
         PageKind::Release | PageKind::PublicPlaylist | PageKind::PersonalPlaylist
     );
-    let (show_download, show_remove) = download_entries(downloads, track_count);
+    // A release outside the Library clears failed jobs with its button
+    // (musicindex ADR 0179 R-LIBRARY-7 item 11).
+    let remove_blocked_failure = library.is_none_or(|library| library.in_library);
+    let (show_download, show_remove) =
+        download_entries(downloads, track_count, remove_blocked_failure);
     // A file of a page with no playable track also needs its remove entry
     // (musicindex ADR 0153 R-GROUPDL-2 item 2).
     let show_remove = show_remove && (can_play || has_download(downloads));
@@ -236,12 +240,7 @@ pub fn page_actions(
         }
         if show_remove {
             menu.push(PageMenuItem::RemoveDownloads);
-            let word = if track_count == 1 {
-                language.text(Message::ActionRemoveDownload, &[])
-            } else {
-                language.text(Message::PageRemoveAllDownloads, &[])
-            };
-            remove_downloads_word = Some(word);
+            remove_downloads_word = Some(language.text(remove_downloads_message(track_count), &[]));
         }
         if can_play && track_list {
             menu.push(PageMenuItem::AddToPlaylist);
@@ -300,6 +299,12 @@ pub enum PageButtonState {
     Release {
         /// The Library and download state of the release.
         state: LibraryItemState,
+        /// The Library facts of the page.
+        library: PageLibrary,
+        /// The reason from the feed page.
+        add_reason: Option<String>,
+        /// The track count of the release.
+        track_count: u32,
     },
     /// A public playlist page, an artist page or a curator page.
     Follow {
@@ -314,8 +319,12 @@ pub enum PageButtonState {
 pub enum PageButtonAction {
     /// Adds the release to the Library.
     AddToLibrary,
+    /// Gives the optional reason and adds nothing.
+    NotAvailable,
     /// Removes the release from the Library.
     RemoveFromLibrary,
+    /// Removes the downloads of the release.
+    RemoveDownloads,
     /// Starts a follow.
     Follow,
     /// Ends a follow.
@@ -329,45 +338,86 @@ pub struct PageButton {
     pub action: PageButtonAction,
     /// The hint for the screen reader. Only a release page has it.
     pub hint: Option<String>,
+    /// The text to show after a tap when the button is unavailable.
+    pub reason: Option<String>,
 }
 
-/// Gives the action and hint of the right button (musicindex ADR 0126 R-LIBRARY-7)
+/// Gives the action, hint and reason of the right button (musicindex ADR 0179 R-LIBRARY-7)
 ///
 /// # Examples
 ///
 /// ```
-/// use musicindex_api::{PageButtonAction, PageButtonState, download::LibraryItemState, page_button};
+/// use musicindex_api::{PageButtonAction, PageButtonState, PageLibrary, download::LibraryItemState, page_button};
 /// use musicindex_language::Language;
 /// let button = page_button(
-///     &PageButtonState::Release { state: LibraryItemState::Queued },
+///     &PageButtonState::Release {
+///         state: LibraryItemState::Queued,
+///         library: PageLibrary { in_library: false, can_add: true },
+///         add_reason: None,
+///         track_count: 1,
+///     },
 ///     Language::En,
 /// );
-/// assert_eq!(button.action, PageButtonAction::RemoveFromLibrary);
-/// assert_eq!(button.hint.as_deref(), Some("Remove from Library"));
+/// assert_eq!(button.action, PageButtonAction::RemoveDownloads);
+/// assert_eq!(button.hint.as_deref(), Some("Remove Download"));
 /// ```
 #[must_use]
 pub fn page_button(state: &PageButtonState, language: Language) -> PageButton {
-    let action = match state {
-        PageButtonState::Release { state } => match state {
-            LibraryItemState::NotInLibrary => PageButtonAction::AddToLibrary,
-            LibraryItemState::InLibrary
-            | LibraryItemState::Queued
+    use PageButtonAction::{
+        AddToLibrary, Follow, NotAvailable, RemoveDownloads, RemoveFromLibrary, Unfollow,
+    };
+
+    let (action, hint, reason) = match state {
+        PageButtonState::Release {
+            state,
+            library,
+            add_reason,
+            track_count,
+        } => match state {
+            LibraryItemState::NotInLibrary if library.can_add => {
+                (AddToLibrary, Some(Message::ActionAddToLibrary), None)
+            }
+            LibraryItemState::NotInLibrary => (NotAvailable, None, add_reason.clone()),
+            LibraryItemState::InLibrary => (
+                RemoveFromLibrary,
+                Some(Message::ActionRemoveFromLibrary),
+                None,
+            ),
+            LibraryItemState::Queued
             | LibraryItemState::Downloading { .. }
             | LibraryItemState::Partly { .. }
             | LibraryItemState::Downloaded
-            | LibraryItemState::Failed => PageButtonAction::RemoveFromLibrary,
+            | LibraryItemState::Failed => {
+                if library.in_library {
+                    (
+                        RemoveFromLibrary,
+                        Some(Message::ActionRemoveFromLibrary),
+                        None,
+                    )
+                } else {
+                    (
+                        RemoveDownloads,
+                        Some(remove_downloads_message(*track_count)),
+                        None,
+                    )
+                }
+            }
         },
-        PageButtonState::Follow { following: false } => PageButtonAction::Follow,
-        PageButtonState::Follow { following: true } => PageButtonAction::Unfollow,
-    };
-    let hint = match action {
-        PageButtonAction::AddToLibrary => Some(Message::ActionAddToLibrary),
-        PageButtonAction::RemoveFromLibrary => Some(Message::ActionRemoveFromLibrary),
-        PageButtonAction::Follow | PageButtonAction::Unfollow => None,
+        PageButtonState::Follow { following: false } => (Follow, None, None),
+        PageButtonState::Follow { following: true } => (Unfollow, None, None),
     };
     PageButton {
         action,
         hint: hint.map(|message| language.text(message, &[])),
+        reason,
+    }
+}
+
+fn remove_downloads_message(track_count: u32) -> Message {
+    if track_count == 1 {
+        Message::ActionRemoveDownload
+    } else {
+        Message::PageRemoveAllDownloads
     }
 }
 
@@ -419,7 +469,11 @@ fn has_download(downloads: Option<&PageDownloads>) -> bool {
     })
 }
 
-fn download_entries(downloads: Option<&PageDownloads>, track_count: u32) -> (bool, bool) {
+fn download_entries(
+    downloads: Option<&PageDownloads>,
+    track_count: u32,
+    remove_blocked_failure: bool,
+) -> (bool, bool) {
     use LibraryItemState::{
         Downloaded, Downloading, Failed, InLibrary, NotInLibrary, Partly, Queued,
     };
@@ -437,7 +491,7 @@ fn download_entries(downloads: Option<&PageDownloads>, track_count: u32) -> (boo
             Some(NotInLibrary | InLibrary) => show_download |= can_download,
             Some(Failed) => {
                 show_download |= can_download;
-                show_remove |= !can_download;
+                show_remove |= remove_blocked_failure && !can_download;
             }
             Some(Queued | Downloading { .. } | Downloaded) => show_remove = true,
             None | Some(Partly { .. }) => {

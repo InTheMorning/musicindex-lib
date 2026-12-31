@@ -22,7 +22,7 @@ mod new_items;
 mod public;
 mod remote;
 mod show_reads;
-pub(crate) use add::can_add_release;
+pub(crate) use add::add_release_condition;
 pub use add::{
     LibraryAddError, LibraryAddItems, LibraryAddTarget, LibraryBatchItem, LibraryBatchTracks,
     library_add_items, library_add_track_page_opens, library_add_tracks, library_batch_page_opens,

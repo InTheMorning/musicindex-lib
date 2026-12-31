@@ -122,8 +122,9 @@ The player gives the page of the top bar title, and the page and the color of th
 The station list gives the state for the second line of each row, and it reads the feeds again each 60 s
 (musicindex ADR 0140).
 The page menu gives the Library actions and Stop Downloads for a public release. The right button of a page adds and
-removes, or follows and unfollows (musicindex ADR 0126 and ADR 0166).
-A download that a removal hides stops, and Undo starts it again (musicindex ADR 0126 and ADR 0174).
+removes, or follows and unfollows. It gives a reason when the app cannot add the release, and it removes the downloads of
+a release that is not in the Library (musicindex ADR 0179 and ADR 0166).
+A download that a removal hides stops, and Undo starts it again (musicindex ADR 0179 and ADR 0174).
 The artist name in the header of a release opens the page of the name when no artist feed exists
 (musicindex ADR 0143).
 The Library gives the live rows of a followed artist for the artist page (Rainbrook ADR 0057).

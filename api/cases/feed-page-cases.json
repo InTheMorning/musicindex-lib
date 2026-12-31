@@ -2,6 +2,100 @@
   "base_url": "https://node.example",
   "cases": [
     {
+      "name": "A release with only hidden tracks has no Add to Library",
+      "owner": "musicindex ADR 0179 R-LIBRARY-7 item 10",
+      "source": "Page Button Task 002",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
+            }
+          ],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a",
+                    "explicit": true
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b",
+                    "explicit": true
+                  }
+                ],
+                "release_date": 1764892800
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "expect": {
+            "state": "idle",
+            "rows": [],
+            "can_add_release": false,
+            "explicit": {
+              "hidden_count": 2
+            }
+          },
+          "page_buttons": [
+            {
+              "language": "en",
+              "action": "not_available",
+              "hint": null,
+              "reason": null
+            },
+            {
+              "language": "fr",
+              "action": "not_available",
+              "hint": null,
+              "reason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "album-and-funding-links",
       "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
       "source": "Rainbrook/Core/BrowserContext.swift",
@@ -842,6 +936,10 @@
       "source": "Rainbrook/Core/BrowserContext.swift",
       "steps": [
         {
+          "page_buttons": [
+            {"language": "en", "action": "not_available", "hint": null, "reason": null},
+            {"language": "fr", "action": "not_available", "hint": null, "reason": null}
+          ],
           "event": {
             "type": "open",
             "kind": "release",
@@ -968,6 +1066,10 @@
           }
         },
         {
+          "page_buttons": [
+            {"language": "en", "action": "not_available", "hint": null, "reason": "This release has no tracks that can play."},
+            {"language": "fr", "action": "not_available", "hint": null, "reason": "Cette sortie n’a aucune piste lisible."}
+          ],
           "event": {
             "type": "response",
             "request": 2,
@@ -4766,6 +4868,10 @@
           }
         },
         {
+          "page_buttons": [
+            {"language": "en", "action": "not_available", "hint": null, "reason": null},
+            {"language": "fr", "action": "not_available", "hint": null, "reason": null}
+          ],
           "event": {
             "type": "response",
             "request": 3,
@@ -11359,6 +11465,10 @@
           }
         },
         {
+          "page_buttons": [
+            {"language": "en", "action": "not_available", "hint": null, "reason": "The full track list is not available."},
+            {"language": "fr", "action": "not_available", "hint": null, "reason": "La liste complète des pistes n’est pas disponible."}
+          ],
           "event": {
             "type": "response",
             "request": 1,
@@ -13106,6 +13216,10 @@
           }
         },
         {
+          "page_buttons": [
+            {"language": "en", "action": "not_available", "hint": null, "reason": null},
+            {"language": "fr", "action": "not_available", "hint": null, "reason": null}
+          ],
           "event": {
             "type": "response",
             "request": 2,
@@ -25063,6 +25177,10 @@
           }
         },
         {
+          "page_buttons": [
+            {"language": "en", "action": "not_available", "hint": null, "reason": "The full track list is not available."},
+            {"language": "fr", "action": "not_available", "hint": null, "reason": "La liste complète des pistes n’est pas disponible."}
+          ],
           "event": {
             "type": "response",
             "request": 2,
@@ -25866,6 +25984,10 @@
           "expect": {}
         },
         {
+          "page_buttons": [
+            {"language": "en", "action": "add_to_library", "hint": "Add to Library", "reason": null},
+            {"language": "fr", "action": "add_to_library", "hint": "Ajouter à la bibliothèque", "reason": null}
+          ],
           "event": {
             "type": "response",
             "request": 2,
@@ -26858,6 +26980,10 @@
           }
         },
         {
+          "page_buttons": [
+            {"language": "en", "action": "not_available", "hint": null, "reason": null},
+            {"language": "fr", "action": "not_available", "hint": null, "reason": null}
+          ],
           "event": {
             "type": "response",
             "request": 2,

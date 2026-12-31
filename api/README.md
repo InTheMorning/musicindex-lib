@@ -109,7 +109,8 @@ Use `track_order` for the display sequence. Use `can_move_rows` to control moves
 
 The sheet has Links, Payments and Credits. musicindex ADR 0167 owns the sheet.
 musicindex ADR 0166 owns the Information button and the page menu.
-`page_button` gives the action of the right button (musicindex ADR 0126 and ADR 0166).
+`page_button` gives the function of the right button, its screen reader hint and the text for an unavailable button
+(musicindex ADR 0179 R-LIBRARY-7 and ADR 0166 R-PAGEHEADER-3).
 
 `FeedPage` gives the Information button and the sheet from the interactive page reads.
 The background Library read skips the sheet data.

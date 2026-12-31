@@ -3590,5 +3590,52 @@
         ]
       }
     ]
+  },
+  {
+    "name": "Remove downloads of a release outside the Library",
+    "owner": "musicindex ADR 0179 R-LIBRARY-7 item 11",
+    "source": "Page Button Task 002",
+    "release_tracks": [["failed", true], ["file", true], ["running", true]],
+    "steps": [
+      {
+        "event": {"type": "settings", "settings": {"music": {"auto_download": false, "wifi_only": false}, "podcasts": {"auto_download": false, "wifi_only": false}}, "now_ms": 0},
+        "effects": []
+      },
+      {
+        "event": {"type": "launch", "queue": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "failed", "group": "music", "audioURL": "https://example.org/failed.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/failed.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}, {"job": {"feedGuid": "f", "trackGuid": "running", "group": "music", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}, "pending_deletions": null, "downloaded": ["file"]},
+        "effects": [{"type": "delete_files", "track_guids": []}, {"type": "save_pending_deletions", "json": []}]
+      },
+      {
+        "event": {"type": "recovered", "tasks": [{"track_guid": "running", "task_id": "running", "live": true}], "now_ms": 0},
+        "effects": [{"type": "resume_task", "task_id": "running"}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "failed", "group": "music", "audioURL": "https://example.org/failed.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/failed.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}, {"job": {"feedGuid": "f", "trackGuid": "running", "group": "music", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}}],
+        "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}, {"track_guid": "running", "in_library": true, "state": {"type": "downloading", "fraction": 0.0}, "can_download": false, "has_download": true, "plays_from_file": false}, {"track_guid": "failed", "in_library": true, "state": {"type": "failed"}, "can_download": true, "has_download": true, "plays_from_file": false}]
+      },
+      {
+        "event": {"type": "mark_for_deletion", "track_guids": ["failed", "file", "running"], "now_ms": 1},
+        "effects": [{"type": "save_pending_deletions", "json": ["failed", "file", "running"]}, {"type": "cancel_task", "task_id": "running"}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "failed", "group": "music", "audioURL": "https://example.org/failed.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/failed.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}, {"job": {"feedGuid": "f", "trackGuid": "running", "group": "music", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"queued": {}}, "tries": 0}]}}],
+        "queries": [{"track_guid": "failed", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "file", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": true}, {"track_guid": "running", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}],
+        "release_state": {"type": "not_in_library"}
+      },
+      {
+        "event": {"type": "keep", "track_guids": ["failed", "file", "running"], "now_ms": 2},
+        "effects": [{"type": "save_pending_deletions", "json": []}, {"type": "start_download", "job": {"feedGuid": "f", "trackGuid": "running", "group": "music", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "needs_unmetered": false}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "failed", "group": "music", "audioURL": "https://example.org/failed.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/failed.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}, {"job": {"feedGuid": "f", "trackGuid": "running", "group": "music", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"running": {}}, "tries": 0}]}}],
+        "queries": [{"track_guid": "file", "in_library": true, "state": {"type": "downloaded"}, "can_download": false, "has_download": true, "plays_from_file": true}, {"track_guid": "running", "in_library": true, "state": {"type": "downloading", "fraction": 0.0}, "can_download": false, "has_download": true, "plays_from_file": false}, {"track_guid": "failed", "in_library": true, "state": {"type": "failed"}, "can_download": true, "has_download": true, "plays_from_file": false}],
+        "release_state": {"type": "downloading", "fraction": 0.3333333333333333}
+      },
+      {
+        "event": {"type": "task_started", "track_guid": "running", "task_id": "running-again"},
+        "effects": [{"type": "resume_task", "task_id": "running-again"}]
+      },
+      {
+        "event": {"type": "mark_for_deletion", "track_guids": ["failed", "file", "running"], "now_ms": 3},
+        "effects": [{"type": "save_pending_deletions", "json": ["failed", "file", "running"]}, {"type": "cancel_task", "task_id": "running-again"}, {"type": "save_queue", "json": {"entries": [{"job": {"feedGuid": "f", "trackGuid": "failed", "group": "music", "audioURL": "https://example.org/failed.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/failed.mp3"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}, {"job": {"feedGuid": "f", "trackGuid": "running", "group": "music", "audioURL": "https://example.org/running.mp3", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.mp3"]}], "source": 0}, "state": {"queued": {}}, "tries": 0}]}}]
+      },
+      {
+        "event": {"type": "commit", "track_guids": ["failed", "file", "running"], "now_ms": 4},
+        "effects": [{"type": "delete_files", "track_guids": ["failed", "file", "running"]}, {"type": "save_queue", "json": {"entries": []}}, {"type": "save_pending_deletions", "json": []}],
+        "queries": [{"track_guid": "failed", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "file", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}, {"track_guid": "running", "in_library": true, "state": {"type": "in_library"}, "can_download": true, "has_download": false, "plays_from_file": false}],
+        "release_state": {"type": "not_in_library"}
+      }
+    ]
   }
 ]

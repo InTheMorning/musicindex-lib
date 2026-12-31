@@ -1742,6 +1742,52 @@
       "stop_downloads_word": "Stop Download"
     },
     {
+      "name": "public-release-all-downloads-failed",
+      "owner": "musicindex ADR 0179 R-LIBRARY-7 item 11",
+      "source": "Page Button Task 002",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "private_feed": false,
+      "track_count": 2,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "failed"
+          },
+          {
+            "state": {
+              "type": "failed"
+            },
+            "play_block": "explicit_setting"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "add_to_library",
+        "download",
+        "add_to_playlist",
+        "follow",
+        "auto_boost",
+        "select",
+        "reverse_order",
+        "share",
+        "report"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": null,
+      "stop_downloads_word": null,
+      "library": {
+        "in_library": false,
+        "can_add": true
+      }
+    },
+    {
       "name": "public-release-single-failed-download",
       "owner": "musicindex ADR 0166 R-PAGEHEADER-1",
       "source": "Release Page Menu Task 001",
@@ -1845,24 +1891,44 @@
     {"name": "A release with more tracks has no Reverse order entry", "owner": "musicindex ADR 0122 R-CLIENT-6", "source": "docs/tasks/phone-lists-task-003.md", "kind": "release", "can_play": true, "has_funding": false, "private_feed": false, "track_count": 2, "play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads", "complete_tracks": false}
   ],
   "page_button_cases": [
-    {"state": {"type": "release", "state": {"type": "not_in_library"}}, "language": "en", "action": "add_to_library", "hint": "Add to Library"},
-    {"state": {"type": "release", "state": {"type": "in_library"}}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library"},
-    {"state": {"type": "release", "state": {"type": "queued"}}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library"},
-    {"state": {"type": "release", "state": {"type": "downloading", "fraction": 0.25}}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library"},
-    {"state": {"type": "release", "state": {"type": "partly", "downloaded": 2, "of": 3}}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library"},
-    {"state": {"type": "release", "state": {"type": "downloaded"}}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library"},
-    {"state": {"type": "release", "state": {"type": "failed"}}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library"},
-    {"state": {"type": "follow", "following": false}, "language": "en", "action": "follow", "hint": null},
-    {"state": {"type": "follow", "following": true}, "language": "en", "action": "unfollow", "hint": null},
-    {"state": {"type": "release", "state": {"type": "not_in_library"}}, "language": "fr", "action": "add_to_library", "hint": "Ajouter à la bibliothèque"},
-    {"state": {"type": "release", "state": {"type": "in_library"}}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque"},
-    {"state": {"type": "release", "state": {"type": "queued"}}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque"},
-    {"state": {"type": "release", "state": {"type": "downloading", "fraction": 0.25}}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque"},
-    {"state": {"type": "release", "state": {"type": "partly", "downloaded": 2, "of": 3}}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque"},
-    {"state": {"type": "release", "state": {"type": "downloaded"}}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque"},
-    {"state": {"type": "release", "state": {"type": "failed"}}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque"},
-    {"state": {"type": "follow", "following": false}, "language": "fr", "action": "follow", "hint": null},
-    {"state": {"type": "follow", "following": true}, "language": "fr", "action": "unfollow", "hint": null}
+    {"state": {"type": "release", "state": {"type": "not_in_library"}, "library": {"in_library": false, "can_add": true}, "add_reason": null, "track_count": 3}, "language": "en", "action": "add_to_library", "hint": "Add to Library", "reason": null},
+    {"state": {"type": "release", "state": {"type": "in_library"}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library", "reason": null},
+    {"state": {"type": "release", "state": {"type": "queued"}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloading", "fraction": 0.25}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library", "reason": null},
+    {"state": {"type": "release", "state": {"type": "partly", "downloaded": 2, "of": 3}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloaded"}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library", "reason": null},
+    {"state": {"type": "release", "state": {"type": "failed"}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_from_library", "hint": "Remove from Library", "reason": null},
+    {"state": {"type": "follow", "following": false}, "language": "en", "action": "follow", "hint": null, "reason": null},
+    {"state": {"type": "follow", "following": true}, "language": "en", "action": "unfollow", "hint": null, "reason": null},
+    {"state": {"type": "release", "state": {"type": "not_in_library"}, "library": {"in_library": false, "can_add": true}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "add_to_library", "hint": "Ajouter à la bibliothèque", "reason": null},
+    {"state": {"type": "release", "state": {"type": "in_library"}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque", "reason": null},
+    {"state": {"type": "release", "state": {"type": "queued"}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloading", "fraction": 0.25}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque", "reason": null},
+    {"state": {"type": "release", "state": {"type": "partly", "downloaded": 2, "of": 3}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloaded"}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque", "reason": null},
+    {"state": {"type": "release", "state": {"type": "failed"}, "library": {"in_library": true, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_from_library", "hint": "Retirer de la bibliothèque", "reason": null},
+    {"state": {"type": "follow", "following": false}, "language": "fr", "action": "follow", "hint": null, "reason": null},
+    {"state": {"type": "follow", "following": true}, "language": "fr", "action": "unfollow", "hint": null, "reason": null},
+    {"state": {"type": "release", "state": {"type": "queued"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "en", "action": "remove_downloads", "hint": "Remove Download", "reason": null},
+    {"state": {"type": "release", "state": {"type": "queued"}, "library": {"in_library": false, "can_add": true}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_downloads", "hint": "Remove All Downloads", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloading", "fraction": 0.25}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "en", "action": "remove_downloads", "hint": "Remove Download", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloading", "fraction": 0.25}, "library": {"in_library": false, "can_add": true}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_downloads", "hint": "Remove All Downloads", "reason": null},
+    {"state": {"type": "release", "state": {"type": "partly", "downloaded": 2, "of": 3}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "en", "action": "remove_downloads", "hint": "Remove Download", "reason": null},
+    {"state": {"type": "release", "state": {"type": "partly", "downloaded": 2, "of": 3}, "library": {"in_library": false, "can_add": true}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_downloads", "hint": "Remove All Downloads", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloaded"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "en", "action": "remove_downloads", "hint": "Remove Download", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloaded"}, "library": {"in_library": false, "can_add": true}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_downloads", "hint": "Remove All Downloads", "reason": null},
+    {"state": {"type": "release", "state": {"type": "failed"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "en", "action": "remove_downloads", "hint": "Remove Download", "reason": null},
+    {"state": {"type": "release", "state": {"type": "failed"}, "library": {"in_library": false, "can_add": true}, "add_reason": null, "track_count": 3}, "language": "en", "action": "remove_downloads", "hint": "Remove All Downloads", "reason": null},
+    {"state": {"type": "release", "state": {"type": "queued"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer le téléchargement", "reason": null},
+    {"state": {"type": "release", "state": {"type": "queued"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer tous les téléchargements", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloading", "fraction": 0.25}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer le téléchargement", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloading", "fraction": 0.25}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer tous les téléchargements", "reason": null},
+    {"state": {"type": "release", "state": {"type": "partly", "downloaded": 2, "of": 3}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer le téléchargement", "reason": null},
+    {"state": {"type": "release", "state": {"type": "partly", "downloaded": 2, "of": 3}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer tous les téléchargements", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloaded"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer le téléchargement", "reason": null},
+    {"state": {"type": "release", "state": {"type": "downloaded"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer tous les téléchargements", "reason": null},
+    {"state": {"type": "release", "state": {"type": "failed"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 1}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer le téléchargement", "reason": null},
+    {"state": {"type": "release", "state": {"type": "failed"}, "library": {"in_library": false, "can_add": false}, "add_reason": null, "track_count": 3}, "language": "fr", "action": "remove_downloads", "hint": "Supprimer tous les téléchargements", "reason": null}
   ],
   "follow_word_cases": [
     {"following": false, "word": "Follow"},
