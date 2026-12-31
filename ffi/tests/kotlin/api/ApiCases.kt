@@ -284,8 +284,8 @@ fun main(args: Array<String>) {
 
 private fun body(value: JSONObject): ByteArray =
     if (value.has("body")) value.get("body").toString().toByteArray() else value.text("body_text").toByteArray()
-private fun nodeView(value: NodeOptions, base: String) = obj(
-    "url" to nodeOptionsUrl(base), "list" to obj(
+private fun nodeView(value: NodeOptions) = obj(
+    "list" to obj(
         "send_exclusions_only" to value.list.plan.sendExclusionsOnly,
         "search_medium" to value.list.plan.searchMedium,
         "search_role_filter" to value.list.plan.searchRoleFilter,
@@ -296,6 +296,54 @@ private fun nodeView(value: NodeOptions, base: String) = obj(
     "recent_tracks" to value.recentTracks, "host_list" to value.hostList,
     "browse_agreed_role_other_than" to value.browseAgreedRoleOtherThan,
 )
+private fun nodeReadEvent(value: JSONObject): NodeOptionsEvent {
+    value.checkKeys("type", "request", "status", "retry_after", "body", "body_text", "now_ms")
+    return when (value.text("type")) {
+        "open" -> NodeOptionsEvent.Open
+        "refresh" -> NodeOptionsEvent.Refresh
+        "response" -> NodeOptionsEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
+            if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
+        "network_failed" -> NodeOptionsEvent.NetworkFailed(value.getLong("request").toULong())
+        "clock" -> NodeOptionsEvent.Clock(value.getLong("now_ms").toULong())
+        "app_paused" -> NodeOptionsEvent.AppPaused
+        "app_resumed" -> NodeOptionsEvent.AppResumed(value.getLong("now_ms").toULong())
+        "closed" -> NodeOptionsEvent.Closed
+        else -> error("Unknown node options event.")
+    }
+}
+private fun nodeReadView(view: NodeOptionsView): JSONObject {
+    val shownState = when (val value = view.state) {
+        NodeOptionsState.Idle -> "idle"
+        NodeOptionsState.Loading -> "loading"
+        NodeOptionsState.Known -> "known"
+        is NodeOptionsState.Failed -> state(ListState.Failed(value.text, value.failure))
+    }
+    val options = view.options?.let { value ->
+        nodeView(value).apply {
+            getJSONObject("list").put("podcasts", value.list.podcasts)
+            put("filter_fields", obj("search" to JSONObject(value.filterFields.search),
+                "lists" to JSONObject(value.filterFields.lists)))
+        }
+    }
+    return obj("state" to shownState, "options" to options, "is_reading" to view.isReading)
+}
+private fun runNodeReadCase(test: JSONObject, base: String): Int {
+    test.checkKeys("name", "owner", "source", "model", "steps")
+    val read = NodeOptionsRead(base)
+    val steps = test.getJSONArray("steps").objects()
+    for ((index, step) in steps.withIndex()) {
+        step.checkKeys("event", "effects", "view")
+        val effects = JSONArray(read.update(nodeReadEvent(step.getJSONObject("event"))).map(::effect))
+        val view = nodeReadView(read.view(language = "en"))
+        check(json(effects) == json(step.getJSONArray("effects"))) {
+            "${test.text("name")} step $index: effects $effects"
+        }
+        check(json(view) == json(step.getJSONObject("view"))) {
+            "${test.text("name")} step $index: view $view"
+        }
+    }
+    return steps.size
+}
 private fun listCaseFilter(value: JSONObject): ListFilter? =
     if (value.isNull("text")) null
     else ListFilter(value.optBoolean("show_explicit"), value.text("text"), filterFields(value.getJSONObject("capabilities")))
@@ -500,6 +548,10 @@ private fun runListCases(path: String) {
         check(singlesSpanText(oldest, newest, span.text("language")) == span.text("expected"))
     }
     for (c in cases) {
+        if (path.contains("node-options") && c.optString("model") == "node_options_read") {
+            count += runNodeReadCase(c, base)
+            continue
+        }
         if (path.contains("artist-browse")) {
             c.checkKeys("name", "owner", "source", "steps", "group", "artist_newest", "browse_agreed_role_other_than")
         } else if (path.contains("node-options")) {
@@ -541,7 +593,7 @@ private fun runListCases(path: String) {
                 step.checkKeys("event", "effects", "view")
                 event.checkKeys("type", "status", "body", "body_text")
                 effects = JSONArray()
-                actual = nodeView(nodeOptions(event.getInt("status").toUShort(), body(event)), base)
+                actual = nodeView(nodeOptions(event.getInt("status").toUShort(), body(event))).put("url", nodeOptionsUrl(base))
             } else if (path.contains("artist-browse")) {
                 step.checkKeys("event", "effects", "view", "needs")
                 effects = JSONArray(browse.update(browseEvent(event)).map { effect(it) })

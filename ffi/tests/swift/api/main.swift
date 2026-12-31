@@ -287,8 +287,8 @@ func body(_ value: Object) -> Data {
     if let given = value["body"] { return try! JSONSerialization.data(withJSONObject: given) }
     return Data(text(value, "body_text").utf8)
 }
-func nodeView(_ value: NodeOptions, _ base: String) -> Object {
-    ["url": nodeOptionsUrl(baseUrl: base), "list": [
+func nodeView(_ value: NodeOptions) -> Object {
+    ["list": [
         "send_exclusions_only": value.list.plan.sendExclusionsOnly,
         "search_medium": value.list.plan.searchMedium,
         "search_role_filter": value.list.plan.searchRoleFilter,
@@ -296,6 +296,54 @@ func nodeView(_ value: NodeOptions, _ base: String) -> Object {
         "playlist_links": value.list.playlistLinks,
     ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest,
      "recent_tracks": value.recentTracks, "host_list": value.hostList, "browse_agreed_role_other_than": value.browseAgreedRoleOtherThan]
+}
+func nodeReadEvent(_ value: Object) -> NodeOptionsEvent {
+    checkKeys(value, ["type", "request", "status", "retry_after", "body", "body_text", "now_ms"])
+    switch text(value, "type") {
+    case "open": return .open
+    case "refresh": return .refresh
+    case "response":
+        return .response(request: UInt64(number(value, "request")), status: UInt16(number(value, "status")),
+                         retryAfter: value["retry_after"] as? String, body: body(value),
+                         nowMs: UInt64(number(value, "now_ms")))
+    case "network_failed": return .networkFailed(request: UInt64(number(value, "request")))
+    case "clock": return .clock(nowMs: UInt64(number(value, "now_ms")))
+    case "app_paused": return .appPaused
+    case "app_resumed": return .appResumed(nowMs: UInt64(number(value, "now_ms")))
+    case "closed": return .closed
+    default: fatalError("Unknown node options event.")
+    }
+}
+func nodeReadView(_ view: NodeOptionsView) -> Object {
+    let shownState: Any
+    switch view.state {
+    case .idle: shownState = "idle"
+    case .loading: shownState = "loading"
+    case .known: shownState = "known"
+    case .failed(let text, let failure): shownState = state(.failed(text: text, failure: failure))
+    }
+    let options = view.options.map { value in
+        var result = nodeView(value)
+        var list = result["list"] as! Object
+        list["podcasts"] = value.list.podcasts
+        result["list"] = list
+        result["filter_fields"] = ["search": value.filterFields.search, "lists": value.filterFields.lists] as Object
+        return result
+    }
+    return ["state": shownState, "options": nullable(options), "is_reading": view.isReading]
+}
+func runNodeReadCase(_ test: Object, _ base: String) -> Int {
+    checkKeys(test, ["name", "owner", "source", "model", "steps"])
+    let read = NodeOptionsRead(baseUrl: base)
+    let steps = test["steps"] as! [Object]
+    for (index, step) in steps.enumerated() {
+        checkKeys(step, ["event", "effects", "view"])
+        let effects = read.update(event: nodeReadEvent(step["event"] as! Object)).map(effect)
+        let view = nodeReadView(read.view(language: "en"))
+        precondition(equal(effects, step["effects"]!), "\(text(test, "name")) step \(index): effects \(effects)")
+        precondition(equal(view, step["view"]!), "\(text(test, "name")) step \(index): view \(view)")
+    }
+    return steps.count
 }
 func listCaseFilter(_ value: Object) -> ListFilter? {
     guard let saved = value["text"] as? String else { return nil }
@@ -534,6 +582,10 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
         precondition(singlesSpanText(oldest: oldest, newest: newest, language: text(span, "language")) == text(span, "expected"))
     }
     for c in cases {
+        if path.contains("node-options"), c["model"] as? String == "node_options_read" {
+            count += runNodeReadCase(c, base)
+            continue
+        }
         if path.contains("artist-browse") {
             checkKeys(c, ["name", "owner", "source", "steps", "group", "artist_newest", "browse_agreed_role_other_than"])
         } else if path.contains("node-options") {
@@ -582,7 +634,9 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 checkKeys(step, ["event", "effects", "view"])
                 checkKeys(event, ["type", "status", "body", "body_text"])
                 effects = []
-                actual = nodeView(nodeOptions(status: UInt16(number(event, "status")), body: body(event)), base)
+                var result = nodeView(nodeOptions(status: UInt16(number(event, "status")), body: body(event)))
+                result["url"] = nodeOptionsUrl(baseUrl: base)
+                actual = result
             } else if path.contains("artist-browse") {
                 checkKeys(step, ["event", "effects", "view", "needs"])
                 effects = browse.update(event: browseEvent(event)).map(effect)

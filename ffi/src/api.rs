@@ -1968,6 +1968,138 @@ pub fn node_options(status: u16, body: Vec<u8>) -> NodeOptions {
     api::node_options(status, &body).into()
 }
 
+/// An event for the node options read
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum NodeOptionsEvent {
+    Open,
+    Refresh,
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    NetworkFailed {
+        request: u64,
+    },
+    Clock {
+        now_ms: u64,
+    },
+    AppPaused,
+    AppResumed {
+        now_ms: u64,
+    },
+    Closed,
+}
+
+impl From<NodeOptionsEvent> for api::NodeOptionsEvent {
+    fn from(event: NodeOptionsEvent) -> Self {
+        match event {
+            NodeOptionsEvent::Open => Self::Open,
+            NodeOptionsEvent::Refresh => Self::Refresh,
+            NodeOptionsEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            NodeOptionsEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            NodeOptionsEvent::Clock { now_ms } => Self::Clock { now_ms },
+            NodeOptionsEvent::AppPaused => Self::AppPaused,
+            NodeOptionsEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+            NodeOptionsEvent::Closed => Self::Closed,
+        }
+    }
+}
+
+/// The state of the node options
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum NodeOptionsState {
+    Idle,
+    Loading,
+    Known,
+    Failed { text: String, failure: ReadFailure },
+}
+
+impl From<api::NodeOptionsState> for NodeOptionsState {
+    fn from(state: api::NodeOptionsState) -> Self {
+        match state {
+            api::NodeOptionsState::Idle => Self::Idle,
+            api::NodeOptionsState::Loading => Self::Loading,
+            api::NodeOptionsState::Known => Self::Known,
+            api::NodeOptionsState::Failed { text, failure } => Self::Failed {
+                text,
+                failure: failure.into(),
+            },
+        }
+    }
+}
+
+/// The options and state of the read
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct NodeOptionsView {
+    /// The options from the last response that the model could use.
+    pub options: Option<NodeOptions>,
+    /// The state of the node options.
+    pub state: NodeOptionsState,
+    /// A read is open or waits, also during a refresh.
+    pub is_reading: bool,
+}
+
+impl From<api::NodeOptionsView> for NodeOptionsView {
+    fn from(view: api::NodeOptionsView) -> Self {
+        Self {
+            options: view.options.map(Into::into),
+            state: view.state.into(),
+            is_reading: view.is_reading,
+        }
+    }
+}
+
+/// The binding of the node options read
+#[derive(Debug, uniffi::Object)]
+pub struct NodeOptionsRead {
+    read: Mutex<api::NodeOptionsRead>,
+}
+
+#[uniffi::export]
+impl NodeOptionsRead {
+    /// Makes a model with no known options and no open read
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            read: Mutex::new(api::NodeOptionsRead::new(base_url)),
+        }
+    }
+
+    /// Applies one event and gives the effects for the app
+    pub fn update(&self, event: NodeOptionsEvent) -> Vec<ListEffect> {
+        crate::lock(&self.read)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+
+    /// Gives the options and state of the read
+    #[must_use]
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> NodeOptionsView {
+        crate::lock(&self.read)
+            .view(Language::from_tag(&language))
+            .into()
+    }
+}
+
 /// The fields of the feed answer of the play feed read.
 ///
 /// Each field is `None` when its value is absent or has a wrong type.

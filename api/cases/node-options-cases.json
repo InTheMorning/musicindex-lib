@@ -1158,6 +1158,1019 @@
           }
         }
       ]
+    },
+    {
+      "name": "Open reads the options once",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "clock", "now_ms": 0},
+          "effects": [],
+          "view": {"state": "idle", "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "An object with no capabilities gives known options",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": false, "search_medium": false, "search_role_filter": false, "search_agreed_role_other_than": false, "playlist_links": false, "podcasts": true},
+              "track_batch": false,
+              "link_facts": false,
+              "artist_newest": false,
+              "recent_tracks": false,
+              "host_list": false,
+              "browse_agreed_role_other_than": false,
+              "filter_fields": {"search": {}, "lists": {}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "One transport error repeats the read",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 1},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resume starts a read after two transport errors",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 1},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 2},
+          "effects": [],
+          "view": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 200},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 3},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A 404 fails and resume sends no read",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 404, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 200},
+          "effects": [],
+          "view": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "options": null, "is_reading": false}
+        }
+      ]
+    },
+    {
+      "name": "Invalid JSON fails the read",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body_text": "{"},
+          "effects": [],
+          "view": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "options": null, "is_reading": false}
+        }
+      ]
+    },
+    {
+      "name": "A JSON list fails the read",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": []},
+          "effects": [],
+          "view": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "options": null, "is_reading": false}
+        }
+      ]
+    },
+    {
+      "name": "JSON null fails the read",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body_text": "null"},
+          "effects": [],
+          "view": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "options": null, "is_reading": false}
+        }
+      ]
+    },
+    {
+      "name": "A transport error in the background waits for resume",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "app_paused"},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 1},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 150},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 200},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 2},
+          "effects": [],
+          "view": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "options": null, "is_reading": false}
+        }
+      ]
+    },
+    {
+      "name": "Open in the background waits for resume",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "app_paused"},
+          "effects": [],
+          "view": {"state": "idle", "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 200},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A 429 delays the read",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 429, "now_ms": 100, "retry_after": "2", "body": {}},
+          "effects": [{"type": "wake_at", "at_ms": 2100}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2099},
+          "effects": [{"type": "wake_at", "at_ms": 2100}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2100},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open starts a read after a failure",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 404, "now_ms": 100, "body": {}},
+          "effects": [],
+          "view": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh replaces the known options",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 100, "body": {}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": false, "search_medium": false, "search_role_filter": false, "search_agreed_role_other_than": false, "playlist_links": false, "podcasts": true},
+              "track_batch": false,
+              "link_facts": false,
+              "artist_newest": false,
+              "recent_tracks": false,
+              "host_list": false,
+              "browse_agreed_role_other_than": false,
+              "filter_fields": {"search": {}, "lists": {}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A transport failure during refresh keeps the options",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "network_failed", "request": 2},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "network_failed", "request": 3},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 200},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "network_failed", "request": 4},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "now_ms": 100, "body": {}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": false, "search_medium": false, "search_role_filter": false, "search_agreed_role_other_than": false, "playlist_links": false, "podcasts": true},
+              "track_batch": false,
+              "link_facts": false,
+              "artist_newest": false,
+              "recent_tracks": false,
+              "host_list": false,
+              "browse_agreed_role_other_than": false,
+              "filter_fields": {"search": {}, "lists": {}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "An answer failure during refresh keeps the options",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 404, "now_ms": 100, "body": {}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 200},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Close stops the read and a later open starts a new read",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "closed"},
+          "effects": [],
+          "view": {"state": "idle", "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {"state": "idle", "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "network_failed", "request": 1},
+          "effects": [],
+          "view": {"state": "idle", "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 200},
+          "effects": [],
+          "view": {"state": "idle", "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 200},
+          "effects": [],
+          "view": {"state": "idle", "options": null, "is_reading": false}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {}},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 1},
+          "effects": [],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Close stops a waiting refresh and keeps the options",
+      "owner": "musicindex ADR 0125 R-API-4 and R-VIEW-3",
+      "source": "node-options-read-task-001.md",
+      "model": "node_options_read",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {"state": "loading", "options": null, "is_reading": true}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 100, "body": {"capabilities": ["search_exclusion_only", "search_medium", "search_role_filter", "playlist_links", "track_batch", "artist_newest", "artist_role_filter", "artist_row_release_artist", "recent_tracks", "host_list"], "include_params": {"feed_list": ["link_facts"]}, "search_filters": {"publisher": ["genre", "agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 429, "now_ms": 100, "retry_after": "2", "body": {}},
+          "effects": [{"type": "wake_at", "at_ms": 2100}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "closed"},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 200},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2100},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "refresh"},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/node/capabilities"}],
+          "view": {
+            "state": "known",
+            "is_reading": true,
+            "options": {
+              "list": {"send_exclusions_only": true, "search_medium": true, "search_role_filter": true, "search_agreed_role_other_than": true, "playlist_links": true, "podcasts": true},
+              "track_batch": true,
+              "link_facts": true,
+              "artist_newest": true,
+              "recent_tracks": true,
+              "host_list": true,
+              "browse_agreed_role_other_than": true,
+              "filter_fields": {"search": {"publisher": ["agreed_role_other_than", "genre"]}, "lists": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}
+            }
+          }
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 100, "body": {}},
+          "effects": [],
+          "view": {
+            "state": "known",
+            "is_reading": false,
+            "options": {
+              "list": {"send_exclusions_only": false, "search_medium": false, "search_role_filter": false, "search_agreed_role_other_than": false, "playlist_links": false, "podcasts": true},
+              "track_batch": false,
+              "link_facts": false,
+              "artist_newest": false,
+              "recent_tracks": false,
+              "host_list": false,
+              "browse_agreed_role_other_than": false,
+              "filter_fields": {"search": {}, "lists": {}}
+            }
+          }
+        }
+      ]
     }
   ]
 }

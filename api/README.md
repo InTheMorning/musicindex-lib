@@ -20,6 +20,9 @@ The model then sends the same read one more time. A second transport error gives
 At `AppResumed`, a model reads again after a `Transport` failure. The app sends `AppResumed` to each open model.
 The station list has no resume event, so it gives only the repeat. See musicindex ADR 0125 R-API-4.
 
+`NodeOptionsRead` reads the options of the node with the same rule. Its state `Failed` is different from a node with no
+capability, so the app shows an unavailable feature only in the state `Known`. A failed refresh keeps the known options.
+
 For an artist artwork mosaic in browse or search, the app must first get cover URLs for the row.
 On an artist page, the app supplies the tracks of each listed release for the download menu.
 Supply each track's `state` and `play_block` in a `PageTrackDownload`.

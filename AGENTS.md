@@ -87,6 +87,7 @@ bytes it reads next and which bytes the app must load. It uses the Symphonia dec
 `api/` is the client of the musicindex API in the view model form. It holds the shared logic of the two phone apps:
 search, browse, pages, the Information sheet, Library, player, boost and download.
 A read that gets no answer goes out one more time, and again when the app resumes (musicindex ADR 0125 R-API-4).
+It reads the node options, and a failed read is different from a node with no capability (musicindex ADR 0125 R-API-4).
 Browse Releases gives the choice of a release kind, the groups of singles and the group page. An artist page gives a
 section for the albums and EPs and a section for the singles (musicindex ADR 0169).
 The API gives the song list, its marks and texts, navigation and boost targets for an episode (Rainbrook ADR 0035 and
