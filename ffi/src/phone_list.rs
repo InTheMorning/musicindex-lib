@@ -1,4 +1,4 @@
-//! The binding types for the list controls (musicindex ADR 0122 R-CLIENT-6)
+//! The binding types for the list controls (musicindex ADR 0180 R-CLIENT-6)
 
 use musicindex_api as api;
 use musicindex_language::Language;

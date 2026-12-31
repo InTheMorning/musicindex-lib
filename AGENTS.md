@@ -68,7 +68,7 @@ musicindex ADR 0094 and ADR 0095.
 
 `publisher/` gives the publisher kind, the artist group, the curator rows, the row text and the link state. HitIt,
 Studio and the phone apps use the crate, and the website keeps its own copy. Owners: musicindex ADR 0057, ADR 0119,
-ADR 0122, ADR 0143 and ADR 0158.
+ADR 0180, ADR 0143 and ADR 0158.
 
 `relay-client/` gives the client side of the live relay as step functions, and the live value of a live item. The
 [relay client plan](docs/plans/relay-client-plan.md) gives its form. Owners: the Rainbrook ADRs that each module
@@ -91,8 +91,8 @@ It reads the node options, and a failed read is different from a node with no ca
 Browse Releases gives the choice of a release kind, the groups of singles and the group page. An artist page gives a
 section for the albums and EPs and a section for the singles (musicindex ADR 0169).
 Each phone list gives its sorts, its layouts and the menu for them, and the app stores the selections. The node sorts the
-Browse lists, and the client sorts the complete lists that it holds (musicindex ADR 0122 R-CLIENT-6 and R-CLIENT-7).
-**Reverse order** starts at two tracks, and a personal playlist has it also (musicindex ADR 0122 R-CLIENT-6).
+Browse lists, and the client sorts the complete lists that it holds (musicindex ADR 0180 R-CLIENT-6 and R-CLIENT-7).
+**Reverse order** starts at two tracks, and a personal playlist has it also (musicindex ADR 0180 R-CLIENT-6).
 Each row gets its text lines as typed parts, and the lines depend on the list of the row (musicindex ADR 0180).
 An episode row has fields for its listening state, and each episode is not started because no store of plays exists
 (musicindex ADR 0178).

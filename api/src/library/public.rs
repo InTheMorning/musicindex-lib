@@ -261,7 +261,7 @@ fn public_playlist_rows(
                 item.is_followed = false;
                 item.is_explicit = is_explicit(Some(p.explicit), None);
                 // A playlist row gets no "Unknown artist" fallback (musicindex
-                // ADR 0122 R-CLIENT-3 item 2), and no empty note.
+                // ADR 0180 R-CLIENT-3 item 2), and no empty note.
                 item.note = named_artist_line(
                     p.release_artist.as_deref(),
                     p.release_artist_source.as_deref(),

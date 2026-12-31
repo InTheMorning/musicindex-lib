@@ -83,7 +83,7 @@ The store of plays has no design (R-LISTEN-4 item 7). Until it exists, each epis
 
 ## Phone list controls
 
-musicindex ADR 0122 R-CLIENT-6 and R-CLIENT-7 own the list controls.
+musicindex ADR 0180 R-CLIENT-6 and R-CLIENT-7 own the list controls.
 Each list type keeps its own sort and layout. Browse Releases and Podcasts get their default layout from the app.
 
 1. Read the stored bytes with `ListSelections::read` or the binding function `read_list_selections`.

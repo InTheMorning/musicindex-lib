@@ -453,7 +453,7 @@
     },
     {
       "name": "release-1-tracks",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists",
       "source": "Phone Lists task 001",
       "kind": "release",
       "can_play": true,
@@ -479,7 +479,7 @@
     },
     {
       "name": "release-2-tracks",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists",
       "source": "Phone Lists task 001",
       "kind": "release",
       "can_play": true,
@@ -506,7 +506,7 @@
     },
     {
       "name": "public_playlist-1-tracks",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists",
       "source": "Phone Lists task 001",
       "kind": "public_playlist",
       "can_play": true,
@@ -530,7 +530,7 @@
     },
     {
       "name": "public_playlist-2-tracks",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists",
       "source": "Phone Lists task 001",
       "kind": "public_playlist",
       "can_play": true,
@@ -555,7 +555,7 @@
     },
     {
       "name": "personal_playlist-2-tracks",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists",
       "source": "Phone Lists task 001",
       "kind": "personal_playlist",
       "can_play": true,
@@ -1940,9 +1940,9 @@
       "remove_downloads_word": "Supprimer tous les téléchargements",
       "stop_downloads_word": "Arrêter les téléchargements"
     },
-    {"name": "show-page-with-two-episodes", "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "release", "can_play": true, "has_funding": false, "private_feed": false, "track_count": 2, "play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads", "group": "podcast"},
-    {"name": "personal-playlist-with-one-entry", "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "can_play": true, "has_funding": false, "private_feed": false, "track_count": 1, "play": "available", "right": null, "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
-    {"name": "A release with more tracks has no Reverse order entry", "owner": "musicindex ADR 0122 R-CLIENT-6", "source": "docs/tasks/phone-lists-task-003.md", "kind": "release", "can_play": true, "has_funding": false, "private_feed": false, "track_count": 2, "play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads", "complete_tracks": false}
+    {"name": "show-page-with-two-episodes", "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "release", "can_play": true, "has_funding": false, "private_feed": false, "track_count": 2, "play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads", "group": "podcast"},
+    {"name": "personal-playlist-with-one-entry", "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "can_play": true, "has_funding": false, "private_feed": false, "track_count": 1, "play": "available", "right": null, "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
+    {"name": "A release with more tracks has no Reverse order entry", "owner": "musicindex ADR 0180 R-CLIENT-6", "source": "docs/tasks/phone-lists-task-003.md", "kind": "release", "can_play": true, "has_funding": false, "private_feed": false, "track_count": 2, "play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads", "complete_tracks": false}
   ],
   "page_button_cases": [
     {"state": {"type": "release", "state": {"type": "not_in_library"}, "library": {"in_library": false, "can_add": true}, "add_reason": null, "track_count": 3}, "language": "en", "action": "add_to_library", "hint": "Add to Library", "reason": null},
@@ -2039,7 +2039,7 @@
     },
     {
       "name": "release-1-reversed",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists",
       "source": "Phone Lists task 001",
       "kind": "release",
       "track_count": 1,
@@ -2099,7 +2099,7 @@
     },
     {
       "name": "personal_playlist-2-reversed",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists",
       "source": "Phone Lists task 001",
       "kind": "personal_playlist",
       "track_count": 2,
@@ -2128,7 +2128,7 @@
       "item": null,
       "can_move": false
     },
-    {"name": "personal_playlist-2-usual", "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "track_count": 2, "reversed": false, "order": [0, 1], "item": {"title": "Reverse order", "accessible_name": "Reverse, now Playlist Order", "is_on": false}, "can_move": true},
-    {"name": "personal_playlist-1-reversed", "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "track_count": 1, "reversed": true, "order": [0], "item": null, "can_move": false}
+    {"name": "personal_playlist-2-usual", "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "track_count": 2, "reversed": false, "order": [0, 1], "item": {"title": "Reverse order", "accessible_name": "Reverse, now Playlist Order", "is_on": false}, "can_move": true},
+    {"name": "personal_playlist-1-reversed", "owner": "musicindex ADR 0180 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "track_count": 1, "reversed": true, "order": [0], "item": null, "can_move": false}
   ]
 }

@@ -1,4 +1,4 @@
-//! The credit line and the type word of a row (musicindex ADR 0122 R-CLIENT-2 item
+//! The credit line and the type word of a row (musicindex ADR 0180 R-CLIENT-2 item
 //! 4, R-CLIENT-3 and R-CLIENT-4).
 //!
 //! The functions of a Library row take the medium of the feed (musicindex ADR
@@ -9,8 +9,8 @@
 //!
 //! The client apps call these functions, so a row shows the same text in each app
 //! and on the site. The sources are `resultLines`, `artistText`, `releaseKind` and
-//! `publisherRowKind` in `search.html` of the site. Where the site and ADR 0122 do
-//! not agree, ADR 0122 decides.
+//! `publisherRowKind` in `search.html` of the site. Where the site and ADR 0180 do
+//! not agree, ADR 0180 decides.
 //!
 //! A text is empty only when it has no characters. A text of white space is not
 //! empty, as on the site.
@@ -25,7 +25,7 @@ use crate::roles::{
     KnownRole, agreed_role_label, agreed_values_label, feed_word, known_roles, rel_set, role_label,
 };
 
-/// The credit line of a row with no artist (musicindex ADR 0122 R-CLIENT-3).
+/// The credit line of a row with no artist (musicindex ADR 0180 R-CLIENT-3).
 #[must_use]
 pub fn unknown_artist(language: Language) -> String {
     language.text(Message::RowUnknownArtist, &[])
@@ -43,7 +43,7 @@ pub fn track_not_indexed(language: Language) -> String {
     language.text(Message::RowTrackNotIndexed, &[])
 }
 
-/// The type word of a track row (musicindex ADR 0122 R-CLIENT-4 item 2).
+/// The type word of a track row (musicindex ADR 0180 R-CLIENT-4 item 2).
 #[must_use]
 fn track_word(language: Language) -> String {
     language.text(Message::RowTrack, &[])
@@ -337,7 +337,7 @@ pub fn resolve_release_kind(
 }
 
 /// Gives the type word of a release: "Album", "EP" or "Single" (musicindex ADR
-/// 0122 R-CLIENT-2, ADR 0080 R-WORD-1). A search row, a release page and a
+/// 0180 R-CLIENT-2, ADR 0080 R-WORD-1). A search row, a release page and a
 /// Library release use it. `medium` is the medium of the feed. A feed that is not
 /// music gets [`show_word`] (ADR 0124 R-PRIVATE-4 item 3).
 ///
@@ -488,7 +488,7 @@ pub fn artist_row_type_word(group: ArtistGroup, language: Language) -> TypeWord 
 }
 
 /// Gives the second line of an artist row: the type word and the number of
-/// releases, for example "Artist · 3 releases" (musicindex ADR 0122 R-CLIENT-2).
+/// releases, for example "Artist · 3 releases" (musicindex ADR 0180 R-CLIENT-2).
 /// With no count above 0, the line has only the type word.
 #[must_use]
 pub fn artist_row_line(type_word: &str, releases: Option<i64>, language: Language) -> String {
@@ -502,7 +502,7 @@ pub fn artist_row_line(type_word: &str, releases: Option<i64>, language: Languag
 }
 
 /// Gives the second line of a track row of the Tracks browse tab: the type word
-/// and the credit line, for example "Track · Ada" (musicindex ADR 0122 R-CLIENT-2,
+/// and the credit line, for example "Track · Ada" (musicindex ADR 0180 R-CLIENT-2,
 /// Rainbrook ADR 0050 item 16). `fallback` is `true` when the credit is
 /// [`unknown_artist`].
 #[must_use]

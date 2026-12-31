@@ -2724,7 +2724,7 @@
     },
     {
       "name": "BrowseArtists uses A to Z on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "group": "artists",
       "artist_newest": true,
@@ -2739,7 +2739,7 @@
     },
     {
       "name": "BrowseArtists uses Z to A on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "group": "artists",
       "artist_newest": true,
@@ -2754,7 +2754,7 @@
     },
     {
       "name": "BrowseArtists uses Newest on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "group": "artists",
       "artist_newest": true,
@@ -2769,7 +2769,7 @@
     },
     {
       "name": "BrowseArtists uses Oldest on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "group": "artists",
       "artist_newest": true,
@@ -2784,7 +2784,7 @@
     },
     {
       "name": "BrowseBackstage uses A to Z on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "group": "backstage",
       "artist_newest": true,
@@ -2799,7 +2799,7 @@
     },
     {
       "name": "BrowseBackstage uses Z to A on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "group": "backstage",
       "artist_newest": true,
@@ -2814,7 +2814,7 @@
     },
     {
       "name": "BrowseBackstage uses Newest on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "group": "backstage",
       "artist_newest": true,
@@ -2829,7 +2829,7 @@
     },
     {
       "name": "BrowseBackstage uses Oldest on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "group": "backstage",
       "artist_newest": true,
@@ -2844,7 +2844,7 @@
     },
     {
       "name": "A saved date sort uses A to Z on a node without artist_newest",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "artist_newest": false,
       "steps": [
@@ -2855,7 +2855,7 @@
     },
     {
       "name": "Z to A jumps and loads the rows before each letter",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "artist_newest": true,
       "steps": [
@@ -2882,7 +2882,7 @@
     },
     {
       "name": "Browse Artists keeps A to Z without the sort capability",
-      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "owner": "musicindex ADR 0180 R-CLIENT-6",
       "source": "docs/tasks/phone-lists-task-003.md",
       "group": "artists",
       "artist_newest": true,
@@ -2895,7 +2895,7 @@
     },
     {
       "name": "Browse Backstage keeps A to Z without the sort capability",
-      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "owner": "musicindex ADR 0180 R-CLIENT-6",
       "source": "docs/tasks/phone-lists-task-003.md",
       "group": "backstage",
       "artist_newest": true,
@@ -2908,7 +2908,7 @@
     },
     {
       "name": "Browse Artists keeps the menu through hidden rows and a failed read",
-      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "owner": "musicindex ADR 0180 R-CLIENT-6",
       "source": "docs/tasks/phone-lists-task-003.md",
       "artist_newest": false,
       "steps": [

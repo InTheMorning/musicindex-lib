@@ -186,7 +186,7 @@ pub struct RecentFeedRow {
     pub confirmed_publisher: Option<PublisherLink>,
     /// The publisher feed that this feed names with no confirmation, or `None`.
     pub unconfirmed_publisher: Option<PublisherLink>,
-    /// The type word of the release, for example "Album", or `None` (musicindex ADR 0122 R-CLIENT-2 and ADR 0080
+    /// The type word of the release, for example "Album", or `None` (musicindex ADR 0180 R-CLIENT-2 and ADR 0080
     /// R-WORD-1). A playlist row and a publisher row are not release rows, so they get `None`. Each other row of the
     /// group podcast gets the word of a show (ADR 0124 R-PRIVATE-4 item 3).
     pub type_word: Option<String>,
@@ -642,7 +642,7 @@ fn feed_row(
     show_explicit: bool,
 ) -> RecentFeedRow {
     // A playlist feed or a publisher feed is not a release row
-    // (musicindex ADR 0122 R-CLIENT-3 item 2).
+    // (musicindex ADR 0180 R-CLIENT-3 item 2).
     let not_release = matches!(
         FeedRowKind::of(item.raw_medium.as_deref()),
         FeedRowKind::Playlist | FeedRowKind::Publisher

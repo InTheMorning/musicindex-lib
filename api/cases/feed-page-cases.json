@@ -30621,7 +30621,7 @@
     },
     {
       "name": "Each publisher section uses its links to offer Page Order",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 and The Phone Lists",
       "source": "Phone Lists task 001",
       "steps": [
         {"event": {"type": "open", "kind": "artist", "feed_guid": "pub"}, "effects": [{"request": 1, "type": "send", "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "expect": {"works": null}},
@@ -30634,7 +30634,7 @@
     },
     {
       "name": "Show sort keeps the feed and queue sequence",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 and The Phone Lists",
       "source": "Phone Lists task 001",
       "steps": [
         {"event": {"type": "lists", "saved_json": "{\"Episodes\":{\"sort\":\"Oldest\"}}"}, "effects": [], "expect": {"episodes": null}},
@@ -30646,7 +30646,7 @@
     },
     {
       "name": "A hidden episode with an open track request prevents sorting",
-      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "owner": "musicindex ADR 0180 R-CLIENT-6",
       "source": "docs/tasks/phone-lists-task-003.md",
       "steps": [
         {"event": {"type": "explicit_items", "show": false, "feed_guids": [], "tracks": {"s": ["hidden"]}}, "effects": [], "expect": {"episodes": null}},

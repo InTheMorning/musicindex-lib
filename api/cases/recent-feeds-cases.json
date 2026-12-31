@@ -4436,7 +4436,7 @@
     },
     {
       "name": "A release row gets the type word of release_type_word",
-      "owner": "musicindex ADR 0122 R-CLIENT-2 and ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-2 and ADR 0080 R-WORD-1",
       "source": "Rainbrook browse-type-word-task-001",
       "steps": [
         {
@@ -4635,7 +4635,7 @@
     },
     {
       "name": "A podcast row gets the word of a show, also with a stated kind",
-      "owner": "musicindex ADR 0122 R-CLIENT-2 and ADR 0124 R-PRIVATE-4 item 3",
+      "owner": "musicindex ADR 0180 R-CLIENT-2 and ADR 0124 R-PRIVATE-4 item 3",
       "source": "Rainbrook browse-type-word-task-001",
       "steps": [
         {
@@ -4901,7 +4901,7 @@
     },
     {
       "name": "Artist name selections stay after the page closes",
-      "owner": "musicindex ADR 0122 R-CLIENT-6 and The Phone Lists",
+      "owner": "musicindex ADR 0180 R-CLIENT-6 and The Phone Lists",
       "source": "Phone Lists task 001",
       "steps": [
         {"event": {"type": "open", "query": {"artist_key": "name:Artist"}}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?artist_key=name%3AArtist"}], "view": {"rows": [], "sections": [], "state": "loading", "has_more": false, "can_load_more": false}},
@@ -4929,7 +4929,7 @@
     },
     {
       "name": "BrowseReleases uses Newest with all on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -4943,7 +4943,7 @@
     },
     {
       "name": "BrowseReleases uses Oldest with all on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -4957,7 +4957,7 @@
     },
     {
       "name": "BrowseReleases uses A to Z with all on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -4971,7 +4971,7 @@
     },
     {
       "name": "BrowseReleases uses Z to A with all on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -4985,7 +4985,7 @@
     },
     {
       "name": "BrowseReleases uses Newest with albums and eps on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -4999,7 +4999,7 @@
     },
     {
       "name": "BrowseReleases uses Oldest with albums and eps on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5013,7 +5013,7 @@
     },
     {
       "name": "BrowseReleases uses A to Z with albums and eps on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5027,7 +5027,7 @@
     },
     {
       "name": "BrowseReleases uses Z to A with albums and eps on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5041,7 +5041,7 @@
     },
     {
       "name": "BrowseReleases uses Newest with singles on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5055,7 +5055,7 @@
     },
     {
       "name": "BrowseReleases uses Oldest with singles on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5069,7 +5069,7 @@
     },
     {
       "name": "BrowseReleases uses A to Z with singles on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5083,7 +5083,7 @@
     },
     {
       "name": "BrowseReleases uses Z to A with singles on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5097,7 +5097,7 @@
     },
     {
       "name": "BrowsePodcasts uses Newest with podcasts on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5111,7 +5111,7 @@
     },
     {
       "name": "BrowsePodcasts uses Oldest with podcasts on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5125,7 +5125,7 @@
     },
     {
       "name": "BrowsePodcasts uses A to Z with podcasts on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5139,7 +5139,7 @@
     },
     {
       "name": "BrowsePodcasts uses Z to A with podcasts on two pages",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5153,7 +5153,7 @@
     },
     {
       "name": "Browse Releases keeps the kind row when name sorts are unavailable",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5167,7 +5167,7 @@
     },
     {
       "name": "A sort change closes the window and keeps the menu during the read",
-      "owner": "musicindex ADR 0122",
+      "owner": "musicindex ADR 0180",
       "source": "docs/tasks/phone-lists-task-002.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5185,7 +5185,7 @@
     },
     {
       "name": "Browse Releases uses the saved sort when the node supports it",
-      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "owner": "musicindex ADR 0180 R-CLIENT-6",
       "source": "docs/tasks/phone-lists-task-003.md",
       "steps": [
         {"event": {"type": "lists", "saved_json": "{\"BrowseReleases\":{\"sort\":\"ZToA\"}}", "browse_layout": "Rows"}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5197,7 +5197,7 @@
     },
     {
       "name": "Browse Podcasts uses the saved sort when the node supports it",
-      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "owner": "musicindex ADR 0180 R-CLIENT-6",
       "source": "docs/tasks/phone-lists-task-003.md",
       "steps": [
         {"event": {"type": "lists", "saved_json": "{\"BrowsePodcasts\":{\"sort\":\"ZToA\"}}", "browse_layout": "Rows"}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5209,7 +5209,7 @@
     },
     {
       "name": "Browse Releases keeps the menu through hidden rows and a failed read",
-      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "owner": "musicindex ADR 0180 R-CLIENT-6",
       "source": "docs/tasks/phone-lists-task-003.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},
@@ -5224,7 +5224,7 @@
     },
     {
       "name": "A filter that blocks Browse Releases removes the menu",
-      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "owner": "musicindex ADR 0180 R-CLIENT-6",
       "source": "docs/tasks/phone-lists-task-003.md",
       "steps": [
         {"event": {"type": "node_options", "body": {"capabilities": ["sort"]}}, "effects": [], "view": {"row_ids": [], "state": "idle", "has_more": false, "can_load_more": false}},

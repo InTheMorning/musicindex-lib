@@ -1,4 +1,4 @@
-//! List controls and saved selections for the phone apps (musicindex ADR 0122 R-CLIENT-6)
+//! List controls and saved selections for the phone apps (musicindex ADR 0180 R-CLIENT-6)
 //!
 //! The app stores the bytes from [`ListSelections::write`] and draws the groups in [`ListMenu`].
 //! [`list_arrangement`] gives the display sequence as indexes into the source rows.

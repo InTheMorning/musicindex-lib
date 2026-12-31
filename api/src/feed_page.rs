@@ -282,7 +282,7 @@ pub struct FeedPageLibraryTrack {
 
 /// Gives the Library track with the release image as a fallback
 ///
-/// A track with no artist stays with no artist (musicindex ADR 0122 R-CLIENT-3 item 1).
+/// A track with no artist stays with no artist (musicindex ADR 0180 R-CLIENT-3 item 1).
 #[must_use]
 pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPageLibraryTrack {
     FeedPageLibraryTrack {

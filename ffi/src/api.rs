@@ -830,7 +830,7 @@ pub struct RecentFeedRow {
     pub confirmed_publisher: Option<PublisherLink>,
     /// The publisher feed that this feed names with no confirmation, or `None`.
     pub unconfirmed_publisher: Option<PublisherLink>,
-    /// The type word of the release, for example "Album", or `None` (musicindex ADR 0122 R-CLIENT-2).
+    /// The type word of the release, for example "Album", or `None` (musicindex ADR 0180 R-CLIENT-2).
     #[uniffi(default = None)]
     pub type_word: Option<String>,
     /// The time of the newest item from the node, in Unix seconds.
@@ -4601,7 +4601,7 @@ pub fn page_follow_word(following: bool, language: String) -> String {
     api::page_follow_word(following, Language::from_tag(&language))
 }
 
-/// Tells if a page has the Reverse toggle (musicindex ADR 0122 R-CLIENT-6 item 3)
+/// Tells if a page has the Reverse toggle (musicindex ADR 0180 R-CLIENT-6 item 3)
 #[uniffi::export]
 #[must_use]
 pub fn page_has_reverse(kind: PageKind, track_count: u32) -> bool {

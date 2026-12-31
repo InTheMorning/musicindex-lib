@@ -19,7 +19,7 @@
 //! - [`curators`]: the curator rows of the Playlists browse (musicindex ADR 0119
 //!   R-CURATOR-7 to R-CURATOR-9).
 //! - [`row_text`]: the credit line and the type word of a row (musicindex ADR
-//!   0122 R-CLIENT-3 and R-CLIENT-4).
+//!   0180 R-CLIENT-3 and R-CLIENT-4).
 //!
 //! The crate has no I/O. The app reads the rows from the node and formats each
 //! date.

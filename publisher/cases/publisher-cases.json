@@ -1766,7 +1766,7 @@
         "text": "Kiza G"
       },
       "name": "a release artist of the feed is the credit line",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
       "release_artist": "Kiza G",
       "release_artist_source": "feed",
       "source": "musicindex search.html at 026782b artistText"
@@ -1777,7 +1777,7 @@
         "text": "Kiza G"
       },
       "name": "a release artist with no source is the credit line",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
       "release_artist": "Kiza G",
       "release_artist_source": null,
       "source": "musicindex search.html at 026782b artistText"
@@ -1788,7 +1788,7 @@
         "text": "Unknown artist"
       },
       "name": "a release with no release artist is Unknown artist",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
       "release_artist": null,
       "release_artist_source": null,
       "source": "musicindex search.html at 026782b artistText"
@@ -1799,7 +1799,7 @@
         "text": "Unknown artist"
       },
       "name": "an empty release artist is Unknown artist",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
       "release_artist": "",
       "release_artist_source": "feed",
       "source": "musicindex search.html at 026782b artistText"
@@ -1810,7 +1810,7 @@
         "text": "Unknown artist"
       },
       "name": "a placeholder release artist is Unknown artist",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
       "release_artist": "Untitled Artist",
       "release_artist_source": "placeholder",
       "source": "musicindex search.html at 026782b artistText"
@@ -2004,7 +2004,7 @@
       },
       "medium": null,
       "name": "a stated album is Album",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": "album",
       "row": {},
@@ -2021,7 +2021,7 @@
       },
       "medium": null,
       "name": "a stated ep is EP",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": "ep",
       "row": {},
@@ -2038,7 +2038,7 @@
       },
       "medium": null,
       "name": "a stated single is Single",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": "single",
       "row": {},
@@ -2055,7 +2055,7 @@
       },
       "medium": null,
       "name": "a stated kind is read with no case",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": "ALBUM",
       "row": {},
@@ -2072,7 +2072,7 @@
       },
       "medium": null,
       "name": "a stated kind wins over the track count",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": "album",
       "row": {},
@@ -2089,7 +2089,7 @@
       },
       "medium": null,
       "name": "unknown with no count has no type word",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1 item 7",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1 item 7",
       "playlist_links": true,
       "release_kind": "unknown",
       "row": {},
@@ -2106,7 +2106,7 @@
       },
       "medium": null,
       "name": "no stated kind and no count has no type word",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1 item 7",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1 item 7",
       "playlist_links": true,
       "release_kind": null,
       "row": {},
@@ -2123,7 +2123,7 @@
       },
       "medium": null,
       "name": "unknown with one track is Single",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": "unknown",
       "row": {},
@@ -2140,7 +2140,7 @@
       },
       "medium": null,
       "name": "no stated kind with two tracks is Album",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": null,
       "row": {},
@@ -2157,7 +2157,7 @@
       },
       "medium": null,
       "name": "no stated kind with no tracks is Album",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": null,
       "row": {},
@@ -2174,7 +2174,7 @@
       },
       "medium": null,
       "name": "no medium is music",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": null,
       "row": {},
@@ -2191,7 +2191,7 @@
       },
       "medium": "Music",
       "name": "the medium music is read with no case",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": null,
       "row": {},
@@ -2208,7 +2208,7 @@
       },
       "medium": "podcast",
       "name": "a podcast feed has no type word",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": "album",
       "row": {},
@@ -2225,7 +2225,7 @@
       },
       "medium": "musicL",
       "name": "a musicL feed is Playlist",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
       "playlist_links": true,
       "release_kind": null,
       "row": {},
@@ -2242,7 +2242,7 @@
       },
       "medium": null,
       "name": "a track row is Track",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {},
@@ -2259,7 +2259,7 @@
       },
       "medium": null,
       "name": "a publisher row with no link facts is Feed with a ring, whatever its roles",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2281,7 +2281,7 @@
       },
       "medium": null,
       "name": "an agreed artist role is Artist",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2304,7 +2304,7 @@
       },
       "medium": null,
       "name": "an agreed label role is Label",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2327,7 +2327,7 @@
       },
       "medium": null,
       "name": "an agreed curator role is Curator",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2350,7 +2350,7 @@
       },
       "medium": null,
       "name": "the role label joins the roles in the role sequence and the first role gives the dot",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2397,7 +2397,7 @@
       },
       "medium": null,
       "name": "the roles label and artist give the word \"Artist · Label\" and the artist dot",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2421,7 +2421,7 @@
       },
       "medium": null,
       "name": "the role hosting is Publisher",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2444,7 +2444,7 @@
       },
       "medium": null,
       "name": "an inferred artist is Artist with a ring",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2468,7 +2468,7 @@
       },
       "medium": null,
       "name": "two-way links with no role are Feed with a ring",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2516,7 +2516,7 @@
       },
       "medium": null,
       "name": "a feed with no confirmed link from a node with no one_way_link_count is Feed with a ring",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2537,7 +2537,7 @@
       },
       "medium": null,
       "name": "a feed with no confirmed link and one one-way link is a claim",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-4 item 2 and Stophammer ADR 0126 item 14",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-4 item 2 and Stophammer ADR 0126 item 14",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2559,7 +2559,7 @@
       },
       "medium": null,
       "name": "a feed with no confirmed link and no one-way link has no state",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2 and Stophammer ADR 0126 item 14",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2 and Stophammer ADR 0126 item 14",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2581,7 +2581,7 @@
       },
       "medium": null,
       "name": "a feed whose links all conflict has no confirmed link and no state",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2602,7 +2602,7 @@
       },
       "medium": null,
       "name": "a feed with only confirmed playlist links is Feed with a ring",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "owner": "musicindex ADR 0180 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2716,7 +2716,7 @@
         "text": "Track artist"
       },
       "name": "a track artist is the credit line",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 1",
       "source": "musicindex search.html at 026782b resultLines, track; Rainbrook BrowserSearchTests at 979d8f0 hit",
       "track_artist": "Track artist"
     },
@@ -2726,7 +2726,7 @@
         "text": "Unknown artist"
       },
       "name": "a track with no track artist is Unknown artist, not the release artist",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 1",
       "source": "musicindex search.html at 026782b resultLines, track",
       "track_artist": null
     },
@@ -2736,7 +2736,7 @@
         "text": "Unknown artist"
       },
       "name": "an empty track artist is Unknown artist",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 1",
       "source": "musicindex search.html at 026782b resultLines, track",
       "track_artist": ""
     },
@@ -2746,7 +2746,7 @@
         "text": " "
       },
       "name": "a track artist of white space is not empty",
-      "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 1",
       "source": "musicindex search.html at 026782b resultLines, track",
       "track_artist": " "
     },
@@ -2833,7 +2833,7 @@
   "release_type_words": [
     {
       "name": "a stated album is Album",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": "album",
       "track_count": 1,
@@ -2841,7 +2841,7 @@
     },
     {
       "name": "a stated ep is EP",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": "ep",
       "track_count": 12,
@@ -2849,7 +2849,7 @@
     },
     {
       "name": "a stated single is Single",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": "single",
       "track_count": 9,
@@ -2857,7 +2857,7 @@
     },
     {
       "name": "a stated kind is read with no case and no end spaces",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": " ALBUM ",
       "track_count": null,
@@ -2865,7 +2865,7 @@
     },
     {
       "name": "a stated kind with no count keeps its word",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": "ep",
       "track_count": null,
@@ -2873,7 +2873,7 @@
     },
     {
       "name": "no stated kind with one track is Single",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": null,
       "track_count": 1,
@@ -2881,7 +2881,7 @@
     },
     {
       "name": "no stated kind with two tracks is Album",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": null,
       "track_count": 2,
@@ -2889,7 +2889,7 @@
     },
     {
       "name": "no stated kind with no tracks is Album",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": null,
       "track_count": 0,
@@ -2897,7 +2897,7 @@
     },
     {
       "name": "a count below zero is Album",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": null,
       "track_count": -1,
@@ -2905,7 +2905,7 @@
     },
     {
       "name": "unknown with one track is Single",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": "unknown",
       "track_count": 1,
@@ -2913,7 +2913,7 @@
     },
     {
       "name": "an empty kind with three tracks is Album",
-      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "owner": "musicindex ADR 0180 R-CLIENT-2",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": "",
       "track_count": 3,
@@ -2921,7 +2921,7 @@
     },
     {
       "name": "no stated kind and no count has no type word",
-      "owner": "musicindex ADR 0122 R-CLIENT-2, ADR 0080 R-WORD-1 items 2 and 7",
+      "owner": "musicindex ADR 0180 R-CLIENT-2, ADR 0080 R-WORD-1 items 2 and 7",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": null,
       "track_count": null,
@@ -2929,7 +2929,7 @@
     },
     {
       "name": "unknown with no count has no type word",
-      "owner": "musicindex ADR 0122 R-CLIENT-2, ADR 0080 R-WORD-1 items 2 and 7",
+      "owner": "musicindex ADR 0180 R-CLIENT-2, ADR 0080 R-WORD-1 items 2 and 7",
       "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
       "release_kind": "unknown",
       "track_count": null,

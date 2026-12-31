@@ -56,7 +56,7 @@ pub struct SearchListOptions {
     /// The options of the search plan (musicindex ADR 0049).
     pub plan: PlanOptions,
     /// `true` when the node states the capability `playlist_links`. The type
-    /// word of a publisher row reads it (musicindex ADR 0122 R-CLIENT-4).
+    /// word of a publisher row reads it (musicindex ADR 0180 R-CLIENT-4).
     pub playlist_links: bool,
     /// `true` when the list sends the podcast request and gives the scope
     /// Podcasts (musicindex ADR 0149). The default is `true`. The node states
@@ -1046,7 +1046,7 @@ fn search_url(
     pairs.extend(explicit_param(filter, |fields, field| {
         fields.search_fields(entity).contains(field)
     }));
-    // musicindex ADR 0122 R-CLIENT-4 item 3: the type word of a publisher row
+    // musicindex ADR 0180 R-CLIENT-4 item 3: the type word of a publisher row
     // needs its link facts (Stophammer ADR 0076 §3).
     if entity == IndexEntity::Publisher {
         pairs.push(("include", "link_facts".to_owned()));
@@ -1100,7 +1100,7 @@ pub(crate) fn track_row_id(feed_guid: &str, track_guid: &str) -> String {
 
 /// Gives the credit line of a playlist row or a publisher row. Such a row is
 /// not a release row, so it gets no "Unknown artist" fallback (musicindex ADR
-/// 0122 R-CLIENT-3 item 2). The line is the release artist of the node only
+/// 0180 R-CLIENT-3 item 2). The line is the release artist of the node only
 /// when it is a name: an empty text or the source `placeholder` gives no line
 /// (ADR 0067 item 78).
 pub(crate) fn named_artist_line(

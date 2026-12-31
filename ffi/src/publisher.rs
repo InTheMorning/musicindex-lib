@@ -1,6 +1,6 @@
 //! The publisher subject: the crate `musicindex-publisher` (musicindex ADR 0057
 //! R-SITE-15, ADR 0067 items 79 and 80, and ADR 0119 R-CURATOR-7 to
-//! R-CURATOR-9), and the row text of ADR 0122 R-CLIENT-2 item 4.
+//! R-CURATOR-9), and the row text of ADR 0180 R-CLIENT-2 item 4.
 //!
 //! Each type copies a crate type, because UniFFI cannot export a type of a
 //! different crate. Each function calls the crate, so the rules have one copy.
@@ -612,7 +612,7 @@ pub fn entity_page_works(links: Vec<ReleasePublisherLink>) -> EntityPageWorks {
     }
 }
 
-/// The credit line of a row (musicindex ADR 0122 R-CLIENT-3).
+/// The credit line of a row (musicindex ADR 0180 R-CLIENT-3).
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct RowCreditLine {
     /// The text of the line.

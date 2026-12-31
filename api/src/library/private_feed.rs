@@ -467,7 +467,7 @@ pub fn private_release_row(release: &LibraryRelease, language: Language) -> Priv
 #[must_use]
 pub fn private_track_row(track: &LibraryTrack, language: Language) -> PrivateFeedRow {
     // An episode with no author has no credit text. A track shows "Unknown artist"
-    // (musicindex ADR 0122 R-CLIENT-3 item 1).
+    // (musicindex ADR 0180 R-CLIENT-3 item 1).
     let medium = match track.group {
         MediumGroup::Podcast => Some("podcast"),
         MediumGroup::Music => track.medium.as_deref(),

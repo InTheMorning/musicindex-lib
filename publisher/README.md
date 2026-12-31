@@ -1,7 +1,7 @@
 # Publisher
 
 `musicindex-publisher` gives publisher, artist, curator and link views.
-musicindex ADR 0117, ADR 0122, ADR 0143 and ADR 0158 own the rules.
+musicindex ADR 0117, ADR 0180, ADR 0143 and ADR 0158 own the rules.
 Research: `research_notes/client-apps/row-rules-scope-brief.md` in `../musicindex-research`.
 
 ## App boundary

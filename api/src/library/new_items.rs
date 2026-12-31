@@ -462,7 +462,7 @@ impl NewRelease {
         if tracks.iter().any(|track| !track.added) {
             return None;
         }
-        // musicindex ADR 0122 R-CLIENT-3 item 2.
+        // musicindex ADR 0180 R-CLIENT-3 item 2.
         let artist = if self.artist.is_empty() {
             unknown_artist(language)
         } else {

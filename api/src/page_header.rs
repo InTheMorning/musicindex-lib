@@ -504,13 +504,13 @@ fn download_entries(
     (show_download, show_remove)
 }
 
-/// The lowest track count with Reverse (musicindex ADR 0122 R-CLIENT-6 item 3)
+/// The lowest track count with Reverse (musicindex ADR 0180 R-CLIENT-6 item 3)
 pub const REVERSE_FROM: u32 = 2;
 
 /// Tells if a page has the Reverse toggle
 ///
 /// A release and a playlist have Reverse from [`REVERSE_FROM`] tracks.
-/// A show page uses the sort menu (musicindex ADR 0122 "The Phone Lists").
+/// A show page uses the sort menu (musicindex ADR 0180 "The Phone Lists").
 ///
 /// # Examples
 ///
