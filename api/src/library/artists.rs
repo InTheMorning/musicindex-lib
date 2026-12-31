@@ -177,7 +177,13 @@ fn add(
     }
     row.sort_date = row.sort_date.into_iter().chain(date).max();
 }
-type ArtistItem<'a> = (&'a String, Option<&'a LibraryArtistInputs>, Option<i64>);
+#[derive(Clone, Copy)]
+struct ArtistItem<'a> {
+    guid: &'a str,
+    name: &'a str,
+    inputs: Option<&'a LibraryArtistInputs>,
+    date: Option<i64>,
+}
 
 fn publisher_row(
     guid: &str,
@@ -192,7 +198,7 @@ fn publisher_row(
         .or_else(|| {
             items
                 .iter()
-                .filter_map(|(_, inputs, _)| *inputs)
+                .filter_map(|item| item.inputs)
                 .flat_map(|i| &i.publishers)
                 .find(|p| {
                     p.publisher_feed_guid.as_deref() == Some(guid) && p.remote_feed_title.is_some()
@@ -246,50 +252,73 @@ fn publisher_row(
     }
     row
 }
+fn artist_items(view: &LibraryView) -> Vec<ArtistItem<'_>> {
+    view.releases
+        .iter()
+        .filter(|r| !r.is_private() && r.group == MediumGroup::Music)
+        .map(|r| ArtistItem {
+            guid: &r.feed_guid,
+            name: &r.artist,
+            inputs: r.artist_inputs.as_ref(),
+            date: r.release_date,
+        })
+        .chain(
+            view.single_tracks
+                .iter()
+                .filter(|t| !t.is_private() && t.group == MediumGroup::Music)
+                .map(|t| ArtistItem {
+                    guid: &t.feed_guid,
+                    name: &t.artist,
+                    inputs: t.artist_inputs.as_ref(),
+                    date: t.release_date,
+                }),
+        )
+        .collect()
+}
+
 pub(super) fn rows(
     view: &LibraryView,
     sort: ListSort,
     data: Option<&super::remote::ArtistData>,
     language: Language,
 ) -> (Vec<LibraryArtistRow>, bool, Vec<String>) {
-    let items: Vec<_> = view
-        .releases
-        .iter()
-        .filter(|r| !r.is_private() && r.group == MediumGroup::Music)
-        .map(|r| (&r.feed_guid, r.artist_inputs.as_ref(), r.release_date))
-        .chain(
-            view.single_tracks
-                .iter()
-                .filter(|t| !t.is_private() && t.group == MediumGroup::Music)
-                .map(|t| (&t.feed_guid, t.artist_inputs.as_ref(), t.release_date)),
-        )
-        .collect();
+    let items = artist_items(view);
     let follows: Vec<_> = view
         .follows
         .iter()
         .filter(|f| matches!(f.kind, FollowKind::ArtistName | FollowKind::ArtistPublisher))
         .collect();
     let publisher = |guid: &str| publisher_row(guid, &items, &follows, data, language);
-    let mut feeds: Vec<(&str, Option<&LibraryArtistInputs>, Option<i64>)> = Vec::new();
+    let mut feeds: Vec<ArtistItem<'_>> = Vec::new();
     let mut missing = Vec::new();
-    for (guid, inputs, date) in &items {
-        if inputs.is_none() && !missing.contains(*guid) {
-            missing.push((*guid).clone());
+    // Releases come first, so the first item supplies the stored name.
+    for item in &items {
+        if item.inputs.is_none() && !missing.iter().any(|guid| guid == item.guid) {
+            missing.push(item.guid.to_owned());
         }
-        if let Some(existing) = feeds.iter_mut().find(|f| f.0 == guid.as_str()) {
-            existing.1 = existing.1.or(*inputs);
-            existing.2 = existing.2.into_iter().chain(*date).max();
+        if let Some(existing) = feeds.iter_mut().find(|feed| feed.guid == item.guid) {
+            existing.inputs = existing.inputs.or(item.inputs);
+            existing.date = existing.date.into_iter().chain(item.date).max();
         } else {
-            feeds.push((guid, *inputs, *date));
+            feeds.push(*item);
         }
     }
     let mut rows = Vec::new();
     let mut needs = follows
         .iter()
         .any(|f| f.kind == FollowKind::ArtistPublisher);
-    for (guid, inputs, date) in feeds {
-        let Some(inputs) = inputs else { continue };
-        match inputs.artist() {
+    for ArtistItem {
+        guid,
+        name,
+        inputs,
+        date,
+    } in feeds
+    {
+        let artist = inputs.map_or_else(
+            || release_artist(Some(name), None, &[]),
+            LibraryArtistInputs::artist,
+        );
+        match artist {
             ReleaseArtist::Publishers(guids) => {
                 needs = true;
                 for publisher_guid in guids {
@@ -325,7 +354,7 @@ pub(super) fn rows(
     // Facts can be needed by an input that a preceding item of the same feed hides.
     needs |= items
         .iter()
-        .filter_map(|(_, inputs, _)| *inputs)
+        .filter_map(|item| item.inputs)
         .any(|i| matches!(i.artist(), ReleaseArtist::Publishers(_)));
     for follow in &follows {
         if follow.kind == FollowKind::ArtistPublisher {
@@ -372,13 +401,21 @@ fn sorted_rows(
         row.release_ids = view
             .releases
             .iter()
-            .filter(|r| r.group == MediumGroup::Music && row.feed_guids.contains(&r.feed_guid))
+            .filter(|r| {
+                !r.is_private()
+                    && r.group == MediumGroup::Music
+                    && row.feed_guids.contains(&r.feed_guid)
+            })
             .map(|r| r.feed_guid.clone())
             .collect();
         row.single_track_ids = view
             .single_tracks
             .iter()
-            .filter(|t| t.group == MediumGroup::Music && row.feed_guids.contains(&t.feed_guid))
+            .filter(|t| {
+                !t.is_private()
+                    && t.group == MediumGroup::Music
+                    && row.feed_guids.contains(&t.feed_guid)
+            })
             .map(|t| t.track_guid.clone())
             .collect();
     }

@@ -5,9 +5,9 @@ mod queue_tool;
 
 use musicindex_api::download::{DownloadEffect, DownloadEvent, DownloadModel};
 use musicindex_api::library::{
-    FollowKind, FollowList, LibraryContents, LibraryEffect, LibraryEvent, LibraryModel,
-    LibraryNameField, PrivateFeedFetch, PrivateFeedResponse, PrivateFeedSource, PrivateFeedStep,
-    QueueMore, RandomAlbum, queue_more_tracks,
+    FollowKind, FollowList, LibraryArtistKind, LibraryArtistRoute, LibraryContents, LibraryEffect,
+    LibraryEvent, LibraryModel, LibraryNameField, PrivateFeedFetch, PrivateFeedResponse,
+    PrivateFeedSource, PrivateFeedStep, QueueMore, RandomAlbum, queue_more_tracks,
 };
 use musicindex_api::player::{PlaybackQueue, QueueEvent, QueueItem, QueueSection, QueueToolReason};
 use musicindex_api::{EntityArtwork, LiveTabRow, LiveTabSection, MediumGroup, entity_artwork};
@@ -501,6 +501,106 @@ fn library_cases() {
             assert!(!view.is_followed(FollowKind::Curator, "absent-guid"));
         }
     }
+}
+
+fn saved_release(guid: &str, artist: &str) -> Value {
+    json!({"feedGuid": guid, "title": guid, "artist": artist, "typeWord": "Album", "tracks": []})
+}
+
+#[test]
+fn saved_artist_name_gives_way_to_confirmed_publisher() {
+    let mut model = LibraryModel::new();
+    let effects = model.update(event(&json!({
+        "type": "load",
+        "library": {"releases": [saved_release("release", "The Band")], "singleTracks": []}
+    })));
+    assert_eq!(effects, Vec::<LibraryEffect>::new());
+    let view = model.view(Language::En);
+    assert!(view.releases[0].artist_inputs.is_none());
+    assert_eq!(view.lists.missing_feed_guids, ["release"]);
+    let [row] = view.lists.artists.as_slice() else {
+        panic!("The release must give one artist row.");
+    };
+    assert_eq!(row.title, "The Band");
+    assert_eq!(row.release_ids, ["release"]);
+    assert_eq!(
+        row.route,
+        Some(LibraryArtistRoute::Name {
+            key: musicindex_search::name_order::sort_key("The Band"),
+            name: "The Band".into(),
+        })
+    );
+
+    model.update(event(&json!({
+        "type": "set_artist_inputs",
+        "feed_guid": "release",
+        "inputs": {"publishers": [{
+            "direction": "music_to_publisher",
+            "publisher_feed_guid": "publisher",
+            "remote_feed_title": "Official Band",
+            "two_way_validated": true,
+            "role_agreement": "both",
+            "publisher_rel": "artist"
+        }]}
+    })));
+    let view = model.view(Language::En);
+    assert_eq!(view.lists.missing_feed_guids, Vec::<String>::new());
+    let [row] = view.lists.artists.as_slice() else {
+        panic!("The release must give one publisher row.");
+    };
+    assert_eq!(row.id, "publisher:publisher");
+    assert_eq!(row.release_ids, ["release"]);
+}
+
+#[test]
+fn saved_artist_names_join_rows_and_cover_public_music() {
+    let mut model = LibraryModel::new();
+    let mut with_inputs = saved_release("with-inputs", "Other name");
+    with_inputs["artistInputs"] = json!({"releaseArtist": "band", "publishers": []});
+    let mut private = saved_release("private", "Private artist");
+    private["source"] = json!({"privateFeed": {"url": "https://example.org/private.xml"}});
+    let mut podcast = saved_release("podcast", "Podcast author");
+    podcast["group"] = json!("podcast");
+    let single = |feed, track, artist| {
+        json!({
+            "feedGuid": feed, "trackGuid": track, "title": track, "artist": artist,
+            "releaseTitle": feed, "typeWord": "Album", "audioURL": "https://example.org/track"
+        })
+    };
+    model.update(event(&json!({
+        "type": "load",
+        "library": {
+            "releases": [saved_release("without-inputs", "Band"), with_inputs,
+                         saved_release("unknown", ""), private, podcast],
+            "singleTracks": [single("without-inputs", "album-track", "Track credit"),
+                             single("single", "single-track", "Zulu artist")]
+        }
+    })));
+    let before_follow = model.view(Language::En);
+    model.update(event(&json!({
+        "type": "follow",
+        "follow": {"kind": "artistName", "key": "band", "name": "BAND"}
+    })));
+    let view = model.view(Language::En);
+    assert!(view.is_followed(FollowKind::ArtistName, "band"));
+    assert_eq!(view.lists.artists, before_follow.lists.artists);
+    assert_eq!(view.releases.len(), 5);
+    assert_eq!(
+        view.lists.missing_feed_guids,
+        ["without-inputs", "unknown", "single"]
+    );
+    let [band, solo, unknown] = view.lists.artists.as_slice() else {
+        panic!("The Library must give three artist rows.");
+    };
+    assert_eq!(band.title, "Band");
+    assert_eq!(band.release_ids, ["without-inputs", "with-inputs"]);
+    assert_eq!(band.single_track_ids, ["album-track"]);
+    assert_eq!(solo.title, "Zulu artist");
+    assert_eq!(solo.single_track_ids, ["single-track"]);
+    assert_eq!(solo.release_ids, Vec::<String>::new());
+    assert_eq!(unknown.kind, LibraryArtistKind::NoArtist);
+    assert_eq!(unknown.title, "Unknown artist");
+    assert_eq!(unknown.release_ids, ["unknown"]);
 }
 
 #[test]

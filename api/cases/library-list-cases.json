@@ -465,6 +465,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
@@ -567,6 +599,12 @@
           "letter": "#",
           "ids": [
            "name:10 songs"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -969,6 +1007,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
@@ -1071,6 +1141,7 @@
           "letter": "",
           "ids": [
            "name:zulu",
+           "name:artist",
            "name:écho",
            "name:echo",
            "name:10 songs",
@@ -1530,6 +1601,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
@@ -1563,6 +1666,7 @@
            "name:écho",
            "name:echo",
            "name:zulu",
+           "name:artist",
            "name:undated"
           ]
          }
@@ -1947,6 +2051,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
@@ -2049,6 +2185,12 @@
           "letter": "#",
           "ids": [
            "name:10 songs"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -2523,6 +2665,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -2566,6 +2740,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -3027,6 +3207,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -3070,6 +3282,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -3531,6 +3749,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -3574,6 +3824,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -4035,6 +4291,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -4078,6 +4366,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -4554,6 +4848,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -4597,6 +4923,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -5073,6 +5405,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -5116,6 +5480,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -5592,6 +5962,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -5635,6 +6037,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -6111,6 +6519,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -6154,6 +6594,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -6645,6 +7091,38 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "feed-z",
+          "feed-n",
+          "feed-e",
+          "feed-a",
+          "feed-u"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "z",
+          "n",
+          "e",
+          "a",
+          "u"
+         ]
+        },
+        {
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
@@ -6688,6 +7166,12 @@
           "ids": [
            "name:écho",
            "name:echo"
+          ]
+         },
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
           ]
          },
          {
@@ -6963,9 +7447,43 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "old",
+          "new"
+         ],
+         "release_ids": [
+          "old",
+          "new"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -7144,9 +7662,43 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": 200,
+         "feed_guids": [
+          "old",
+          "new"
+         ],
+         "release_ids": [
+          "old",
+          "new"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -7987,6 +8539,30 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:track artist",
+         "title": "Track artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "track artist",
+           "name": "Track artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "unread"
+         ],
+         "release_ids": [
+          "unread"
+         ],
+         "single_track_ids": []
+        },
+        {
          "id": "noArtist",
          "title": "Unknown artist",
          "kind": "NoArtist",
@@ -8012,6 +8588,12 @@
           "letter": "M",
           "ids": [
            "publisher:Missing"
+          ]
+         },
+         {
+          "letter": "T",
+          "ids": [
+           "name:track artist"
           ]
          },
          {
@@ -8147,6 +8729,30 @@
        "tracks": [],
        "artists": [
         {
+         "is_explicit": false,
+         "id": "name:track artist",
+         "title": "Track artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "track artist",
+           "name": "Track artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "unread"
+         ],
+         "release_ids": [
+          "unread"
+         ],
+         "single_track_ids": []
+        },
+        {
          "id": "publisher:Missing",
          "title": "Missing",
          "kind": "Other",
@@ -8196,6 +8802,12 @@
           "letter": "U",
           "ids": [
            "noArtist"
+          ]
+         },
+         {
+          "letter": "T",
+          "ids": [
+           "name:track artist"
           ]
          },
          {
@@ -8355,6 +8967,30 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:track artist",
+         "title": "Track artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "track artist",
+           "name": "Track artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "unread"
+         ],
+         "release_ids": [
+          "unread"
+         ],
+         "single_track_ids": []
+        },
+        {
          "id": "noArtist",
          "title": "Unknown artist",
          "kind": "NoArtist",
@@ -8380,6 +9016,7 @@
           "letter": "",
           "ids": [
            "publisher:Missing",
+           "name:track artist",
            "noArtist"
           ]
          }
@@ -8534,6 +9171,30 @@
          "artwork_url": null
         },
         {
+         "is_explicit": false,
+         "id": "name:track artist",
+         "title": "Track artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "track artist",
+           "name": "Track artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "unread"
+         ],
+         "release_ids": [
+          "unread"
+         ],
+         "single_track_ids": []
+        },
+        {
          "id": "noArtist",
          "title": "Unknown artist",
          "kind": "NoArtist",
@@ -8559,6 +9220,7 @@
           "letter": "",
           "ids": [
            "publisher:Missing",
+           "name:track artist",
            "noArtist"
           ]
          }
@@ -10225,9 +10887,43 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:track artist",
+         "title": "Track artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "track artist",
+           "name": "Track artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "t"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "T",
+          "ids": [
+           "name:track artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -10923,9 +11619,41 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -11032,9 +11760,41 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -11292,9 +12052,41 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -11483,9 +12275,41 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -11716,9 +12540,48 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "z",
+          "a",
+          "feed-z",
+          "feed-a"
+         ],
+         "release_ids": [
+          "z",
+          "a"
+         ],
+         "single_track_ids": [
+          "z",
+          "a"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -11863,9 +12726,48 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "z",
+          "a",
+          "feed-z",
+          "feed-a"
+         ],
+         "release_ids": [
+          "z",
+          "a"
+         ],
+         "single_track_ids": [
+          "z",
+          "a"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -12153,9 +13055,54 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "feed-single"
+         ],
+         "release_ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         "single_track_ids": [
+          "single"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -12332,9 +13279,54 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "feed-single"
+         ],
+         "release_ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         "single_track_ids": [
+          "single"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -12633,9 +13625,52 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "feed-single",
+          "feed-last"
+         ],
+         "release_ids": [
+          "0",
+          "1",
+          "2",
+          "3"
+         ],
+         "single_track_ids": [
+          "single",
+          "last"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -12812,9 +13847,52 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "feed-single",
+          "feed-last"
+         ],
+         "release_ids": [
+          "0",
+          "1",
+          "2",
+          "3"
+         ],
+         "single_track_ids": [
+          "single",
+          "last"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -13063,9 +14141,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:rain",
+         "title": "Rain",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "rain",
+           "name": "Rain"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "R",
+          "ids": [
+           "name:rain"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -13205,9 +14318,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:rain",
+         "title": "Rain",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "rain",
+           "name": "Rain"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "R",
+          "ids": [
+           "name:rain"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -13410,9 +14558,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:sun",
+         "title": "Sun",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "sun",
+           "name": "Sun"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "S",
+          "ids": [
+           "name:sun"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -13552,9 +14735,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:sun",
+         "title": "Sun",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "sun",
+           "name": "Sun"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "S",
+          "ids": [
+           "name:sun"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -13796,9 +15014,46 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single",
+          "feed-other"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single",
+          "other"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -13970,9 +15225,46 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single",
+          "feed-other"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single",
+          "other"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -14182,9 +15474,46 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single",
+          "feed-other"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single",
+          "other"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -14452,9 +15781,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -14635,9 +15999,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-single"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "single"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -14756,9 +16155,41 @@
         }
        ],
        "tracks": [],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:béa",
+         "title": "Béa",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "béa",
+           "name": "Béa"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "B",
+          "ids": [
+           "name:béa"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -14814,9 +16245,41 @@
         }
        ],
        "tracks": [],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:béa",
+         "title": "Béa",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "béa",
+           "name": "Béa"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "B",
+          "ids": [
+           "name:béa"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -14885,9 +16348,41 @@
         }
        ],
        "tracks": [],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:béa",
+         "title": "Béa",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "béa",
+           "name": "Béa"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "B",
+          "ids": [
+           "name:béa"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -14943,9 +16438,41 @@
         }
        ],
        "tracks": [],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:béa",
+         "title": "Béa",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "béa",
+           "name": "Béa"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "B",
+          "ids": [
+           "name:béa"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -15020,9 +16547,41 @@
         }
        ],
        "tracks": [],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -15078,9 +16637,41 @@
         }
        ],
        "tracks": [],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -15211,9 +16802,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-t"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "t"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -15310,9 +16936,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-t"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "t"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -15409,9 +17070,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-t"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "t"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -15508,9 +17204,44 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r",
+          "feed-t"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": [
+          "t"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -15884,9 +17615,51 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "feed-0",
+          "feed-1",
+          "feed-2",
+          "feed-3",
+          "feed-4",
+          "feed-5"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [],
         [
          {
@@ -16119,9 +17892,51 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "feed-0",
+          "feed-1",
+          "feed-2",
+          "feed-3",
+          "feed-4",
+          "feed-5"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [],
         [
          {
@@ -16425,9 +18240,51 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "feed-0",
+          "feed-1",
+          "feed-2",
+          "feed-3",
+          "feed-4",
+          "feed-5"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [],
         [
          {
@@ -16760,9 +18617,49 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "feed-0",
+          "feed-1",
+          "feed-2",
+          "feed-3",
+          "feed-5"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "5"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [],
         [
          {
@@ -17020,9 +18917,49 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "feed-0",
+          "feed-1",
+          "feed-2",
+          "feed-3",
+          "feed-5"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "5"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [],
         [
          {
@@ -17280,9 +19217,49 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "feed-0",
+          "feed-1",
+          "feed-2",
+          "feed-3",
+          "feed-5"
+         ],
+         "release_ids": [],
+         "single_track_ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "5"
+         ]
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [],
         [
          {
@@ -18028,9 +20005,41 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",
@@ -18137,9 +20146,41 @@
          "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/audio.mp3"]}]
         }
        ],
-       "artists": [],
+       "artists": [
+        {
+         "is_explicit": false,
+         "id": "name:artist",
+         "title": "Artist",
+         "artwork_url": null,
+         "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": false,
+         "link_state": "name",
+         "route": {
+          "Name": {
+           "key": "artist",
+           "name": "Artist"
+          }
+         },
+         "sort_date": null,
+         "feed_guids": [
+          "r"
+         ],
+         "release_ids": [
+          "r"
+         ],
+         "single_track_ids": []
+        }
+       ],
        "sections": [
-        [],
+        [
+         {
+          "letter": "A",
+          "ids": [
+           "name:artist"
+          ]
+         }
+        ],
         [
          {
           "letter": "",

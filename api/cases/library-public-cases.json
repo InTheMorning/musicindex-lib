@@ -11258,6 +11258,30 @@
                   "artwork_url": null
                 },
                 {
+                  "is_explicit": false,
+                  "id": "name:track artist",
+                  "title": "Track artist",
+                  "artwork_url": null,
+                  "kind": "Names",
+                  "type_word": "Artist name",
+                  "hollow": false,
+                  "link_state": "name",
+                  "route": {
+                    "Name": {
+                      "key": "track artist",
+                      "name": "Track artist"
+                    }
+                  },
+                  "sort_date": null,
+                  "feed_guids": [
+                    "unread"
+                  ],
+                  "release_ids": [
+                    "unread"
+                  ],
+                  "single_track_ids": []
+                },
+                {
                   "id": "noArtist",
                   "title": "Unknown artist",
                   "kind": "NoArtist",
@@ -11283,6 +11307,12 @@
                     "letter": "M",
                     "ids": [
                       "publisher:Missing"
+                    ]
+                  },
+                  {
+                    "letter": "T",
+                    "ids": [
+                      "name:track artist"
                     ]
                   },
                   {
@@ -11457,6 +11487,30 @@
                   "artwork_url": null
                 },
                 {
+                  "is_explicit": false,
+                  "id": "name:track artist",
+                  "title": "Track artist",
+                  "artwork_url": null,
+                  "kind": "Names",
+                  "type_word": "Artist name",
+                  "hollow": false,
+                  "link_state": "name",
+                  "route": {
+                    "Name": {
+                      "key": "track artist",
+                      "name": "Track artist"
+                    }
+                  },
+                  "sort_date": null,
+                  "feed_guids": [
+                    "unread"
+                  ],
+                  "release_ids": [
+                    "unread"
+                  ],
+                  "single_track_ids": []
+                },
+                {
                   "id": "noArtist",
                   "title": "Unknown artist",
                   "kind": "NoArtist",
@@ -11482,6 +11536,12 @@
                     "letter": "M",
                     "ids": [
                       "publisher:Missing"
+                    ]
+                  },
+                  {
+                    "letter": "T",
+                    "ids": [
+                      "name:track artist"
                     ]
                   },
                   {
@@ -11657,6 +11717,30 @@
                   "artwork_url": null
                 },
                 {
+                  "is_explicit": false,
+                  "id": "name:track artist",
+                  "title": "Track artist",
+                  "artwork_url": null,
+                  "kind": "Names",
+                  "type_word": "Artist name",
+                  "hollow": false,
+                  "link_state": "name",
+                  "route": {
+                    "Name": {
+                      "key": "track artist",
+                      "name": "Track artist"
+                    }
+                  },
+                  "sort_date": null,
+                  "feed_guids": [
+                    "unread"
+                  ],
+                  "release_ids": [
+                    "unread"
+                  ],
+                  "single_track_ids": []
+                },
+                {
                   "id": "noArtist",
                   "title": "Unknown artist",
                   "kind": "NoArtist",
@@ -11682,6 +11766,12 @@
                     "letter": "M",
                     "ids": [
                       "publisher:Missing"
+                    ]
+                  },
+                  {
+                    "letter": "T",
+                    "ids": [
+                      "name:track artist"
                     ]
                   },
                   {
@@ -11878,6 +11968,30 @@
                   "artwork_url": null
                 },
                 {
+                  "is_explicit": false,
+                  "id": "name:track artist",
+                  "title": "Track artist",
+                  "artwork_url": null,
+                  "kind": "Names",
+                  "type_word": "Artist name",
+                  "hollow": false,
+                  "link_state": "name",
+                  "route": {
+                    "Name": {
+                      "key": "track artist",
+                      "name": "Track artist"
+                    }
+                  },
+                  "sort_date": null,
+                  "feed_guids": [
+                    "unread"
+                  ],
+                  "release_ids": [
+                    "unread"
+                  ],
+                  "single_track_ids": []
+                },
+                {
                   "id": "noArtist",
                   "title": "Unknown artist",
                   "kind": "NoArtist",
@@ -11903,6 +12017,12 @@
                     "letter": "M",
                     "ids": [
                       "publisher:Missing"
+                    ]
+                  },
+                  {
+                    "letter": "T",
+                    "ids": [
+                      "name:track artist"
                     ]
                   },
                   {
