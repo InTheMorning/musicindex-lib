@@ -21,6 +21,7 @@ fn options_view(value: &NodeOptions) -> Value {
         "track_batch": value.track_batch,
         "link_facts": value.link_facts,
         "artist_newest": value.artist_newest,
+        "sort": value.sort,
         "recent_tracks": value.recent_tracks,
         "host_list": value.host_list,
         "browse_agreed_role_other_than": value.browse_agreed_role_other_than,

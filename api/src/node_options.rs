@@ -42,6 +42,8 @@ pub struct NodeOptions {
     /// The node gives the artist list with the newest release first
     /// (musicindex ADR 0050 R-SITE-9 item 5, Stophammer ADR 0089).
     pub artist_newest: bool,
+    /// The node can sort Browse lists
+    pub sort: bool,
     /// The node supports the agreed role filter in the publisher name list.
     pub browse_agreed_role_other_than: bool,
     /// The node gives the list of the newest tracks (Stophammer ADR 0128).
@@ -96,6 +98,7 @@ fn options_from_value(value: &Value) -> NodeOptions {
         filter_fields,
         browse_agreed_role_other_than,
         track_batch: has("track_batch"),
+        sort: has("sort"),
         artist_newest: has("artist_newest")
             && has("artist_role_filter")
             && has("artist_row_release_artist"),

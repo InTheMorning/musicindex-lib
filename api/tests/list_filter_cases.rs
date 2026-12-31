@@ -78,7 +78,10 @@ fn list_filter_cases() {
     }
     for case in file["list_cases"].as_array().expect("lists") {
         let mut recent = RecentFeedsList::new("https://node.example");
-        let mut browse = ArtistBrowseList::backstage("https://node.example", false, false);
+        let mut browse = ArtistBrowseList::backstage(
+            "https://node.example",
+            &musicindex_api::NodeOptions::default(),
+        );
         let mut tracks = RecentTracksList::new("https://node.example");
         let mut names = if case["list"] == "release_names" {
             ArtistNamesList::releases("https://node.example")

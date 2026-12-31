@@ -382,6 +382,26 @@ fn library_cases() {
             }
             if step["view"].get("podcasts").is_some() {
                 actual["podcasts"] = podcasts_view(&model, &view);
+                if let Some(shows) = expected["podcasts"]["oldest_episode_order"].as_object() {
+                    use musicindex_api::{
+                        ListLayout, ListSelections, PhoneList, library_episodes_list,
+                    };
+                    let mut selections = ListSelections::read(None, ListLayout::Rows);
+                    selections.select_sort(
+                        PhoneList::Episodes,
+                        musicindex_api::library::ListSort::Oldest,
+                    );
+                    let orders: serde_json::Map<String, Value> = shows
+                        .keys()
+                        .map(|guid| {
+                            let tracks = model.show_episodes(guid);
+                            let order =
+                                library_episodes_list(&tracks, &selections, Language::En).order;
+                            (guid.clone(), json!(order))
+                        })
+                        .collect();
+                    actual["podcasts"]["oldest_episode_order"] = json!(orders);
+                }
             }
             assert_eq!(actual, expected, "{} step {index} view", case["name"]);
             for release in &view.releases {

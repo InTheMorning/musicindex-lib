@@ -1,0 +1,916 @@
+{
+  "owner": "musicindex ADR 0122 R-CLIENT-6 and R-CLIENT-7",
+  "source": "Phone Lists task 001",
+  "rows": [
+    {
+      "name": "Étude 15",
+      "date": 100
+    },
+    {
+      "name": "Étude 2",
+      "date": null
+    },
+    {
+      "name": "Etude 2",
+      "date": 100
+    },
+    {
+      "name": "Zoo",
+      "date": 210
+    },
+    {
+      "name": "Alto",
+      "date": -10
+    }
+  ],
+  "cases": [
+    {
+      "name": "AlbumsAndEps, 1 rows",
+      "list": "AlbumsAndEps",
+      "count": 1,
+      "expected": {
+        "order": [
+          0
+        ],
+        "layout": "Rows",
+        "menu": null
+      }
+    },
+    {
+      "name": "AlbumsAndEps, 2 rows",
+      "list": "AlbumsAndEps",
+      "count": 2,
+      "expected": {
+        "order": [
+          0,
+          1
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": true},
+            {"layout": "Tiles", "label": "Tiles", "checked": false}
+          ],
+          "sort_name": "Newest",
+          "layout": "Rows",
+          "accessible_name": "Sort and View, now Newest, Rows"
+        }
+      }
+    },
+    {
+      "name": "Singles, 1 rows",
+      "list": "Singles",
+      "count": 1,
+      "page_order": true,
+      "expected": {
+        "order": [
+          0
+        ],
+        "layout": "Rows",
+        "menu": null
+      }
+    },
+    {
+      "name": "Singles, 2 rows",
+      "list": "Singles",
+      "count": 2,
+      "page_order": true,
+      "expected": {
+        "order": [
+          0,
+          1
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false},
+            {"sort": "PageOrder", "label": "Page Order", "checked": false},
+            {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": true},
+            {"layout": "Tiles", "label": "Tiles", "checked": false}
+          ],
+          "sort_name": "Newest",
+          "layout": "Rows",
+          "accessible_name": "Sort and View, now Newest, Rows"
+        }
+      }
+    },
+    {
+      "name": "SinglesGroup, 1 rows",
+      "list": "SinglesGroup",
+      "count": 1,
+      "expected": {
+        "order": [
+          0
+        ],
+        "layout": "Rows",
+        "menu": null
+      }
+    },
+    {
+      "name": "SinglesGroup, 2 rows",
+      "list": "SinglesGroup",
+      "count": 2,
+      "expected": {
+        "order": [
+          0,
+          1
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": true},
+            {"layout": "Tiles", "label": "Tiles", "checked": false}
+          ],
+          "sort_name": "Newest",
+          "layout": "Rows",
+          "accessible_name": "Sort and View, now Newest, Rows"
+        }
+      }
+    },
+    {
+      "name": "Episodes, 1 rows",
+      "list": "Episodes",
+      "count": 1,
+      "expected": {
+        "order": [
+          0
+        ],
+        "layout": "Rows",
+        "menu": null
+      }
+    },
+    {
+      "name": "Episodes, 2 rows",
+      "list": "Episodes",
+      "count": 2,
+      "expected": {
+        "order": [
+          0,
+          1
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [],
+          "sort_name": "Newest",
+          "layout": "Rows",
+          "accessible_name": "Sort, now Newest"
+        }
+      }
+    },
+    {
+      "name": "BrowseReleases, 1 rows",
+      "list": "BrowseReleases",
+      "count": 1,
+      "expected": {
+        "order": [
+          0
+        ],
+        "layout": "Tiles",
+        "menu": null
+      }
+    },
+    {
+      "name": "BrowseReleases, 2 rows",
+      "list": "BrowseReleases",
+      "count": 2,
+      "expected": {
+        "order": [
+          0,
+          1
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": false},
+            {"layout": "Tiles", "label": "Tiles", "checked": true}
+          ],
+          "sort_name": "Newest",
+          "layout": "Tiles",
+          "accessible_name": "Sort and View, now Newest, Tiles"
+        }
+      }
+    },
+    {
+      "name": "BrowsePodcasts, 1 rows",
+      "list": "BrowsePodcasts",
+      "count": 1,
+      "expected": {
+        "order": [
+          0
+        ],
+        "layout": "Tiles",
+        "menu": null
+      }
+    },
+    {
+      "name": "BrowsePodcasts, 2 rows",
+      "list": "BrowsePodcasts",
+      "count": 2,
+      "expected": {
+        "order": [
+          0,
+          1
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": false},
+            {"layout": "Tiles", "label": "Tiles", "checked": true}
+          ],
+          "sort_name": "Newest",
+          "layout": "Tiles",
+          "accessible_name": "Sort and View, now Newest, Tiles"
+        }
+      }
+    },
+    {
+      "name": "BrowseArtists, 1 rows",
+      "list": "BrowseArtists",
+      "count": 1,
+      "expected": {
+        "order": [
+          0
+        ],
+        "layout": "Rows",
+        "menu": null
+      }
+    },
+    {
+      "name": "BrowseArtists, 2 rows",
+      "list": "BrowseArtists",
+      "count": 2,
+      "expected": {
+        "order": [
+          1,
+          0
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "AToZ", "label": "A to Z", "checked": true},
+            {"sort": "ZToA", "label": "Z to A", "checked": false},
+            {"sort": "Newest", "label": "Newest", "checked": false},
+            {"sort": "Oldest", "label": "Oldest", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": true},
+            {"layout": "Tiles", "label": "Tiles", "checked": false}
+          ],
+          "sort_name": "A to Z",
+          "layout": "Rows",
+          "accessible_name": "Sort and View, now A to Z, Rows"
+        }
+      }
+    },
+    {
+      "name": "BrowseBackstage, 1 rows",
+      "list": "BrowseBackstage",
+      "count": 1,
+      "expected": {
+        "order": [
+          0
+        ],
+        "layout": "Rows",
+        "menu": null
+      }
+    },
+    {
+      "name": "BrowseBackstage, 2 rows",
+      "list": "BrowseBackstage",
+      "count": 2,
+      "expected": {
+        "order": [
+          1,
+          0
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "AToZ", "label": "A to Z", "checked": true},
+            {"sort": "ZToA", "label": "Z to A", "checked": false},
+            {"sort": "Newest", "label": "Newest", "checked": false},
+            {"sort": "Oldest", "label": "Oldest", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": true},
+            {"layout": "Tiles", "label": "Tiles", "checked": false}
+          ],
+          "sort_name": "A to Z",
+          "layout": "Rows",
+          "accessible_name": "Sort and View, now A to Z, Rows"
+        }
+      }
+    },
+    {
+      "name": "Newest",
+      "list": "Singles",
+      "count": 5,
+      "page_order": true,
+      "language": "fr",
+      "changes": {
+        "Singles": {
+          "sort": "Newest",
+          "layout": "Tiles"
+        }
+      },
+      "state": {
+        "Singles": {
+          "sort": "Newest",
+          "layout": "Tiles"
+        },
+        "AlbumsAndEps": {
+          "sort": "Newest",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          3,
+          0,
+          2,
+          4,
+          1
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Trier",
+          "sorts": [
+            {"sort": "Newest", "label": "Plus récents", "checked": true},
+            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
+            {"sort": "AToZ", "label": "De A à Z", "checked": false},
+            {"sort": "ZToA", "label": "De Z à A", "checked": false},
+            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
+            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
+          ],
+          "view_title": "Affichage",
+          "layouts": [
+            {"layout": "Rows", "label": "Lignes", "checked": false},
+            {"layout": "Tiles", "label": "Vignettes", "checked": true}
+          ],
+          "sort_name": "Plus récents",
+          "layout": "Tiles",
+          "accessible_name": "Trier et afficher, actuellement Plus récents, Vignettes"
+        }
+      }
+    },
+    {
+      "name": "Oldest",
+      "list": "Singles",
+      "count": 5,
+      "page_order": true,
+      "language": "fr",
+      "changes": {
+        "Singles": {
+          "sort": "Oldest",
+          "layout": "Tiles"
+        }
+      },
+      "state": {
+        "Singles": {
+          "sort": "Oldest",
+          "layout": "Tiles"
+        },
+        "AlbumsAndEps": {
+          "sort": "Newest",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          4,
+          0,
+          2,
+          3,
+          1
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Trier",
+          "sorts": [
+            {"sort": "Newest", "label": "Plus récents", "checked": false},
+            {"sort": "Oldest", "label": "Plus anciens", "checked": true},
+            {"sort": "AToZ", "label": "De A à Z", "checked": false},
+            {"sort": "ZToA", "label": "De Z à A", "checked": false},
+            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
+            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
+          ],
+          "view_title": "Affichage",
+          "layouts": [
+            {"layout": "Rows", "label": "Lignes", "checked": false},
+            {"layout": "Tiles", "label": "Vignettes", "checked": true}
+          ],
+          "sort_name": "Plus anciens",
+          "layout": "Tiles",
+          "accessible_name": "Trier et afficher, actuellement Plus anciens, Vignettes"
+        }
+      }
+    },
+    {
+      "name": "AToZ",
+      "list": "Singles",
+      "count": 5,
+      "page_order": true,
+      "language": "fr",
+      "changes": {
+        "Singles": {
+          "sort": "AToZ",
+          "layout": "Tiles"
+        }
+      },
+      "state": {
+        "Singles": {
+          "sort": "AToZ",
+          "layout": "Tiles"
+        },
+        "AlbumsAndEps": {
+          "sort": "Newest",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          4,
+          1,
+          2,
+          0,
+          3
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Trier",
+          "sorts": [
+            {"sort": "Newest", "label": "Plus récents", "checked": false},
+            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
+            {"sort": "AToZ", "label": "De A à Z", "checked": true},
+            {"sort": "ZToA", "label": "De Z à A", "checked": false},
+            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
+            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
+          ],
+          "view_title": "Affichage",
+          "layouts": [
+            {"layout": "Rows", "label": "Lignes", "checked": false},
+            {"layout": "Tiles", "label": "Vignettes", "checked": true}
+          ],
+          "sort_name": "De A à Z",
+          "layout": "Tiles",
+          "accessible_name": "Trier et afficher, actuellement De A à Z, Vignettes"
+        }
+      }
+    },
+    {
+      "name": "ZToA",
+      "list": "Singles",
+      "count": 5,
+      "page_order": true,
+      "language": "fr",
+      "changes": {
+        "Singles": {
+          "sort": "ZToA",
+          "layout": "Tiles"
+        }
+      },
+      "state": {
+        "Singles": {
+          "sort": "ZToA",
+          "layout": "Tiles"
+        },
+        "AlbumsAndEps": {
+          "sort": "Newest",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Trier",
+          "sorts": [
+            {"sort": "Newest", "label": "Plus récents", "checked": false},
+            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
+            {"sort": "AToZ", "label": "De A à Z", "checked": false},
+            {"sort": "ZToA", "label": "De Z à A", "checked": true},
+            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
+            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
+          ],
+          "view_title": "Affichage",
+          "layouts": [
+            {"layout": "Rows", "label": "Lignes", "checked": false},
+            {"layout": "Tiles", "label": "Vignettes", "checked": true}
+          ],
+          "sort_name": "De Z à A",
+          "layout": "Tiles",
+          "accessible_name": "Trier et afficher, actuellement De Z à A, Vignettes"
+        }
+      }
+    },
+    {
+      "name": "PageOrder",
+      "list": "Singles",
+      "count": 5,
+      "page_order": true,
+      "language": "fr",
+      "changes": {
+        "Singles": {
+          "sort": "PageOrder",
+          "layout": "Tiles"
+        }
+      },
+      "state": {
+        "Singles": {
+          "sort": "PageOrder",
+          "layout": "Tiles"
+        },
+        "AlbumsAndEps": {
+          "sort": "Newest",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Trier",
+          "sorts": [
+            {"sort": "Newest", "label": "Plus récents", "checked": false},
+            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
+            {"sort": "AToZ", "label": "De A à Z", "checked": false},
+            {"sort": "ZToA", "label": "De Z à A", "checked": false},
+            {"sort": "PageOrder", "label": "Ordre de la page", "checked": true},
+            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
+          ],
+          "view_title": "Affichage",
+          "layouts": [
+            {"layout": "Rows", "label": "Lignes", "checked": false},
+            {"layout": "Tiles", "label": "Vignettes", "checked": true}
+          ],
+          "sort_name": "Ordre de la page",
+          "layout": "Tiles",
+          "accessible_name": "Trier et afficher, actuellement Ordre de la page, Vignettes"
+        }
+      }
+    },
+    {
+      "name": "PageOrderReversed",
+      "list": "Singles",
+      "count": 5,
+      "page_order": true,
+      "language": "fr",
+      "changes": {
+        "Singles": {
+          "sort": "PageOrderReversed",
+          "layout": "Tiles"
+        }
+      },
+      "state": {
+        "Singles": {
+          "sort": "PageOrderReversed",
+          "layout": "Tiles"
+        },
+        "AlbumsAndEps": {
+          "sort": "Newest",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Trier",
+          "sorts": [
+            {"sort": "Newest", "label": "Plus récents", "checked": false},
+            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
+            {"sort": "AToZ", "label": "De A à Z", "checked": false},
+            {"sort": "ZToA", "label": "De Z à A", "checked": false},
+            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
+            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": true}
+          ],
+          "view_title": "Affichage",
+          "layouts": [
+            {"layout": "Rows", "label": "Lignes", "checked": false},
+            {"layout": "Tiles", "label": "Vignettes", "checked": true}
+          ],
+          "sort_name": "Ordre de la page, Inversé",
+          "layout": "Tiles",
+          "accessible_name": "Trier et afficher, actuellement Ordre de la page, Inversé, Vignettes"
+        }
+      }
+    },
+    {
+      "name": "Keep Page Order when the links have no order",
+      "list": "AlbumsAndEps",
+      "count": 5,
+      "changes": {
+        "AlbumsAndEps": {
+          "sort": "PageOrder"
+        }
+      },
+      "state": {
+        "AlbumsAndEps": {
+          "sort": "PageOrder",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          3,
+          0,
+          2,
+          4,
+          1
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": true},
+            {"layout": "Tiles", "label": "Tiles", "checked": false}
+          ],
+          "sort_name": "Newest",
+          "layout": "Rows",
+          "accessible_name": "Sort and View, now Newest, Rows"
+        }
+      }
+    },
+    {
+      "name": "Incomplete Singles gives only View",
+      "list": "Singles",
+      "count": 5,
+      "complete": false,
+      "language": "fr",
+      "changes": {
+        "Singles": {
+          "sort": "Oldest",
+          "layout": "Tiles"
+        }
+      },
+      "expected": {
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Trier",
+          "sorts": [],
+          "view_title": "Affichage",
+          "layouts": [
+            {"layout": "Rows", "label": "Lignes", "checked": false},
+            {"layout": "Tiles", "label": "Vignettes", "checked": true}
+          ],
+          "sort_name": "Plus récents",
+          "layout": "Tiles",
+          "accessible_name": "Affichage, actuellement Vignettes"
+        }
+      }
+    },
+    {
+      "name": "Incomplete Episodes has no menu",
+      "list": "Episodes",
+      "count": 5,
+      "complete": false,
+      "expected": {
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "layout": "Rows",
+        "menu": null
+      }
+    },
+    {
+      "name": "French episode sort",
+      "list": "Episodes",
+      "count": 5,
+      "language": "fr",
+      "changes": {
+        "Episodes": {
+          "sort": "Oldest",
+          "layout": "Tiles"
+        }
+      },
+      "expected": {
+        "order": [
+          4,
+          0,
+          2,
+          3,
+          1
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Trier",
+          "sorts": [
+            {"sort": "Newest", "label": "Plus récents", "checked": false},
+            {"sort": "Oldest", "label": "Plus anciens", "checked": true}
+          ],
+          "view_title": "Affichage",
+          "layouts": [],
+          "sort_name": "Plus anciens",
+          "layout": "Rows",
+          "accessible_name": "Trier, actuellement Plus anciens"
+        }
+      }
+    },
+    {
+      "name": "Invalid JSON",
+      "list": "SinglesGroup",
+      "count": 5,
+      "saved_json": "invalid JSON",
+      "expected": {
+        "order": [
+          3,
+          0,
+          2,
+          4,
+          1
+        ],
+        "layout": "Rows",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": true},
+            {"layout": "Tiles", "label": "Tiles", "checked": false}
+          ],
+          "sort_name": "Newest",
+          "layout": "Rows",
+          "accessible_name": "Sort and View, now Newest, Rows"
+        }
+      }
+    },
+    {
+      "name": "Unknown list and settings",
+      "list": "Singles",
+      "count": 5,
+      "saved_json": "{\"Unknown\":{\"sort\":\"Oldest\"},\"Singles\":{\"sort\":\"Unknown\",\"layout\":\"Tiles\"},\"AlbumsAndEps\":{\"sort\":\"Oldest\",\"layout\":\"Unknown\"}}",
+      "state": {
+        "Singles": {
+          "sort": "Newest",
+          "layout": "Tiles"
+        },
+        "AlbumsAndEps": {
+          "sort": "Oldest",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          3,
+          0,
+          2,
+          4,
+          1
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": false},
+            {"layout": "Tiles", "label": "Tiles", "checked": true}
+          ],
+          "sort_name": "Newest",
+          "layout": "Tiles",
+          "accessible_name": "Sort and View, now Newest, Tiles"
+        }
+      }
+    },
+    {
+      "name": "Browse lists share only the app default",
+      "list": "BrowsePodcasts",
+      "count": 2,
+      "changes": {
+        "BrowseReleases": {
+          "layout": "Rows"
+        }
+      },
+      "state": {
+        "BrowsePodcasts": {
+          "sort": "Newest",
+          "layout": "Tiles"
+        },
+        "BrowseReleases": {
+          "sort": "Newest",
+          "layout": "Rows"
+        }
+      },
+      "expected": {
+        "order": [
+          0,
+          1
+        ],
+        "layout": "Tiles",
+        "menu": {
+          "sort_title": "Sort",
+          "sorts": [
+            {"sort": "Newest", "label": "Newest", "checked": true},
+            {"sort": "Oldest", "label": "Oldest", "checked": false},
+            {"sort": "AToZ", "label": "A to Z", "checked": false},
+            {"sort": "ZToA", "label": "Z to A", "checked": false}
+          ],
+          "view_title": "View",
+          "layouts": [
+            {"layout": "Rows", "label": "Rows", "checked": false},
+            {"layout": "Tiles", "label": "Tiles", "checked": true}
+          ],
+          "sort_name": "Newest",
+          "layout": "Tiles",
+          "accessible_name": "Sort and View, now Newest, Tiles"
+        }
+      }
+    }
+  ]
+}

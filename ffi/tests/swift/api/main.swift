@@ -7,6 +7,17 @@ import CoreFoundation
 
 typealias Object = [String: Any]
 
+let phoneLists: [String: PhoneList] = [
+    "AlbumsAndEps": .albumsAndEps, "Singles": .singles, "SinglesGroup": .singlesGroup, "Episodes": .episodes,
+    "BrowseReleases": .browseReleases, "BrowsePodcasts": .browsePodcasts,
+    "BrowseArtists": .browseArtists, "BrowseBackstage": .browseBackstage,
+]
+let phoneSorts: [String: ListSort] = [
+    "Newest": .newest, "Oldest": .oldest, "AToZ": .aToZ, "ZToA": .zToA,
+    "PageOrder": .pageOrder, "PageOrderReversed": .pageOrderReversed,
+]
+let phoneLayouts: [String: ListLayout] = ["Rows": .rows, "Tiles": .tiles]
+
 func candidateJSON(_ candidate: MediaCandidate) -> Object {
     let kind: String
     switch candidate.kind {
@@ -199,7 +210,7 @@ func expectedView(_ step: Object, podcasts: Bool) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 20, "Give the nineteen API case files.")
+precondition(CommandLine.arguments.count == 21, "Give the twenty API case files.")
 precondition(scopes.map { searchScopeTitle(scope: $0.1, language: "en") } ==
     ["Releases", "Tracks", "Artists", "Backstage", "Podcasts"])
 let tabs = browseTabs()
@@ -294,7 +305,7 @@ func nodeView(_ value: NodeOptions) -> Object {
         "search_role_filter": value.list.plan.searchRoleFilter,
         "search_agreed_role_other_than": value.list.searchAgreedRoleOtherThan,
         "playlist_links": value.list.playlistLinks,
-    ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest,
+    ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest, "sort": value.sort,
      "recent_tracks": value.recentTracks, "host_list": value.hostList, "browse_agreed_role_other_than": value.browseAgreedRoleOtherThan]
 }
 func nodeReadEvent(_ value: Object) -> NodeOptionsEvent {
@@ -367,6 +378,8 @@ func releaseFilterKey(_ value: ReleaseFilter) -> String {
 }
 func recentEvent(_ value: Object) -> RecentFeedsEvent {
     switch text(value, "type") {
+    case "node_options": return .nodeOptions(options: nodeOptions(status: 200, body: body(value)))
+    case "lists": return .lists(selections: listSelections(value))
     case "filter": return .filter(filter: listCaseFilter(value))
     case "open":
         let query = value["query"] as! Object
@@ -399,14 +412,14 @@ func namesEvent(_ value: Object) -> ArtistNamesEvent {
     default: fatalError("unknown event")
     }
 }
-let browseSorts: [(String, ArtistBrowseSort)] = [("a_to_z", .aToZ), ("newest", .newest)]
+let browseSorts: [(String, ListSort)] = [("a_to_z", .aToZ), ("z_to_a", .zToA), ("newest", .newest), ("oldest", .oldest)]
 func browseEvent(_ value: Object) -> ArtistBrowseEvent {
-    checkKeys(value, ["type", "text", "capabilities", "sort", "letter", "request", "status",
+    checkKeys(value, ["type", "text", "capabilities", "saved_json", "browse_layout", "letter", "request", "status",
                       "retry_after", "body", "body_text", "now_ms", "show_explicit"])
     switch text(value, "type") {
     case "filter": return .filter(filter: listCaseFilter(value))
     case "open": return .open
-    case "sort": return .sort(sort: browseSorts.first { $0.0 == text(value, "sort") }!.1)
+    case "lists": return .lists(selections: listSelections(value))
     case "jump": return .jump(letter: text(value, "letter"))
     case "load_more": return .loadMore
     case "load_earlier": return .loadEarlier
@@ -457,7 +470,6 @@ func browseTarget(_ value: SearchListRowTarget) -> Object {
 }
 func browseView(_ view: ArtistBrowseView) -> Object {
     ["filter": filterState(view.filter), "sort": browseSorts.first { $0.1 == view.sort }!.0,
-     "sorts": view.sorts.map { sort in browseSorts.first { $0.1 == sort }!.0 },
      "rows": view.rows.map { row in [
         "id": row.id, "name": row.name, "image_url": nullable(row.imageUrl),
         "cover_image_urls": row.coverImageUrls, "dot": "\(row.dot)", "hollow": row.hollow,
@@ -502,6 +514,10 @@ func checkSingles(_ step: Object, _ list: RecentFeedsList, _ view: RecentFeedsVi
         let page = list.singlesPage(groupId: text(item, "id"),
             allCount: (item["count"] as? NSNumber)?.uint32Value, language: language)
         precondition(equal(nullable(page.map(singlesPageJSON)), item["expected"]!), "\(item)")
+        if let expected = item["arrangement"] {
+            let arrangement = singlesPageList(page: page!, selections: listSelections(item), language: language)
+            precondition(equal(arrangementJSON(arrangement), expected), "\(item)")
+        }
         if flag(item, "keep") { kept = page }
     }
     if let expected = step["kept_page"] { precondition(equal(singlesPageJSON(kept!), expected)) }
@@ -539,6 +555,8 @@ func recentView(_ view: RecentFeedsView, expected: Object?) -> Object {
         result["row_ids"] = view.rows.map(\.id)
     }
     if expected?["filter_no_row"] != nil { result["filter_no_row"] = view.filter == .noRow }
+    if expected?["layout"] != nil { result["layout"] = phoneLayouts.first { $0.value == view.layout }!.key }
+    if expected?["menu"] != nil { result["menu"] = nullable(view.menu.map(listMenuJSON)) }
     if expected?["items"] != nil { result["items"] = view.items.map(recentItem) }
     if expected?["release_filters"] != nil {
         result["release_filters"] = view.releaseFilters.map {
@@ -561,6 +579,7 @@ func namesView(_ view: ArtistNamesView) -> Object {
     ] as Object }, "state": state(view.state)]
 }
 for path in CommandLine.arguments.dropFirst(2).dropLast() {
+    if path.contains("phone-lists-cases") { try runPhoneLists(path); continue }
     if path.contains("artwork-cases") { try runArtworkCases(path); continue }
     if path.contains("feed-page") { try runLibraryTracks(URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("library-track-cases.json").path) }
     if path.contains("playlists-cases") { try runPlaylists028(path); continue }
@@ -587,7 +606,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             continue
         }
         if path.contains("artist-browse") {
-            checkKeys(c, ["name", "owner", "source", "steps", "group", "artist_newest", "browse_agreed_role_other_than"])
+            checkKeys(c, ["name", "owner", "source", "steps", "group", "artist_newest", "browse_agreed_role_other_than", "sort"])
         } else if path.contains("node-options") {
             checkKeys(c, ["name", "owner", "source", "steps"])
         }
@@ -603,13 +622,16 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
         let tracks = RecentTracksList(baseUrl: base)
         let live = LiveTabList(baseUrl: base)
         let feed = FeedPage(baseUrl: base)
+        var browseOptions = nodeOptions(status: 0, body: Data())
+        browseOptions.sort = c["sort"] as? Bool ?? true
+        browseOptions.artistNewest = flag(c, "artist_newest")
+        browseOptions.browseAgreedRoleOtherThan = flag(c, "browse_agreed_role_other_than")
         let browse: ArtistBrowseList
         switch c["group"] as? String ?? "artists" {
         case "artists":
-            browse = ArtistBrowseList(baseUrl: base, artistNewest: flag(c, "artist_newest"))
+            browse = ArtistBrowseList(baseUrl: base, options: browseOptions)
         case "backstage":
-            browse = ArtistBrowseList.backstage(baseUrl: base, artistNewest: flag(c, "artist_newest"),
-                browseAgreedRoleOtherThan: flag(c, "browse_agreed_role_other_than"))
+            browse = ArtistBrowseList.backstage(baseUrl: base, options: browseOptions)
         default:
             fatalError("Unknown browse group.")
         }
@@ -628,7 +650,20 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 if (step["expect"] as? Object ?? expectedView)?["live_row"] != nil {
                     result["live_row"] = nullable(page.liveRow.map(feedLiveRow))
                 }
-                if step["expect"] != nil { result["explicit"] = explicitFeedView(page) }
+                if let expected = step["expect"] as? Object {
+                    result["explicit"] = explicitFeedView(page)
+                    if expected["episodes"] != nil { result["episodes"] = nullable(page.episodes.map(arrangementJSON)) }
+                    if expected["section_lists"] != nil { result["section_lists"] = page.works!.sections.map(sectionControls) }
+                    if expected["artist_play"] != nil {
+                        let releases = page.works!.listed.map { row in
+                            ArtistRelease(releaseDate: row.newestItemAt, items: [headerItem([
+                                "feed_guid": row.feedGuid, "track_guid": row.feedGuid, "title": row.title,
+                                "audio_url": "https://audio.example/track.mp3",
+                            ])])
+                        }
+                        result["artist_play"] = artistPlayItems(releases: releases).map(\.trackGuid)
+                    }
+                }
                 actual = result
             } else if path.contains("node-options") {
                 checkKeys(step, ["event", "effects", "view"])
@@ -642,6 +677,12 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 effects = browse.update(event: browseEvent(event)).map(effect)
                 let view = browse.view(language: "en")
                 actual = browseView(view)
+                if expectedView?["row_ids"] != nil {
+                    actual.removeValue(forKey: "rows")
+                    actual["row_ids"] = view.rows.map(\.id)
+                }
+                if expectedView?["layout"] != nil { actual["layout"] = phoneLayouts.first { $0.value == view.layout }!.key }
+                if expectedView?["menu"] != nil { actual["menu"] = nullable(view.menu.map(listMenuJSON)) }
                 if expectedView?["explicit_unknown"] != nil { actual["explicit_unknown"] = view.explicitUnknown }
                 if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
             } else if path.contains("recent-tracks") {
@@ -653,6 +694,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 let view = recent.view(language: language)
                 checkSingles(step, recent, view, language, &keptSinglesPage)
                 actual = recentView(view, expected: expectedView)
+                if expectedView?["section_lists"] != nil { actual["section_lists"] = view.sections.map(sectionControls) }
                 if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
                 if expectedView?["explicit_unknown"] != nil { actual["explicit_unknown"] = view.explicitUnknown }
             } else if path.contains("live-tab") {
@@ -669,8 +711,8 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             if let expected = step["expect"] as? Object { checkSubset(actual, expected) } else {
             var expected = step["view"] as! Object
             if path.contains("live-tab") { expected["filter"] = expected["filter"] ?? "off" }
-            if path.contains("artist-browse") {
-                expected["rows"] = (expected["rows"] as! [Object]).map { row in
+            if path.contains("artist-browse"), let rows = expected["rows"] as? [Object] {
+                expected["rows"] = rows.map { row in
                     var row = row
                     row["cover_image_urls"] = row["cover_image_urls"] ?? [String]()
                     return row
@@ -788,7 +830,7 @@ for item in filterFile["list_cases"] as! [Object] {
     let names = text(item, "list") == "release_names"
         ? ArtistNamesList.releases(baseUrl: "https://node.example")
         : ArtistNamesList(baseUrl: "https://node.example")
-    let browse = ArtistBrowseList.backstage(baseUrl: "https://node.example", artistNewest: false, browseAgreedRoleOtherThan: false)
+    let browse = ArtistBrowseList.backstage(baseUrl: "https://node.example", options: nodeOptions(status: 0, body: Data()))
     let tracks = RecentTracksList(baseUrl: "https://node.example")
     let live = LiveTabList(baseUrl: "https://node.example")
     _ = live.update(event:.segment(segment:.myStations,nowMs:0,unixSecs:0))
@@ -965,9 +1007,9 @@ func runPageActions(_ path: String) throws {
                 return PageTrackDownload(state: pageDownloadState(track?["state"] ?? value), playBlock: block)
             })
         }
-        let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
+        let actual = pageActions(kind: pageKind(text(c, "kind")), group: c["group"] as? String == "podcast" ? .podcast : .music, canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
             hasInformation: c["has_information"] as? Bool ?? false,
-            trackCount: UInt32(number(c, "track_count")), downloads: downloads,
+            trackCount: UInt32(number(c, "track_count")), completeTracks: c["complete_tracks"] as? Bool ?? true, downloads: downloads,
             library: (c["library"] as? Object).map { PageLibrary(inLibrary: flag($0, "in_library"), canAdd: flag($0, "can_add")) },
             privateFeed: flag(c, "private_feed"), language: c["language"] as? String ?? "en")
         let expected = Object(uniqueKeysWithValues: ["play", "right", "menu", "download_word", "remove_downloads_word"].map { ($0, c[$0]!) })
@@ -1012,6 +1054,7 @@ func runPageActions(_ path: String) throws {
         let item: Any = pageReverseItem(kind: kind, trackCount: count, reversed: reversed, language: "en").map {
             ["title": $0.title, "accessible_name": $0.accessibleName, "is_on": $0.isOn] as Object
         } ?? null
+        precondition(canMoveRows(kind: kind, reversed: reversed) == flag(c, "can_move"), "page move: \(c)")
         precondition(pageHasReverse(kind: kind, trackCount: count) == !(c["item"] is NSNull), "page reverse: \(c)")
         precondition(equal(["order": order, "item": item] as Object, ["order": c["order"]!, "item": c["item"]!]), "page reverse: \(c)")
     }
@@ -1020,6 +1063,7 @@ func runPageActions(_ path: String) throws {
 func feedEvent(_ value: Object) -> FeedPageEvent {
     let unixSecs = (value["unix_secs"] as? NSNumber)?.int64Value ?? 0
     switch text(value, "type") {
+    case "lists": return .lists(selections: listSelections(value))
     case "explicit_items":
         return .explicitItems(show: flag(value, "show"), saved: SavedItems(
             feedGuids: value["feed_guids"] as! [String], tracks: value["tracks"] as! [String: [String]]))
@@ -1235,9 +1279,10 @@ func runRailCases(_ path: String) throws {
         let cases = file[key] as! [Object]
         precondition(!cases.isEmpty)
         for c in cases {
+            let reverse = flag(c, "reverse")
             let actual: Any
             switch key {
-            case "letters": actual = railLetters(positions: UInt32(number(c, "positions")))
+            case "letters": actual = railLetters(positions: UInt32(number(c, "positions")), reverse: reverse)
             case "at":
                 let fraction: Double
                 switch c["fraction"] as? String {
@@ -1248,9 +1293,9 @@ func runRailCases(_ path: String) throws {
                     // NSDecimalNumber.doubleValue can change the f64 value at a letter boundary.
                     fraction = Double((c["fraction"] as! NSNumber).stringValue)!
                 }
-                actual = railLetterAt(fraction: fraction)
-            case "marked": actual = nullable(railMarkedLetter(letter: text(c, "letter"), positions: UInt32(number(c, "positions"))))
-            default: actual = railLetterStep(letter: text(c, "letter"), offset: (c["offset"] as! NSNumber).int32Value)
+                actual = railLetterAt(fraction: fraction, reverse: reverse)
+            case "marked": actual = nullable(railMarkedLetter(letter: text(c, "letter"), positions: UInt32(number(c, "positions")), reverse: reverse))
+            default: actual = railLetterStep(letter: text(c, "letter"), offset: (c["offset"] as! NSNumber).int32Value, reverse: reverse)
             }
             precondition(equal(actual, c["expected"]!), "\(text(c, "owner")): \(text(c, "name"))")
         }
@@ -1516,6 +1561,15 @@ func runPlaylists028(_ path: String) throws {
                 func entries() -> [PersonalPlaylistEntry] { (e["entries"] as! [String]).map { PersonalPlaylistEntry(id:$0,track:track) } }
                 let effects: [PlaylistsEffect]
                 switch text(e,"type") {
+                case "display_order":
+                    let reversed = flag(e, "reversed")
+                    let before = model.view()
+                    let items = before.playlists[0].entries
+                    let order = pageTrackOrder(kind: .personalPlaylist, trackCount: UInt32(items.count), reversed: reversed)
+                    try check028(order.map { items[Int($0)].id } == expected["shown"] as! [String])
+                    try check028(canMoveRows(kind: .personalPlaylist, reversed: reversed) == flag(expected, "can_move"))
+                    try check028(model.view() == before)
+                    continue
                 case "snapshot": snapshot = model.snapshot(); effects = []
                 case "restore": effects = model.restore(snapshot:snapshot)
                 case "create": effects = try model.update(event:.create(id:text(e,"id"),name:text(e,"name"),entries:entries(),nowMs:number(e,"now_ms")))
@@ -2181,4 +2235,65 @@ func runInformation(_ path: String) throws {
         }
     }
     print("Swift binding: \(cases.count) information cases pass.")
+}
+
+func listMenuJSON(_ menu: ListMenu) -> Object {
+    ["sort_title": menu.sortTitle, "view_title": menu.viewTitle, "sort_name": menu.sortName,
+     "layout": phoneLayouts.first { $0.value == menu.layout }!.key, "accessible_name": menu.accessibleName,
+     "sorts": menu.sorts.map { entry in [
+        "sort": phoneSorts.first { $0.value == entry.sort }!.key, "label": entry.label, "checked": entry.checked
+     ] as Object },
+     "layouts": menu.layouts.map { entry in [
+        "layout": phoneLayouts.first { $0.value == entry.layout }!.key, "label": entry.label, "checked": entry.checked
+     ] as Object }]
+}
+
+func sectionControls(_ section: ReleaseSection) -> Object {
+    ["order": section.rows.map(Int64.init), "layout": phoneLayouts.first { $0.value == section.layout }!.key,
+     "menu": nullable(section.menu.map(listMenuJSON))]
+}
+
+func arrangementJSON(_ value: ListArrangement) -> Object {
+    ["order": value.order.map(Int64.init), "layout": phoneLayouts.first { $0.value == value.layout }!.key,
+     "menu": nullable(value.menu.map(listMenuJSON))]
+}
+
+func listSelections(_ value: Object) -> ListSelections {
+    readListSelections(json: (value["saved_json"] as? String).map { Data($0.utf8) },
+        browseLayout: phoneLayouts[value["browse_layout"] as? String ?? "Tiles"]!)
+}
+
+func runPhoneLists(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let rows = (file["rows"] as! [Object]).map { row in
+        ListRowFacts(name: text(row, "name"), date: (row["date"] as? NSNumber)?.int64Value)
+    }
+    for c in file["cases"] as! [Object] {
+        let browse = phoneLayouts[c["browse_layout"] as? String ?? "Tiles"]!
+        var selections = listSelections(c)
+        for (key, change) in c["changes"] as? [String: Object] ?? [:] {
+            let list = phoneLists[key]!
+            if let sort = change["sort"] as? String {
+                selections = selections.selectSort(list: list, sort: phoneSorts[sort]!)
+            }
+            if let layout = change["layout"] as? String {
+                selections = selections.selectLayout(list: list, layout: phoneLayouts[layout]!)
+            }
+        }
+        let restored = readListSelections(json: selections.write(), browseLayout: browse)
+        for list in phoneLists.values {
+            precondition(restored.sort(list: list) == selections.sort(list: list))
+            precondition(restored.layout(list: list) == selections.layout(list: list))
+        }
+        for (key, settings) in c["state"] as? [String: Object] ?? [:] {
+            precondition(restored.sort(list: phoneLists[key]!) == phoneSorts[text(settings, "sort")]!)
+            precondition(restored.layout(list: phoneLists[key]!) == phoneLayouts[text(settings, "layout")]!)
+        }
+        let result = listArrangement(list: phoneLists[text(c, "list")]!, rows: Array(rows.prefix(Int(number(c, "count")))),
+            complete: c["complete"] as? Bool ?? true, pageOrder: flag(c, "page_order"),
+            selections: restored, language: c["language"] as? String ?? "en")
+        precondition(equal(arrangementJSON(result), c["expected"]!), text(c, "name"))
+    }
+    let defaults = readListSelections(json: nil, browseLayout: .tiles).write()
+    precondition(readListSelections(json: defaults, browseLayout: .rows).layout(list: .browseReleases) == .rows)
 }

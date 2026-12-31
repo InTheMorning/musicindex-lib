@@ -304,7 +304,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
@@ -428,7 +428,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
@@ -777,7 +777,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -1293,7 +1293,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Playlist", "date": {"updated": true, "unix_secs": 1764892800, "part": "month_year"}},
               "description": "One & two\nThree"
             },
@@ -1413,7 +1413,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Playlist", "date": {"updated": true, "unix_secs": 1764892800, "part": "month_year"}},
               "description": "One & two\nThree"
             },
@@ -1699,7 +1699,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -1795,7 +1795,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -2839,7 +2839,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2946,7 +2946,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3213,7 +3213,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3601,7 +3601,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3714,7 +3714,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3831,7 +3831,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3941,7 +3941,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4051,7 +4051,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4168,7 +4168,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4310,7 +4310,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4455,7 +4455,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6799,7 +6799,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6887,7 +6887,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6994,7 +6994,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -7870,7 +7870,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
@@ -8005,7 +8005,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
@@ -9751,7 +9751,7 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "EP", "date": {"updated": false, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
@@ -9874,7 +9874,7 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "EP", "date": {"updated": false, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
@@ -9991,7 +9991,7 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "EP", "date": {"updated": false, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
@@ -12374,7 +12374,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12785,7 +12785,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13400,7 +13400,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14110,7 +14110,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14734,7 +14734,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15390,7 +15390,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16065,7 +16065,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16567,7 +16567,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16691,7 +16691,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17193,7 +17193,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17317,7 +17317,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17946,7 +17946,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19250,7 +19250,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19381,7 +19381,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20038,7 +20038,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20151,7 +20151,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20261,7 +20261,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20378,7 +20378,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20520,7 +20520,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20665,7 +20665,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21222,7 +21222,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21335,7 +21335,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21452,7 +21452,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21594,7 +21594,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21739,7 +21739,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -30518,7 +30518,7 @@
         {"event": {"type": "open", "kind": "release", "feed_guid": "f"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "view": {"kind": "release", "state": "loading", "header": null, "rows": [], "can_play": false, "release": null, "can_add_release": false, "works": null, "footer": null}},
         {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "f", "title": "Album", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "publisher_feed_guid": "artist", "image_url": "https://img.example/album", "tracks": [{"track_guid": "a", "title": "Entry a", "duration_secs": 10, "image_url": "https://img.example/a"}, {"track_guid": "b", "title": "Entry b", "duration_secs": 10, "image_url": "https://img.example/b"}], "source_links": [{"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 4, "source": "rss", "url_scheme_added": false, "url": "https://four.example", "label": "Support 4"}, {"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 1, "source": "rss", "url_scheme_added": false, "url": "ftp://bad.example", "label": "Support 1"}, {"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 3, "source": "rss", "url_scheme_added": false, "url": "https://three.example", "label": "Support 3"}, {"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 0, "source": "rss", "url_scheme_added": false, "url": "https://zero.example", "label": "Support 0"}, {"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 2, "source": "rss", "url_scheme_added": false, "url": "https://two.example", "label": "Support 2"}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/track-batch?include=source_enclosures", "body": {"tracks": [{"feed_guid": "f", "track_guid": "a"}, {"feed_guid": "f", "track_guid": "b"}]}}], "view": {"kind": "release", "state": "loading", "header": {"kind": "release", "title": "Album", "type_word": "Album", "subtitle": {"text": "Band", "is_fallback": false, "state": null, "link": {"kind": "artist_publisher", "feed_guid": "artist", "name": "Band"}}, "image_url": "https://img.example/album", "funding_links": [{"url": "https://zero.example", "label": "Support 0", "shown_text": "Support 0"}, {"url": "https://two.example", "label": "Support 2", "shown_text": "Support 2"}, {"url": "https://three.example", "label": "Support 3", "shown_text": "Support 3"}], "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null}, "metadata_line": {"words": "Album", "date": null}, "description": null}, "rows": [{"id": 0, "title": "Entry a", "artist": null, "artist_is_fallback": false, "duration_secs": 10, "image_url": "https://img.example/a", "pending": true, "item": null, "queue_index": null, "title_is_fallback": false}, {"id": 1, "title": "Entry b", "artist": null, "artist_is_fallback": false, "duration_secs": 10, "image_url": "https://img.example/b", "pending": true, "item": null, "queue_index": null, "title_is_fallback": false}], "can_play": false, "release": {"feed_guid": "f", "title": "Album", "release_date": null, "image_url": "https://img.example/album", "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "track_count": 2, "type_word": "Album", "publishers": []}, "can_add_release": false, "works": null, "footer": {"date": null, "total": "2 tracks, 1 min"}}},
         {"event": {"type": "network_failed", "request": 2}, "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/track-batch?include=source_enclosures", "body": {"tracks": [{"feed_guid": "f", "track_guid": "a"}, {"feed_guid": "f", "track_guid": "b"}]}}], "view": {"kind": "release", "state": "loading", "header": {"kind": "release", "title": "Album", "type_word": "Album", "subtitle": {"text": "Band", "is_fallback": false, "state": null, "link": {"kind": "artist_publisher", "feed_guid": "artist", "name": "Band"}}, "image_url": "https://img.example/album", "funding_links": [{"url": "https://zero.example", "label": "Support 0", "shown_text": "Support 0"}, {"url": "https://two.example", "label": "Support 2", "shown_text": "Support 2"}, {"url": "https://three.example", "label": "Support 3", "shown_text": "Support 3"}], "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null}, "metadata_line": {"words": "Album", "date": null}, "description": null}, "rows": [{"id": 0, "title": "Entry a", "artist": null, "artist_is_fallback": false, "duration_secs": 10, "image_url": "https://img.example/a", "pending": true, "item": null, "queue_index": null, "title_is_fallback": false}, {"id": 1, "title": "Entry b", "artist": null, "artist_is_fallback": false, "duration_secs": 10, "image_url": "https://img.example/b", "pending": true, "item": null, "queue_index": null, "title_is_fallback": false}], "can_play": false, "release": {"feed_guid": "f", "title": "Album", "release_date": null, "image_url": "https://img.example/album", "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "track_count": 2, "type_word": "Album", "publishers": []}, "can_add_release": false, "works": null, "footer": {"date": null, "total": "2 tracks, 1 min"}}},
-        {"event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "f", "track_guid": "a", "track": {"feed_guid": "f", "track_guid": "a", "title": "A", "feed_title": "Album", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": "Singer", "release_artist": "Wrong artist", "duration_secs": 60, "enclosure_url": "https://audio.example/a", "track_image_url": "https://img.example/track", "image_url": "ignored", "feed_image_url": "ignored", "source_enclosures": [{"url": "https://audio.example/a.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg", "is_primary": false, "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}, {"url": "https://audio.example/a.flac", "position": 1, "extraction_path": "rss", "mime_type": "audio/flac", "is_primary": false, "is_default": true, "sources": [{"uri": "https://audio.example/a.flac", "content_type": null}, {"uri": "https://mirror.example/a.flac", "content_type": null}], "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}]}, "superseded_by": null}, {"feed_guid": "f", "track_guid": "b", "track": {"feed_guid": "f", "track_guid": "b", "title": "B", "feed_title": "Album", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": null, "release_artist": "Wrong artist", "duration_secs": 60, "enclosure_url": "https://audio.example/b", "feed_image_url": "https://img.example/feed"}, "superseded_by": null}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "view": {"kind": "release", "state": "idle", "header": {"kind": "release", "title": "Album", "type_word": "Album", "subtitle": {"text": "Band", "is_fallback": false, "state": null, "link": {"kind": "artist_publisher", "feed_guid": "artist", "name": "Band"}}, "image_url": "https://img.example/album", "funding_links": [{"url": "https://zero.example", "label": "Support 0", "shown_text": "Support 0"}, {"url": "https://two.example", "label": "Support 2", "shown_text": "Support 2"}, {"url": "https://three.example", "label": "Support 3", "shown_text": "Support 3"}], "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"}, "metadata_line": {"words": "Album", "date": null}, "description": null}, "rows": [{"id": 0, "title": "A", "artist": "Singer", "artist_is_fallback": false, "duration_secs": 60, "image_url": "https://img.example/track", "pending": false, "item": {"feed_guid": "f", "track_guid": "a", "title": "A", "artist": "Singer", "duration_secs": 60, "image_url": "https://img.example/track", "audio_url": "https://audio.example/a.flac", "candidates": [{"kind": "defaultAlternate", "mimeType": "audio/flac", "sources": ["https://audio.example/a.flac", "https://mirror.example/a.flac"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://audio.example/a.ogg"]}]}, "queue_index": 0, "title_is_fallback": false}, {"id": 1, "title": "B", "artist": "Unknown artist", "artist_is_fallback": true, "duration_secs": 60, "image_url": "https://img.example/feed", "pending": false, "item": {"feed_guid": "f", "track_guid": "b", "title": "B", "artist": null, "duration_secs": 60, "image_url": "https://img.example/feed", "audio_url": "https://audio.example/b", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]}, "queue_index": 1, "title_is_fallback": false}], "can_play": true, "release": {"feed_guid": "f", "title": "Album", "release_date": null, "image_url": "https://img.example/album", "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "track_count": 2, "type_word": "Album", "publishers": []}, "can_add_release": true, "works": null, "footer": {"date": null, "total": "2 tracks, 2 min"}}}
+        {"event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "f", "track_guid": "a", "track": {"feed_guid": "f", "track_guid": "a", "title": "A", "feed_title": "Album", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": "Singer", "release_artist": "Wrong artist", "duration_secs": 60, "enclosure_url": "https://audio.example/a", "track_image_url": "https://img.example/track", "image_url": "ignored", "feed_image_url": "ignored", "source_enclosures": [{"url": "https://audio.example/a.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg", "is_primary": false, "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}, {"url": "https://audio.example/a.flac", "position": 1, "extraction_path": "rss", "mime_type": "audio/flac", "is_primary": false, "is_default": true, "sources": [{"uri": "https://audio.example/a.flac", "content_type": null}, {"uri": "https://mirror.example/a.flac", "content_type": null}], "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}]}, "superseded_by": null}, {"feed_guid": "f", "track_guid": "b", "track": {"feed_guid": "f", "track_guid": "b", "title": "B", "feed_title": "Album", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": null, "release_artist": "Wrong artist", "duration_secs": 60, "enclosure_url": "https://audio.example/b", "feed_image_url": "https://img.example/feed"}, "superseded_by": null}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "view": {"kind": "release", "state": "idle", "header": {"kind": "release", "title": "Album", "type_word": "Album", "subtitle": {"text": "Band", "is_fallback": false, "state": null, "link": {"kind": "artist_publisher", "feed_guid": "artist", "name": "Band"}}, "image_url": "https://img.example/album", "funding_links": [{"url": "https://zero.example", "label": "Support 0", "shown_text": "Support 0"}, {"url": "https://two.example", "label": "Support 2", "shown_text": "Support 2"}, {"url": "https://three.example", "label": "Support 3", "shown_text": "Support 3"}], "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "reverse_order", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"}, "metadata_line": {"words": "Album", "date": null}, "description": null}, "rows": [{"id": 0, "title": "A", "artist": "Singer", "artist_is_fallback": false, "duration_secs": 60, "image_url": "https://img.example/track", "pending": false, "item": {"feed_guid": "f", "track_guid": "a", "title": "A", "artist": "Singer", "duration_secs": 60, "image_url": "https://img.example/track", "audio_url": "https://audio.example/a.flac", "candidates": [{"kind": "defaultAlternate", "mimeType": "audio/flac", "sources": ["https://audio.example/a.flac", "https://mirror.example/a.flac"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://audio.example/a.ogg"]}]}, "queue_index": 0, "title_is_fallback": false}, {"id": 1, "title": "B", "artist": "Unknown artist", "artist_is_fallback": true, "duration_secs": 60, "image_url": "https://img.example/feed", "pending": false, "item": {"feed_guid": "f", "track_guid": "b", "title": "B", "artist": null, "duration_secs": 60, "image_url": "https://img.example/feed", "audio_url": "https://audio.example/b", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]}, "queue_index": 1, "title_is_fallback": false}], "can_play": true, "release": {"feed_guid": "f", "title": "Album", "release_date": null, "image_url": "https://img.example/album", "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "track_count": 2, "type_word": "Album", "publishers": []}, "can_add_release": true, "works": null, "footer": {"date": null, "total": "2 tracks, 2 min"}}}
       ]
     },
     {
@@ -30533,6 +30533,46 @@
         {"event": {"type": "app_paused"}, "effects": [], "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}},
         {"event": {"type": "app_resumed", "now_ms": 90000, "unix_secs": 190}, "effects": [], "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}},
         {"event": {"type": "clock", "now_ms": 120010, "unix_secs": 220}, "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}], "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}}
+      ]
+    },
+    {
+      "name": "Each publisher section uses its links to offer Page Order",
+      "owner": "musicindex ADR 0122 R-CLIENT-6 and The Phone Lists",
+      "source": "Phone Lists task 001",
+      "steps": [
+        {"event": {"type": "open", "kind": "artist", "feed_guid": "pub"}, "effects": [{"request": 1, "type": "send", "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "expect": {"works": null}},
+        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "pub", "title": "Kiza G", "feed_url": "https://feed.example/pub", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "publisher": [{"direction": "publisher_to_music", "music_feed_guid": "a", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "a", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album A", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 10, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "b", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "b", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album B", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 20, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "x", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "x", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Single X", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 12, "remote_feed_medium": "music", "remote_episode_count": 1}, {"direction": "publisher_to_music", "music_feed_guid": "y", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": false, "reciprocal_declared": false, "remote_feed_guid": "y", "role_source": "default", "two_way_validated": true, "role_agreement": "one_side", "publisher_rel": null, "music_rel": "artist", "remote_feed_title": "Single Y", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 13, "remote_feed_medium": "music", "remote_episode_count": 1}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a"}, {"feed_guid": "b"}, {"feed_guid": "x"}, {"feed_guid": "y"}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [1, 0], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": false}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}},
+        {"event": {"type": "lists", "saved_json": "{\"AlbumsAndEps\":{\"sort\":\"PageOrder\",\"layout\":\"Tiles\"},\"Singles\":{\"sort\":\"PageOrder\"}}"}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a"}, {"feed_guid": "b"}, {"feed_guid": "x"}, {"feed_guid": "y"}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [0, 1], "layout": "Tiles", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Page Order", "layout": "Tiles", "sorts": [{"sort": "Newest", "label": "Newest", "checked": false}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": true}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": false}, {"layout": "Tiles", "label": "Tiles", "checked": true}], "accessible_name": "Sort and View, now Page Order, Tiles"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}},
+        {"event": {"type": "closed"}, "effects": [], "expect": {"works": null}},
+        {"event": {"type": "open", "kind": "artist", "feed_guid": "pub"}, "effects": [{"request": 2, "type": "send", "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "expect": {"works": null}},
+        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "pub", "title": "Kiza G", "feed_url": "https://feed.example/pub", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "publisher": [{"direction": "publisher_to_music", "music_feed_guid": "a", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "a", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album A", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 10, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "b", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "b", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album B", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 20, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "x", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "x", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Single X", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 12, "remote_feed_medium": "music", "remote_episode_count": 1}, {"direction": "publisher_to_music", "music_feed_guid": "y", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": false, "reciprocal_declared": false, "remote_feed_guid": "y", "role_source": "default", "two_way_validated": true, "role_agreement": "one_side", "publisher_rel": null, "music_rel": "artist", "remote_feed_title": "Single Y", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 13, "remote_feed_medium": "music", "remote_episode_count": 1}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a"}, {"feed_guid": "b"}, {"feed_guid": "x"}, {"feed_guid": "y"}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [0, 1], "layout": "Tiles", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Page Order", "layout": "Tiles", "sorts": [{"sort": "Newest", "label": "Newest", "checked": false}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": true}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": false}, {"layout": "Tiles", "label": "Tiles", "checked": true}], "accessible_name": "Sort and View, now Page Order, Tiles"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}}
+      ]
+    },
+    {
+      "name": "Show sort keeps the feed and queue sequence",
+      "owner": "musicindex ADR 0122 R-CLIENT-6 and The Phone Lists",
+      "source": "Phone Lists task 001",
+      "steps": [
+        {"event": {"type": "lists", "saved_json": "{\"Episodes\":{\"sort\":\"Oldest\"}}"}, "effects": [], "expect": {"episodes": null}},
+        {"event": {"type": "open", "kind": "release", "feed_guid": "s", "group": "podcast"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "expect": {"episodes": {"order": [], "layout": "Rows", "menu": null}}},
+        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "s", "title": "Show title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "raw_medium": "podcast", "release_artist": "Host", "release_artist_source": "itunes_author", "tracks": [{"track_guid": "e", "title": "Episode one", "pub_date": 2000}, {"track_guid": "older", "title": "Older episode", "pub_date": 1000}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/podcast/v1/feeds/s/tracks/e?include=source_enclosures"}], "expect": {"episodes": {"order": [0, 1], "layout": "Rows", "menu": null}}},
+        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "s", "track_guid": "e", "title": "Episode one", "feed_title": "Show title", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": "Host", "duration_secs": 600, "enclosure_url": "https://audio.example/e.mp3", "pub_date": 2000}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [{"type": "send", "request": 3, "url": "https://node.example/podcast/v1/feeds/s/tracks/older?include=source_enclosures"}], "expect": {"episodes": {"order": [0, 1], "layout": "Rows", "menu": null}}},
+        {"event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "s", "track_guid": "older", "title": "Older episode", "feed_title": "Show title", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": "Host", "duration_secs": 600, "enclosure_url": "https://audio.example/e.mp3", "pub_date": 1000}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "expect": {"episodes": {"order": [1, 0], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Oldest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": false}, {"sort": "Oldest", "label": "Oldest", "checked": true}], "layouts": [], "accessible_name": "Sort, now Oldest"}}, "header": {"actions": {"menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"]}}, "rows": [{"item": {"track_guid": "e"}}, {"item": {"track_guid": "older"}}], "explicit": {"queue": ["e", "older"]}}}
+      ]
+    },
+    {
+      "name": "A hidden episode with an open track request prevents sorting",
+      "owner": "musicindex ADR 0122 R-CLIENT-6",
+      "source": "docs/tasks/phone-lists-task-003.md",
+      "steps": [
+        {"event": {"type": "explicit_items", "show": false, "feed_guids": [], "tracks": {"s": ["hidden"]}}, "effects": [], "expect": {"episodes": null}},
+        {"event": {"type": "lists", "saved_json": "{\"Episodes\":{\"sort\":\"Oldest\"}}"}, "effects": [], "expect": {"episodes": null}},
+        {"event": {"type": "open", "kind": "release", "feed_guid": "s", "group": "podcast"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "expect": {"episodes": {"order": [], "layout": "Rows", "menu": null}}},
+        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "s", "title": "Show title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "raw_medium": "podcast", "release_artist": "Host", "release_artist_source": "itunes_author", "tracks": [{"track_guid": "e", "title": "Episode one", "pub_date": 2000}, {"track_guid": "older", "title": "Older episode", "pub_date": 1000}, {"track_guid": "hidden", "title": "Hidden episode", "pub_date": 500, "explicit": true}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/podcast/v1/feeds/s/tracks/e?include=source_enclosures"}], "expect": {"episodes": {"order": [0, 1, 2], "layout": "Rows", "menu": null}}},
+        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "s", "track_guid": "e", "title": "Episode one", "feed_title": "Show title", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": "Host", "duration_secs": 600, "enclosure_url": "https://audio.example/e.mp3", "pub_date": 2000}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [{"type": "send", "request": 3, "url": "https://node.example/podcast/v1/feeds/s/tracks/older?include=source_enclosures"}], "expect": {"episodes": {"order": [0, 1, 2], "layout": "Rows", "menu": null}}},
+        {"event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "s", "track_guid": "older", "title": "Older episode", "feed_title": "Show title", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": "Host", "duration_secs": 600, "enclosure_url": "https://audio.example/e.mp3", "pub_date": 1000}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [{"type": "send", "request": 4, "url": "https://node.example/podcast/v1/feeds/s/tracks/hidden?include=source_enclosures"}], "expect": {"episodes": {"order": [0, 1, 2], "layout": "Rows", "menu": null}}},
+        {"event": {"type": "explicit_items", "show": false, "feed_guids": [], "tracks": {}}, "effects": [], "expect": {"episodes": {"order": [0, 1], "layout": "Rows", "menu": null}}},
+        {"event": {"type": "response", "request": 4, "status": 429, "now_ms": 0, "retry_after": "1", "body": {}}, "effects": [{"type": "wake_at", "at_ms": 1000}], "expect": {"episodes": {"order": [0, 1], "layout": "Rows", "menu": null}}}
       ]
     }
   ]

@@ -15,9 +15,10 @@ fn cases() {
                 u32::try_from(case["positions"].as_u64().expect("positions")).expect("positions")
             };
             let letter = || case["letter"].as_str().expect("letter");
+            let reverse = case["reverse"].as_bool().unwrap_or_default();
             let actual = match key {
                 "letters" => json!(
-                    rail_letters(positions())
+                    rail_letters(positions(), reverse)
                         .iter()
                         .map(char::to_string)
                         .collect::<Vec<_>>()
@@ -29,15 +30,17 @@ fn cases() {
                         Some("-infinity") => f64::NEG_INFINITY,
                         _ => case["fraction"].as_f64().expect("fraction"),
                     };
-                    json!(rail_letter_at(fraction).to_string())
+                    json!(rail_letter_at(fraction, reverse).to_string())
                 }
                 "marked" => json!(
-                    rail_marked_letter(letter(), positions()).map(|letter| letter.to_string())
+                    rail_marked_letter(letter(), positions(), reverse)
+                        .map(|letter| letter.to_string())
                 ),
                 "step" => json!(
                     rail_letter_step(
                         letter(),
-                        i32::try_from(case["offset"].as_i64().expect("offset")).expect("offset")
+                        i32::try_from(case["offset"].as_i64().expect("offset")).expect("offset"),
+                        reverse,
                     )
                     .to_string()
                 ),

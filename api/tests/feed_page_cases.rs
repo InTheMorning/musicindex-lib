@@ -1,5 +1,7 @@
 //! Runs the feed page and page action cases through the Rust API
 mod common;
+#[path = "common/phone_lists.rs"]
+mod phone_lists;
 use common::{body, document, effect, state};
 use musicindex_api::library::{LibraryArtistRoute, LibraryEvent, LibraryModel};
 use musicindex_api::{
@@ -9,6 +11,7 @@ use musicindex_api::{
     page_actions, page_button, page_follow_word, reverse_item, track_order,
 };
 use musicindex_language::Language;
+use phone_lists::{arrangement_json, menu_json};
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
     match text {
@@ -70,6 +73,12 @@ fn actions(value: &PageActions) -> Value {
 }
 fn event(value: &Value) -> FeedPageEvent {
     match value["type"].as_str().expect("type") {
+        "lists" => FeedPageEvent::Lists {
+            selections: musicindex_api::ListSelections::read(
+                value["saved_json"].as_str().map(str::as_bytes),
+                musicindex_api::ListLayout::Rows,
+            ),
+        },
         "explicit_items" => FeedPageEvent::ExplicitItems {
             show: value["show"].as_bool().unwrap(),
             saved: musicindex_api::SavedItems {
@@ -355,6 +364,41 @@ fn feed_page_cases() {
             }
             if let Some(expected) = step.get("expect") {
                 actual["explicit"] = explicit_view(&page_view);
+                if expected.get("episodes").is_some() {
+                    actual["episodes"] = json!(page_view.episodes.as_ref().map(arrangement_json));
+                }
+                if expected.get("section_lists").is_some() {
+                    let works = page_view.works.as_ref().unwrap();
+                    actual["section_lists"] = json!(works.sections.iter().map(|section| {
+                        json!({"order": section.rows, "layout": section.layout, "menu": section.menu.as_ref().map(menu_json)})
+                    }).collect::<Vec<_>>());
+                }
+                if expected.get("artist_play").is_some() {
+                    let releases = page_view
+                        .works
+                        .as_ref()
+                        .unwrap()
+                        .listed
+                        .iter()
+                        .map(|row| {
+                            let guid = &row.feed_guid;
+                            musicindex_api::ArtistRelease {
+                                release_date: row.newest_item_at,
+                                items: vec![feed_page_item(&json!({
+                                    "feed_guid": guid, "track_guid": guid, "title": row.title,
+                                    "audio_url": "https://audio.example/track.mp3",
+                                }))],
+                            }
+                        })
+                        .collect();
+                    actual["artist_play"] = json!(
+                        musicindex_api::artist_play_items(releases)
+                            .into_iter()
+                            .map(|item| item.track_guid)
+                            .collect::<Vec<_>>()
+                    );
+                }
+
                 check_subset(&actual, expected, &format!("{} step {index}", case["name"]));
             } else {
                 assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
@@ -505,10 +549,16 @@ fn page_action_cases() {
         });
         let actual = page_actions(
             kind(case["kind"].as_str().expect("kind")),
+            if case["group"] == "podcast" {
+                MediumGroup::Podcast
+            } else {
+                MediumGroup::Music
+            },
             case["can_play"].as_bool().expect("can_play"),
             case["has_funding"].as_bool().expect("has_funding"),
             case["has_information"].as_bool().unwrap_or(false),
             u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
+            case["complete_tracks"].as_bool().unwrap_or(true),
             downloads.as_ref(),
             case.get("library").map(|library| PageLibrary {
                 in_library: library["in_library"].as_bool().expect("in_library"),
@@ -590,8 +640,8 @@ fn reverse_cases() {
             json!({"title": item.title, "accessible_name": item.accessible_name, "is_on": item.is_on})
         });
         assert_eq!(
-            json!({"order": track_order(page, count, reversed), "item": item}),
-            json!({"order": case["order"], "item": case["item"]}),
+            json!({"order": track_order(page, count, reversed), "item": item, "can_move": musicindex_api::can_move_rows(page, reversed)}),
+            json!({"order": case["order"], "item": case["item"], "can_move": case["can_move"]}),
             "{}",
             case["name"]
         );
@@ -1441,5 +1491,52 @@ fn episode_split_reads_stop_at_sixty_songs() {
             .collect();
         assert_eq!(&titles[..60], ["Indexed song"; 60]);
         assert_eq!(titles[60..], ["Track"]);
+    }
+}
+
+#[test]
+fn reverse_order_requires_the_last_feed_page() {
+    let document = document("feed-page");
+    let show = document["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["name"] == "Show sort keeps the feed and queue sequence")
+        .unwrap();
+    let steps = show["steps"].as_array().unwrap();
+    for complete in [false, true] {
+        let mut page = FeedPage::new("https://node.example");
+        let mut open = steps[1]["event"].clone();
+        open["group"] = json!("music");
+        let mut effects = page.update(event(&open));
+        let mut feed = steps[2]["event"].clone();
+        feed["body"]["data"]["raw_medium"] = json!("music");
+        for index in 1..=musicindex_api::paging::PAGE_LIMIT {
+            let has_more = !complete || index < musicindex_api::paging::PAGE_LIMIT;
+            feed["request"] = json!(sent(&effects).0);
+            feed["body"]["pagination"] = json!({
+                "has_more": has_more,
+                "cursor": has_more.then(|| index.to_string()),
+            });
+            effects = page.update(event(&feed));
+            feed["body"]["data"]["tracks"] = json!([]);
+        }
+        for step in &steps[3..] {
+            let mut track = step["event"].clone();
+            track["request"] = json!(sent(&effects).0);
+            effects = page.update(event(&track));
+            let view = page.view(Language::En);
+            assert!(view.can_play);
+            assert_eq!(view.rows.len(), 2);
+            assert_eq!(view.complete_tracks, complete);
+            assert_eq!(
+                view.header
+                    .unwrap()
+                    .actions
+                    .menu
+                    .contains(&PageMenuItem::ReverseOrder),
+                complete
+            );
+        }
     }
 }

@@ -57,10 +57,53 @@ media of the item, also for **Next**. The app compares them with the stream of i
 
 musicindex ADR 0169 owns this area.
 A `RecentFeedsQuery` with `releases` gives the release filters and the items of Browse Releases.
-An item is one release or a group of singles. A query without `releases` gives rows only.
+An item is one release or a group of singles. Only Newest gives groups and reads more pages for an open group.
+A query without `releases` gives rows only.
 The app gets a copy of the group page from `singles_page` when the page opens, and it keeps that copy.
 The app supplies the two local days and their texts for the date range.
 `ReleaseSection` gives the two sections of an artist page. The count is empty until the list is complete.
+
+## Phone list controls
+
+musicindex ADR 0122 R-CLIENT-6 and R-CLIENT-7 own the list controls.
+Each list type keeps its own sort and layout. Browse Releases and Podcasts get their default layout from the app.
+
+1. Read the stored bytes with `ListSelections::read` or the binding function `read_list_selections`.
+   Supply the default Browse layout.
+2. Send the selections in `FeedPageEvent::Lists`, `RecentFeedsEvent::Lists` or `ArtistBrowseEvent::Lists`.
+   `ArtistBrowseEvent::Lists` replaces `ArtistBrowseEvent::Sort`. The models keep the selections after `Closed`.
+3. Show the available Sort and View groups. Use the labels, check marks and accessible name from `ListMenu`.
+   The menu also gives the current sort name and layout for its trigger.
+4. Apply a selection with `select_sort` or `select_layout`. In the bindings, use the returned selections.
+5. Keep the bytes from `write` and send the selections to the models again.
+
+A complete list with fewer than two rows has no menu. A group shows only with two or more entries.
+The app can show a Sort group for part of a Browse list because the node sorts the full list.
+An unavailable sort uses the default and keeps the saved selection.
+
+Browse Releases and Podcasts use `feeds/recent` for Newest and Oldest, and `feeds/by-name` for A to Z and Z to A.
+When the kind row shows, Browse Releases offers name sorts if `feeds/by-name` accepts its filters.
+
+Send the node options to Browse Releases and Podcasts with `RecentFeedsEvent::NodeOptions`.
+Use the node options in `ArtistBrowseList::new` and `ArtistBrowseList::backstage`.
+Without `NodeOptions::sort`, each Browse list uses its default sort.
+Browse Artists and Backstage also require `artist_newest` for Newest and Oldest.
+
+The letter rail and letter jumps follow the direction of the name sort.
+A change to the Browse sort starts a read of the first page. A layout change uses the rows in the model.
+
+Use the indexes of `ReleaseSection::rows` to show each section. Read the releases in `PageWorks::listed` sequence
+for downloads, Play and Shuffle. For Play and Shuffle, pass their tracks to `artist_play_items`.
+Call `singles_page_list` with the copy from `singles_page`. Use its sequence to show the rows and for **Play n Singles**.
+
+Use `FeedPageView::episodes` to show the episodes of a show. Keep the source rows for `page_queue`.
+For a Library show, pass the tracks from `LibraryModel::show_episodes` to `library_episodes_list`.
+
+Give the page group and `FeedPageView::complete_tracks` to `page_actions`.
+For a personal playlist, give `true` for `complete_tracks`.
+`PageMenuItem::ReverseOrder` requires two or more entries in a complete release or playlist.
+A show page uses Newest and Oldest when the track reads are complete.
+Use `track_order` for the display sequence. Use `can_move_rows` to control moves in a personal playlist.
 
 ## Information sheet
 

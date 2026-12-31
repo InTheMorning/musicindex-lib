@@ -13,6 +13,7 @@ use musicindex_search::{
     },
 };
 
+use crate::{ListArrangement, ListRowFacts, ListSelections, PhoneList, list_arrangement};
 use crate::{RecentFeedRow, RowTarget, generated::FeedResponse, recent_feeds::feed_kind};
 
 /// An item in the Browse Releases list
@@ -68,6 +69,37 @@ pub struct SinglesPage {
     pub all_label: String,
     /// The artist page or the search for the link to all singles.
     pub all_target: RowTarget,
+}
+
+/// Gives the display sequence and controls of a group page
+///
+/// Use the display sequence for Play n Singles (musicindex ADR 0169 R-SINGLES-6 item 2).
+///
+/// # Panics
+///
+/// Panics if a source row index exceeds `u32::MAX`.
+#[must_use]
+pub fn singles_page_list(
+    page: &SinglesPage,
+    selections: &ListSelections,
+    language: Language,
+) -> ListArrangement {
+    let rows: Vec<_> = page
+        .rows
+        .iter()
+        .map(|row| ListRowFacts {
+            name: row.title.clone(),
+            date: row.newest_item_at,
+        })
+        .collect();
+    list_arrangement(
+        PhoneList::SinglesGroup,
+        &rows,
+        true,
+        false,
+        selections,
+        language,
+    )
 }
 
 /// A local day and its date texts from the app

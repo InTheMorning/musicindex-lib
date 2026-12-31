@@ -8,6 +8,8 @@ use musicindex_api as api;
 
 use crate::download::LibraryItemState;
 use crate::library::LibraryArtistRoute;
+use crate::library::ListSort;
+use crate::phone_list::{ListArrangement, ListLayout, ListMenu, ListSelections};
 use crate::publisher::{RowDotColor, SearchRowEntity};
 use crate::search::{ReleaseKind, SearchNote, SearchPlanOptions};
 
@@ -711,6 +713,9 @@ pub struct NodeOptions {
     pub track_batch: bool,
     /// The node gives the artist list with the newest release first.
     pub artist_newest: bool,
+    /// The node can sort Browse lists
+    #[uniffi(default = false)]
+    pub sort: bool,
     /// The node gives the list of the newest tracks.
     pub recent_tracks: bool,
     pub filter_fields: FilterFields,
@@ -728,6 +733,7 @@ impl From<api::NodeOptions> for NodeOptions {
             link_facts: value.link_facts,
             track_batch: value.track_batch,
             artist_newest: value.artist_newest,
+            sort: value.sort,
             browse_agreed_role_other_than: value.browse_agreed_role_other_than,
             recent_tracks: value.recent_tracks,
             host_list: value.host_list,
@@ -743,6 +749,7 @@ impl From<NodeOptions> for api::NodeOptions {
             link_facts: value.link_facts,
             track_batch: value.track_batch,
             artist_newest: value.artist_newest,
+            sort: value.sort,
             browse_agreed_role_other_than: value.browse_agreed_role_other_than,
             recent_tracks: value.recent_tracks,
             host_list: value.host_list,
@@ -1110,6 +1117,10 @@ pub struct RecentFeedsView {
     /// The releases and singles groups in Browse Releases.
     #[uniffi(default = [])]
     pub items: Vec<RecentFeedItem>,
+    /// The layout of the list.
+    pub layout: ListLayout,
+    /// The sort and layout menu.
+    pub menu: Option<ListMenu>,
 }
 impl RecentFeedsView {
     fn from_core(value: api::RecentFeedsView, language: Language) -> Self {
@@ -1124,6 +1135,8 @@ impl RecentFeedsView {
             sections: value.sections.into_iter().map(Into::into).collect(),
             release_filters: value.release_filters.into_iter().map(Into::into).collect(),
             items: value.items.into_iter().map(Into::into).collect(),
+            layout: value.layout.into(),
+            menu: value.menu.map(Into::into),
         }
     }
 }
@@ -1131,6 +1144,10 @@ impl RecentFeedsView {
 /// An event for the recent feeds binding.
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum RecentFeedsEvent {
+    /// Sets the node capabilities
+    NodeOptions { options: NodeOptions },
+    /// Sets the saved list selections.
+    Lists { selections: ListSelections },
     /// Changes the saved filter.
     Filter { filter: Option<ListFilter> },
     /// Opens the list, or retries a failed request with the same parameters.
@@ -1159,6 +1176,12 @@ pub enum RecentFeedsEvent {
 impl From<RecentFeedsEvent> for api::RecentFeedsEvent {
     fn from(event: RecentFeedsEvent) -> Self {
         match event {
+            RecentFeedsEvent::NodeOptions { options } => Self::NodeOptions {
+                options: options.into(),
+            },
+            RecentFeedsEvent::Lists { selections } => Self::Lists {
+                selections: selections.core(),
+            },
             RecentFeedsEvent::Filter { filter } => Self::Filter {
                 filter: filter.map(ListFilter::into_core),
             },
@@ -1402,31 +1425,6 @@ impl ArtistNamesList {
     }
 }
 
-/// The sort of the artist browse list.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
-pub enum ArtistBrowseSort {
-    /// The name from A to Z. Each row has a heading letter.
-    AToZ,
-    /// The newest release first. A row has no heading letter.
-    Newest,
-}
-impl From<api::ArtistBrowseSort> for ArtistBrowseSort {
-    fn from(value: api::ArtistBrowseSort) -> Self {
-        match value {
-            api::ArtistBrowseSort::AToZ => Self::AToZ,
-            api::ArtistBrowseSort::Newest => Self::Newest,
-        }
-    }
-}
-impl From<ArtistBrowseSort> for api::ArtistBrowseSort {
-    fn from(value: ArtistBrowseSort) -> Self {
-        match value {
-            ArtistBrowseSort::AToZ => Self::AToZ,
-            ArtistBrowseSort::Newest => Self::Newest,
-        }
-    }
-}
-
 /// A tab in the browse view
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum BrowseTab {
@@ -1502,8 +1500,7 @@ pub struct ArtistBrowseRow {
     pub link_state: Option<crate::publisher::LinkState>,
     /// The second line: the type word and the number of releases.
     pub subtitle: String,
-    /// The heading letter, `A` to `Z` or `#`. `None` is a row of the sort
-    /// `Newest`.
+    /// The heading letter, `A` to `Z` or `#`. A date sort gives `None`.
     pub heading: Option<String>,
     /// The screen that the row opens.
     pub target: SearchListRowTarget,
@@ -1565,10 +1562,11 @@ pub struct ArtistBrowseView {
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The sort of the rows.
-    pub sort: ArtistBrowseSort,
-    /// The sorts that the node can give. With one sort, the app shows no sort
-    /// menu.
-    pub sorts: Vec<ArtistBrowseSort>,
+    pub sort: ListSort,
+    /// The layout of the list.
+    pub layout: ListLayout,
+    /// The sort and layout menu.
+    pub menu: Option<ListMenu>,
     /// The rows in the sequence of the node.
     pub rows: Vec<ArtistBrowseRow>,
     /// The state of the request for the rows after the last row. With no rows, it
@@ -1586,7 +1584,7 @@ pub struct ArtistBrowseView {
     pub can_load_earlier: bool,
     /// The last letter jump, or `None` while its row is not known.
     pub jump: Option<ArtistBrowseJump>,
-    /// The groups of `rows` in their sequence. `Newest` gives no group.
+    /// The letter groups of `rows` in their sequence.
     #[uniffi(default = [])]
     pub groups: Vec<ArtistBrowseGroup>,
     /// The app shows the letter rail (Rainbrook ADR 0050 item 21).
@@ -1599,7 +1597,8 @@ impl ArtistBrowseView {
             explicit_unknown: value.explicit_unknown,
             filter: FilterState::from_core(value.filter, language),
             sort: value.sort.into(),
-            sorts: value.sorts.into_iter().map(Into::into).collect(),
+            layout: value.layout.into(),
+            menu: value.menu.map(Into::into),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
             has_more: value.has_more,
@@ -1633,11 +1632,10 @@ pub enum ArtistBrowseEvent {
     Filter { filter: Option<ListFilter> },
     /// Opens the list, or sends each failed request again.
     Open,
-    /// Changes the sort and opens the first page again. The sort stays after
-    /// `Closed`. A sort that the view does not offer has no effect.
-    Sort { sort: ArtistBrowseSort },
+    /// Sets the saved list selections and opens the first page if the sort changes.
+    Lists { selections: ListSelections },
     /// Goes to the first row of `letter`, else to the next row, else to the last
-    /// row. `letter` is `A` to `Z` or `#`. It has an effect only with `AToZ`.
+    /// row. `letter` is `A` to `Z` or `#`. A name sort must be active.
     Jump { letter: String },
     /// Requests the rows after the last row, or sends the failed request again.
     LoadMore,
@@ -1669,7 +1667,9 @@ impl From<ArtistBrowseEvent> for api::ArtistBrowseEvent {
                 filter: filter.map(ListFilter::into_core),
             },
             ArtistBrowseEvent::Open => Self::Open,
-            ArtistBrowseEvent::Sort { sort } => Self::Sort { sort: sort.into() },
+            ArtistBrowseEvent::Lists { selections } => Self::Lists {
+                selections: selections.core(),
+            },
             ArtistBrowseEvent::Jump { letter } => Self::Jump { letter },
             ArtistBrowseEvent::LoadMore => Self::LoadMore,
             ArtistBrowseEvent::LoadEarlier => Self::LoadEarlier,
@@ -1702,29 +1702,20 @@ pub struct ArtistBrowseList {
 }
 #[uniffi::export]
 impl ArtistBrowseList {
-    /// Makes a list that is not open. `artist_newest` is the field of
-    /// `NodeOptions`.
+    /// Makes a closed Artists list
     #[uniffi::constructor]
     #[must_use]
-    pub fn new(base_url: &str, artist_newest: bool) -> Self {
+    pub fn new(base_url: &str, options: NodeOptions) -> Self {
         Self {
-            list: Mutex::new(api::ArtistBrowseList::new(base_url, artist_newest)),
+            list: Mutex::new(api::ArtistBrowseList::new(base_url, &options.into())),
         }
     }
     /// Makes a closed Backstage list
-    #[uniffi::constructor(default(browse_agreed_role_other_than = false))]
+    #[uniffi::constructor]
     #[must_use]
-    pub fn backstage(
-        base_url: &str,
-        artist_newest: bool,
-        browse_agreed_role_other_than: bool,
-    ) -> Self {
+    pub fn backstage(base_url: &str, options: NodeOptions) -> Self {
         Self {
-            list: Mutex::new(api::ArtistBrowseList::backstage(
-                base_url,
-                artist_newest,
-                browse_agreed_role_other_than,
-            )),
+            list: Mutex::new(api::ArtistBrowseList::backstage(base_url, &options.into())),
         }
     }
 
@@ -3628,6 +3619,8 @@ impl From<api::PageWork> for PageWork {
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PageWorks {
     /// The listed works, in feed sequence.
+    ///
+    /// Use these works for downloads. Use `artist_play_items` for Play and Shuffle.
     pub listed: Vec<PageWork>,
     /// The claims, in feed sequence.
     pub claims: Vec<PageWork>,
@@ -3663,8 +3656,13 @@ pub struct ReleaseSection {
     /// The count of rows that show when the list is complete.
     #[uniffi(default = None)]
     pub count: Option<u32>,
-    /// The indexes in the source list, with the newest row first.
+    /// The indexes in the source list, in display sequence.
     pub rows: Vec<u32>,
+    /// The current layout.
+    pub layout: ListLayout,
+    /// The section menu, if there is a choice.
+    #[uniffi(default = None)]
+    pub menu: Option<ListMenu>,
 }
 
 impl From<api::ReleaseSection> for ReleaseSection {
@@ -3677,6 +3675,8 @@ impl From<api::ReleaseSection> for ReleaseSection {
             title: value.title,
             count: value.count,
             rows: value.rows,
+            layout: value.layout.into(),
+            menu: value.menu.map(Into::into),
         }
     }
 }
@@ -3742,6 +3742,12 @@ pub struct FeedPageView {
     pub release: Option<FeedPageRelease>,
     /// The entries in feed sequence.
     pub rows: Vec<FeedPageRow>,
+    /// The display sequence and controls of a show page.
+    #[uniffi(default = None)]
+    pub episodes: Option<ListArrangement>,
+    /// The page has the full track list
+    #[uniffi(default = false)]
+    pub complete_tracks: bool,
     /// `true` when one row or more has a playable item.
     pub can_play: bool,
     /// `true` when the page has a complete release that the Library can add.
@@ -3767,6 +3773,8 @@ impl From<api::FeedPageView> for FeedPageView {
             footer: value.footer.map(Into::into),
             release: value.release.map(Into::into),
             rows: value.rows.into_iter().map(Into::into).collect(),
+            episodes: value.episodes.map(Into::into),
+            complete_tracks: value.complete_tracks,
             can_play: value.can_play,
             can_add_release: value.can_add_release,
             works: value.works.map(Into::into),
@@ -3808,6 +3816,8 @@ impl From<SavedItems> for api::SavedItems {
 /// An event for the feed page binding
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum FeedPageEvent {
+    /// Sets the saved list selections.
+    Lists { selections: ListSelections },
     /// Sets `show` and the saved items for the next page.
     ExplicitItems { show: bool, saved: SavedItems },
     /// Sets the options for subsequent requests.
@@ -3855,6 +3865,9 @@ pub enum FeedPageEvent {
 impl From<FeedPageEvent> for api::FeedPageEvent {
     fn from(event: FeedPageEvent) -> Self {
         match event {
+            FeedPageEvent::Lists { selections } => Self::Lists {
+                selections: selections.core(),
+            },
             FeedPageEvent::ExplicitItems { show, saved } => Self::ExplicitItems {
                 show,
                 saved: saved.into(),
@@ -4439,10 +4452,12 @@ impl From<PageLibrary> for api::PageLibrary {
 )]
 pub fn page_actions(
     kind: PageKind,
+    group: crate::station::MediumGroup,
     can_play: bool,
     has_funding: bool,
     has_information: bool,
     track_count: u32,
+    complete_tracks: bool,
     downloads: Option<PageDownloads>,
     library: Option<PageLibrary>,
     private_feed: bool,
@@ -4451,10 +4466,12 @@ pub fn page_actions(
     let downloads = downloads.map(Into::into);
     api::page_actions(
         kind.into(),
+        group.into(),
         can_play,
         has_funding,
         has_information,
         track_count,
+        complete_tracks,
         downloads.as_ref(),
         library.map(Into::into),
         private_feed,
@@ -4528,11 +4545,18 @@ pub fn page_follow_word(following: bool, language: String) -> String {
     api::page_follow_word(following, Language::from_tag(&language))
 }
 
-/// Tells if a page has the Reverse toggle (musicindex ADR 0054 R-LIST-14, Rainbrook ADR 0048 item 35)
+/// Tells if a page has the Reverse toggle (musicindex ADR 0122 R-CLIENT-6 item 3)
 #[uniffi::export]
 #[must_use]
 pub fn page_has_reverse(kind: PageKind, track_count: u32) -> bool {
     api::has_reverse(kind.into(), track_count)
+}
+
+/// Tells if the listener can move rows in the shown order
+#[uniffi::export]
+#[must_use]
+pub fn can_move_rows(kind: PageKind, reversed: bool) -> bool {
+    api::can_move_rows(kind.into(), reversed)
 }
 
 /// Gives the index of each track in the shown order (musicindex ADR 0054 R-LIST-13 item 7)
@@ -4582,8 +4606,8 @@ pub fn page_reverse_item(
 /// between them. 27 positions give each letter (Rainbrook ADR 0050 item 27).
 #[uniffi::export]
 #[must_use]
-pub fn rail_letters(positions: u32) -> Vec<String> {
-    api::rail_letters(positions)
+pub fn rail_letters(positions: u32, reverse: bool) -> Vec<String> {
+    api::rail_letters(positions, reverse)
         .into_iter()
         .map(|letter| letter.to_string())
         .collect()
@@ -4595,8 +4619,8 @@ pub fn rail_letters(positions: u32) -> Vec<String> {
 /// rail does not show (Rainbrook ADR 0050 item 27).
 #[uniffi::export]
 #[must_use]
-pub fn rail_letter_at(fraction: f64) -> String {
-    api::rail_letter_at(fraction).to_string()
+pub fn rail_letter_at(fraction: f64, reverse: bool) -> String {
+    api::rail_letter_at(fraction, reverse).to_string()
 }
 
 /// Gives the letter that a rail with `positions` positions marks for `letter`
@@ -4605,17 +4629,17 @@ pub fn rail_letter_at(fraction: f64) -> String {
 /// ADR 0050 item 26). `None` is a text that is no rail letter.
 #[uniffi::export]
 #[must_use]
-pub fn rail_marked_letter(letter: &str, positions: u32) -> Option<String> {
-    api::rail_marked_letter(letter, positions).map(|letter| letter.to_string())
+pub fn rail_marked_letter(letter: &str, positions: u32, reverse: bool) -> Option<String> {
+    api::rail_marked_letter(letter, positions, reverse).map(|letter| letter.to_string())
 }
 
 /// Gives the letter at `offset` letters from `letter`, with a stop at each end
 ///
-/// A text that is no rail letter starts at `#` (Rainbrook ADR 0050 item 29).
+/// An unknown letter starts at the first position (Rainbrook ADR 0050 item 29).
 #[uniffi::export]
 #[must_use]
-pub fn rail_letter_step(letter: &str, offset: i32) -> String {
-    api::rail_letter_step(letter, offset).to_string()
+pub fn rail_letter_step(letter: &str, offset: i32, reverse: bool) -> String {
+    api::rail_letter_step(letter, offset, reverse).to_string()
 }
 
 // musicindex ADR 0174 R-NOTICE-2, R-NOTICE-4 and R-NOTICE-6.

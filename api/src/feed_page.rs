@@ -35,6 +35,9 @@ use crate::page_header::{
     PageActions, PageFooter, PageMetadataLine, page_actions, page_total_text, plain_description,
     playlist_metadata_line, publisher_metadata_line, release_metadata_line, withheld_actions,
 };
+use crate::phone_list::{
+    ListArrangement, ListRowFacts, ListSelections, PhoneList, list_arrangement,
+};
 use crate::recent_feeds::FeedRowKind;
 use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
@@ -138,6 +141,10 @@ pub struct PageWork {
 pub struct PageWorks {
     /// The works of the confirmed links and of the links with the role from the
     /// release, in feed sequence.
+    ///
+    /// Read the releases in this sequence for downloads, Play and Shuffle.
+    /// For Play and Shuffle, pass their tracks to [`crate::artist_play_items`].
+    /// The section indexes give the display sequence.
     pub listed: Vec<PageWork>,
     /// The works of the claims, in feed sequence, for a separate section.
     pub claims: Vec<PageWork>,
@@ -463,6 +470,10 @@ pub struct FeedPageView {
     pub release: Option<FeedPageRelease>,
     /// The entries in feed sequence.
     pub rows: Vec<FeedPageRow>,
+    /// The display sequence and controls of a show page.
+    pub episodes: Option<ListArrangement>,
+    /// The page has the full track list
+    pub complete_tracks: bool,
     /// `true` when one row or more has a playable item.
     pub can_play: bool,
     /// `true` when the page has a complete release that the Library can add.
@@ -551,6 +562,8 @@ fn credit_target(
 /// An input to the feed page model
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum FeedPageEvent {
+    /// Sets the saved list selections.
+    Lists { selections: ListSelections },
     /// Sets `show` and the saved items for the current and subsequent pages.
     ExplicitItems { show: bool, saved: SavedItems },
     /// Sets the options for subsequent requests.
@@ -1200,7 +1213,12 @@ impl OpenPage {
     /// Gives the works of a publisher kind. The rule of each list is
     /// `entity_page_works` (musicindex ADR 0143 R-LINKSTATE-1 item 2). A link
     /// with no state is in no list (musicindex ADR 0132 item 84).
-    fn works(&self, language: Language, hidden: &mut HiddenItems) -> Option<PageWorks> {
+    fn works(
+        &self,
+        language: Language,
+        hidden: &mut HiddenItems,
+        selections: &ListSelections,
+    ) -> Option<PageWorks> {
         let direction = match self.kind {
             FeedPageKind::ArtistPublisher => "publisher_to_music",
             FeedPageKind::Curator => "publisher_to_playlist",
@@ -1243,18 +1261,31 @@ impl OpenPage {
             ) {
                 return None;
             }
-            Some(page_work(link, state, type_word, flag, self.kind))
+            Some((
+                page_work(link, state, type_word, flag, self.kind),
+                link.publisher_lists_music,
+            ))
         };
         let works = entity_page_works(&rows);
-        let listed: Vec<_> = works
+        let (listed, page_order): (Vec<_>, Vec<_>) = works
             .listed
             .iter()
             .filter_map(|guid| work(guid, true))
-            .collect();
+            .unzip();
         let sections = if self.kind == FeedPageKind::ArtistPublisher {
             release_sections(
-                listed.iter().map(|row| (row.kind, row.newest_item_at)),
-                self.feed_page.ended() && !self.feed_page.has_more,
+                listed.iter().zip(page_order).map(|(row, page_order)| {
+                    (
+                        row.kind,
+                        ListRowFacts {
+                            name: row.title.clone(),
+                            date: row.newest_item_at,
+                        },
+                        page_order,
+                    )
+                }),
+                self.complete_feed(),
+                selections,
                 language,
             )
         } else {
@@ -1265,7 +1296,7 @@ impl OpenPage {
             claims: works
                 .claims
                 .iter()
-                .filter_map(|guid| work(guid, false))
+                .filter_map(|guid| work(guid, false).map(|(row, _)| row))
                 .collect(),
             sections,
         })
@@ -1572,6 +1603,50 @@ impl OpenPage {
             })
             .collect()
     }
+    fn episodes(
+        &self,
+        rows: &[FeedPageRow],
+        requests: &Requests,
+        selections: &ListSelections,
+        language: Language,
+    ) -> Option<ListArrangement> {
+        if self.kind != FeedPageKind::Release || self.route_group != MediumGroup::Podcast {
+            return None;
+        }
+        let facts: Vec<_> = rows
+            .iter()
+            .map(|row| {
+                let entry = &self.entries
+                    [usize::try_from(row.id).expect("row ID comes from the source index")];
+                let date = entry
+                    .key
+                    .as_ref()
+                    .and_then(|key| self.tracks.get(key))
+                    .and_then(Option::as_ref)
+                    .and_then(|track| track.pub_date)
+                    .or(entry.pub_date);
+                ListRowFacts {
+                    name: row.title.clone(),
+                    date,
+                }
+            })
+            .collect();
+        let complete = self.complete_feed()
+            && !matches!(
+                requests.state(&self.track_page),
+                RequestState::Loading | RequestState::Paused { .. }
+            )
+            && rows.iter().all(|row| !row.pending);
+        Some(list_arrangement(
+            PhoneList::Episodes,
+            &facts,
+            complete,
+            false,
+            selections,
+            language,
+        ))
+    }
+
     fn type_word(&self, feed: &FeedResponse, language: Language) -> Option<String> {
         match self.kind {
             FeedPageKind::Release => release_type_word(
@@ -1714,10 +1789,12 @@ impl OpenPage {
             image_url: feed.image_url.clone(),
             actions: page_actions(
                 kind,
+                self.route_group,
                 can_play,
                 !funding_links.is_empty(),
                 information.is_some(),
                 track_count,
+                self.complete_feed(),
                 None,
                 None,
                 false,
@@ -1731,6 +1808,7 @@ impl OpenPage {
 /// One feed page with its own request state
 #[derive(Debug)]
 pub struct FeedPage {
+    selections: ListSelections,
     base_url: String,
     open: Option<OpenPage>,
     requests: Requests,
@@ -1813,6 +1891,7 @@ impl FeedPage {
     fn with_information(base_url: &str, read_information: bool) -> Self {
         Self {
             base_url: base_url.into(),
+            selections: ListSelections::default(),
             open: None,
             requests: Requests::default(),
             options: NodeOptions::default(),
@@ -1825,6 +1904,10 @@ impl FeedPage {
     pub fn update(&mut self, event: FeedPageEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
         match event {
+            FeedPageEvent::Lists { selections } => {
+                self.selections = selections;
+                return effects;
+            }
             FeedPageEvent::NodeOptions { options } => self.options = options,
             FeedPageEvent::ExplicitItems { show, saved } => {
                 if !self.set_explicit_items(show, saved, &mut effects) {
@@ -2057,6 +2140,8 @@ impl FeedPage {
                 footer: None,
                 release: None,
                 rows: Vec::new(),
+                episodes: None,
+                complete_tracks: false,
                 can_play: false,
                 can_add_release: false,
                 works: None,
@@ -2070,7 +2155,7 @@ impl FeedPage {
             (
                 open.rows(language, &mut hidden),
                 open.release(language),
-                open.works(language, &mut hidden),
+                open.works(language, &mut hidden, &self.selections),
             )
         };
         let can_play = rows
@@ -2133,7 +2218,9 @@ impl FeedPage {
                 })
             }),
             release,
+            episodes: open.episodes(&rows, &self.requests, &self.selections, language),
             rows,
+            complete_tracks: open.complete_feed(),
             can_play,
             works,
         }

@@ -399,6 +399,17 @@
         {"event": {"type": "move", "playlist_id": "keep", "from": [2], "to": 0}, "expect": {"ids": ["keep"], "entries": [["b", "earlier", "a"]], "saves": 1}},
         {"event": {"type": "remove", "playlist_id": "keep", "entry_ids": ["a", "b"]}, "expect": {"ids": ["keep"], "entries": [["earlier"]], "saves": 1}}
       ]
+    },
+    {
+      "name": "Reverse displays a personal playlist without a save",
+      "owner": "musicindex ADR 0122 R-CLIENT-6 and The Phone Lists",
+      "source": "Phone Lists task 001",
+      "kind": "events",
+      "steps": [
+        {"event": {"type": "create", "id": "night", "name": "Night Drive", "entries": ["a", "b"], "now_ms": 0}, "expect": {"ids": ["night"], "entries": [["a", "b"]], "saves": 1}},
+        {"event": {"type": "display_order", "reversed": true}, "expect": {"ids": ["night"], "entries": [["a", "b"]], "shown": ["b", "a"], "can_move": false}},
+        {"event": {"type": "display_order", "reversed": false}, "expect": {"ids": ["night"], "entries": [["a", "b"]], "shown": ["a", "b"], "can_move": true}}
+      ]
     }
   ]
 }

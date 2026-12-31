@@ -40,7 +40,7 @@ pub struct LibraryNameRow {
     pub name: String,
 }
 
-/// The sort of one Library list
+/// The sort of a list
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ListSort {
     /// The newest date first.
@@ -52,9 +52,21 @@ pub enum ListSort {
     AToZ,
     /// Names from Z to A.
     ZToA,
+    /// The source sequence.
+    PageOrder,
+    /// The reverse of the source sequence.
+    PageOrderReversed,
 }
 impl ListSort {
-    pub(super) fn sorted<T>(
+    pub(crate) fn by_name(self) -> bool {
+        matches!(self, Self::AToZ | Self::ZToA)
+    }
+
+    pub(crate) fn reversed(self) -> bool {
+        matches!(self, Self::Oldest | Self::ZToA | Self::PageOrderReversed)
+    }
+
+    pub(crate) fn sorted<T>(
         self,
         rows: Vec<T>,
         name: impl Fn(&T) -> &str,
@@ -65,6 +77,8 @@ impl ListSort {
             Self::Oldest => SearchSort::Oldest,
             Self::AToZ => SearchSort::AToZ,
             Self::ZToA => SearchSort::ZToA,
+            Self::PageOrder => return rows,
+            Self::PageOrderReversed => return rows.into_iter().rev().collect(),
         };
         sort.sorted_by(rows, name, date)
     }

@@ -2,6 +2,7 @@
 //!
 //! The app keeps the touch position, the dimensions and the words for the screen
 //! reader.
+//! Set `reverse` for the direction from Z to `#`.
 
 const LETTERS: &[u8; 27] = b"#ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -9,6 +10,18 @@ fn index(letter: &str) -> Option<usize> {
     LETTERS
         .iter()
         .position(|value| letter.as_bytes() == std::slice::from_ref(value))
+}
+
+fn position(index: usize, reverse: bool) -> usize {
+    if reverse {
+        LETTERS.len() - 1 - index
+    } else {
+        index
+    }
+}
+
+fn letter_at(index: usize, reverse: bool) -> char {
+    char::from(LETTERS[position(index, reverse)])
 }
 
 /// Gives the letters that a rail with `positions` positions shows
@@ -19,13 +32,14 @@ fn index(letter: &str) -> Option<usize> {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(musicindex_api::rail_letters(3), ['#', 'M', 'Z']);
+/// assert_eq!(musicindex_api::rail_letters(3, false), ['#', 'M', 'Z']);
+/// assert_eq!(musicindex_api::rail_letters(3, true), ['Z', 'M', '#']);
 /// ```
 #[must_use]
-pub fn rail_letters(positions: u32) -> Vec<char> {
+pub fn rail_letters(positions: u32, reverse: bool) -> Vec<char> {
     let n = positions.clamp(2, 27);
     (0..n)
-        .map(|i| char::from(LETTERS[((i * 52 + n - 1) / (2 * (n - 1))) as usize]))
+        .map(|i| letter_at(((i * 52 + n - 1) / (2 * (n - 1))) as usize, reverse))
         .collect()
 }
 
@@ -39,14 +53,15 @@ pub fn rail_letters(positions: u32) -> Vec<char> {
     clippy::cast_sign_loss,
     reason = "The fraction is between zero and one."
 )]
-pub fn rail_letter_at(fraction: f64) -> char {
-    if fraction.is_nan() || fraction <= 0.0 {
-        '#'
+pub fn rail_letter_at(fraction: f64, reverse: bool) -> char {
+    let index = if fraction.is_nan() || fraction <= 0.0 {
+        0
     } else if fraction >= 1.0 {
-        'Z'
+        26
     } else {
-        char::from(LETTERS[(fraction * 27.0) as usize])
-    }
+        (fraction * 27.0) as usize
+    };
+    letter_at(index, reverse)
 }
 
 /// Gives the letter that a rail with `positions` positions marks for `letter`
@@ -54,20 +69,27 @@ pub fn rail_letter_at(fraction: f64) -> char {
 /// A letter that the rail does not show gives the shown letter before it (Rainbrook
 /// ADR 0050 item 26). `None` is a text that is no rail letter.
 #[must_use]
-pub fn rail_marked_letter(letter: &str, positions: u32) -> Option<char> {
+pub fn rail_marked_letter(letter: &str, positions: u32, reverse: bool) -> Option<char> {
     let wanted = char::from(LETTERS[index(letter)?]);
-    rail_letters(positions)
+    rail_letters(positions, reverse)
         .into_iter()
         .rev()
-        .find(|shown| *shown <= wanted)
+        .find(|shown| {
+            if reverse {
+                *shown >= wanted
+            } else {
+                *shown <= wanted
+            }
+        })
 }
 
 /// Gives the letter at `offset` letters from `letter`, with a stop at each end
 ///
-/// A text that is no rail letter starts at `#` (Rainbrook ADR 0050 item 29).
+/// An unknown letter starts at the first position (Rainbrook ADR 0050 item 29).
 #[must_use]
-pub fn rail_letter_step(letter: &str, offset: i32) -> char {
-    let start = i64::try_from(index(letter).unwrap_or(0)).unwrap_or(0);
+pub fn rail_letter_step(letter: &str, offset: i32, reverse: bool) -> char {
+    let start = index(letter).map_or(0, |index| position(index, reverse));
+    let start = i64::try_from(start).unwrap_or(0);
     let next = usize::try_from((start + i64::from(offset)).clamp(0, 26)).unwrap_or(0);
-    char::from(LETTERS[next])
+    letter_at(next, reverse)
 }

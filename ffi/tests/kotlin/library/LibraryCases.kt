@@ -267,10 +267,11 @@ private fun libraryList(s: String): LibraryList = when(s) {
     "Artists" -> LibraryList.ARTISTS; "Releases" -> LibraryList.RELEASES; "Tracks" -> LibraryList.TRACKS; "Playlists" -> LibraryList.PLAYLISTS; else -> error(s)
 }
 private fun sort(s: String): ListSort = when(s) {
-    "Newest" -> ListSort.NEWEST; "Oldest" -> ListSort.OLDEST; "AToZ" -> ListSort.A_TO_Z; "ZToA" -> ListSort.Z_TO_A; else -> error(s)
+    "Newest" -> ListSort.NEWEST; "Oldest" -> ListSort.OLDEST; "AToZ" -> ListSort.A_TO_Z; "ZToA" -> ListSort.Z_TO_A; "PageOrder" -> ListSort.PAGE_ORDER; "PageOrderReversed" -> ListSort.PAGE_ORDER_REVERSED; else -> error(s)
 }
 private fun sortText(s: ListSort): String = when(s) {
     ListSort.NEWEST -> "Newest"; ListSort.OLDEST -> "Oldest"; ListSort.A_TO_Z -> "AToZ"; ListSort.Z_TO_A -> "ZToA"
+    ListSort.PAGE_ORDER -> "PageOrder"; ListSort.PAGE_ORDER_REVERSED -> "PageOrderReversed"
 }
 private fun obj(r: LibraryArtistRow): JSONObject = JSONObject().apply {
     put("is_explicit", r.isExplicit)
@@ -617,7 +618,19 @@ fun main(args: Array<String>) {
                         .put("public_filter", filterState(v.publicFilter))
                 }
                 if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
-                if (step.getJSONObject("view").has("podcasts")) actual.put("podcasts", podcasts(model, v))
+                expected.optJSONObject("podcasts")?.let { expectedPodcasts ->
+                    val actualPodcasts = podcasts(model, v)
+                    expectedPodcasts.optJSONObject("oldest_episode_order")?.let { shows ->
+                        val selections = readListSelections("""{"Episodes":{"sort":"Oldest"}}""".toByteArray(), ListLayout.ROWS)
+                        val orders = JSONObject()
+                        shows.keys().forEach { guid ->
+                            val arrangement = libraryEpisodesList(model.showEpisodes(guid), selections, "en")
+                            orders.put(guid, JSONArray(arrangement.order.map { it.toLong() }))
+                        }
+                        actualPodcasts.put("oldest_episode_order", orders)
+                    }
+                    actual.put("podcasts", actualPodcasts)
+                }
                 expected.optJSONObject("lists")?.getJSONArray("artists")?.objects()?.forEach { row ->
                     if (!row.has("cover_image_urls")) row.put("cover_image_urls", JSONArray())
                 }

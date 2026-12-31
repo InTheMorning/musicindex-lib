@@ -691,7 +691,9 @@ impl LibraryModel {
         }
         match &event {
             LibraryEvent::Sort { list, sort } => {
-                self.sorts[list.index()] = *sort;
+                if list.sorts().contains(sort) {
+                    self.sorts[list.index()] = *sort;
+                }
                 return vec![];
             }
             LibraryEvent::PodcastView { view } => {

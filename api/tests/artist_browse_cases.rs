@@ -1,17 +1,25 @@
 //! Runs the artist browse cases of musicindex ADR 0138 R-ARTIST-3 through the Rust API.
 mod common;
+#[path = "common/phone_lists.rs"]
+#[expect(dead_code, reason = "This runner uses only the menu serializer.")]
+mod phone_lists;
 use common::{body, document, effect, state};
+use musicindex_api::library::ListSort;
 use musicindex_api::{
-    ArtistBrowseEvent, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseSort, ArtistBrowseView,
-    BrowseTab, EntityArtwork, FilterState, ListFilter, RowTarget, entity_artwork,
+    ArtistBrowseEvent, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseView, BrowseTab,
+    EntityArtwork, FilterState, ListFilter, RowTarget, entity_artwork,
 };
+use musicindex_api::{ListLayout, ListSelections};
 use musicindex_language::Language;
 use musicindex_search::saved_filter::{FilterFields, SavedFilter};
+use phone_lists::menu_json;
 use serde_json::{Value, json};
 
-const SORTS: [(&str, ArtistBrowseSort); 2] = [
-    ("a_to_z", ArtistBrowseSort::AToZ),
-    ("newest", ArtistBrowseSort::Newest),
+const SORTS: [(&str, ListSort); 4] = [
+    ("a_to_z", ListSort::AToZ),
+    ("z_to_a", ListSort::ZToA),
+    ("newest", ListSort::Newest),
+    ("oldest", ListSort::Oldest),
 ];
 
 fn event(value: &Value) -> ArtistBrowseEvent {
@@ -25,12 +33,11 @@ fn event(value: &Value) -> ArtistBrowseEvent {
             }),
         },
         "open" => ArtistBrowseEvent::Open,
-        "sort" => ArtistBrowseEvent::Sort {
-            sort: SORTS
-                .iter()
-                .find(|(key, _)| value["sort"] == *key)
-                .expect("sort")
-                .1,
+        "lists" => ArtistBrowseEvent::Lists {
+            selections: ListSelections::read(
+                value["saved_json"].as_str().map(str::as_bytes),
+                ListLayout::Rows,
+            ),
         },
         "jump" => ArtistBrowseEvent::Jump {
             letter: value["letter"].as_str().expect("letter").to_owned(),
@@ -59,7 +66,7 @@ fn event(value: &Value) -> ArtistBrowseEvent {
     }
 }
 
-fn sort(sort: ArtistBrowseSort) -> &'static str {
+fn sort(sort: ListSort) -> &'static str {
     SORTS
         .iter()
         .find(|(_, value)| *value == sort)
@@ -96,7 +103,6 @@ fn view(view: &ArtistBrowseView) -> Value {
     json!({
         "filter": filter,
         "sort": sort(view.sort),
-        "sorts": view.sorts.iter().copied().map(sort).collect::<Vec<_>>(),
         "rows": view.rows.iter().map(row).collect::<Vec<_>>(),
         "state": state(&view.state),
         "has_more": view.has_more,
@@ -143,16 +149,17 @@ fn cases() {
     let document = document("artist-browse");
     let base = document["base_url"].as_str().expect("base_url");
     for case in document["cases"].as_array().expect("cases") {
-        let newest = case["artist_newest"].as_bool().expect("artist_newest");
+        let options = musicindex_api::NodeOptions {
+            sort: case["sort"].as_bool().unwrap_or(true),
+            artist_newest: case["artist_newest"].as_bool().expect("artist_newest"),
+            browse_agreed_role_other_than: case["browse_agreed_role_other_than"]
+                .as_bool()
+                .unwrap_or_default(),
+            ..musicindex_api::NodeOptions::default()
+        };
         let mut list = match case["group"].as_str().unwrap_or("artists") {
-            "artists" => ArtistBrowseList::new(base, newest),
-            "backstage" => ArtistBrowseList::backstage(
-                base,
-                newest,
-                case["browse_agreed_role_other_than"]
-                    .as_bool()
-                    .unwrap_or_default(),
-            ),
+            "artists" => ArtistBrowseList::new(base, &options),
+            "backstage" => ArtistBrowseList::backstage(base, &options),
             group => panic!("unknown browse group {group}"),
         };
         for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
@@ -165,17 +172,30 @@ fn cases() {
             assert_eq!(json!(effects), step["effects"], "{label} effects");
             let actual = list.view(Language::En);
             let mut expected = step["view"].clone();
-            for (row, expected_row) in actual
-                .rows
-                .iter()
-                .zip(expected["rows"].as_array_mut().unwrap())
-            {
+            for (row, expected_row) in actual.rows.iter().zip(
+                expected
+                    .get_mut("rows")
+                    .and_then(Value::as_array_mut)
+                    .into_iter()
+                    .flatten(),
+            ) {
                 if expected_row.get("cover_image_urls").is_none() {
                     expected_row["cover_image_urls"] = json!([]);
                 }
                 assert_cover_mosaic(row);
             }
             let mut actual_view = view(&actual);
+            if expected.get("row_ids").is_some() {
+                actual_view.as_object_mut().unwrap().remove("rows");
+                actual_view["row_ids"] =
+                    json!(actual.rows.iter().map(|row| &row.id).collect::<Vec<_>>());
+            }
+            if expected.get("layout").is_some() {
+                actual_view["layout"] = json!(actual.layout);
+            }
+            if expected.get("menu").is_some() {
+                actual_view["menu"] = json!(actual.menu.as_ref().map(menu_json));
+            }
             if expected.get("marks").is_some() {
                 actual_view["marks"] = json!(
                     actual

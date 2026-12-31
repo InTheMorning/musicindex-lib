@@ -9,7 +9,7 @@
 //! ```
 //! use musicindex_language::Language;
 //! use musicindex_api::{MediumGroup, PageKind, PagePlay, page_actions, page_total_text};
-//! assert_eq!(page_actions(PageKind::Artist, true, false, false, 0, None, None, false, Language::En).play, PagePlay::Available);
+//! assert_eq!(page_actions(PageKind::Artist, MediumGroup::Music, true, false, false, 0, true, None, None, false, Language::En).play, PagePlay::Available);
 //! assert_eq!(page_total_text(&[Some(20)], MediumGroup::Music, Language::En).as_deref(), Some("1 track, 1 min"));
 //! ```
 
@@ -149,8 +149,8 @@ pub struct PageLibrary {
 ///
 /// The app calls this function with the Library facts. Use `None` for no Library entry.
 ///
-/// `track_count` is the count of all tracks on the page. Reverse shows only when
-/// [`has_reverse`] is true.
+/// `track_count` is the track count for the page actions. Set `complete_tracks` when the app has the full list.
+/// [`PageMenuItem::ReverseOrder`] also requires [`has_reverse`]. A show uses Newest and Oldest.
 /// A playable release, artist or playlist page has two download entries by default.
 /// It hides an entry only if `downloads` has a `LibraryItemState` for each track in the full list.
 /// For an artist page, count the tracks of each release that the page lists.
@@ -160,13 +160,13 @@ pub struct PageLibrary {
 ///
 /// ```
 /// use musicindex_language::Language;
-/// use musicindex_api::{PageDownloads, PageKind, PageTrackDownload, page_actions};
+/// use musicindex_api::{MediumGroup, PageDownloads, PageKind, PageTrackDownload, page_actions};
 /// use musicindex_api::download::LibraryItemState;
 /// let downloads = PageDownloads {
 ///     complete: true,
 ///     states: vec![PageTrackDownload { state: Some(LibraryItemState::Downloaded), play_block: None }],
 /// };
-/// let actions = page_actions(PageKind::Release, true, false, false, 1, Some(&downloads), None, false, Language::En);
+/// let actions = page_actions(PageKind::Release, MediumGroup::Music, true, false, false, 1, true, Some(&downloads), None, false, Language::En);
 /// assert_eq!(actions.download_word, None);
 /// assert_eq!(actions.remove_downloads_word.as_deref(), Some("Remove Download"));
 /// ```
@@ -178,21 +178,21 @@ pub struct PageLibrary {
 )]
 pub fn page_actions(
     kind: PageKind,
+    group: MediumGroup,
     can_play: bool,
     has_funding: bool,
     has_information: bool,
     track_count: u32,
+    complete_tracks: bool,
     downloads: Option<&PageDownloads>,
     library: Option<PageLibrary>,
     private_feed: bool,
     language: Language,
 ) -> PageActions {
-    let play = if kind == PageKind::Curator {
-        PagePlay::None
-    } else if can_play {
-        PagePlay::Available
-    } else {
-        PagePlay::NotAvailable
+    let play = match (kind, can_play) {
+        (PageKind::Curator, _) => PagePlay::None,
+        (_, true) => PagePlay::Available,
+        (_, false) => PagePlay::NotAvailable,
     };
     let right = match kind {
         PageKind::Release => Some(PageRightIcon::Library),
@@ -258,7 +258,11 @@ pub fn page_actions(
     if can_play && track_list {
         menu.push(PageMenuItem::Select);
     }
-    if can_play && has_reverse(kind, track_count) {
+    if (can_play || kind == PageKind::PersonalPlaylist)
+        && complete_tracks
+        && has_reverse(kind, track_count)
+        && !(kind == PageKind::Release && group == MediumGroup::Podcast)
+    {
         menu.push(PageMenuItem::ReverseOrder);
     }
     if kind != PageKind::PersonalPlaylist {
@@ -445,26 +449,44 @@ fn download_entries(downloads: Option<&PageDownloads>, track_count: u32) -> (boo
     (show_download, show_remove)
 }
 
-/// The lowest track count with Reverse (Rainbrook ADR 0048 item 35)
-pub const REVERSE_FROM: u32 = 8;
+/// The lowest track count with Reverse (musicindex ADR 0122 R-CLIENT-6 item 3)
+pub const REVERSE_FROM: u32 = 2;
 
 /// Tells if a page has the Reverse toggle
 ///
-/// A release and a public playlist have one fixed order (musicindex ADR 0054 R-LIST-14 item 1).
-/// The listener edits the order of a personal playlist, so it has no Reverse. Reverse shows from
-/// [`REVERSE_FROM`] tracks (Rainbrook ADR 0048 item 35).
+/// A release and a playlist have Reverse from [`REVERSE_FROM`] tracks.
+/// A show page uses the sort menu (musicindex ADR 0122 "The Phone Lists").
 ///
 /// # Examples
 ///
 /// ```
 /// use musicindex_api::{PageKind, page_header::has_reverse};
-/// assert!(!has_reverse(PageKind::Release, 7));
-/// assert!(has_reverse(PageKind::Release, 8));
-/// assert!(!has_reverse(PageKind::PersonalPlaylist, 8));
+/// assert!(!has_reverse(PageKind::Release, 1));
+/// assert!(has_reverse(PageKind::Release, 2));
+/// assert!(has_reverse(PageKind::PersonalPlaylist, 2));
 /// ```
 #[must_use]
 pub fn has_reverse(kind: PageKind, track_count: u32) -> bool {
-    matches!(kind, PageKind::Release | PageKind::PublicPlaylist) && track_count >= REVERSE_FROM
+    matches!(
+        kind,
+        PageKind::Release | PageKind::PublicPlaylist | PageKind::PersonalPlaylist
+    ) && track_count >= REVERSE_FROM
+}
+
+/// Tells if the listener can move rows in the shown order
+///
+/// The listener can move rows only in a personal playlist in Playlist Order.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_api::{PageKind, can_move_rows};
+/// assert!(can_move_rows(PageKind::PersonalPlaylist, false));
+/// assert!(!can_move_rows(PageKind::PersonalPlaylist, true));
+/// ```
+#[must_use]
+pub fn can_move_rows(kind: PageKind, reversed: bool) -> bool {
+    kind == PageKind::PersonalPlaylist && !reversed
 }
 
 /// Gives the index of each track in the shown order
@@ -477,8 +499,8 @@ pub fn has_reverse(kind: PageKind, track_count: u32) -> bool {
 ///
 /// ```
 /// use musicindex_api::{PageKind, page_header::track_order};
-/// assert_eq!(track_order(PageKind::Release, 8, true)[0], 7);
-/// assert_eq!(track_order(PageKind::Release, 7, true)[0], 0);
+/// assert_eq!(track_order(PageKind::Release, 2, true)[0], 1);
+/// assert_eq!(track_order(PageKind::Release, 1, true)[0], 0);
 /// ```
 #[must_use]
 pub fn track_order(kind: PageKind, track_count: u32, reversed: bool) -> Vec<u32> {
@@ -507,7 +529,7 @@ pub struct ReverseItem {
 /// ```
 /// use musicindex_language::Language;
 /// use musicindex_api::{PageKind, page_header::reverse_item};
-/// let item = reverse_item(PageKind::PublicPlaylist, 8, true, Language::En).expect("item");
+/// let item = reverse_item(PageKind::PersonalPlaylist, 2, true, Language::En).expect("item");
 /// assert_eq!(item.accessible_name, "Reverse, now Playlist Order, Reversed");
 /// ```
 #[must_use]
@@ -518,7 +540,10 @@ pub fn reverse_item(
     language: Language,
 ) -> Option<ReverseItem> {
     has_reverse(kind, track_count).then(|| {
-        let order = match (kind == PageKind::PublicPlaylist, reversed) {
+        let order = match (
+            matches!(kind, PageKind::PublicPlaylist | PageKind::PersonalPlaylist),
+            reversed,
+        ) {
             (true, false) => Message::PagePlaylistOrder,
             (true, true) => Message::PagePlaylistOrderReversed,
             (false, false) => Message::PageTrackOrder,

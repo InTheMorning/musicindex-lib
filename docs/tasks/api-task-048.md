@@ -8,6 +8,10 @@ Android.
 
 Status: done on 2026-12-18.
 
+musicindex ADR 0122 R-CLIENT-6 item 3 and "The Phone Lists" own the current phone Reverse controls.
+The current limit is two entries, also for personal playlists. A show page uses Newest and Oldest.
+The design and checks below describe Task 048 as it was on 2026-12-18.
+
 ## Goal
 
 Each phone app has a copy of the logic that reverses the track sequence of a page. Rainbrook has it in `TrackSection.swift`, and

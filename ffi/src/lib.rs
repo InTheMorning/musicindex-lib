@@ -17,6 +17,7 @@ pub mod library;
 pub mod moodbar;
 pub mod node;
 pub mod nwc;
+pub mod phone_list;
 pub mod playlists;
 pub mod publisher;
 pub mod relay;

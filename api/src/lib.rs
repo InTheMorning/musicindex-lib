@@ -34,6 +34,7 @@ pub mod artwork;
 pub mod info_menu;
 pub mod information;
 pub mod node_options;
+pub mod phone_list;
 pub mod play_feed;
 pub mod recent_feeds;
 pub mod recent_tracks;
@@ -41,7 +42,7 @@ pub mod release_sections;
 pub mod singles_group;
 pub use artist_browse::{
     ArtistBrowseEvent, ArtistBrowseGroup, ArtistBrowseJump, ArtistBrowseList, ArtistBrowseRow,
-    ArtistBrowseSort, ArtistBrowseView, PublisherBrowseGroup,
+    ArtistBrowseView, PublisherBrowseGroup,
 };
 pub use artist_names::{
     ArtistNameListRow, ArtistNamesEvent, ArtistNamesList, ArtistNamesView, NAME_ROW_LIMIT,
@@ -55,6 +56,10 @@ pub use node_options::{
     NodeOptions, NodeOptionsEvent, NodeOptionsRead, NodeOptionsState, NodeOptionsView,
     node_options, node_options_url,
 };
+pub use phone_list::{
+    LayoutEntry, ListArrangement, ListLayout, ListMenu, ListRowFacts, ListSelections, PhoneList,
+    SortEntry, library_episodes_list, list_arrangement,
+};
 pub use play_feed::{PlayFeed, PlayFeedArtist, play_feed_url, read_play_feed};
 pub use recent_feeds::{
     PublisherLink, RecentFeedRow, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
@@ -63,7 +68,8 @@ pub use recent_feeds::{
 pub use recent_tracks::{RecentTrackRow, RecentTracksEvent, RecentTracksList, RecentTracksView};
 pub use release_sections::{ReleaseSection, ReleaseSectionKind};
 pub use singles_group::{
-    RecentFeedItem, SinglesGroup, SinglesPage, SpanDay, singles_group_label, singles_span_text,
+    RecentFeedItem, SinglesGroup, SinglesPage, SpanDay, singles_group_label, singles_page_list,
+    singles_span_text,
 };
 pub use url::is_private_key;
 
@@ -141,7 +147,7 @@ pub use page_header::{
     ArtistRelease, PageActions, PageButton, PageButtonAction, PageButtonState, PageDatePart,
     PageDownloads, PageFooter, PageLibrary, PageLineDate, PageMenuItem, PageMetadataLine, PagePlay,
     PageRightIcon, PageTrackDownload, REVERSE_FROM, ReverseItem, artist_metadata_line,
-    artist_play_items, has_reverse, page_actions, page_button, page_follow_word,
+    artist_play_items, can_move_rows, has_reverse, page_actions, page_button, page_follow_word,
     page_metadata_text, page_total_text, plain_description, playlist_metadata_line,
     release_metadata_line, reverse_item, track_order,
 };

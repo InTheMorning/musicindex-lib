@@ -2,7 +2,7 @@
 //!
 //! Artists includes stated artists, inferred artists and artist names with no feed.
 //! Backstage includes publisher feeds with an agreed role other than `artist`.
-//! Backstage uses `GET /v1/feeds/by-name` for A to Z.
+//! Backstage uses `GET /v1/feeds/by-name` for the two name sorts.
 //! The other lists use `GET /v1/artist-names`. Each list keeps the sequence of the node.
 //!
 //! The rows are always one part of the full list with no gap. A letter jump keeps
@@ -14,9 +14,9 @@
 //! # Examples
 //!
 //! ```
-//! use musicindex_api::{ArtistBrowseEvent, ArtistBrowseList, ListEffect};
+//! use musicindex_api::{ArtistBrowseEvent, ArtistBrowseList, ListEffect, NodeOptions};
 //!
-//! let mut list = ArtistBrowseList::new("https://node.example", false);
+//! let mut list = ArtistBrowseList::new("https://node.example", &NodeOptions::default());
 //! let effects = list.update(ArtistBrowseEvent::Open);
 //! assert!(matches!(&effects[0], ListEffect::Send { url, .. }
 //!     if url.ends_with("/v1/artist-names?limit=200&include=link_facts")));
@@ -34,15 +34,22 @@ use musicindex_publisher::row_text::{
 use musicindex_search::name_order::{ORDER_KEY_OTHER_GROUP, heading_letter, order_key};
 use musicindex_search::saved_filter::ListRoute;
 
+use crate::NodeOptions;
 use crate::artist_names::row_id;
 use crate::generated::{ArtistNameRow, ArtistNamesPage, FeedResponse, RecentFeedsPage};
+use crate::letter_rail::rail_letter_step;
+use crate::library::ListSort;
 use crate::list_filter::{
     NOT_EXPLICIT, is_explicit, optional_params, retain_visible, shows_explicit,
 };
+use crate::phone_list::list_menu;
 use crate::request::{ListFailure, PagedRequest, Requests, Response, at_edge};
 use crate::search_list::publisher_target;
 use crate::url::url;
-use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget};
+use crate::{
+    FilterState, ListEffect, ListFilter, ListLayout, ListMenu, ListSelections, ListState,
+    PhoneList, RowTarget,
+};
 
 /// The number of rows of one page, which is the maximum of the node.
 const PAGE_ROWS: u32 = 200;
@@ -56,16 +63,6 @@ pub enum PublisherBrowseGroup {
     Backstage,
 }
 
-/// The sort of the artist browse list
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
-pub enum ArtistBrowseSort {
-    /// The name from A to Z. Each row has a heading letter.
-    #[default]
-    AToZ,
-    /// The newest release first. A row has no heading letter.
-    Newest,
-}
-
 /// An event for the artist browse list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ArtistBrowseEvent {
@@ -73,12 +70,10 @@ pub enum ArtistBrowseEvent {
     Filter { filter: Option<ListFilter> },
     /// Opens the list, or sends each failed request again.
     Open,
-    /// Changes the sort and opens the first page again. The sort stays after
-    /// `Closed`. A sort that [`ArtistBrowseView::sorts`] does not give has no effect.
-    Sort { sort: ArtistBrowseSort },
+    /// Sets the saved list selections and opens the first page if the sort changes.
+    Lists { selections: ListSelections },
     /// Goes to the first row of `letter`, else to the next row, else to the last
-    /// row. `letter` is `A` to `Z` or `#`. It has an effect only with
-    /// [`ArtistBrowseSort::AToZ`].
+    /// row. `letter` is `A` to `Z` or `#`. A name sort must be active.
     Jump { letter: String },
     /// Requests the rows after the last row, or sends the failed request again.
     LoadMore,
@@ -127,8 +122,7 @@ pub struct ArtistBrowseRow {
     pub link_state: Option<LinkState>,
     /// The second line: the type word and the number of releases.
     pub subtitle: String,
-    /// The heading letter, `A` to `Z` or `#`. `None` is a row of
-    /// [`ArtistBrowseSort::Newest`].
+    /// The heading letter, `A` to `Z` or `#`. A date sort gives `None`.
     pub heading: Option<String>,
     /// The screen that the row opens.
     pub target: RowTarget,
@@ -170,10 +164,11 @@ pub struct ArtistBrowseView {
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The sort of the rows.
-    pub sort: ArtistBrowseSort,
-    /// The sorts that the node can give. With one sort, the app shows no sort
-    /// menu.
-    pub sorts: Vec<ArtistBrowseSort>,
+    pub sort: ListSort,
+    /// The layout of the list.
+    pub layout: ListLayout,
+    /// The sort and layout menu.
+    pub menu: Option<ListMenu>,
     /// The rows in the sequence of the node.
     pub rows: Vec<ArtistBrowseRow>,
     /// The state of the request for the rows after the last row. With no rows, it
@@ -191,8 +186,7 @@ pub struct ArtistBrowseView {
     pub can_load_earlier: bool,
     /// The last letter jump, or `None` while its row is not known.
     pub jump: Option<ArtistBrowseJump>,
-    /// The groups of `rows` in their sequence. [`ArtistBrowseSort::Newest`] gives no
-    /// group.
+    /// The letter groups of `rows` in their sequence.
     pub groups: Vec<ArtistBrowseGroup>,
     /// The app shows the letter rail (Rainbrook ADR 0050 item 21).
     pub shows_letter_rail: bool,
@@ -214,7 +208,8 @@ struct OpenBrowse {
     filter: FilterState,
     show_explicit: bool,
     filter_params: Vec<(&'static str, String)>,
-    sort: ArtistBrowseSort,
+    sort: ListSort,
+    keep_menu: bool,
     /// The letter of the first request, or `None` for the start of the list.
     start: Option<char>,
     later: PagedRequest,
@@ -233,7 +228,7 @@ struct OpenBrowse {
 impl OpenBrowse {
     fn new(
         group: PublisherBrowseGroup,
-        sort: ArtistBrowseSort,
+        sort: ListSort,
         browse_agreed_role_other_than: bool,
         start: Option<char>,
         saved: Option<&ListFilter>,
@@ -249,6 +244,7 @@ impl OpenBrowse {
             filter_params,
             show_explicit: shows_explicit(saved),
             sort,
+            keep_menu: false,
             start,
             earlier: None,
             rows: Vec::new(),
@@ -262,15 +258,32 @@ impl OpenBrowse {
     /// `true` when the rows hold the position of `letter`, so that a jump needs no
     /// request.
     fn holds(&self, letter: char) -> bool {
-        let after_start = self.start.is_none_or(|start| start <= letter)
+        let after_start = self.start.is_none_or(|start| !self.before(letter, start))
             || self.earlier.as_ref().is_some_and(PagedRequest::ended)
-            || self.headings().next().is_some_and(|first| first < letter);
+            || self
+                .headings()
+                .next()
+                .is_some_and(|first| self.before(first, letter));
         let before_end = self.later.ended()
             || self
                 .headings()
                 .next_back()
-                .is_some_and(|last| last >= letter);
+                .is_some_and(|last| !self.before(last, letter));
         after_start && before_end
+    }
+
+    fn before(&self, first: char, second: char) -> bool {
+        if self.sort.reversed() {
+            first > second
+        } else {
+            first < second
+        }
+    }
+
+    fn shows_menu(&self) -> bool {
+        (self.keep_menu && !self.filter.blocks())
+            || self.rows.len() >= 2
+            || (!self.rows.is_empty() && (self.later.has_more || self.has_earlier()))
     }
 
     fn headings(&self) -> impl DoubleEndedIterator<Item = char> {
@@ -352,16 +365,16 @@ impl OpenBrowse {
                     pairs.push(("agreed_role_other_than", "artist".to_owned()));
                 }
             }
-            if self.sort == ArtistBrowseSort::Newest {
+            if !self.sort.by_name() {
                 pairs.push(("sort", "date".to_owned()));
             }
-            if side == Side::Earlier {
+            if self.sort.reversed() != (side == Side::Earlier) {
                 pairs.push(("reverse", "true".to_owned()));
             }
             if let Some(start) = self.start {
                 let letter = match side {
                     Side::Later => start,
-                    Side::Earlier => letter_before(start),
+                    Side::Earlier => rail_letter_step(&start.to_string(), -1, self.sort.reversed()),
                 };
                 pairs.push(("from", letter.to_ascii_lowercase().to_string()));
             }
@@ -465,6 +478,9 @@ impl OpenBrowse {
         if let Some(page) = self.page(side) {
             page.continue_if(!visible && progress);
         }
+        if visible || (side == Side::Later && self.later.ended()) {
+            self.keep_menu = false;
+        }
         // No artist follows the letter of the jump, so the list shows its end.
         if self.rows.is_empty() && self.later.ended() && self.earlier.is_none() {
             self.load_earlier();
@@ -481,7 +497,10 @@ impl OpenBrowse {
         let row = self
             .rows
             .iter()
-            .find(|row| row.letter().is_some_and(|heading| heading >= letter))
+            .find(|row| {
+                row.letter()
+                    .is_some_and(|heading| !self.before(heading, letter))
+            })
             .or(self.rows.last())?;
         Some(ArtistBrowseJump {
             number,
@@ -496,16 +515,8 @@ impl BrowseRow {
     }
 }
 
-/// The letter before `letter` in the sequence `#`, `A` to `Z`.
-fn letter_before(letter: char) -> char {
-    ('A'..='Z')
-        .take_while(|before| *before < letter)
-        .last()
-        .unwrap_or(ORDER_KEY_OTHER_GROUP)
-}
-
-fn browse_route(group: PublisherBrowseGroup, sort: ArtistBrowseSort) -> ListRoute {
-    if group == PublisherBrowseGroup::Backstage && sort == ArtistBrowseSort::AToZ {
+fn browse_route(group: PublisherBrowseGroup, sort: ListSort) -> ListRoute {
+    if group == PublisherBrowseGroup::Backstage && sort.by_name() {
         ListRoute::FeedsByName
     } else {
         ListRoute::ArtistNames
@@ -558,11 +569,7 @@ enum BrowseRowGroup {
 }
 
 impl BrowseRow {
-    fn new(
-        item: ArtistNameRow,
-        sort: ArtistBrowseSort,
-        group: PublisherBrowseGroup,
-    ) -> Option<Self> {
+    fn new(item: ArtistNameRow, sort: ListSort, group: PublisherBrowseGroup) -> Option<Self> {
         let kind = match item.kind.as_str() {
             "name" => ArtistRowKind::Name,
             "publisher" => ArtistRowKind::Publisher,
@@ -591,8 +598,9 @@ impl BrowseRow {
             PublisherBrowseGroup::Backstage => return None,
         };
         let id = row_id(&item);
-        let heading =
-            (sort == ArtistBrowseSort::AToZ).then(|| heading_letter(&item.sort_name).to_string());
+        let heading = sort
+            .by_name()
+            .then(|| heading_letter(&item.sort_name).to_string());
         Some(Self {
             item,
             id,
@@ -658,9 +666,8 @@ pub struct ArtistBrowseList {
     group: PublisherBrowseGroup,
     filter: Option<ListFilter>,
     base_url: String,
-    newest: bool,
-    browse_agreed_role_other_than: bool,
-    sort: ArtistBrowseSort,
+    options: NodeOptions,
+    selections: ListSelections,
     jumps: u64,
     open: Option<OpenBrowse>,
     requests: Requests,
@@ -669,49 +676,27 @@ pub struct ArtistBrowseList {
 impl ArtistBrowseList {
     /// Makes a closed Artists list
     ///
-    /// `artist_newest` is [`crate::NodeOptions::artist_newest`]. Without it, the
-    /// list does not offer [`ArtistBrowseSort::Newest`] (musicindex ADR 0050
-    /// R-SITE-9).
+    /// The node must support `sort` to give Z to A. The date sorts also require `artist_newest`.
     #[must_use]
-    pub fn new(base_url: &str, artist_newest: bool) -> Self {
-        Self::with_group(
-            base_url,
-            artist_newest,
-            PublisherBrowseGroup::Artists,
-            false,
-        )
+    pub fn new(base_url: &str, options: &NodeOptions) -> Self {
+        Self::with_group(base_url, options, PublisherBrowseGroup::Artists)
     }
 
     /// Makes a closed Backstage list
     ///
     /// The list uses the same sort options as [`Self::new`].
     #[must_use]
-    pub fn backstage(
-        base_url: &str,
-        artist_newest: bool,
-        browse_agreed_role_other_than: bool,
-    ) -> Self {
-        Self::with_group(
-            base_url,
-            artist_newest,
-            PublisherBrowseGroup::Backstage,
-            browse_agreed_role_other_than,
-        )
+    pub fn backstage(base_url: &str, options: &NodeOptions) -> Self {
+        Self::with_group(base_url, options, PublisherBrowseGroup::Backstage)
     }
 
-    fn with_group(
-        base_url: &str,
-        artist_newest: bool,
-        group: PublisherBrowseGroup,
-        browse_agreed_role_other_than: bool,
-    ) -> Self {
+    fn with_group(base_url: &str, options: &NodeOptions, group: PublisherBrowseGroup) -> Self {
         Self {
             group,
             filter: None,
             base_url: base_url.to_owned(),
-            newest: artist_newest,
-            browse_agreed_role_other_than,
-            sort: ArtistBrowseSort::AToZ,
+            options: options.clone(),
+            selections: ListSelections::default(),
             jumps: 0,
             open: None,
             requests: Requests::default(),
@@ -724,8 +709,12 @@ impl ArtistBrowseList {
         match event {
             ArtistBrowseEvent::Filter { filter } => {
                 self.filter = filter;
-                if self.open.is_some() {
+                if let Some(open) = &self.open {
+                    let keep_menu = open.keep_menu && !open.filter.blocks();
                     self.open_at(None);
+                    if let Some(open) = &mut self.open {
+                        open.keep_menu = keep_menu;
+                    }
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
@@ -736,14 +725,20 @@ impl ArtistBrowseList {
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
-            ArtistBrowseEvent::Sort { sort } => {
-                if sort != self.sort && self.sorts().contains(&sort) {
-                    self.sort = sort;
-                    if self.open.is_some() {
-                        self.open_at(None);
-                    }
-                    self.requests.wake(self.waiting(), &mut effects);
+            ArtistBrowseEvent::Lists { selections } => {
+                let previous = self.sort();
+                self.selections = selections;
+                if self.sort() == previous {
+                    return effects;
                 }
+                if let Some(open) = &self.open {
+                    let keep_menu = open.shows_menu();
+                    self.open_at(None);
+                    if let Some(open) = &mut self.open {
+                        open.keep_menu = keep_menu;
+                    }
+                }
+                self.requests.wake(self.waiting(), &mut effects);
             }
             ArtistBrowseEvent::Jump { letter } => {
                 self.jump(heading_letter(&order_key(&letter)));
@@ -815,22 +810,24 @@ impl ArtistBrowseList {
     fn open_at(&mut self, start: Option<char>) {
         self.open = Some(OpenBrowse::new(
             self.group,
-            self.sort,
-            self.browse_agreed_role_other_than,
+            self.sort(),
+            self.group == PublisherBrowseGroup::Backstage
+                && self.options.browse_agreed_role_other_than,
             start,
             self.filter.as_ref(),
         ));
     }
 
     fn jump(&mut self, letter: char) {
-        let Some(open) = self
-            .open
-            .as_mut()
-            .filter(|open| open.sort == ArtistBrowseSort::AToZ)
-        else {
+        let Some(open) = self.open.as_mut().filter(|open| open.sort.by_name()) else {
             return;
         };
-        let start = Some(letter).filter(|letter| *letter != ORDER_KEY_OTHER_GROUP);
+        let first = if open.sort.reversed() {
+            'Z'
+        } else {
+            ORDER_KEY_OTHER_GROUP
+        };
+        let start = Some(letter).filter(|letter| *letter != first);
         let holds = open.holds(letter);
         if open.rows.is_empty() && (holds || open.start == start) {
             // The request for the row of this letter is open, or it failed.
@@ -848,12 +845,27 @@ impl ArtistBrowseList {
         self.open.as_ref().is_some_and(OpenBrowse::waiting)
     }
 
-    fn sorts(&self) -> Vec<ArtistBrowseSort> {
-        if self.newest {
-            vec![ArtistBrowseSort::AToZ, ArtistBrowseSort::Newest]
-        } else {
-            vec![ArtistBrowseSort::AToZ]
+    fn phone_list(&self) -> PhoneList {
+        match self.group {
+            PublisherBrowseGroup::Artists => PhoneList::BrowseArtists,
+            PublisherBrowseGroup::Backstage => PhoneList::BrowseBackstage,
         }
+    }
+
+    fn sorts(&self) -> &'static [ListSort] {
+        let sorts = self.phone_list().sorts(false);
+        if !self.options.sort {
+            &sorts[..1]
+        } else if self.options.artist_newest {
+            sorts
+        } else {
+            &sorts[..2]
+        }
+    }
+
+    fn sort(&self) -> ListSort {
+        self.selections
+            .available_sort(self.phone_list(), self.sorts())
     }
 
     /// Tells if the app sends `LoadMore` at the visible end of the list
@@ -887,11 +899,15 @@ impl ArtistBrowseList {
     /// Gives the rows and the state of the list
     #[must_use]
     pub fn view(&self, language: Language) -> ArtistBrowseView {
+        let list = self.phone_list();
+        let layout = self.selections.layout(list);
+        let sort = self.sort();
         let mut view = ArtistBrowseView {
             explicit_unknown: false,
             filter: FilterState::Off,
-            sort: self.sort,
-            sorts: self.sorts(),
+            sort,
+            layout,
+            menu: None,
             rows: Vec::new(),
             state: ListState::Idle,
             has_more: false,
@@ -904,10 +920,13 @@ impl ArtistBrowseList {
             shows_letter_rail: false,
         };
         let Some(open) = &self.open else {
-            let route = browse_route(self.group, self.sort);
+            let route = browse_route(self.group, sort);
             view.filter = optional_params(self.filter.as_ref(), route, browse_medium(route)).0;
             return view;
         };
+        if open.shows_menu() {
+            view.menu = list_menu(self.sorts(), list.layouts(), sort, layout, language);
+        }
         view.filter = open.filter.clone();
         view.explicit_unknown = !open.show_explicit
             && !open
@@ -930,7 +949,7 @@ impl ArtistBrowseList {
         view.jump = open.jump_view();
         view.groups.clone_from(&open.groups);
         view.shows_letter_rail =
-            open.sort == ArtistBrowseSort::AToZ && (!open.rows.is_empty() || open.jump.is_some());
+            open.sort.by_name() && (!open.rows.is_empty() || open.jump.is_some());
         view
     }
 }

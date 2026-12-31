@@ -274,10 +274,10 @@ func list(_ s: String) -> LibraryList {
     switch s { case "Artists": return .artists; case "Releases": return .releases; case "Tracks": return .tracks; case "Playlists": return .playlists; default: fatalError(s) }
 }
 func sort(_ s: String) -> ListSort {
-    switch s { case "Newest": return .newest; case "Oldest": return .oldest; case "AToZ": return .aToZ; case "ZToA": return .zToA; default: fatalError(s) }
+    switch s { case "Newest": return .newest; case "Oldest": return .oldest; case "AToZ": return .aToZ; case "ZToA": return .zToA; case "PageOrder": return .pageOrder; case "PageOrderReversed": return .pageOrderReversed; default: fatalError(s) }
 }
 func sortText(_ s: ListSort) -> String {
-    switch s { case .newest: return "Newest"; case .oldest: return "Oldest"; case .aToZ: return "AToZ"; case .zToA: return "ZToA" }
+    switch s { case .newest: return "Newest"; case .oldest: return "Oldest"; case .aToZ: return "AToZ"; case .zToA: return "ZToA"; case .pageOrder: return "PageOrder"; case .pageOrderReversed: return "PageOrderReversed" }
 }
 func object(_ r: LibraryArtistRow) -> Object {
     let kind: String
@@ -635,7 +635,19 @@ for c in cases {
             actual["public_filter"] = filterState(v.publicFilter)
         }
         if (step["view"] as! Object)["lists"] != nil { actual["lists"] = object(v.lists) }
-        if (step["view"] as! Object)["podcasts"] != nil { actual["podcasts"] = podcasts(model, v) }
+        if let expectedPodcasts = (step["view"] as! Object)["podcasts"] as? Object {
+            var actualPodcasts = podcasts(model, v)
+            if let shows = expectedPodcasts["oldest_episode_order"] as? Object {
+                let selections = readListSelections(json: Data(#"{"Episodes":{"sort":"Oldest"}}"#.utf8), browseLayout: .rows)
+                var orders: Object = [:]
+                for guid in shows.keys {
+                    let tracks = model.showEpisodes(feedGuid: guid)
+                    orders[guid] = libraryEpisodesList(tracks: tracks, selections: selections, language: "en").order
+                }
+                actualPodcasts["oldest_episode_order"] = orders
+            }
+            actual["podcasts"] = actualPodcasts
+        }
         var expected = step["view"] as! Object
         if var lists = expected["lists"] as? Object {
             lists["artists"] = (lists["artists"] as! [Object]).map { row in

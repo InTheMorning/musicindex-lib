@@ -1,5 +1,7 @@
 //! Runs the recent-feeds cases through the Rust API.
 mod common;
+#[path = "common/phone_lists.rs"]
+mod phone_lists;
 use common::{body, document, effect, state};
 use musicindex_api::{
     FilterState, ListFilter, MediumGroup, PublisherLink, RecentFeedItem, RecentFeedsEvent,
@@ -8,9 +10,23 @@ use musicindex_api::{
 };
 use musicindex_language::Language;
 use musicindex_search::saved_filter::{FilterFields, SavedFilter};
+use phone_lists::{arrangement_json, menu_json};
 use serde_json::{Value, json};
 fn event(value: &Value) -> RecentFeedsEvent {
     match value["type"].as_str().expect("type") {
+        "node_options" => RecentFeedsEvent::NodeOptions {
+            options: musicindex_api::node_options(200, &body(value)),
+        },
+        "lists" => RecentFeedsEvent::Lists {
+            selections: musicindex_api::ListSelections::read(
+                value["saved_json"].as_str().map(str::as_bytes),
+                if value["browse_layout"] == "Rows" {
+                    musicindex_api::ListLayout::Rows
+                } else {
+                    musicindex_api::ListLayout::Tiles
+                },
+            ),
+        },
         "filter" => RecentFeedsEvent::Filter {
             filter: value["text"].as_str().map(|text| ListFilter {
                 show_explicit: value["show_explicit"].as_bool().unwrap_or(false),
@@ -123,6 +139,12 @@ fn recent_view(view: &RecentFeedsView, expected: &Value) -> Value {
     } else {
         actual["rows"] = json!(rows);
     }
+    if expected.get("layout").is_some() {
+        actual["layout"] = json!(view.layout);
+    }
+    if expected.get("menu").is_some() {
+        actual["menu"] = json!(view.menu.as_ref().map(menu_json));
+    }
     if expected.get("items").is_some() {
         actual["items"] = json!(view.items.iter().map(item).collect::<Vec<_>>());
     }
@@ -139,6 +161,11 @@ fn recent_view(view: &RecentFeedsView, expected: &Value) -> Value {
     }
     if expected.get("filter_no_row").is_some() {
         actual["filter_no_row"] = json!(view.filter == FilterState::NoRow);
+    }
+    if expected.get("section_lists").is_some() {
+        actual["section_lists"] = json!(view.sections.iter().map(|section| {
+            json!({"order": section.rows, "layout": section.layout, "menu": section.menu.as_ref().map(menu_json)})
+        }).collect::<Vec<_>>());
     }
     if expected.get("sections").is_some() {
         actual["sections"] = json!(view.sections.iter().map(|section| {
@@ -216,6 +243,15 @@ fn check_singles(
             language,
         );
         assert_eq!(json!(actual.as_ref().map(page)), check["expected"]);
+        if let Some(expected) = check.get("arrangement") {
+            let selections = musicindex_api::ListSelections::read(
+                check["saved_json"].as_str().map(str::as_bytes),
+                musicindex_api::ListLayout::Rows,
+            );
+            let arrangement =
+                musicindex_api::singles_page_list(actual.as_ref().unwrap(), &selections, language);
+            assert_eq!(arrangement_json(&arrangement), *expected);
+        }
         if check["keep"] == true {
             *kept_page = actual;
         }

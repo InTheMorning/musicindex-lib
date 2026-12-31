@@ -17,10 +17,11 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { request: 1, url, .. }
 //!     if url == "https://node.example/v1/feeds/recent"));
 //! ```
+use crate::library::ListSort;
 use crate::list_filter::{
     explicit_list_param, is_explicit, optional_params, retain_visible, shows_explicit,
 };
-use crate::{FilterState, ListFilter};
+use crate::{FilterState, ListFilter, NodeOptions};
 use musicindex_language::{Language, Message};
 use musicindex_search::{
     plan::{INDEX_EXCLUSION_MAX, IndexFilters},
@@ -32,6 +33,7 @@ use musicindex_search::{
 
 use crate::generated::{ConfirmedPublisher, FeedResponse, RecentFeedsPage, UnconfirmedPublisher};
 use crate::paging::PAGE_LIMIT;
+use crate::phone_list::{ListLayout, ListMenu, ListRowFacts, ListSelections, PhoneList, list_menu};
 use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response, at_edge};
 use crate::singles_group::{RecentFeedItem, SinglesGroup, SinglesPage, groups, row_index};
@@ -87,6 +89,16 @@ pub struct RecentFeedsQuery {
 }
 
 impl RecentFeedsQuery {
+    fn phone_list(&self) -> Option<PhoneList> {
+        if self.release_filter().is_some() {
+            Some(PhoneList::BrowseReleases)
+        } else if self.group == MediumGroup::Podcast && self.artist_key.is_none() {
+            Some(PhoneList::BrowsePodcasts)
+        } else {
+            None
+        }
+    }
+
     fn release_filter(&self) -> Option<ReleaseFilter> {
         if self.group == MediumGroup::Music && self.artist_key.is_none() {
             self.releases
@@ -217,6 +229,10 @@ impl From<UnconfirmedPublisher> for PublisherLink {
 /// An event for the recent feeds list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RecentFeedsEvent {
+    /// Sets the saved list selections.
+    Lists { selections: ListSelections },
+    /// Sets the node capabilities and starts a read if the sort changes
+    NodeOptions { options: NodeOptions },
     /// Changes the saved filter and opens the first page again.
     Filter { filter: Option<ListFilter> },
     /// Opens the list, or retries a failed request with the same parameters.
@@ -259,6 +275,10 @@ pub struct RecentFeedsView {
     pub release_filters: Vec<ReleaseFilterOption>,
     /// The releases and singles groups in Browse Releases.
     pub items: Vec<RecentFeedItem>,
+    /// The layout of the list.
+    pub layout: ListLayout,
+    /// The sort and layout menu.
+    pub menu: Option<ListMenu>,
     /// The request state.
     pub state: ListState,
     /// The node has more rows.
@@ -272,6 +292,11 @@ pub struct RecentFeedsView {
 /// The rows and request of one open recent feeds query.
 #[derive(Debug)]
 pub(crate) struct RecentFeedsQueryState {
+    phone_list: Option<PhoneList>,
+    sorts: &'static [ListSort],
+    sort: ListSort,
+    route: ListRoute,
+    keep_menu: bool,
     filter: FilterState,
     filter_params: Vec<(&'static str, String)>,
     release_filter: Option<ReleaseFilter>,
@@ -290,17 +315,47 @@ impl RecentFeedsQueryState {
         self.page = self.page.with_page_limit(page_limit);
         self
     }
-    pub(crate) fn with_filter(query: RecentFeedsQuery, saved: Option<&ListFilter>) -> Self {
+    fn new(
+        query: RecentFeedsQuery,
+        saved: Option<&ListFilter>,
+        phone_list: Option<PhoneList>,
+        selections: &ListSelections,
+        node_sorts: bool,
+    ) -> Self {
         let medium = query.medium.as_deref();
-        let route = ListRoute::FeedsRecent;
-        let release_filter = query.release_filter().filter(|_| {
-            saved.is_some_and(|saved| {
-                let fields = saved.fields.list_fields(route, medium);
-                ["kind", "tracks", "min_tracks"]
-                    .iter()
-                    .all(|field| fields.contains(field))
-            })
+        let kind_fields = ["kind", "tracks", "min_tracks"];
+        let recent_fields = saved.map_or_else(Default::default, |saved| {
+            saved.fields.list_fields(ListRoute::FeedsRecent, medium)
         });
+        let release_filter = query.release_filter().filter(|_| {
+            kind_fields
+                .iter()
+                .all(|field| recent_fields.contains(field))
+        });
+        let sorts = phone_list.map_or(&[][..], |list| {
+            let all = list.sorts(false);
+            if !node_sorts {
+                &all[..1]
+            } else if release_filter.is_some()
+                && saved.is_some_and(|saved| {
+                    let by_name = saved.fields.list_fields(ListRoute::FeedsByName, medium);
+                    !kind_fields.iter().all(|field| by_name.contains(field))
+                        || (recent_fields.contains("not_tracks") && !by_name.contains("not_tracks"))
+                })
+            {
+                &all[..2]
+            } else {
+                all
+            }
+        });
+        let sort = phone_list.map_or(ListSort::Newest, |list| {
+            selections.available_sort(list, sorts)
+        });
+        let route = if sort.by_name() {
+            ListRoute::FeedsByName
+        } else {
+            ListRoute::FeedsRecent
+        };
         let (filter, filter_params) = match query.group {
             MediumGroup::Music => {
                 if let (Some(choice), Some(saved)) = (release_filter, saved) {
@@ -318,10 +373,7 @@ impl RecentFeedsQueryState {
                     // request of an older node.
                     let can_exclude_singles = choice == ReleaseFilter::AlbumsAndEps
                         && saved.saved.filters().kinds.is_empty()
-                        && saved
-                            .fields
-                            .list_fields(route, medium)
-                            .contains("not_tracks");
+                        && recent_fields.contains("not_tracks");
                     let mut pairs = filters.map_or_else(Vec::new, |mut filters| {
                         if can_exclude_singles && filters.exclusion_count() < INDEX_EXCLUSION_MAX {
                             filters.kinds.clear();
@@ -347,7 +399,7 @@ impl RecentFeedsQueryState {
                     &std::collections::BTreeSet::new(),
                 )
                 .0,
-                explicit_list_param(saved, ListRoute::FeedsRecent, query.medium.as_deref())
+                explicit_list_param(saved, route, medium)
                     .into_iter()
                     .collect(),
             ),
@@ -357,6 +409,11 @@ impl RecentFeedsQueryState {
             .as_deref()
             .is_some_and(crate::url::is_private_key);
         Self {
+            phone_list,
+            sorts,
+            sort,
+            route,
+            keep_menu: false,
             filter: filter.clone(),
             filter_params,
             release_filter,
@@ -388,6 +445,9 @@ impl RecentFeedsQueryState {
         if self.query.release_filter().is_some() {
             pairs.push(("include", "named_feeds".to_owned()));
         }
+        if self.sort.reversed() {
+            pairs.push(("reverse", "true".to_owned()));
+        }
         pairs.extend(self.filter_params.clone());
         requests.send(
             &mut self.page,
@@ -397,7 +457,7 @@ impl RecentFeedsQueryState {
                 }
                 url(
                     base,
-                    &format!("{}/feeds/recent", self.query.group.path()),
+                    &format!("{}/{}", self.query.group.path(), self.route.key()),
                     &pairs,
                 )
             },
@@ -410,7 +470,7 @@ impl RecentFeedsQueryState {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
-        if self.query.group == MediumGroup::Podcast && response.status == 404 {
+        if self.query.group == MediumGroup::Podcast && response.status == 404 && !self.keep_menu {
             self.no_podcasts = true;
             self.page = PagedRequest::new(false);
             self.rows.clear();
@@ -430,6 +490,9 @@ impl RecentFeedsQueryState {
                 }
                 self.rows.push(item);
             }
+            if !self.rows.is_empty() || self.page.ended() {
+                self.keep_menu = false;
+            }
             if !self.page.can_continue() {
                 return;
             }
@@ -447,7 +510,8 @@ impl RecentFeedsQueryState {
     }
 
     fn groups_singles(&self) -> bool {
-        self.query.release_filter().is_some()
+        self.sort == ListSort::Newest
+            && self.query.release_filter().is_some()
             && self.release_filter != Some(ReleaseFilter::AlbumsAndEps)
     }
 
@@ -483,7 +547,18 @@ impl RecentFeedsQueryState {
             .collect()
     }
 
-    pub(crate) fn view(&self, requests: &Requests, language: Language) -> RecentFeedsView {
+    fn shows_menu(&self) -> bool {
+        (self.keep_menu && !self.filter.blocks())
+            || self.rows.len() >= 2
+            || (!self.rows.is_empty() && self.page.has_more)
+    }
+
+    pub(crate) fn view(
+        &self,
+        requests: &Requests,
+        selections: &ListSelections,
+        language: Language,
+    ) -> RecentFeedsView {
         let rows: Vec<_> = self
             .rows
             .iter()
@@ -493,13 +568,30 @@ impl RecentFeedsQueryState {
         let sections = if self.query.group == MediumGroup::Music && self.query.artist_key.is_some()
         {
             release_sections(
-                rows.iter().map(|row| (row.kind, row.newest_item_at)),
+                rows.iter().map(|row| {
+                    (
+                        row.kind,
+                        ListRowFacts {
+                            name: row.title.clone(),
+                            date: row.newest_item_at,
+                        },
+                        false,
+                    )
+                }),
                 self.page.ended() && !self.page.has_more,
+                selections,
                 language,
             )
         } else {
             Vec::new()
         };
+        let layout = self
+            .phone_list
+            .map_or_else(ListLayout::default, |list| selections.layout(list));
+        let menu = self
+            .phone_list
+            .filter(|_| self.shows_menu())
+            .and_then(|list| list_menu(self.sorts, list.layouts(), self.sort, layout, language));
         RecentFeedsView {
             explicit_unknown: false,
             filter: self.filter.clone(),
@@ -509,6 +601,8 @@ impl RecentFeedsQueryState {
                 .release_filter
                 .map_or_else(Vec::new, |filter| filter.options(language)),
             items: self.items(language),
+            layout,
+            menu,
             state: requests.state(&self.page).view(language),
             has_more: self.page.has_more,
             can_load_more: self.page.can_load_more(),
@@ -597,6 +691,8 @@ fn feed_row(
 /// One recent feeds list with its own request state
 #[derive(Debug)]
 pub struct RecentFeedsList {
+    node_sorts: bool,
+    selections: ListSelections,
     filter: Option<ListFilter>,
     base_url: String,
     /// The maximum count of pages, or `None` for a list that the person scrolls.
@@ -605,6 +701,36 @@ pub struct RecentFeedsList {
     requests: Requests,
 }
 impl RecentFeedsList {
+    fn open_query(&self, query: RecentFeedsQuery) -> RecentFeedsQueryState {
+        let phone_list = self
+            .page_limit
+            .is_none()
+            .then(|| query.phone_list())
+            .flatten();
+        RecentFeedsQueryState::new(
+            query,
+            self.filter.as_ref(),
+            phone_list,
+            &self.selections,
+            self.node_sorts,
+        )
+        .with_page_limit(self.page_limit)
+    }
+
+    fn update_sort(&mut self, effects: &mut Vec<ListEffect>) {
+        let Some(open) = self.open.as_ref().filter(|open| open.phone_list.is_some()) else {
+            return;
+        };
+        let mut next = self.open_query(open.query.clone());
+        if next.sort == open.sort {
+            self.open.as_mut().expect("the query is open").sorts = next.sorts;
+            return;
+        }
+        next.keep_menu = open.shows_menu();
+        self.open = Some(next);
+        self.requests.wake(self.waiting(), effects);
+    }
+
     pub(crate) fn requests_mut(&mut self) -> &mut Requests {
         &mut self.requests
     }
@@ -622,6 +748,8 @@ impl RecentFeedsList {
     pub fn new(base_url: &str) -> Self {
         Self {
             filter: None,
+            node_sorts: false,
+            selections: ListSelections::default(),
             base_url: base_url.to_owned(),
             page_limit: None,
             open: None,
@@ -633,13 +761,24 @@ impl RecentFeedsList {
     pub fn update(&mut self, event: RecentFeedsEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
         match event {
+            RecentFeedsEvent::Lists { selections } => {
+                self.selections = selections;
+                self.update_sort(&mut effects);
+            }
+            RecentFeedsEvent::NodeOptions { options } => {
+                if self.node_sorts != options.sort {
+                    self.node_sorts = options.sort;
+                    self.update_sort(&mut effects);
+                }
+            }
             RecentFeedsEvent::Filter { filter } => {
                 self.filter = filter;
                 if let Some(open) = self.open.take() {
-                    self.open = Some(
-                        RecentFeedsQueryState::with_filter(open.query, self.filter.as_ref())
-                            .with_page_limit(self.page_limit),
-                    );
+                    let showed_menu = open.shows_menu();
+                    let mut next = self.open_query(open.query);
+                    next.keep_menu = (open.keep_menu && !open.filter.blocks())
+                        || (next.sort != open.sort && showed_menu);
+                    self.open = Some(next);
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
@@ -651,10 +790,7 @@ impl RecentFeedsList {
                     }
                     open.page.retry();
                 } else {
-                    self.open = Some(
-                        RecentFeedsQueryState::with_filter(query, self.filter.as_ref())
-                            .with_page_limit(self.page_limit),
-                    );
+                    self.open = Some(self.open_query(query));
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
@@ -789,12 +925,14 @@ impl RecentFeedsList {
                 sections: Vec::new(),
                 release_filters: Vec::new(),
                 items: Vec::new(),
+                layout: ListLayout::Rows,
+                menu: None,
                 state: ListState::Idle,
                 has_more: false,
                 can_load_more: false,
                 note: None,
             },
-            |open| open.view(&self.requests, language),
+            |open| open.view(&self.requests, &self.selections, language),
         )
     }
 }

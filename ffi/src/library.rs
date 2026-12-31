@@ -1187,7 +1187,7 @@ mod tests {
     }
 }
 
-/// The sort of one Library list
+/// The sort of a list
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum ListSort {
     /// The newest date first.
@@ -1198,6 +1198,10 @@ pub enum ListSort {
     AToZ,
     /// Names from Z to A.
     ZToA,
+    /// The source sequence.
+    PageOrder,
+    /// The reverse of the source sequence.
+    PageOrderReversed,
 }
 impl From<ListSort> for core::ListSort {
     fn from(value: ListSort) -> Self {
@@ -1206,6 +1210,8 @@ impl From<ListSort> for core::ListSort {
             ListSort::Oldest => Self::Oldest,
             ListSort::AToZ => Self::AToZ,
             ListSort::ZToA => Self::ZToA,
+            ListSort::PageOrder => Self::PageOrder,
+            ListSort::PageOrderReversed => Self::PageOrderReversed,
         }
     }
 }
@@ -1216,6 +1222,8 @@ impl From<core::ListSort> for ListSort {
             core::ListSort::Oldest => Self::Oldest,
             core::ListSort::AToZ => Self::AToZ,
             core::ListSort::ZToA => Self::ZToA,
+            core::ListSort::PageOrder => Self::PageOrder,
+            core::ListSort::PageOrderReversed => Self::PageOrderReversed,
         }
     }
 }
@@ -1876,9 +1884,11 @@ fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
             total: footer.total,
         }),
         release: page.release.map(Into::into),
+        complete_tracks: page.complete_tracks,
         can_play: page.can_play,
         can_add_release: page.can_add_release,
         works: None,
+        episodes: None,
         rows: page.rows.into_iter().map(Into::into).collect(),
     }
 }

@@ -115,7 +115,7 @@ run musicindex.ffi.kotlin.api.ApiCasesKt api/cases/search-list-cases.json \
     api/cases/recent-tracks-cases.json api/cases/letter-rail-cases.json api/cases/pill-cases.json \
     api/cases/start-time-cases.json \
     api/cases/playlists-cases.json api/cases/private-feed-cases.json api/cases/artwork-cases.json \
-    api/cases/list-filter-cases.json
+    api/cases/phone-lists-cases.json api/cases/list-filter-cases.json
 
 run musicindex.ffi.kotlin.library.LibraryCasesKt api/cases/library-cases.json
 

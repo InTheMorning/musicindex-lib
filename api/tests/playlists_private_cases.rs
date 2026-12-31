@@ -142,6 +142,24 @@ fn playlist_events(model: &mut PlaylistsModel, c: &Value) {
     for step in c["steps"].as_array().unwrap() {
         let e = &step["event"];
         let text = |k: &str| e[k].as_str().unwrap().to_owned();
+        if let Some(reversed) = e["reversed"].as_bool() {
+            let stored = model.contents().write();
+            let view = model.view();
+            let entries = &view.playlists[0].entries;
+            let kind = musicindex_api::PageKind::PersonalPlaylist;
+            let count = u32::try_from(entries.len()).unwrap();
+            let shown: Vec<_> = musicindex_api::track_order(kind, count, reversed)
+                .into_iter()
+                .map(|index| &entries[index as usize].id)
+                .collect();
+            assert_eq!(json!(shown), step["expect"]["shown"]);
+            assert_eq!(
+                json!(musicindex_api::can_move_rows(kind, reversed)),
+                step["expect"]["can_move"]
+            );
+            assert_eq!(model.contents().write(), stored);
+            continue;
+        }
         let effects = if e["type"] == "snapshot" {
             snapshot = model.contents().clone();
             vec![]
