@@ -34,6 +34,8 @@ pub fn row_line_json(line: &RowLine) -> Value {
                 json!({"type":"count","kind":kind,"value":value,"text":text})
             }
             RowPart::Duration { secs } => json!({"type":"duration","secs":secs}),
+            RowPart::TimeLeft { text } => json!({"type":"time_left","text":text}),
+            RowPart::Played { word } => json!({"type":"played","word":word}),
             RowPart::DateRange { oldest, newest } => {
                 json!({"type":"date_range","oldest":oldest,"newest":newest})
             }

@@ -11,7 +11,7 @@ use crate::library::LibraryArtistRoute;
 use crate::library::ListSort;
 use crate::phone_list::{ListArrangement, ListLayout, ListMenu, ListSelections};
 use crate::publisher::{RowDotColor, SearchRowEntity};
-use crate::row_lines::RowLine;
+use crate::row_lines::{RowLine, RowListeningLook};
 use crate::search::{ReleaseKind, SearchNote, SearchPlanOptions};
 
 /// The artwork of an entity.
@@ -393,7 +393,7 @@ impl From<api::RowTarget> for SearchListRowTarget {
 }
 
 /// One row of a scope.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SearchListRow {
     /// The row has the explicit mark.
     pub is_explicit: bool,
@@ -438,12 +438,16 @@ pub struct SearchListRow {
     /// The lines below the title.
     #[uniffi(default = [])]
     pub lines: Vec<RowLine>,
+    /// The played fraction and title color.
+    #[uniffi(default)]
+    pub listening: RowListeningLook,
 }
 
 impl From<api::SearchListRow> for SearchListRow {
     fn from(row: api::SearchListRow) -> Self {
         Self {
             lines: row.lines.into_iter().map(Into::into).collect(),
+            listening: row.listening.into(),
             is_explicit: row.is_explicit,
             id: row.id,
             entity: row.entity.into(),
@@ -521,7 +525,7 @@ impl From<api::ListState> for ListState {
 }
 
 /// The view of one scope.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SearchListScopeView {
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
@@ -542,7 +546,7 @@ pub struct SearchListScopeView {
 }
 
 /// The view of the scope "All": the first five rows of each group in the sort.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SearchListAllView {
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
@@ -578,7 +582,7 @@ impl SearchListAllView {
 }
 
 /// The view of the search list.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SearchListView {
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
@@ -3423,7 +3427,7 @@ pub fn feed_page_library_track(
 }
 
 /// The binding type for `musicindex_api::FeedPageRow`
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "The app reads each flag separately"
@@ -3460,11 +3464,15 @@ pub struct FeedPageRow {
     /// The lines below the title.
     #[uniffi(default = [])]
     pub lines: Vec<RowLine>,
+    /// The played fraction and title color.
+    #[uniffi(default)]
+    pub listening: RowListeningLook,
 }
 impl From<api::FeedPageRow> for FeedPageRow {
     fn from(value: api::FeedPageRow) -> Self {
         Self {
             lines: value.lines.into_iter().map(Into::into).collect(),
+            listening: value.listening.into(),
             is_explicit: value.is_explicit,
             id: value.id,
             feed_guid: value.feed_guid,
@@ -3486,6 +3494,7 @@ impl From<FeedPageRow> for api::FeedPageRow {
     fn from(value: FeedPageRow) -> Self {
         Self {
             lines: value.lines.into_iter().map(Into::into).collect(),
+            listening: value.listening.into(),
             is_explicit: value.is_explicit,
             id: value.id,
             feed_guid: value.feed_guid,

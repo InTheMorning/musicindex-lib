@@ -86,6 +86,16 @@ pub enum RowPart {
         /// The play time in seconds.
         secs: i64,
     },
+    /// The time left in a started episode.
+    TimeLeft {
+        /// The time left in the language of the labels.
+        text: String,
+    },
+    /// The label for a played episode.
+    Played {
+        /// The word in the language of the labels.
+        word: String,
+    },
     /// The range of dates in a group.
     DateRange {
         /// The oldest date in Unix seconds.
@@ -170,6 +180,30 @@ pub enum RowLive {
     },
 }
 
+/// The listening state of an episode
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum RowListening {
+    /// The episode has no play position.
+    #[default]
+    NotStarted,
+    /// The episode has a play position.
+    Started {
+        /// The play position in seconds.
+        position_secs: i64,
+    },
+    /// The listener played the episode.
+    Played,
+}
+
+/// The progress line and title color of an episode row
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RowListeningLook {
+    /// The played fraction, from zero to one.
+    pub progress: Option<f64>,
+    /// The app uses the secondary title color when this value is `true`.
+    pub played: bool,
+}
+
 /// The facts that can supply row parts
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RowItem {
@@ -199,6 +233,8 @@ pub struct RowItem {
     pub duration_secs: Option<i64>,
     /// The live state.
     pub live: Option<RowLive>,
+    /// The listening state of an episode.
+    pub listening: RowListening,
 }
 
 impl RowItem {
@@ -219,7 +255,12 @@ impl RowItem {
             oldest_date: None,
             duration_secs: None,
             live: None,
+            listening: RowListening::default(),
         }
+    }
+
+    fn duration(&self) -> Option<i64> {
+        self.duration_secs.filter(|&secs| secs > 0)
     }
 
     fn type_part(&self, language: Language) -> Option<RowPart> {
@@ -326,6 +367,8 @@ pub enum RowList {
     LibraryTracks,
     /// The Library shows.
     LibraryShows,
+    /// The Library episodes.
+    LibraryEpisodes,
     /// The personal playlists.
     PersonalPlaylists,
     /// The Library curators.
@@ -338,6 +381,8 @@ pub enum RowList {
     CuratorPagePlaylists,
     /// The tracks on a release page.
     ReleasePage,
+    /// The episodes on a show page.
+    ShowPage,
     /// The tracks on a playlist page.
     PlaylistPage,
     /// The singles on a group page.
@@ -414,17 +459,25 @@ fn build_row_lines(
     language: Language,
     open_singles_group: bool,
 ) -> Vec<RowLine> {
+    if list == RowList::ShowPage && item.kind == RowItemKind::Episode {
+        return episode_date_line(item, language).into_iter().collect();
+    }
     let mut lines = Vec::new();
     lines.extend(second_line(list, item, language, open_singles_group));
-    lines.extend(third_part(list, item, language).map(|part| RowLine {
-        dot: None,
-        parts: vec![part],
-    }));
+    lines.extend(third_line(list, item, language));
     lines
 }
 
-fn third_part(list: RowList, item: &RowItem, language: Language) -> Option<RowPart> {
-    match list {
+fn third_line(list: RowList, item: &RowItem, language: Language) -> Option<RowLine> {
+    if item.kind == RowItemKind::Episode
+        && matches!(
+            list,
+            RowList::LibraryEpisodes | RowList::SearchLibrary | RowList::SearchPodcasts
+        )
+    {
+        return episode_date_line(item, language);
+    }
+    let part = match list {
         RowList::SearchLibrary if item.kind == RowItemKind::Release => {
             row_text(item.item_title.as_deref()).map(|text| RowPart::ItemTitle { text })
         }
@@ -435,6 +488,84 @@ fn third_part(list: RowList, item: &RowItem, language: Language) -> Option<RowPa
             RowLive::Starts { unix_secs } => RowPart::StartTime { unix_secs },
         }),
         _ => None,
+    }?;
+    Some(RowLine {
+        dot: None,
+        parts: vec![part],
+    })
+}
+
+fn episode_date_line(item: &RowItem, language: Language) -> Option<RowLine> {
+    let mut parts = Vec::new();
+    parts.extend(item.date.map(|unix_secs| RowPart::Date {
+        unix_secs,
+        part: RowDatePart::Day,
+    }));
+    parts.extend(match item.listening {
+        RowListening::NotStarted => item.duration().map(|secs| RowPart::Duration { secs }),
+        RowListening::Started { position_secs } => item.duration().map(|duration| {
+            let remaining = duration - position_secs.clamp(0, duration);
+            RowPart::TimeLeft {
+                text: time_left_text(remaining, language),
+            }
+        }),
+        RowListening::Played => Some(RowPart::Played {
+            word: language.text(Message::RowEpisodePlayed, &[]),
+        }),
+    });
+    (!parts.is_empty()).then_some(RowLine { dot: None, parts })
+}
+
+fn time_left_text(seconds: i64, language: Language) -> String {
+    let total_minutes = (seconds / 60 + i64::from(seconds % 60 != 0)).max(1);
+    let hours = total_minutes / 60;
+    let minutes = total_minutes % 60;
+    let message = match (hours, minutes) {
+        (0, _) => Message::RowEpisodeMinutesLeft,
+        (_, 0) => Message::RowEpisodeHoursLeft,
+        _ => Message::RowEpisodeHoursMinutesLeft,
+    };
+    language.text(
+        message,
+        &[
+            ("hours", Value::Count(hours)),
+            ("minutes", Value::Count(minutes)),
+        ],
+    )
+}
+
+/// Gives the progress line and title color of an episode row
+///
+/// For a started episode, the function divides the play position by the positive play time.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_api::{RowItem, RowItemKind, RowListening, row_listening_look};
+///
+/// let mut item = RowItem::new(RowItemKind::Episode);
+/// item.duration_secs = Some(120);
+/// item.listening = RowListening::Started { position_secs: 30 };
+/// assert_eq!(row_listening_look(&item).progress, Some(0.25));
+/// ```
+#[must_use]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "The app draws the fraction as f64"
+)]
+pub fn row_listening_look(item: &RowItem) -> RowListeningLook {
+    if item.kind != RowItemKind::Episode {
+        return RowListeningLook::default();
+    }
+    let progress = match item.listening {
+        RowListening::Started { position_secs } => item
+            .duration()
+            .map(|duration| position_secs.clamp(0, duration) as f64 / duration as f64),
+        RowListening::NotStarted | RowListening::Played => None,
+    };
+    RowListeningLook {
+        progress,
+        played: item.listening == RowListening::Played,
     }
 }
 
@@ -447,19 +578,16 @@ fn second_line(
     use RowList::{
         BrowseArtists, BrowseBackstage, BrowsePodcasts, BrowseReleases, BrowseSinglesGroups,
         BrowseTracks, CuratorPagePlaylists, EntityPageReleases, LibraryArtists, LibraryCurators,
-        LibraryPublicPlaylists, LibraryReleases, LibraryShows, LibraryTracks, LiveItems,
-        LivePageRow, PersonalPlaylists, PlaylistPage, Queue, ReleasePage, SearchArtists,
-        SearchBackstage, SearchLibrary, SearchPodcasts, SearchReleases, SearchTracks, SinglesPage,
+        LibraryEpisodes, LibraryPublicPlaylists, LibraryReleases, LibraryShows, LibraryTracks,
+        LiveItems, LivePageRow, PersonalPlaylists, PlaylistPage, Queue, ReleasePage, SearchArtists,
+        SearchBackstage, SearchLibrary, SearchPodcasts, SearchReleases, SearchTracks, ShowPage,
+        SinglesPage,
     };
 
     let mut dot = None;
     let mut parts = Vec::new();
     let credit = || item.credit_part(language);
-    let duration = || {
-        item.duration_secs
-            .filter(|&secs| secs > 0)
-            .map(|secs| RowPart::Duration { secs })
-    };
+    let duration = || item.duration().map(|secs| RowPart::Duration { secs });
     let date = |part| item.date.map(|unix_secs| RowPart::Date { unix_secs, part });
     let feed = || row_text(item.feed_title.as_deref()).map(|text| RowPart::FeedName { text });
     let title = || row_text(item.item_title.as_deref()).map(|text| RowPart::ItemTitle { text });
@@ -485,6 +613,7 @@ fn second_line(
             parts.extend(credit());
             parts.extend(duration());
         }
+        LibraryEpisodes | LiveItems => parts.extend(feed()),
         LibraryShows
         | LibraryPublicPlaylists
         | BrowseReleases { singles_only: true }
@@ -504,7 +633,7 @@ fn second_line(
         CuratorPagePlaylists if item.link_state != Some(LinkState::Confirmed) => {
             dot = item.link_dot();
         }
-        CuratorPagePlaylists | SinglesPage => {}
+        CuratorPagePlaylists | ShowPage | SinglesPage => {}
         ReleasePage => parts.extend(duration()),
         SearchLibrary | SearchPodcasts => {
             if let Some(part) = item.type_part(language) {
@@ -533,7 +662,6 @@ fn second_line(
                 parts.push(RowPart::DateRange { oldest, newest });
             }
         }
-        LiveItems => parts.extend(feed()),
         LivePageRow => parts.extend(title()),
     }
 

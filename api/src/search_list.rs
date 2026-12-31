@@ -9,7 +9,10 @@
 //! at `ad915ba`. The module has no I/O.
 
 use crate::is_private_key;
-use crate::row_lines::{RowItem, RowItemKind, RowLine, RowLineDot, RowList, row_lines};
+use crate::row_lines::{
+    RowItem, RowItemKind, RowLine, RowLineDot, RowList, RowListeningLook, row_lines,
+    row_listening_look,
+};
 use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
@@ -310,10 +313,12 @@ impl RowTarget {
 }
 
 /// One row of a scope.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SearchListRow {
     /// The lines below the title.
     pub lines: Vec<RowLine>,
+    /// The played fraction and title color.
+    pub listening: RowListeningLook,
     /// The row has the explicit mark.
     pub is_explicit: bool,
     /// `entity_type:feed_guid:entity_id`. It is unique in its scope, and it does
@@ -357,7 +362,7 @@ pub struct SearchListRow {
 }
 
 /// The view of one scope.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SearchScopeView {
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
@@ -380,7 +385,7 @@ pub struct SearchScopeView {
 
 /// The view of the scope "All": the first rows of each group in the sort of
 /// the list (`BrowserSearch.shown(.all)` of Rainbrook).
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct SearchAllView {
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
@@ -404,7 +409,7 @@ pub struct SearchAllView {
 }
 
 /// The view of the search list.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SearchListView {
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
@@ -1191,6 +1196,7 @@ fn list_row(
     };
     Some(SearchListRow {
         lines: row_lines(list, &facts, language),
+        listening: row_listening_look(&facts),
         is_explicit: is_explicit(item.explicit, None),
         id: search_item_id(item),
         entity,
@@ -1288,6 +1294,8 @@ fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchLi
             .as_ref()
             .filter(|line| !line.fallback)
             .map(|line| line.text.clone()),
+        date: item.pub_date,
+        duration_secs: item.duration_secs.filter(|_| is_track),
         ..RowItem::new(if is_track {
             RowItemKind::Episode
         } else {
@@ -1296,6 +1304,7 @@ fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchLi
     };
     Some(SearchListRow {
         lines: row_lines(RowList::SearchPodcasts, &facts, language),
+        listening: row_listening_look(&facts),
         is_explicit: is_explicit(item.explicit, None),
         id: search_item_id(item),
         entity,

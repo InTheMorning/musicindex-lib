@@ -1041,6 +1041,8 @@ private fun rowLineJSON(line: RowLine): JSONObject = obj(
             is RowPart.Count -> obj("type" to "count", "kind" to part.kind.name.lowercase(),
                 "value" to part.value.jsonNumber(), "text" to part.text)
             is RowPart.Duration -> obj("type" to "duration", "secs" to part.secs)
+            is RowPart.TimeLeft -> obj("type" to "time_left", "text" to part.text)
+            is RowPart.Played -> obj("type" to "played", "word" to part.word)
             is RowPart.DateRange -> obj("type" to "date_range", "oldest" to part.oldest, "newest" to part.newest)
             is RowPart.LiveNow -> obj("type" to "live_now", "word" to part.word)
             is RowPart.StartTime -> obj("type" to "start_time", "unix_secs" to part.unixSecs)
@@ -2170,12 +2172,14 @@ private fun runRowLines(file: File) {
         "library_releases" to RowList.LibraryReleases,
         "library_tracks" to RowList.LibraryTracks,
         "library_shows" to RowList.LibraryShows,
+        "library_episodes" to RowList.LibraryEpisodes,
         "personal_playlists" to RowList.PersonalPlaylists,
         "library_curators" to RowList.LibraryCurators,
         "library_public_playlists" to RowList.LibraryPublicPlaylists,
         "entity_page_releases" to RowList.EntityPageReleases,
         "curator_page_playlists" to RowList.CuratorPagePlaylists,
         "release_page" to RowList.ReleasePage,
+        "show_page" to RowList.ShowPage,
         "playlist_page" to RowList.PlaylistPage,
         "singles_page" to RowList.SinglesPage,
         "search_library" to RowList.SearchLibrary,
@@ -2215,6 +2219,14 @@ private fun runRowLines(file: File) {
                 else -> error("Unknown live state.")
             }
         }
+        val listening = facts.optJSONObject("listening")?.let {
+            when (it.text("kind")) {
+                "not_started" -> RowListening.NotStarted
+                "started" -> RowListening.Started(it.getLong("position_secs"))
+                "played" -> RowListening.Played
+                else -> error("Unknown listening state.")
+            }
+        }
         val item = RowItem(
             kind = RowItemKind.valueOf(facts.text("kind").uppercase()),
             typeWord = text("type_word"), dot = dot,
@@ -2223,10 +2235,16 @@ private fun runRowLines(file: File) {
             feedTitle = text("feed_title"), itemTitle = text("item_title"),
             count = if (facts.isNull("count")) null else facts.get("count").toString().toULong(),
             date = number("date"), oldestDate = number("oldest_date"),
-            durationSecs = number("duration_secs"), live = live,
+            durationSecs = number("duration_secs"), live = live, listening = listening,
         )
         val actual = rowLines(list, item, entry.text("language")).map(::rowLineJSON)
         check(json(actual) == json(entry.getJSONArray("lines"))) { "${entry.text("name")}: $actual" }
+        entry.optJSONObject("look")?.let {
+            val progress = if (it.isNull("progress")) null else it.getDouble("progress")
+            val expected = RowListeningLook(progress, it.getBoolean("played"))
+            val actualLook = rowListeningLook(item)
+            check(actualLook == expected) { "${entry.text("name")}: $actualLook" }
+        }
     }
     check(rowLines(RowList.Queue, RowItem(kind = RowItemKind.EPISODE), "en").isEmpty())
     println("Kotlin binding: row-lines-cases.json passes.")

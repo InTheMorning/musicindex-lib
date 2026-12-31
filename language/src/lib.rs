@@ -144,11 +144,11 @@ fn fluent_number(value: &FluentValue<'_>, language: Language) -> Option<String> 
 }
 
 macro_rules! messages {
-    ($($variant:ident => $key:literal),+ $(,)?) => {
+    ($($(#[$attribute:meta])* $variant:ident => $key:literal),+ $(,)?) => {
         /// A key in the shared client messages
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         pub enum Message {
-            $($variant),+
+            $($(#[$attribute])* $variant),+
         }
 
         impl Message {
@@ -427,6 +427,14 @@ messages! {
     PageEpisodeMinutes => "page-episode-minutes",
     PageEpisodeHours => "page-episode-hours",
     PageEpisodeHoursMinutes => "page-episode-hours-minutes",
+    /// The time left in minutes.
+    RowEpisodeMinutesLeft => "row-episode-minutes-left",
+    /// The time left in hours.
+    RowEpisodeHoursLeft => "row-episode-hours-left",
+    /// The time left in hours and minutes.
+    RowEpisodeHoursMinutesLeft => "row-episode-hours-minutes-left",
+    /// The label for a played episode.
+    RowEpisodePlayed => "row-episode-played",
     PillRemoveTrack => "pill-remove-track",
     PillRemoveRelease => "pill-remove-release",
     PillRemoveArtist => "pill-remove-artist",

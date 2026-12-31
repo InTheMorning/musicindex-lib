@@ -70,11 +70,16 @@ musicindex ADR 0180 R-ROWTEXT-1 to R-ROWTEXT-4 own the lines below the title of 
 Each row that belongs to one list has the result in `lines`.
 The app calls `row_lines` with a `RowItem` for each other row, and it sets only the facts that it has.
 These rows are a Library track, a Library release, a show, a personal playlist, a queue item and the live row of a page.
+A Library episode uses the list `LibraryEpisodes`, and an episode on the Library page of a show uses `ShowPage`.
 
 1. Draw the dot of the line, if the line has one.
 2. Write each part in its sequence and put " · " between the parts. Do not add or remove a part.
 3. Write a date, a play time and a start time from the number of the part. Each other part has its text.
 4. Use the muted color for a credit with `fallback`.
+
+musicindex ADR 0178 R-EPISODEROW-1 to R-EPISODEROW-4 own the row of an episode and its listening state.
+`RowListening` is the state, and `row_listening_look` gives the progress line and the color of the title.
+The store of plays has no design (R-LISTEN-4 item 7). Until it exists, each episode has `NotStarted`.
 
 ## Phone list controls
 

@@ -518,6 +518,11 @@ start-time-today = { $minutes ->
 start-time-tomorrow = Tomorrow { $clock }
 start-time-date = { $date } { $clock }
 
+row-episode-minutes-left = { NUMBER($minutes) } min left
+row-episode-hours-left = { NUMBER($hours) } h left
+row-episode-hours-minutes-left = { NUMBER($hours) } h { NUMBER($minutes) } min left
+row-episode-played = Played
+
 request-no-podcasts = This index has no podcasts.
 request-unavailable = musicindex is not available
 request-cannot-run-search = musicindex cannot run this search

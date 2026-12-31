@@ -529,6 +529,17 @@ kind-album = Album
 release-section-albums = Albums et EP
 release-section-singles = Singles
 
+row-episode-minutes-left = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } min restante
+   *[other] { NUMBER($minutes) } min restantes
+    }
+row-episode-hours-left = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } h restante
+   *[other] { NUMBER($hours) } h restantes
+    }
+row-episode-hours-minutes-left = { NUMBER($hours) } h { NUMBER($minutes) } min restantes
+row-episode-played = Écouté
+
 release-filter-all = Tout
 singles-count = { NUMBER($count) } singles
 singles-open-count = { NUMBER($count) }+ singles

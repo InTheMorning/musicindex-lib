@@ -8,7 +8,10 @@ use musicindex_api::{
     RecentFeedsQuery, RecentTracksEvent, RecentTracksList, ReleaseFilter, SearchList,
     SearchListEvent, SearchListOptions, SearchScope, node_options,
 };
-use musicindex_api::{RowItem, RowItemKind, RowLine, RowLineDot, RowList, RowLive, row_lines};
+use musicindex_api::{
+    RowItem, RowItemKind, RowLine, RowLineDot, RowList, RowListening, RowListeningLook, RowLive,
+    row_lines, row_listening_look,
+};
 use musicindex_language::Language;
 use musicindex_publisher::{link_state::LinkState, roles::KnownRole, row_text::RowDot};
 use row_line_json::row_line_json;
@@ -26,12 +29,14 @@ fn row_list(value: &Value) -> RowList {
         "library_releases" => RowList::LibraryReleases,
         "library_tracks" => RowList::LibraryTracks,
         "library_shows" => RowList::LibraryShows,
+        "library_episodes" => RowList::LibraryEpisodes,
         "personal_playlists" => RowList::PersonalPlaylists,
         "library_curators" => RowList::LibraryCurators,
         "library_public_playlists" => RowList::LibraryPublicPlaylists,
         "entity_page_releases" => RowList::EntityPageReleases,
         "curator_page_playlists" => RowList::CuratorPagePlaylists,
         "release_page" => RowList::ReleasePage,
+        "show_page" => RowList::ShowPage,
         "playlist_page" => RowList::PlaylistPage,
         "singles_page" => RowList::SinglesPage,
         "search_library" => RowList::SearchLibrary,
@@ -95,6 +100,18 @@ fn row_item(value: &Value) -> RowItem {
         date: value["date"].as_i64(),
         oldest_date: value["oldest_date"].as_i64(),
         duration_secs: value["duration_secs"].as_i64(),
+        listening: value
+            .get("listening")
+            .map_or(RowListening::NotStarted, |state| {
+                match state["kind"].as_str().unwrap() {
+                    "not_started" => RowListening::NotStarted,
+                    "started" => RowListening::Started {
+                        position_secs: state["position_secs"].as_i64().unwrap(),
+                    },
+                    "played" => RowListening::Played,
+                    kind => panic!("Unknown listening state {kind}."),
+                }
+            }),
         live: value
             .get("live")
             .map(|live| match live["kind"].as_str().unwrap() {
@@ -125,6 +142,17 @@ fn row_lines_cases() {
             "{}",
             case["name"]
         );
+        if let Some(look) = case.get("look") {
+            assert_eq!(
+                row_listening_look(&item),
+                RowListeningLook {
+                    progress: look["progress"].as_f64(),
+                    played: look["played"].as_bool().unwrap(),
+                },
+                "{}",
+                case["name"]
+            );
+        }
     }
 }
 
@@ -207,6 +235,49 @@ fn search_list_row_lines() {
         view.publishers[0].lines,
         scope(SearchScope::Artists)[0].lines
     );
+}
+
+#[test]
+fn search_podcast_episode_row_lines() {
+    let steps = fixture(
+        "search-list",
+        "The scope Podcasts reads the podcast path and gives the shows and the episodes",
+    );
+    let mut list = SearchList::new(BASE, SearchListOptions::default());
+    list.update(SearchListEvent::Open {
+        text: "homegrown".into(),
+    });
+    let mut body = steps[4]["body"].clone();
+    body["data"][1]["duration_secs"] = json!(225);
+    list.update(SearchListEvent::Response {
+        request: steps[4]["request"].as_u64().unwrap(),
+        status: 200,
+        retry_after: None,
+        body: bytes(&body),
+        now_ms: 0,
+    });
+    let view = list.view(Language::En);
+    let episode = view
+        .scopes
+        .iter()
+        .find(|scope| scope.scope == SearchScope::Podcasts)
+        .unwrap()
+        .rows
+        .iter()
+        .find(|row| row.entity_id == "e1")
+        .unwrap();
+    assert_eq!(
+        lines_json(&episode.lines),
+        json!([
+            {"dot":{"color":"track","hollow":false},"parts":[
+                {"type":"type","word":"Episode"},{"type":"feed_name","text":"Homegrown Hits"}
+            ]},
+            {"dot":null,"parts":[
+                {"type":"date","unix_secs":1_694_656_819,"part":"day"},{"type":"duration","secs":225}
+            ]}
+        ])
+    );
+    assert_eq!(episode.listening, RowListeningLook::default());
 }
 
 #[test]
@@ -422,6 +493,50 @@ fn feed_page_row_lines() {
             ]}
         ])
     );
+}
+
+#[test]
+fn show_page_episode_row_lines() {
+    let steps = fixture("feed-page", "show-page-reads-the-podcast-group");
+    let mut page = FeedPage::new(BASE);
+    page.update(FeedPageEvent::Open {
+        kind: FeedPageKind::Release,
+        feed_guid: "s".into(),
+        track_guid: None,
+        group: MediumGroup::Podcast,
+    });
+    let mut feed = steps[1]["body"].clone();
+    feed["data"]["tracks"][0]["pub_date"] = json!(1_733_011_200);
+    let mut track = steps[2]["body"].clone();
+    track["data"]
+        .as_object_mut()
+        .unwrap()
+        .remove("enclosure_url");
+    // The date of the feed shows when the track answer has none.
+    track["data"].as_object_mut().unwrap().remove("pub_date");
+    for (event, body) in [(&steps[1], feed), (&steps[2], track)] {
+        page.update(FeedPageEvent::Response {
+            request: event["request"].as_u64().unwrap(),
+            status: 200,
+            retry_after: None,
+            body: bytes(&body),
+            now_ms: 0,
+            unix_secs: 0,
+        });
+    }
+    let view = page.view(Language::En);
+    let episode = &view.rows[0];
+    assert!(!episode.pending);
+    assert!(episode.item.is_none());
+    assert_eq!(
+        lines_json(&episode.lines),
+        json!([
+            {"dot":null,"parts":[
+                {"type":"date","unix_secs":1_733_011_200,"part":"day"},{"type":"duration","secs":600}
+            ]}
+        ])
+    );
+    assert_eq!(episode.listening, RowListeningLook::default());
 }
 
 #[test]

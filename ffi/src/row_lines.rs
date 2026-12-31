@@ -83,6 +83,16 @@ pub enum RowPart {
         /// The play time in seconds.
         secs: i64,
     },
+    /// The time left in a started episode.
+    TimeLeft {
+        /// The time left in the language of the labels.
+        text: String,
+    },
+    /// The label for a played episode.
+    Played {
+        /// The word in the language of the labels.
+        word: String,
+    },
     /// The range of dates in a group.
     DateRange {
         /// The oldest date in Unix seconds.
@@ -120,6 +130,8 @@ impl From<api::RowPart> for RowPart {
                 text,
             },
             api::RowPart::Duration { secs } => Self::Duration { secs },
+            api::RowPart::TimeLeft { text } => Self::TimeLeft { text },
+            api::RowPart::Played { word } => Self::Played { word },
             api::RowPart::DateRange { oldest, newest } => Self::DateRange { oldest, newest },
             api::RowPart::LiveNow { word } => Self::LiveNow { word },
             api::RowPart::StartTime { unix_secs } => Self::StartTime { unix_secs },
@@ -145,6 +157,8 @@ impl From<RowPart> for api::RowPart {
                 text,
             },
             RowPart::Duration { secs } => Self::Duration { secs },
+            RowPart::TimeLeft { text } => Self::TimeLeft { text },
+            RowPart::Played { word } => Self::Played { word },
             RowPart::DateRange { oldest, newest } => Self::DateRange { oldest, newest },
             RowPart::LiveNow { word } => Self::LiveNow { word },
             RowPart::StartTime { unix_secs } => Self::StartTime { unix_secs },
@@ -261,6 +275,8 @@ pub enum RowList {
     LibraryTracks,
     /// The Library shows.
     LibraryShows,
+    /// The Library episodes.
+    LibraryEpisodes,
     /// The personal playlists.
     PersonalPlaylists,
     /// The Library curators.
@@ -273,6 +289,8 @@ pub enum RowList {
     CuratorPagePlaylists,
     /// The tracks on a release page.
     ReleasePage,
+    /// The episodes on a show page.
+    ShowPage,
     /// The tracks on a playlist page.
     PlaylistPage,
     /// The singles on a group page.
@@ -319,12 +337,14 @@ impl From<RowList> for api::RowList {
             RowList::LibraryReleases => Self::LibraryReleases,
             RowList::LibraryTracks => Self::LibraryTracks,
             RowList::LibraryShows => Self::LibraryShows,
+            RowList::LibraryEpisodes => Self::LibraryEpisodes,
             RowList::PersonalPlaylists => Self::PersonalPlaylists,
             RowList::LibraryCurators => Self::LibraryCurators,
             RowList::LibraryPublicPlaylists => Self::LibraryPublicPlaylists,
             RowList::EntityPageReleases => Self::EntityPageReleases,
             RowList::CuratorPagePlaylists => Self::CuratorPagePlaylists,
             RowList::ReleasePage => Self::ReleasePage,
+            RowList::ShowPage => Self::ShowPage,
             RowList::PlaylistPage => Self::PlaylistPage,
             RowList::SinglesPage => Self::SinglesPage,
             RowList::SearchLibrary => Self::SearchLibrary,
@@ -363,6 +383,60 @@ impl From<RowLive> for api::RowLive {
         match value {
             RowLive::Now => Self::Now,
             RowLive::Starts { unix_secs } => Self::Starts { unix_secs },
+        }
+    }
+}
+
+/// The listening state of an episode
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, uniffi::Enum)]
+pub enum RowListening {
+    /// The episode has no play position.
+    #[default]
+    NotStarted,
+    /// The episode has a play position.
+    Started {
+        /// The play position in seconds.
+        position_secs: i64,
+    },
+    /// The listener played the episode.
+    Played,
+}
+
+/// The progress line and title color of an episode row
+#[derive(Clone, Copy, Debug, Default, PartialEq, uniffi::Record)]
+pub struct RowListeningLook {
+    /// The played fraction, from zero to one.
+    #[uniffi(default = None)]
+    pub progress: Option<f64>,
+    /// The app uses the secondary title color when this value is `true`.
+    #[uniffi(default = false)]
+    pub played: bool,
+}
+
+impl From<RowListening> for api::RowListening {
+    fn from(value: RowListening) -> Self {
+        match value {
+            RowListening::NotStarted => Self::NotStarted,
+            RowListening::Started { position_secs } => Self::Started { position_secs },
+            RowListening::Played => Self::Played,
+        }
+    }
+}
+
+impl From<api::RowListeningLook> for RowListeningLook {
+    fn from(value: api::RowListeningLook) -> Self {
+        Self {
+            progress: value.progress,
+            played: value.played,
+        }
+    }
+}
+
+impl From<RowListeningLook> for api::RowListeningLook {
+    fn from(value: RowListeningLook) -> Self {
+        Self {
+            progress: value.progress,
+            played: value.played,
         }
     }
 }
@@ -408,6 +482,9 @@ pub struct RowItem {
     /// The live state.
     #[uniffi(default = None)]
     pub live: Option<RowLive>,
+    /// The listening state of an episode. The default means `NotStarted`.
+    #[uniffi(default = None)]
+    pub listening: Option<RowListening>,
 }
 
 impl From<RowLineDot> for api::RowLineDot {
@@ -453,6 +530,7 @@ impl From<RowItem> for api::RowItem {
             oldest_date: value.oldest_date,
             duration_secs: value.duration_secs,
             live: value.live.map(Into::into),
+            listening: value.listening.unwrap_or_default().into(),
         }
     }
 }
@@ -464,4 +542,11 @@ pub fn row_lines(list: RowList, item: RowItem, language: &str) -> Vec<RowLine> {
         .into_iter()
         .map(Into::into)
         .collect()
+}
+
+/// Gives the progress line and title color of an episode row
+#[uniffi::export]
+#[must_use]
+pub fn row_listening_look(item: RowItem) -> RowListeningLook {
+    api::row_listening_look(&item.into()).into()
 }

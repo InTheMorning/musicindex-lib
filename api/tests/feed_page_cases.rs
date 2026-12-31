@@ -1085,13 +1085,14 @@ fn page_header_cases() {
 }
 
 fn page_queue_json(c: &Value) -> Value {
-    use musicindex_api::{FeedPageRow, page_queue};
+    use musicindex_api::{FeedPageRow, RowListeningLook, page_queue};
     let rows: Vec<_> = c["rows"]
         .as_array()
         .unwrap()
         .iter()
         .map(|row| FeedPageRow {
             lines: Vec::new(),
+            listening: RowListeningLook::default(),
             play_block: serde_json::from_value(row["play_block"].clone()).expect("play block"),
             is_explicit: false,
             id: row["id"].as_u64().unwrap(),

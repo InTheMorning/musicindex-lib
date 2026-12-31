@@ -41,7 +41,10 @@ use crate::phone_list::{
 use crate::recent_feeds::FeedRowKind;
 use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
-use crate::row_lines::{RowItem, RowItemKind, RowLine, RowList, entity_work_line, row_lines};
+use crate::row_lines::{
+    RowItem, RowItemKind, RowLine, RowList, RowListeningLook, entity_work_line, row_lines,
+    row_listening_look,
+};
 use crate::station::{
     StationRowState, index_item_media, live_item_media, next_start, upcoming_start,
 };
@@ -307,6 +310,8 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
 pub struct FeedPageRow {
     /// The lines below the title.
     pub lines: Vec<RowLine>,
+    /// The played fraction and title color.
+    pub listening: RowListeningLook,
     /// The reason that the row cannot play or download.
     pub play_block: Option<crate::PlayBlock>,
     /// The item has the explicit mark.
@@ -1510,7 +1515,16 @@ impl OpenPage {
         self.keys.extend(new_keys);
     }
 
+    fn row_list(&self) -> RowList {
+        match (self.kind, self.route_group) {
+            (FeedPageKind::PublicPlaylist, _) => RowList::PlaylistPage,
+            (_, MediumGroup::Podcast) => RowList::ShowPage,
+            (_, MediumGroup::Music) => RowList::ReleasePage,
+        }
+    }
+
     fn rows(&self, language: Language, hidden: &mut HiddenItems) -> Vec<FeedPageRow> {
+        let list = self.row_list();
         let mut queue_index = 0;
         self.selected_entries()
             .filter_map(|(id, entry)| {
@@ -1540,6 +1554,7 @@ impl OpenPage {
                     track.map_or_else(|| entry.title.clone(), |track| track.title.clone())
                 };
                 let duration_secs = track.map_or(entry.duration, |track| track.duration_secs);
+                let pub_date = track.and_then(|track| track.pub_date).or(entry.pub_date);
                 let image_url = track.map_or_else(|| entry.image.clone(), track_image);
                 let item = track.and_then(|track| {
                     let TrackMedia {
@@ -1566,7 +1581,7 @@ impl OpenPage {
                         pub_date: if self.track_filter.is_some() {
                             entry.pub_date
                         } else {
-                            track.pub_date
+                            pub_date
                         },
                     })
                 });
@@ -1576,14 +1591,10 @@ impl OpenPage {
                     queue_index += 1;
                     index
                 });
-                let list = if self.kind == FeedPageKind::PublicPlaylist {
-                    RowList::PlaylistPage
-                } else {
-                    RowList::ReleasePage
-                };
                 let facts = RowItem {
                     credit: track.and_then(|track| track.track_artist.clone()),
                     credit_unread: track.is_none(),
+                    date: pub_date,
                     duration_secs,
                     ..RowItem::new(match self.route_group {
                         MediumGroup::Music => RowItemKind::Track,
@@ -1592,6 +1603,7 @@ impl OpenPage {
                 };
                 Some(FeedPageRow {
                     lines: row_lines(list, &facts, language),
+                    listening: row_listening_look(&facts),
                     play_block,
                     is_explicit: explicit,
                     id: id as u64,

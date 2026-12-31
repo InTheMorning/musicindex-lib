@@ -1152,6 +1152,8 @@ func rowLineJSON(_ line: RowLine) -> Object {
         case .count(let kind, let value, let text):
             return ["type":"count", "kind":"\(kind)", "value":value, "text":text]
         case .duration(let secs): return ["type":"duration", "secs":secs]
+        case .timeLeft(let text): return ["type":"time_left", "text":text]
+        case .played(let word): return ["type":"played", "word":word]
         case .dateRange(let oldest, let newest):
             return ["type":"date_range", "oldest":oldest, "newest":newest]
         case .liveNow(let word): return ["type":"live_now", "word":word]
@@ -2352,12 +2354,14 @@ func runRowLines(_ url: URL) throws {
         "library_releases": .libraryReleases,
         "library_tracks": .libraryTracks,
         "library_shows": .libraryShows,
+        "library_episodes": .libraryEpisodes,
         "personal_playlists": .personalPlaylists,
         "library_curators": .libraryCurators,
         "library_public_playlists": .libraryPublicPlaylists,
         "entity_page_releases": .entityPageReleases,
         "curator_page_playlists": .curatorPagePlaylists,
         "release_page": .releasePage,
+        "show_page": .showPage,
         "playlist_page": .playlistPage,
         "singles_page": .singlesPage,
         "search_library": .searchLibrary,
@@ -2406,6 +2410,14 @@ func runRowLines(_ url: URL) throws {
             default: preconditionFailure("Unknown live state.")
             }
         }
+        let listening: RowListening? = (facts["listening"] as? Object).map {
+            switch $0["kind"] as! String {
+            case "not_started": return .notStarted
+            case "started": return .started(positionSecs: ($0["position_secs"] as! NSNumber).int64Value)
+            case "played": return .played
+            default: preconditionFailure("Unknown listening state.")
+            }
+        }
         let item = RowItem(
             kind: kinds[facts["kind"] as! String]!, typeWord: facts["type_word"] as? String,
             dot: dot, linkState: (facts["link_state"] as? String).map { states[$0]! },
@@ -2413,10 +2425,18 @@ func runRowLines(_ url: URL) throws {
             feedTitle: facts["feed_title"] as? String, itemTitle: facts["item_title"] as? String,
             count: (facts["count"] as? NSNumber)?.uint64Value, date: (facts["date"] as? NSNumber)?.int64Value,
             oldestDate: (facts["oldest_date"] as? NSNumber)?.int64Value,
-            durationSecs: (facts["duration_secs"] as? NSNumber)?.int64Value, live: live
+            durationSecs: (facts["duration_secs"] as? NSNumber)?.int64Value, live: live, listening: listening
         )
         let actual = rowLines(list: list, item: item, language: entry["language"] as! String).map(rowLineJSON)
         precondition(equal(actual, entry["lines"]!), "\(entry["name"]!): \(actual)")
+        if let look = entry["look"] as? Object {
+            let expected = RowListeningLook(
+                progress: (look["progress"] as? NSNumber)?.doubleValue,
+                played: look["played"] as! Bool
+            )
+            let actualLook = rowListeningLook(item: item)
+            precondition(actualLook == expected, "\(entry["name"]!): \(actualLook)")
+        }
     }
     precondition(rowLines(list: .queue, item: RowItem(kind: .episode), language: "en").isEmpty)
     print("Swift binding: row-lines-cases.json passes.")
