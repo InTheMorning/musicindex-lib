@@ -324,26 +324,6 @@ page-stop-downloads = { PLURAL($count) ->
     [one] Stop Download
    *[other] Stop Downloads
     }
-page-more = More
-release-not-in-library = Not in your Library.
-release-in-library = In your Library.
-release-queued = Waiting to download.
-release-downloading = Downloading.
-release-partly = { NUMBER($downloaded) } of { NUMBER($total) } tracks downloaded.
-release-downloaded = Downloaded.
-release-failed = Download failed.
-release-add-hint = Use { $more } to add it.
-release-download-hint = Use { $more } to download or remove it.
-release-stop-hint = { PLURAL($count) ->
-    [one] Use { $more } to stop the download.
-   *[other] Use { $more } to stop the downloads.
-    }
-release-rest-hint = Use { $more } to download the rest.
-release-remove-hint = { PLURAL($count) ->
-    [one] Use { $more } to remove the download.
-   *[other] Use { $more } to remove the downloads.
-    }
-release-retry-hint = Use { $more } to download again.
 action-remove-from-playlist = Remove from Playlist
 action-remove-from-up-next = Remove
 action-mark-heard = Mark as Heard

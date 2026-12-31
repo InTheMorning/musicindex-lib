@@ -32,9 +32,9 @@ pub enum PagePlay {
 /// The right circular button (ADR 0166 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PageRightIcon {
-    /// Shows the Library and download state on a public release.
+    /// Adds a release to the Library or removes it.
     Library,
-    /// Opens the follow controls.
+    /// Starts or ends a follow.
     Follow,
 }
 
@@ -288,108 +288,82 @@ pub fn page_actions(
     }
 }
 
-/// The sign of the menu button on the phone
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum MoreSign {
-    /// The sign `⋯` of Rainbrook.
-    Horizontal,
-    /// The sign `⋮` of Rainbrook for Android.
-    Vertical,
+/// The state of the right button of a page
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum PageButtonState {
+    /// A release page or a show page, public or private.
+    Release {
+        /// The Library and download state of the release.
+        state: LibraryItemState,
+    },
+    /// A public playlist page, an artist page or a curator page.
+    Follow {
+        /// The app follows this page.
+        following: bool,
+    },
 }
 
-/// The text of the state icon on a public release page
+/// The action of a tap on the right button of a page
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PageButtonAction {
+    /// Adds the release to the Library.
+    AddToLibrary,
+    /// Removes the release from the Library.
+    RemoveFromLibrary,
+    /// Starts a follow.
+    Follow,
+    /// Ends a follow.
+    Unfollow,
+}
+
+/// The right button of a page
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct ReleaseStateText {
-    /// The text that the app shows.
-    pub text: String,
-    /// The text that the screen reader says.
-    pub spoken: String,
+pub struct PageButton {
+    /// The action of a tap.
+    pub action: PageButtonAction,
+    /// The hint for the screen reader. Only a release page has it.
+    pub hint: Option<String>,
 }
 
-/// Gives the text of the state icon (musicindex ADR 0126 R-LIBRARY-7)
-///
-/// The second sentence shows only if the menu has all the actions that the sentence names.
+/// Gives the action and hint of the right button (musicindex ADR 0126 R-LIBRARY-7)
 ///
 /// # Examples
 ///
 /// ```
-/// use musicindex_api::{MoreSign, PageMenuItem, download::LibraryItemState, release_state_text};
+/// use musicindex_api::{PageButtonAction, PageButtonState, download::LibraryItemState, page_button};
 /// use musicindex_language::Language;
-/// let notice = release_state_text(
-///     &LibraryItemState::Queued,
-///     1,
-///     &[PageMenuItem::StopDownloads],
-///     MoreSign::Horizontal,
+/// let button = page_button(
+///     &PageButtonState::Release { state: LibraryItemState::Queued },
 ///     Language::En,
 /// );
-/// assert_eq!(notice.text, "Waiting to download. Use ⋯ to stop the download.");
-/// assert_eq!(notice.spoken, "Waiting to download. Use More to stop the download.");
+/// assert_eq!(button.action, PageButtonAction::RemoveFromLibrary);
+/// assert_eq!(button.hint.as_deref(), Some("Remove from Library"));
 /// ```
 #[must_use]
-pub fn release_state_text(
-    state: &LibraryItemState,
-    track_count: u32,
-    menu: &[PageMenuItem],
-    sign: MoreSign,
-    language: Language,
-) -> ReleaseStateText {
-    use Message::{
-        ReleaseAddHint, ReleaseDownloadHint, ReleaseDownloaded, ReleaseDownloading, ReleaseFailed,
-        ReleaseInLibrary, ReleaseNotInLibrary, ReleasePartly, ReleaseQueued, ReleaseRemoveHint,
-        ReleaseRestHint, ReleaseRetryHint, ReleaseStopHint,
+pub fn page_button(state: &PageButtonState, language: Language) -> PageButton {
+    let action = match state {
+        PageButtonState::Release { state } => match state {
+            LibraryItemState::NotInLibrary => PageButtonAction::AddToLibrary,
+            LibraryItemState::InLibrary
+            | LibraryItemState::Queued
+            | LibraryItemState::Downloading { .. }
+            | LibraryItemState::Partly { .. }
+            | LibraryItemState::Downloaded
+            | LibraryItemState::Failed => PageButtonAction::RemoveFromLibrary,
+        },
+        PageButtonState::Follow { following: false } => PageButtonAction::Follow,
+        PageButtonState::Follow { following: true } => PageButtonAction::Unfollow,
     };
-    use PageMenuItem::{AddToLibrary, Download, RemoveDownloads, RemoveFromLibrary, StopDownloads};
-
-    let (status, hint, required): (_, _, &[_]) = match state {
-        LibraryItemState::NotInLibrary => (ReleaseNotInLibrary, ReleaseAddHint, &[AddToLibrary]),
-        LibraryItemState::InLibrary => (
-            ReleaseInLibrary,
-            ReleaseDownloadHint,
-            &[Download, RemoveFromLibrary],
-        ),
-        LibraryItemState::Queued => (ReleaseQueued, ReleaseStopHint, &[StopDownloads]),
-        LibraryItemState::Downloading { .. } => {
-            (ReleaseDownloading, ReleaseStopHint, &[StopDownloads])
-        }
-        LibraryItemState::Partly { .. } => (ReleasePartly, ReleaseRestHint, &[Download]),
-        LibraryItemState::Downloaded => (ReleaseDownloaded, ReleaseRemoveHint, &[RemoveDownloads]),
-        LibraryItemState::Failed => (ReleaseFailed, ReleaseRetryHint, &[Download]),
+    let hint = match action {
+        PageButtonAction::AddToLibrary => Some(Message::ActionAddToLibrary),
+        PageButtonAction::RemoveFromLibrary => Some(Message::ActionRemoveFromLibrary),
+        PageButtonAction::Follow | PageButtonAction::Unfollow => None,
     };
-    let text = if let LibraryItemState::Partly { downloaded, of } = *state {
-        language.text(
-            status,
-            &[
-                ("downloaded", Value::Count(i64::from(downloaded))),
-                ("total", Value::Count(i64::from(of))),
-            ],
-        )
-    } else {
-        language.text(status, &[])
-    };
-    if !required.iter().all(|entry| menu.contains(entry)) {
-        return ReleaseStateText {
-            spoken: text.clone(),
-            text,
-        };
-    }
-    let with_hint = |more: &str| {
-        let hint = language.text(
-            hint,
-            &[
-                ("more", Value::Text(more)),
-                ("count", download_grammar_count(track_count)),
-            ],
-        );
-        format!("{text} {hint}")
-    };
-    let sign = match sign {
-        MoreSign::Horizontal => "⋯",
-        MoreSign::Vertical => "⋮",
-    };
-    let more = language.text(Message::PageMore, &[]);
-    ReleaseStateText {
-        text: with_hint(sign),
-        spoken: with_hint(&more),
+    PageButton {
+        action,
+        hint: hint.map(|message| language.text(message, &[])),
     }
 }
 

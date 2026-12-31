@@ -136,6 +136,14 @@ impl DownloadQueue {
 
     /// Starts available jobs in stored sequence
     pub fn start(&mut self, now_ms: u64) -> Vec<DownloadJob> {
+        self.start_available(now_ms, &BTreeSet::new())
+    }
+
+    pub(super) fn start_available(
+        &mut self,
+        now_ms: u64,
+        pending: &BTreeSet<String>,
+    ) -> Vec<DownloadJob> {
         let mut running = self
             .entries
             .iter()
@@ -156,6 +164,7 @@ impl DownloadQueue {
                 .and_then(|h| self.stopped_hosts.get(&h))
                 .is_some_and(|until| now_ms < *until);
             if entry.state != DownloadJobState::Queued
+                || pending.contains(entry.job.id())
                 || feeds.contains(&entry.job.feed_guid)
                 || stopped
             {

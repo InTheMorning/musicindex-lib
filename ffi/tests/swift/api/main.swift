@@ -975,21 +975,22 @@ func runPageActions(_ path: String) throws {
         precondition(actual.stopDownloadsWord == (c["stop_downloads_word"] as? String), "Stop downloads word: \(c)")
         precondition(equal(actionsJSON(actual), expected), "page actions: \(c)")
     }
-    let menuItems: [String: PageMenuItem] = [
-        "add_to_library": .addToLibrary, "download": .download, "stop_downloads": .stopDownloads,
-        "remove_downloads": .removeDownloads, "remove_from_library": .removeFromLibrary
+    let buttonActions: [String: PageButtonAction] = [
+        "add_to_library": .addToLibrary, "remove_from_library": .removeFromLibrary,
+        "follow": .follow, "unfollow": .unfollow
     ]
-    let stateTextCases = file["release_state_text_cases"] as! [Object]
-    for c in stateTextCases {
-        let menu = (c["menu"] as! [String]).map { menuItems[$0]! }
-        let sign: MoreSign = switch text(c, "sign") {
-        case "horizontal": .horizontal
-        case "vertical": .vertical
-        default: fatalError("Unknown menu sign.")
+    let buttonCases = file["page_button_cases"] as! [Object]
+    for c in buttonCases {
+        let input = c["state"] as! Object
+        let state: PageButtonState = switch text(input, "type") {
+        case "release": .release(state: pageDownloadState(input["state"]!)!)
+        case "follow": .follow(following: input["following"] as! Bool)
+        default: fatalError("Unknown page button state.")
         }
-        let actual = releaseStateText(state: pageDownloadState(c["state"]!)!, trackCount: UInt32(number(c, "track_count")),
-            menu: menu, sign: sign, language: text(c, "language"))
-        precondition(actual.text == text(c, "text") && actual.spoken == text(c, "spoken"), "release state text: \(c)")
+        let actual = pageButton(state: state, language: text(c, "language"))
+        let hint = c["hint"] is NSNull ? nil : text(c, "hint")
+        precondition(actual.action == buttonActions[text(c, "action")]! && actual.hint == hint,
+                     "page button: \(c)")
     }
     for c in file["follow_word_cases"] as! [Object] {
         precondition(pageFollowWord(following: flag(c, "following"), language: "en") == text(c, "word"), "follow word: \(c)")
@@ -1014,7 +1015,7 @@ func runPageActions(_ path: String) throws {
         precondition(pageHasReverse(kind: kind, trackCount: count) == !(c["item"] is NSNull), "page reverse: \(c)")
         precondition(equal(["order": order, "item": item] as Object, ["order": c["order"]!, "item": c["item"]!]), "page reverse: \(c)")
     }
-    print("Swift binding: \(cases.count) page action cases, \(stateTextCases.count) release state text cases and \(reverseCases.count) reverse cases pass.")
+    print("Swift binding: \(cases.count) page action cases, \(buttonCases.count) page button cases and \(reverseCases.count) reverse cases pass.")
 }
 func feedEvent(_ value: Object) -> FeedPageEvent {
     let unixSecs = (value["unix_secs"] as? NSNumber)?.int64Value ?? 0

@@ -898,17 +898,20 @@ private fun runPageActions(path: String) {
         check(actual.stopDownloadsWord == c.opt("stop_downloads_word") as? String) { "Stop downloads word: $c" }
         check(json(actionsJSON(actual)) == json(expected)) { "page actions: $c" }
     }
-    val stateTextCases = file.getJSONArray("release_state_text_cases").objects()
-    for (c in stateTextCases) {
-        val menu = c.getJSONArray("menu").strings().map { PageMenuItem.valueOf(it.uppercase()) }
-        val sign = when (c.text("sign")) {
-            "horizontal" -> MoreSign.HORIZONTAL
-            "vertical" -> MoreSign.VERTICAL
-            else -> error("Unknown menu sign.")
+    val buttonCases = file.getJSONArray("page_button_cases").objects()
+    for (c in buttonCases) {
+        val input = c.getJSONObject("state")
+        val state = when (input.text("type")) {
+            "release" -> PageButtonState.Release(pageDownloadState(input.getJSONObject("state")))
+            "follow" -> PageButtonState.Follow(input.getBoolean("following"))
+            else -> error("Unknown page button state.")
         }
-        val actual = releaseStateText(pageDownloadState(c.getJSONObject("state")), c.getLong("track_count").toUInt(),
-            menu, sign, c.text("language"))
-        check(actual.text == c.text("text") && actual.spoken == c.text("spoken")) { "release state text: $c" }
+        val actual = pageButton(state, c.text("language"))
+        val action = PageButtonAction.valueOf(c.text("action").uppercase())
+        val hint = if (c.get("hint") == JSONObject.NULL) null else c.text("hint")
+        check(actual.action == action && actual.hint == hint) {
+            "page button: $c"
+        }
     }
     for (c in file.getJSONArray("follow_word_cases").objects()) {
         check(pageFollowWord(c.flag("following"), language = "en") == c.text("word")) { "follow word: $c" }
@@ -935,7 +938,7 @@ private fun runPageActions(path: String) {
         check(pageHasReverse(kind, count) == !c.isNull("item")) { "page reverse: $c" }
         check(json(obj("order" to order, "item" to item)) == json(obj("order" to c.get("order"), "item" to c.get("item")))) { "page reverse: $c" }
     }
-    println("Kotlin binding: ${cases.size} page action cases, ${stateTextCases.size} release state text cases and ${reverseCases.size} reverse cases pass.")
+    println("Kotlin binding: ${cases.size} page action cases, ${buttonCases.size} page button cases and ${reverseCases.size} reverse cases pass.")
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
     "explicit_items" -> {

@@ -4463,55 +4463,60 @@ pub fn page_actions(
     .into()
 }
 
-/// The sign of the menu button on the phone
-#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
-pub enum MoreSign {
-    /// The sign `⋯` of Rainbrook.
-    Horizontal,
-    /// The sign `⋮` of Rainbrook for Android.
-    Vertical,
+/// The binding of the state of the right button
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum PageButtonState {
+    Release { state: LibraryItemState },
+    Follow { following: bool },
 }
 
-impl From<MoreSign> for api::MoreSign {
-    fn from(value: MoreSign) -> Self {
+impl From<PageButtonState> for api::PageButtonState {
+    fn from(value: PageButtonState) -> Self {
         match value {
-            MoreSign::Horizontal => Self::Horizontal,
-            MoreSign::Vertical => Self::Vertical,
+            PageButtonState::Release { state } => Self::Release {
+                state: state.into(),
+            },
+            PageButtonState::Follow { following } => Self::Follow { following },
         }
     }
 }
 
-/// The binding of the text of the release state icon
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
-pub struct ReleaseStateText {
-    /// The text that the app shows.
-    pub text: String,
-    /// The text that the screen reader says.
-    pub spoken: String,
+/// The binding of the action of the right button
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum PageButtonAction {
+    AddToLibrary,
+    RemoveFromLibrary,
+    Follow,
+    Unfollow,
 }
 
-/// Gives the text of the state icon (musicindex ADR 0126 R-LIBRARY-7)
+impl From<api::PageButtonAction> for PageButtonAction {
+    fn from(value: api::PageButtonAction) -> Self {
+        match value {
+            api::PageButtonAction::AddToLibrary => Self::AddToLibrary,
+            api::PageButtonAction::RemoveFromLibrary => Self::RemoveFromLibrary,
+            api::PageButtonAction::Follow => Self::Follow,
+            api::PageButtonAction::Unfollow => Self::Unfollow,
+        }
+    }
+}
+
+/// The binding of the right button of a page
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct PageButton {
+    pub action: PageButtonAction,
+    pub hint: Option<String>,
+}
+
+/// Gives the action and hint of the right button
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
-pub fn release_state_text(
-    state: LibraryItemState,
-    track_count: u32,
-    menu: Vec<PageMenuItem>,
-    sign: MoreSign,
-    language: String,
-) -> ReleaseStateText {
-    let menu: Vec<_> = menu.into_iter().map(Into::into).collect();
-    let text = api::release_state_text(
-        &state.into(),
-        track_count,
-        &menu,
-        sign.into(),
-        Language::from_tag(&language),
-    );
-    ReleaseStateText {
-        text: text.text,
-        spoken: text.spoken,
+pub fn page_button(state: PageButtonState, language: String) -> PageButton {
+    let button = api::page_button(&state.into(), Language::from_tag(&language));
+    PageButton {
+        action: button.action.into(),
+        hint: button.hint,
     }
 }
 

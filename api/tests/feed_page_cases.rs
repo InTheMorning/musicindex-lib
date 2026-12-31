@@ -1,13 +1,12 @@
 //! Runs the feed page and page action cases through the Rust API
 mod common;
 use common::{body, document, effect, state};
-use musicindex_api::download::LibraryItemState;
 use musicindex_api::library::{LibraryArtistRoute, LibraryEvent, LibraryModel};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, LiveTabRow,
-    LiveTabSection, MediumGroup, MoreSign, PageActions, PageDownloads, PageKind, PageLibrary,
-    PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget, library_track, page_actions,
-    page_follow_word, release_state_text, reverse_item, track_order,
+    LiveTabSection, MediumGroup, PageActions, PageButtonState, PageDownloads, PageKind,
+    PageLibrary, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget, library_track,
+    page_actions, page_button, page_follow_word, reverse_item, track_order,
 };
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -543,40 +542,19 @@ fn page_action_cases() {
     }
 }
 #[test]
-fn release_state_text_cases() {
+fn page_button_cases() {
     let document = document("page-actions");
-    for case in document["release_state_text_cases"]
+    for case in document["page_button_cases"]
         .as_array()
-        .expect("state text cases")
+        .expect("page button cases")
     {
-        let state: LibraryItemState = serde_json::from_value(case["state"].clone()).expect("state");
-        let menu: Vec<_> = case["menu"]
-            .as_array()
-            .expect("menu")
-            .iter()
-            .map(|item| match item.as_str().expect("menu item") {
-                "add_to_library" => PageMenuItem::AddToLibrary,
-                "download" => PageMenuItem::Download,
-                "stop_downloads" => PageMenuItem::StopDownloads,
-                "remove_downloads" => PageMenuItem::RemoveDownloads,
-                "remove_from_library" => PageMenuItem::RemoveFromLibrary,
-                item => panic!("Unknown menu item: {item}"),
-            })
-            .collect();
-        let sign = match case["sign"].as_str().expect("sign") {
-            "horizontal" => MoreSign::Horizontal,
-            "vertical" => MoreSign::Vertical,
-            _ => panic!("Unknown menu sign."),
-        };
-        let actual = release_state_text(
+        let state: PageButtonState = serde_json::from_value(case["state"].clone()).expect("state");
+        let actual = page_button(
             &state,
-            u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
-            &menu,
-            sign,
             Language::from_tag(case["language"].as_str().expect("language")),
         );
-        assert_eq!(json!(actual.text), case["text"], "{case}");
-        assert_eq!(json!(actual.spoken), case["spoken"], "{case}");
+        assert_eq!(json!(actual.action), case["action"], "{case}");
+        assert_eq!(json!(actual.hint), case["hint"], "{case}");
     }
 }
 #[test]

@@ -90,10 +90,16 @@ pub enum DownloadEvent {
         track_guids: Vec<String>,
         now_ms: u64,
     },
-    /// Hides downloads until the removal is kept or committed.
-    MarkForDeletion { track_guids: Vec<String> },
-    /// Removes the pending deletion marks.
-    Keep { track_guids: Vec<String> },
+    /// Hides downloads and stops their running jobs.
+    MarkForDeletion {
+        track_guids: Vec<String>,
+        now_ms: u64,
+    },
+    /// Shows the downloads again and makes their queued jobs available.
+    Keep {
+        track_guids: Vec<String>,
+        now_ms: u64,
+    },
     /// Deletes only the named pending downloads.
     Commit {
         track_guids: Vec<String>,
@@ -201,6 +207,7 @@ impl DownloadModel {
                     .as_deref()
                     .map(read_pending_deletions)
                     .unwrap_or_default();
+                let count = self.queue.entries.len();
                 self.queue.cancel(&self.blocked);
                 self.files = downloaded
                     .into_iter()
@@ -209,6 +216,12 @@ impl DownloadModel {
                 effects.push(DownloadEffect::DeleteFiles {
                     track_guids: self.blocked.iter().cloned().collect(),
                 });
+                // The queue goes first. A second launch then does not start a removed job.
+                if self.queue.entries.len() != count {
+                    effects.push(DownloadEffect::SaveQueue {
+                        json: self.queue.write(),
+                    });
+                }
                 effects.push(self.save_pending());
             }
             DownloadEvent::Recovered { tasks, now_ms } => {
@@ -217,6 +230,8 @@ impl DownloadModel {
                     if let Some(guid) = task.track_guid.filter(|g| {
                         task.live
                             && !blocked.contains(g)
+                            && !self.pending.contains(g)
+                            && !self.canceled.contains(&task.task_id)
                             && !self.tasks.contains_key(g)
                             && self.queue.state(g) == Some(DownloadJobState::Running)
                     }) {
@@ -247,6 +262,8 @@ impl DownloadModel {
                 // Swift registers each task before a different event can run.
                 // A late task for a stopped or replaced job thus gets no resume.
                 if self.queue.state(&track_guid) != Some(DownloadJobState::Running)
+                    || self.pending.contains(&track_guid)
+                    || self.canceled.contains(&task_id)
                     || self.tasks.contains_key(&track_guid)
                 {
                     self.canceled.insert(task_id.clone());
@@ -313,18 +330,35 @@ impl DownloadModel {
                     .collect();
                 self.cancel_and_delete(&guids, now_ms, &mut effects);
             }
-            DownloadEvent::MarkForDeletion { track_guids } => {
+            DownloadEvent::MarkForDeletion {
+                track_guids,
+                now_ms,
+            } => {
                 self.pending.extend(track_guids);
                 effects.push(self.save_pending());
+                if self.hold_pending_jobs(&mut effects) {
+                    self.advance(now_ms, &mut effects);
+                }
             }
-            DownloadEvent::Keep { track_guids } => {
+            DownloadEvent::Keep {
+                track_guids,
+                now_ms,
+            } => {
+                let mut available = false;
                 for guid in track_guids {
-                    self.pending.remove(&guid);
+                    if self.pending.remove(&guid)
+                        && self.queue.state(&guid) == Some(DownloadJobState::Queued)
+                    {
+                        available = true;
+                    }
                     for batch in self.batches.values_mut() {
                         batch.pending.remove(&guid);
                     }
                 }
                 effects.push(self.save_pending());
+                if available {
+                    self.advance(now_ms, &mut effects);
+                }
             }
             DownloadEvent::Commit {
                 track_guids,
@@ -467,9 +501,12 @@ impl DownloadModel {
         let pending_count = self.pending.len();
         self.pending
             .extend(batch.pending.intersection(&guids).cloned());
-        if self.pending.len() != pending_count {
+        let stopped = if self.pending.len() == pending_count {
+            false
+        } else {
             effects.push(self.save_pending());
-        }
+            self.hold_pending_jobs(effects)
+        };
         for (guid, sequence) in batch.reused {
             if guids.remove(&guid) {
                 if let Some(sequence) = sequence {
@@ -480,6 +517,9 @@ impl DownloadModel {
             }
         }
         if guids.is_empty() {
+            if stopped {
+                self.advance(now_ms, effects);
+            }
             return;
         }
         self.remove_downloads(&guids, effects);
@@ -580,6 +620,7 @@ impl DownloadModel {
     #[must_use]
     pub fn may_store(&self, track_guid: &str, task_id: &str) -> bool {
         !self.canceled.contains(task_id)
+            && !self.pending.contains(track_guid)
             && !self.queue.entries.iter().any(|entry| {
                 entry.job.id() == track_guid
                     && crate::play_block(entry.job.is_explicit, self.show_explicit).is_some()
@@ -598,7 +639,7 @@ impl DownloadModel {
         }
         effects.extend(
             self.queue
-                .start(now_ms)
+                .start_available(now_ms, &self.pending)
                 .into_iter()
                 .map(|job| DownloadEffect::StartDownload { job }),
         );
@@ -656,6 +697,29 @@ impl DownloadModel {
         }
         self.queue.cancel(guids);
     }
+
+    fn hold_pending_jobs(&mut self, effects: &mut Vec<DownloadEffect>) -> bool {
+        // `Recovered` stops these jobs after it reads the early results.
+        if !self.ready {
+            return false;
+        }
+        let mut stopped = false;
+        for entry in &mut self.queue.entries {
+            let guid = entry.job.id();
+            if entry.state == DownloadJobState::Running && self.pending.contains(guid) {
+                entry.state = DownloadJobState::Queued;
+                stopped = true;
+                self.fractions.remove(guid);
+                if let Some(task_id) = self.tasks.remove(guid) {
+                    self.allowed.remove(&task_id);
+                    self.canceled.insert(task_id.clone());
+                    effects.push(DownloadEffect::CancelTask { task_id });
+                }
+            }
+        }
+        stopped
+    }
+
     fn completed(
         &mut self,
         guid: &str,

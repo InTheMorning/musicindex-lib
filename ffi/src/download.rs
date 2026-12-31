@@ -436,10 +436,16 @@ pub enum DownloadEvent {
         track_guids: Vec<String>,
         now_ms: u64,
     },
-    /// Hides downloads until the removal is kept or committed.
-    MarkForDeletion { track_guids: Vec<String> },
-    /// Removes the pending deletion marks.
-    Keep { track_guids: Vec<String> },
+    /// Hides downloads and stops their running jobs.
+    MarkForDeletion {
+        track_guids: Vec<String>,
+        now_ms: u64,
+    },
+    /// Shows the downloads again and makes their queued jobs available.
+    Keep {
+        track_guids: Vec<String>,
+        now_ms: u64,
+    },
     /// Deletes only the named pending downloads.
     Commit {
         track_guids: Vec<String>,
@@ -517,8 +523,20 @@ impl From<DownloadEvent> for core::DownloadEvent {
                 track_guids,
                 now_ms,
             },
-            DownloadEvent::MarkForDeletion { track_guids } => Self::MarkForDeletion { track_guids },
-            DownloadEvent::Keep { track_guids } => Self::Keep { track_guids },
+            DownloadEvent::MarkForDeletion {
+                track_guids,
+                now_ms,
+            } => Self::MarkForDeletion {
+                track_guids,
+                now_ms,
+            },
+            DownloadEvent::Keep {
+                track_guids,
+                now_ms,
+            } => Self::Keep {
+                track_guids,
+                now_ms,
+            },
             DownloadEvent::Commit {
                 track_guids,
                 now_ms,
@@ -602,10 +620,20 @@ impl From<core::DownloadEvent> for DownloadEvent {
                 track_guids,
                 now_ms,
             },
-            core::DownloadEvent::MarkForDeletion { track_guids } => {
-                Self::MarkForDeletion { track_guids }
-            }
-            core::DownloadEvent::Keep { track_guids } => Self::Keep { track_guids },
+            core::DownloadEvent::MarkForDeletion {
+                track_guids,
+                now_ms,
+            } => Self::MarkForDeletion {
+                track_guids,
+                now_ms,
+            },
+            core::DownloadEvent::Keep {
+                track_guids,
+                now_ms,
+            } => Self::Keep {
+                track_guids,
+                now_ms,
+            },
             core::DownloadEvent::Commit {
                 track_guids,
                 now_ms,
