@@ -148,6 +148,7 @@ pub struct PageLibrary {
 /// Gives the action row and menu (ADR 0166 R-PAGEHEADER-3)
 ///
 /// The app calls this function with the Library facts. Use `None` for no Library entry.
+/// A private release page has no `AddToLibrary` entry.
 ///
 /// `track_count` is the track count for the page actions. Set `complete_tracks` when the app has the full list.
 /// [`PageMenuItem::ReverseOrder`] also requires [`has_reverse`]. A show uses Newest and Oldest.
@@ -204,16 +205,16 @@ pub fn page_actions(
     let mut menu = Vec::new();
     let mut download_word = None;
     let mut remove_downloads_word = None;
-    let public_release = kind == PageKind::Release && !private_feed;
-    let library = library.filter(|_| public_release);
-    let show_stop = public_release && has_active_download(downloads);
+    let is_release = kind == PageKind::Release;
+    let library = library.filter(|_| is_release);
+    let show_stop = is_release && has_active_download(downloads);
     let track_list = matches!(
         kind,
         PageKind::Release | PageKind::PublicPlaylist | PageKind::PersonalPlaylist
     );
-    // A release outside the Library clears failed jobs with its button
+    // If the Library does not have the public release, its page button clears `Failed` jobs
     // (musicindex ADR 0179 R-LIBRARY-7 item 11).
-    let remove_blocked_failure = library.is_none_or(|library| library.in_library);
+    let remove_blocked_failure = private_feed || library.is_none_or(|library| library.in_library);
     let (show_download, show_remove) =
         download_entries(downloads, track_count, remove_blocked_failure);
     // A file of a page with no playable track also needs its remove entry
@@ -223,7 +224,7 @@ pub fn page_actions(
         if can_play {
             menu.extend([PageMenuItem::PlayNext, PageMenuItem::AddToQueue]);
         }
-        if library.is_some_and(|library| !library.in_library && library.can_add) {
+        if !private_feed && library.is_some_and(|library| !library.in_library && library.can_add) {
             menu.push(PageMenuItem::AddToLibrary);
         }
         if can_play && show_download {
