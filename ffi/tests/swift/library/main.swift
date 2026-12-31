@@ -808,11 +808,15 @@ func runNewCases(_ path: URL) throws {
     for c in cases {
         let name = text(c, "name")
         let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
-        var stored = c["follows"] as! Object
+        let initial = c["follows"] as? Object
+        var stored = initial ?? ["follows": []]
         var storedWithoutPush = followsWithoutPush(stored)
-        let loaded = try model.update(event: .load(library: opaque(c["library"]).map { Data($0.utf8) },
-                                                   follows: Data(opaque(stored)!.utf8)))
-        precondition(loaded.isEmpty, name)
+        let library = opaque(c["library"]).map { Data($0.utf8) }
+        if library != nil || initial != nil {
+            let loaded = try model.update(event: .load(library: library,
+                                                       follows: initial.map { Data(opaque($0)!.utf8) }))
+            precondition(loaded.isEmpty, name)
+        }
         var requests: [String: UInt64] = [:]
         var removed: [String: LibraryRelease] = [:]
         var saves = 0
@@ -820,6 +824,10 @@ func runNewCases(_ path: URL) throws {
         for (index, step) in (c["steps"] as! [Object]).enumerated() {
             let e: LibraryEvent
             switch text(step, "type") {
+            case "check_first_segment":
+                let actual = model.firstSegment().map(segmentText)
+                precondition(actual == step["segment"] as? String, "\(name) step \(index)")
+                continue
             case "explicit_setting":
                 e = .filter(filter: ListFilter(showExplicit: step["show_explicit"] as! Bool, text: "",
                     fields: FilterFields(search: [:], lists: ["feeds/by-name": ["feed": ["not_explicit"]]])))

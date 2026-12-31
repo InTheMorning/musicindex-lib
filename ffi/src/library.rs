@@ -898,6 +898,17 @@ impl LibraryModel {
         crate::lock(&self.model).batch_kept(undo, &later_downloads)
     }
 
+    /// Gives the segment for the first show of the Library
+    ///
+    /// The app calls this method at the first show of the Library.
+    /// Before `Load`, the method gives `None`. The app calls it again after `Load`.
+    /// The method then keeps the first result for the app run.
+    /// The segment that the person selects always wins.
+    #[must_use]
+    pub fn first_segment(&self) -> Option<LibrarySegment> {
+        crate::lock(&self.model).first_segment().map(Into::into)
+    }
+
     /// Gives all Library rows
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]

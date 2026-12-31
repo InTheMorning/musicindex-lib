@@ -766,17 +766,25 @@ private fun runNewCases(file: File) {
     for (c in cases) {
         val name = c.getString("name")
         LibraryModel.withBaseUrl("https://node.example").use { model ->
-            var stored = c.getJSONObject("follows")
+            val initial = c.optJSONObject("follows")
+            var stored = initial ?: JSONObject().put("follows", JSONArray())
             var storedWithoutPush = normalized(JSONObject(stored.toString()).also(::removePushFeeds))
-            val loaded = model.update(LibraryEvent.Load(c.optJSONObject("library")?.toString()?.toByteArray(),
-                stored.toString().toByteArray()))
-            check(loaded.isEmpty()) { name }
+            val library = c.optJSONObject("library")?.toString()?.toByteArray()
+            if (library != null || initial != null) {
+                val loaded = model.update(LibraryEvent.Load(library, initial?.toString()?.toByteArray()))
+                check(loaded.isEmpty()) { name }
+            }
             val requests = mutableMapOf<String, ULong>()
             val removed = mutableMapOf<String, LibraryRelease>()
             var saves = 0
             var librarySaves = 0
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
                 val e = when (step.getString("type")) {
+                    "check_first_segment" -> {
+                        val actual = model.firstSegment()?.name?.lowercase()
+                        check(actual == step.optional("segment")) { "$name step $index" }
+                        continue
+                    }
                     "explicit_setting" -> LibraryEvent.Filter(ListFilter(step.getBoolean("show_explicit"), "",
                         FilterFields(emptyMap(), mapOf("feeds/by-name" to mapOf("feed" to listOf("not_explicit"))))))
                     "read" -> LibraryEvent.ReadFollowedFeeds(step.getLong("now_ms").toULong(),

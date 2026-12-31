@@ -41,6 +41,8 @@ The app gives `unix_secs` in `Open`, `Play` and `Clock`. The station list uses i
 The app sends `Close` when it leaves the list, or when a play from a closed list ends its wait.
 `Close` ends the read each 60 s. If the list still shows, the app sends `Open` again.
 The app supplies the local day start for the Library New segment.
+At the first show of the Library, the app selects the segment of `LibraryModel::first_segment`. The method gives `None`
+before `Load`. The segment that the person selects always wins. See musicindex ADR 0155 R-NEW-1.
 
 The feed page gives the live row of a release or show page in `live_row` (musicindex ADR 0140 R-LIVEROW-1). The app
 gives **Playing** from its player. The app gives the Unix time in `Response`, `Clock` and `AppResumed`. The page reads

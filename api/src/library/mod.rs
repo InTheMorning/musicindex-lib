@@ -315,6 +315,7 @@ pub struct LibraryModel {
     next_request: u64,
     contents: LibraryContents,
     library_read: bool,
+    first_segment: Option<LibrarySegment>,
     batches: BTreeMap<u64, batch::Batch>,
     follows: FollowList,
     saved_follows: Vec<u8>,
@@ -337,6 +338,7 @@ impl Default for LibraryModel {
             next_request: 1,
             contents: LibraryContents::default(),
             library_read: false,
+            first_segment: None,
             batches: BTreeMap::new(),
             saved_follows: follows.write(),
             follows,
@@ -971,6 +973,36 @@ impl LibraryModel {
             .chain(starting_soon)
             .filter(|row| feed_guids.iter().any(|guid| same_key(guid, &row.feed_guid)))
             .collect()
+    }
+
+    /// Gives the segment for the first show of the Library
+    ///
+    /// The app calls this method at the first show of the Library.
+    /// Before `Load`, the method gives `None`. The app calls it again after `Load`.
+    /// The method then keeps the first result for the app run.
+    /// The segment that the person selects always wins.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use musicindex_api::library::{LibraryEvent, LibraryModel, LibrarySegment};
+    ///
+    /// let mut model = LibraryModel::new();
+    /// assert_eq!(model.first_segment(), None);
+    /// model.update(LibraryEvent::Load { library: None, follows: None });
+    /// assert_eq!(model.first_segment(), Some(LibrarySegment::Artists));
+    /// ```
+    #[must_use]
+    pub fn first_segment(&mut self) -> Option<LibrarySegment> {
+        if self.library_read && self.first_segment.is_none() {
+            let new = self.view(Language::En).lists.new;
+            self.first_segment = Some(if new.count > 0 {
+                LibrarySegment::New
+            } else {
+                LibrarySegment::Artists
+            });
+        }
+        self.first_segment
     }
 
     /// Gives all rows in Library sequence, with Unix dates

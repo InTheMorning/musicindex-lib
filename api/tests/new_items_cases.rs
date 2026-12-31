@@ -12,7 +12,7 @@ use std::collections::HashMap;
 #[derive(Deserialize)]
 struct Case {
     name: String,
-    follows: Value,
+    follows: Option<Value>,
     library: Option<Value>,
     steps: Vec<Step>,
     expect: Option<Value>,
@@ -30,6 +30,10 @@ struct Case {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 enum Step {
+    Load,
+    CheckFirstSegment {
+        segment: Option<LibrarySegment>,
+    },
     ExplicitSetting {
         show_explicit: bool,
     },
@@ -124,24 +128,37 @@ fn cases() {
     let cases: Vec<Case> = serde_json::from_value(document["cases"].clone()).unwrap();
     for case in cases {
         let mut model = LibraryModel::with_base_url("https://node.example");
-        let initial = serde_json::to_vec(&case.follows).unwrap();
+        let initial = case
+            .follows
+            .as_ref()
+            .map(|follows| serde_json::to_vec(follows).unwrap());
         let mut stored: Value =
-            serde_json::from_slice(&FollowList::read(Some(&initial)).write()).unwrap();
+            serde_json::from_slice(&FollowList::read(initial.as_deref()).write()).unwrap();
         let mut stored_without_push = follows_without_push(stored.clone());
         let mut library_saves = 0;
-        let load_effects = model.update(LibraryEvent::Load {
-            library: case
-                .library
-                .as_ref()
-                .map(|library| serde_json::to_vec(library).unwrap()),
-            follows: Some(initial),
-        });
-        assert_eq!(load_effects, [], "{}", case.name);
+        if case.library.is_some() || initial.is_some() {
+            let load_effects = model.update(LibraryEvent::Load {
+                library: case
+                    .library
+                    .as_ref()
+                    .map(|library| serde_json::to_vec(library).unwrap()),
+                follows: initial,
+            });
+            assert_eq!(load_effects, [], "{}", case.name);
+        }
         let mut requests = HashMap::new();
         let mut removed = HashMap::new();
         let mut saves = 0;
         for (index, step) in case.steps.into_iter().enumerate() {
             let event = match step {
+                Step::Load => LibraryEvent::Load {
+                    library: None,
+                    follows: None,
+                },
+                Step::CheckFirstSegment { segment } => {
+                    assert_eq!(model.first_segment(), segment, "{} step {index}", case.name);
+                    continue;
+                }
                 Step::ExplicitSetting { show_explicit } => LibraryEvent::Filter {
                     filter: Some(musicindex_api::ListFilter {
                         show_explicit,

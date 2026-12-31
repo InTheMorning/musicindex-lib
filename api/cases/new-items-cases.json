@@ -1,10 +1,32 @@
 {
-  "format": "The `follows` and `library` fields give the initial files. The `steps` field gives the events in sequence. Each response uses the URL from its `Send` effect. The `expect` field gives the last saved follow file.\n\nThe `saves` and `library_saves` fields give the counts of the two save effects. The `library_releases` and `library_tracks` fields give the Library GUIDs at the end. The `new` field gives the New view for a `check` step or for the end of the test. The `menu` field lists the row actions.\n\nToday starts at `day_start_secs`. This Week covers the 518,400 seconds before that time. Earlier covers all older rows. Until the first `Clock`, the model uses the start of the UTC day of `unix_secs`.",
+  "format": "The `follows` and `library` fields give the initial files. With one or two files, the runner loads the Library before the first step. The `steps` field gives the events in sequence. Each response uses the URL from its `Send` effect. The `expect` field gives the last saved follow file.\n\nA `load` step loads the Library with no stored files. A `check_first_segment` step compares the result with the `segment` field. Use `null` before `Load`.\n\nThe `saves` and `library_saves` fields give the counts of the two save effects. The `library_releases` and `library_tracks` fields give the Library GUIDs at the end. The `new` field gives the New view for a `check` step or for the end of the test. The `menu` field lists the row actions.\n\nToday starts at `day_start_secs`. This Week covers the 518,400 seconds before that time. Earlier covers all older rows. Until the first `Clock`, the model uses the start of the UTC day of `unix_secs`.",
   "cases": [
+    {
+      "name": "The first segment is available after Load with no files",
+      "steps": [
+        {"type": "check_first_segment", "segment": null},
+        {"type": "load"},
+        {"type": "check_first_segment", "segment": "artists"}
+      ],
+      "saves": 0,
+      "new": {"count": 0, "badge_label": null, "new_track_guids": [], "sections": []}
+    },
+    {
+      "name": "New stays selected after a second Load",
+      "follows": {"follows": [{"kind": "playlist", "key": "p", "name": "Playlist"}], "newItems": {"tracks": [{"trackGuid": "t1", "feedGuid": "r", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T1", "sources": [{"kind": "playlist", "key": "p"}], "releaseIsNew": false, "added": false}], "releases": [], "curators": []}},
+      "steps": [
+        {"type": "check_first_segment", "segment": "new"},
+        {"type": "load"},
+        {"type": "check_first_segment", "segment": "new"}
+      ],
+      "saves": 0,
+      "new": {"count": 0, "badge_label": null, "new_track_guids": [], "sections": []}
+    },
     {
       "name": "pause saves the play time",
       "follows": {"follows": [{"kind": "release", "key": "r", "name": "Release"}], "newItems": {"tracks": [{"trackGuid": "t1", "feedGuid": "r", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T1", "sources": [{"kind": "release", "key": "r"}], "releaseIsNew": false, "added": false}], "releases": [], "curators": []}},
       "steps": [
+        {"type": "check_first_segment", "segment": "artists"},
         {"type": "played", "track_guid": "t1", "played_ms": 10000},
         {"type": "check_saves", "saves": 0},
         {"type": "app_paused"}
@@ -72,11 +94,13 @@
       "name": "one new track",
       "follows": {"follows": [{"kind": "artistName", "key": "a", "name": "Artist", "knownGuids": {"feeds": ["r"], "tracks": ["t1", "t2", "t3"], "updatedAt": {"r": 1}, "fullReadAt": 1000}}]},
       "steps": [
+        {"type": "check_first_segment", "segment": "artists"},
         {"type": "read", "now_ms": 2200000, "unix_secs": 2200},
         {"type": "response", "url": "https://node.example/v1/feeds/by-name?artist_key=a", "now_ms": 2200010, "status": 200, "body": {"data": [{"feed_guid": "r", "title": "R", "feed_url": "https://audio.example/r", "copy_count": 0, "created_at": 1, "updated_at": 2, "explicit": false, "raw_medium": "music"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
         {"type": "response", "url": "https://node.example/v1/feeds/r?include=tracks", "now_ms": 2200010, "status": 200, "body": {"data": {"feed_guid": "r", "title": "Low Tide", "feed_url": "https://audio.example/r", "copy_count": 0, "created_at": 1, "updated_at": 2, "explicit": false, "raw_medium": "music", "release_kind": "album", "episode_count": 4, "tracks": [{"track_guid": "t1", "title": "T1", "duration_secs": 180}, {"track_guid": "t2", "title": "T2", "duration_secs": 180}, {"track_guid": "t3", "title": "T3", "duration_secs": 180}, {"track_guid": "t4", "title": "T4", "duration_secs": 180}], "release_artist": "Ava Lark"}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
         {"type": "response", "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher", "now_ms": 2200010, "status": 200, "body": {"data": {"feed_guid": "r", "title": "Low Tide", "feed_url": "https://audio.example/r", "copy_count": 0, "created_at": 1, "updated_at": 2, "explicit": false, "raw_medium": "music", "release_kind": "album", "episode_count": 4, "tracks": [{"track_guid": "t1", "title": "T1", "duration_secs": 180}, {"track_guid": "t2", "title": "T2", "duration_secs": 180}, {"track_guid": "t3", "title": "T3", "duration_secs": 180}, {"track_guid": "t4", "title": "T4", "duration_secs": 180}], "release_artist": "Ava Lark"}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
-        {"type": "response", "url": "https://node.example/v1/feeds/r/tracks/t4?include=source_enclosures", "now_ms": 2200010, "status": 200, "body": {"data": {"track_guid": "t4", "title": "T4", "duration_secs": 180, "feed_guid": "r", "feed_title": "Low Tide", "created_at": 0, "updated_at": 0, "explicit": false, "enclosure_url": "https://audio.example/t4.mp3"}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}
+        {"type": "response", "url": "https://node.example/v1/feeds/r/tracks/t4?include=source_enclosures", "now_ms": 2200010, "status": 200, "body": {"data": {"track_guid": "t4", "title": "T4", "duration_secs": 180, "feed_guid": "r", "feed_title": "Low Tide", "created_at": 0, "updated_at": 0, "explicit": false, "enclosure_url": "https://audio.example/t4.mp3"}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
+        {"type": "check_first_segment", "segment": "artists"}
       ],
       "expect": {"follows": [{"kind": "artistName", "key": "a", "name": "Artist", "knownGuids": {"feeds": ["r"], "tracks": ["t1", "t2", "t3", "t4"], "updatedAt": {"r": 2}, "fullReadAt": 2200}}], "newItems": {"tracks": [{"trackGuid": "t4", "feedGuid": "r", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T4", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": false, "added": true}], "releases": [{"feedGuid": "r", "title": "Low Tide", "artist": "Ava Lark", "releaseKind": "album", "trackCount": 4, "imageUrl": null}], "curators": []}},
       "saves": 2,
@@ -299,8 +323,10 @@
         {"type": "response", "url": "https://node.example/v1/feeds/s/tracks/t10?include=source_enclosures", "now_ms": 2200010, "status": 200, "body": {"data": {"track_guid": "t10", "title": "T10", "duration_secs": 180, "feed_guid": "s", "feed_title": "Low Tide", "created_at": 0, "updated_at": 0, "explicit": false, "enclosure_url": "https://audio.example/t10.mp3"}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
         {"type": "response", "url": "https://node.example/v1/feeds/s/tracks/t11?include=source_enclosures", "now_ms": 2200010, "status": 200, "body": {"data": {"track_guid": "t11", "title": "T11", "duration_secs": 180, "feed_guid": "s", "feed_title": "Low Tide", "created_at": 0, "updated_at": 0, "explicit": false, "enclosure_url": "https://audio.example/t11.mp3"}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}},
         {"type": "check", "new": {"count": 1, "badge_label": "1 new item", "new_track_guids": ["t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"], "sections": [{"heading": "today", "heading_text": "Today", "rows": [{"id": "release:s", "kind": "release", "is_explicit": false, "title": "Low Tide", "subtitle": "Ava Lark · Album · 8 tracks", "image_url": "https://audio.example/cover.png", "new_count": 8, "found_at": 2200, "accessibility_label": "Low Tide, Ava Lark · Album · 8 tracks, New", "page_open": {"kind": "release", "feed_guid": "s", "track_guid": null, "group": "music"}, "menu": ["mark_heard", "report"]}]}]}},
+        {"type": "check_first_segment", "segment": "new"},
         {"type": "remove_release", "feed_guid": "s"},
         {"type": "check", "new": {"count": 0, "badge_label": null, "new_track_guids": ["t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"], "sections": []}},
+        {"type": "check_first_segment", "segment": "new"},
         {"type": "add_release", "feed_guid": "s"}
       ],
       "expect": {"follows": [{"kind": "artistName", "key": "a", "name": "Artist", "knownGuids": {"feeds": ["r", "s"], "tracks": ["t1", "t10", "t11", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"], "updatedAt": {"r": 1, "s": 1}, "fullReadAt": 1000}}], "newItems": {"tracks": [{"trackGuid": "t4", "feedGuid": "s", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T4", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": true, "added": true}, {"trackGuid": "t5", "feedGuid": "s", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T5", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": true, "added": true}, {"trackGuid": "t6", "feedGuid": "s", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T6", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": true, "added": true}, {"trackGuid": "t7", "feedGuid": "s", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T7", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": true, "added": true}, {"trackGuid": "t8", "feedGuid": "s", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T8", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": true, "added": true}, {"trackGuid": "t9", "feedGuid": "s", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T9", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": true, "added": true}, {"trackGuid": "t10", "feedGuid": "s", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T10", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": true, "added": true}, {"trackGuid": "t11", "feedGuid": "s", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T11", "sources": [{"kind": "artistName", "key": "a"}], "releaseIsNew": true, "added": true}], "releases": [{"feedGuid": "s", "title": "Low Tide", "artist": "Ava Lark", "releaseKind": "album", "trackCount": 8, "imageUrl": "https://audio.example/cover.png"}], "curators": []}},
@@ -595,9 +621,11 @@
       "name": "Mark as Heard clears a related curator item until undo",
       "follows": {"follows": [{"kind": "playlist", "key": "p", "name": "Playlist"}, {"kind": "curator", "key": "c", "name": "HeyCitizen", "knownGuids": {"feeds": ["old"], "tracks": [], "updatedAt": {}, "fullReadAt": 1000}}], "newItems": {"tracks": [{"trackGuid": "short", "feedGuid": "r", "foundAt": 2200, "playedMs": 3000, "durationSecs": 20, "title": "SHORT", "sources": [{"kind": "playlist", "key": "p"}], "releaseIsNew": false, "added": false}], "releases": [], "curators": [{"playlistGuid": "mix", "title": "P", "curatorKey": "c", "curatorName": "HeyCitizen", "foundAt": 2200, "trackGuids": ["short"]}]}},
       "steps": [
+        {"type": "check_first_segment", "segment": "new"},
         {"type": "check", "new": {"count": 2, "badge_label": "2 new items", "new_track_guids": ["short"], "sections": [{"heading": "today", "heading_text": "Today", "rows": [{"id": "curator:mix", "kind": "curator", "is_explicit": false, "title": "P", "subtitle": "New playlist from HeyCitizen", "image_url": null, "new_count": 1, "found_at": 2200, "accessibility_label": "P, New playlist from HeyCitizen, New", "page_open": {"kind": "public_playlist", "feed_guid": "mix", "track_guid": null, "group": "music"}, "menu": ["mark_heard", "report"]}, {"id": "playlist:p", "kind": "playlist", "is_explicit": false, "title": "Playlist", "subtitle": "Playlist · 1 new track", "image_url": null, "new_count": 1, "found_at": 2200, "accessibility_label": "Playlist, Playlist · 1 new track, New", "page_open": {"kind": "public_playlist", "feed_guid": "p", "track_guid": null, "group": "music"}, "menu": ["mark_heard", "report"]}]}]}},
         {"type": "mark_heard", "row_id": "playlist:p"},
         {"type": "check", "new": {"count": 0, "badge_label": null, "new_track_guids": [], "sections": []}},
+        {"type": "check_first_segment", "segment": "new"},
         {"type": "undo_mark_heard", "row_id": "playlist:p"}
       ],
       "saves": 2,

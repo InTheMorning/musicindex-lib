@@ -120,6 +120,7 @@ The page menu gives the Library actions and Stop Downloads for a public release,
 The artist name in the header of a release opens the page of the name when no artist feed exists
 (musicindex ADR 0143).
 The Library gives the live rows of a followed artist for the artist page (Rainbrook ADR 0057).
+It opens New with one or more new rows, and Artists without them (musicindex ADR 0155).
 The feed page tells if the feed has a live item, for the bell of the show page (musicindex ADR 0172).
 It also gives the live row of the page, and it reads the live items again each 60 s (musicindex ADR 0140).
 The station list stores the selected bandwidth for a typed station. Owners are musicindex ADR 0140 and ADR 0165.
