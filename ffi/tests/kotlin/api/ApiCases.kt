@@ -1027,10 +1027,21 @@ private fun feedKindText(kind: FeedPageKind): String = when (kind) {
     FeedPageKind.ARTIST_PUBLISHER -> "artist"
     else -> kind.name.lowercase()
 }
+private fun rowLineJSON(line: RowLine): JSONObject = obj(
+    "dot" to line.dot?.let { obj("color" to it.color.name.lowercase(), "hollow" to it.hollow) },
+    "parts" to JSONArray(line.parts.map { part ->
+        when (part) {
+            is RowPart.Type -> obj("type" to "type", "word" to part.word)
+            is RowPart.Date -> obj("type" to "date", "unix_secs" to part.unixSecs, "part" to part.part.name.lowercase())
+            is RowPart.State -> obj("type" to "state", "word" to part.word)
+        }
+    }),
+)
 private fun workJSON(w: PageWork): JSONObject = obj(
     "feed_guid" to w.feedGuid, "title" to w.title, "title_is_fallback" to w.titleIsFallback, "image_url" to w.imageUrl,
     "kind" to w.kind?.name?.lowercase(),
-    "newest_item_at" to w.newestItemAt, "state" to w.state.name.lowercase(), "row_text" to w.rowText, "dot" to w.dot.name.lowercase(), "hollow" to w.hollow, "target" to feedTarget(w.target),
+    "newest_item_at" to w.newestItemAt, "state" to w.state.name.lowercase(),
+    "line" to w.line?.let(::rowLineJSON), "target" to feedTarget(w.target),
 )
 private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
     is SearchListRowTarget.Release -> obj("kind" to "release", "feed_guid" to value.feedGuid, "title" to value.title)

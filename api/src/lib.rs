@@ -92,6 +92,9 @@ pub use feed_page::{
     PageSubtitle, PageWork, PageWorks, library_track, page_queue,
 };
 
+pub mod row_lines;
+pub use row_lines::{RowDatePart, RowLine, RowLineDot, RowPart};
+
 pub mod library;
 pub use library::{
     LibraryEffect, LibraryEvent, LibraryModel, LibraryPushFeed, LibraryView, PlaylistsEffect,

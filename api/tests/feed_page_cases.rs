@@ -7,8 +7,9 @@ use musicindex_api::library::{LibraryArtistRoute, LibraryEvent, LibraryModel};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, LiveTabRow,
     LiveTabSection, MediumGroup, PageActions, PageButtonState, PageDownloads, PageKind,
-    PageLibrary, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget, library_track,
-    page_actions, page_button, page_follow_word, reverse_item, track_order,
+    PageLibrary, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowDatePart, RowLine, RowPart,
+    RowTarget, library_track, page_actions, page_button, page_follow_word, reverse_item,
+    track_order,
 };
 use musicindex_language::Language;
 use phone_lists::{arrangement_json, menu_json};
@@ -166,10 +167,34 @@ fn target(value: &RowTarget) -> Value {
         }
     }
 }
+fn row_line_json(line: &RowLine) -> Value {
+    let dot = line
+        .dot
+        .as_ref()
+        .map(|dot| json!({"color":dot.color.token(),"hollow":dot.hollow}));
+    let parts: Vec<_> = line
+        .parts
+        .iter()
+        .map(|part| match part {
+            RowPart::Type { word } => json!({"type":"type","word":word}),
+            RowPart::Date { unix_secs, part } => {
+                let part = match part {
+                    RowDatePart::Year => "year",
+                    RowDatePart::Day => "day",
+                };
+                json!({"type":"date","unix_secs":unix_secs,"part":part})
+            }
+            RowPart::State { word } => json!({"type":"state","word":word}),
+        })
+        .collect();
+    json!({"dot":dot,"parts":parts})
+}
+
 fn work(value: &PageWork) -> Value {
     json!({"feed_guid":value.feed_guid,"title":value.title,"title_is_fallback":value.title_is_fallback,
         "kind":value.kind.map(|kind| kind.noun().to_ascii_lowercase()),
-        "image_url":value.image_url,"newest_item_at":value.newest_item_at,"state":state_key(value.state),"row_text":value.row_text,"dot":value.dot.token(),"hollow":value.hollow,"target":target(&value.target)})
+        "image_url":value.image_url,"newest_item_at":value.newest_item_at,"state":state_key(value.state),
+        "line":value.line.as_ref().map(row_line_json),"target":target(&value.target)})
 }
 fn section(value: &musicindex_api::ReleaseSection) -> Value {
     let kind = match value.kind {

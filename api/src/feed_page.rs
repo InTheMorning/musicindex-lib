@@ -41,6 +41,7 @@ use crate::phone_list::{
 use crate::recent_feeds::FeedRowKind;
 use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
+use crate::row_lines::{RowLine, entity_work_line};
 use crate::station::{
     StationRowState, index_item_media, live_item_media, next_start, upcoming_start,
 };
@@ -55,8 +56,8 @@ use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state}
 use musicindex_publisher::release_artist::{ReleaseArtist, ReleasePublisherRow, release_artist};
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
-    RowDot, TypeWord, playlist_word, publisher_page_word, release_credit_line, release_type_word,
-    resolve_release_kind, track_credit_line, track_not_indexed, work_type_word,
+    playlist_word, publisher_page_word, release_credit_line, release_type_word,
+    resolve_release_kind, track_credit_line, track_not_indexed,
 };
 use musicindex_relay_client::track_display::SupportLink;
 use musicindex_search::kind::ReleaseKind;
@@ -121,16 +122,8 @@ pub struct PageWork {
     pub kind: Option<ReleaseKind>,
     /// The link state (musicindex ADR 0143 R-LINKSTATE-1).
     pub state: LinkState,
-    /// The row text of the role word and the state, for example "Artist",
-    /// "Artist · role from the release" or "Claim" (musicindex ADR 0143
-    /// R-LINKSTATE-2 item 2). The color of the dot is never the only sign
-    /// (R-LINKSTATE-3 item 2).
-    pub row_text: String,
-    /// The entity color of the dot: the first role of the row text, as on a
-    /// publisher search row. A claim has the feed color.
-    pub dot: RowDot,
-    /// `true` when the dot is a ring: each state but `Confirmed` (R-LINKSTATE-3).
-    pub hollow: bool,
+    /// The line below the title (musicindex ADR 0180 R-ROWTEXT-4).
+    pub line: Option<RowLine>,
     /// The page that a tap opens.
     pub target: RowTarget,
 }
@@ -154,10 +147,11 @@ pub struct PageWorks {
 
 fn page_work(
     link: &PublisherResponse,
+    row: &ReleasePublisherRow,
     state: LinkState,
-    type_word: TypeWord,
     flag: Option<bool>,
     page_kind: FeedPageKind,
+    language: Language,
 ) -> PageWork {
     let guid = &link.music_feed_guid;
     let title = link
@@ -183,9 +177,7 @@ fn page_work(
         newest_item_at: link.newest_item_at,
         kind,
         state,
-        row_text: type_word.word.unwrap_or_default(),
-        dot: type_word.dot,
-        hollow: type_word.hollow,
+        line: entity_work_line(page_kind, link, row, state, kind, language),
         target: if page_kind == FeedPageKind::Curator {
             RowTarget::Playlist {
                 feed_guid: guid.clone(),
@@ -1233,11 +1225,6 @@ impl OpenPage {
             .filter(|link| link.direction == direction && !link.music_feed_guid.is_empty())
             .collect();
         let rows = Self::publisher_rows(&links);
-        let page_role = if self.kind == FeedPageKind::Curator {
-            KnownRole::Curator
-        } else {
-            KnownRole::Artist
-        };
         let flags = links.iter().fold(HashMap::new(), |mut flags, link| {
             let flag = flags.entry(&link.music_feed_guid).or_insert(None);
             *flag = if is_explicit(*flag, link.remote_explicit) {
@@ -1248,12 +1235,12 @@ impl OpenPage {
             flags
         });
         let mut work = |guid: &String, listed: bool| {
-            let (link, state, type_word) = links.iter().zip(&rows).find_map(|(link, row)| {
+            let (link, row, state) = links.iter().zip(&rows).find_map(|(link, row)| {
                 let state = row.link_state()?;
                 if row.feed_guid != *guid || state.on_entity_page() != listed {
                     return None;
                 }
-                Some((link, state, work_type_word(row, page_role, language)?))
+                Some((link, row, state))
             })?;
             let flag = flags.get(guid).copied().flatten();
             if hidden.record(
@@ -1264,7 +1251,7 @@ impl OpenPage {
                 return None;
             }
             Some((
-                page_work(link, state, type_word, flag, self.kind),
+                page_work(link, row, state, flag, self.kind, language),
                 link.publisher_lists_music,
             ))
         };

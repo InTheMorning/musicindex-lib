@@ -22552,13 +22552,11 @@
               ],
               "claims": [
                 {
-                  "dot": "feed",
                   "feed_guid": "r3",
                   "kind": "album",
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": 1800000000,
-                  "row_text": "Claim",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 1800000000, "part": "year"}, {"type": "state", "word": "claim"}]},
                   "state": "claim",
                   "target": {
                     "feed_guid": "r3",
@@ -22571,13 +22569,11 @@
               ],
               "listed": [
                 {
-                  "dot": "neutral",
                   "feed_guid": "r1",
                   "kind": "album",
-                  "hollow": false,
                   "image_url": "https://img.example/r1",
                   "newest_item_at": 1700000000,
-                  "row_text": "Studio",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 1700000000, "part": "year"}]},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "r1",
@@ -22588,13 +22584,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "artist",
                   "feed_guid": "r2",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Artist · role from the release",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Role from the release"}]},
                   "state": "role_from_release",
                   "target": {
                     "feed_guid": "r2",
@@ -22759,13 +22753,11 @@
               ],
               "claims": [
                 {
-                  "dot": "feed",
                   "feed_guid": "r6",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Claim",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Claim"}]},
                   "state": "claim",
                   "target": {
                     "feed_guid": "r6",
@@ -22778,13 +22770,11 @@
               ],
               "listed": [
                 {
-                  "dot": "neutral",
                   "feed_guid": "r1",
                   "kind": "album",
-                  "hollow": false,
                   "image_url": "https://img.example/r1",
                   "newest_item_at": 1700000000,
-                  "row_text": "Studio",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 1700000000, "part": "year"}]},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "r1",
@@ -22795,13 +22785,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "artist",
                   "feed_guid": "r2",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Artist · role from the release",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Role from the release"}]},
                   "state": "role_from_release",
                   "target": {
                     "feed_guid": "r2",
@@ -22812,13 +22800,11 @@
                   "title_is_fallback": true
                 },
                 {
-                  "dot": "artist",
                   "feed_guid": "r5",
                   "kind": "single",
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Artist · role from the release",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "type", "word": "Single"}, {"type": "state", "word": "role from the release"}]},
                   "state": "role_from_release",
                   "target": {
                     "feed_guid": "r5",
@@ -22829,13 +22815,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "artist",
                   "feed_guid": "r3",
                   "kind": "album",
-                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": 1800000000,
-                  "row_text": "Artist",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 1800000000, "part": "year"}]},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "r3",
@@ -23063,13 +23047,11 @@
               ],
               "claims": [
                 {
-                  "dot": "feed",
                   "feed_guid": "w5",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Claim",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Claim"}]},
                   "state": "claim",
                   "target": {
                     "feed_guid": "w5",
@@ -23082,13 +23064,11 @@
               ],
               "listed": [
                 {
-                  "dot": "artist",
                   "feed_guid": "w1",
                   "kind": null,
-                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Artist",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": []},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "w1",
@@ -23099,13 +23079,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "artist",
                   "feed_guid": "w2",
                   "kind": null,
-                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Artist · Label",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": []},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "w2",
@@ -23116,13 +23094,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "label",
                   "feed_guid": "w3",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Label · role from the release",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Role from the release"}]},
                   "state": "role_from_release",
                   "target": {
                     "feed_guid": "w3",
@@ -23133,13 +23109,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "artist",
                   "feed_guid": "w4",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Artist · role from the release",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Role from the release"}]},
                   "state": "role_from_release",
                   "target": {
                     "feed_guid": "w4",
@@ -23331,13 +23305,11 @@
               ],
               "claims": [
                 {
-                  "dot": "feed",
                   "feed_guid": "l3",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Claim",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Claim"}]},
                   "state": "claim",
                   "target": {
                     "feed_guid": "l3",
@@ -23350,13 +23322,11 @@
               ],
               "listed": [
                 {
-                  "dot": "artist",
                   "feed_guid": "l1",
                   "kind": null,
-                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Artist · Label",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": []},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "l1",
@@ -23367,13 +23337,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "label",
                   "feed_guid": "l2",
                   "kind": null,
-                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Label",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": []},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "l2",
@@ -23592,13 +23560,11 @@
               "sections": [],
               "claims": [
                 {
-                  "dot": "feed",
                   "feed_guid": "p2",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Claim",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Claim"}]},
                   "state": "claim",
                   "target": {
                     "feed_guid": "p2",
@@ -23611,13 +23577,11 @@
               ],
               "listed": [
                 {
-                  "dot": "curator",
                   "feed_guid": "p1",
                   "kind": null,
-                  "hollow": false,
                   "image_url": "https://img.example/p1",
                   "newest_item_at": 1700000000,
-                  "row_text": "Curator",
+                  "line": null,
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "p1",
@@ -23628,13 +23592,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "curator",
                   "feed_guid": "p3",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Curator · role from the release",
+                  "line": {"dot": {"color": "curator", "hollow": true}, "parts": [{"type": "state", "word": "Role from the release"}]},
                   "state": "role_from_release",
                   "target": {
                     "feed_guid": "p3",
@@ -27552,6 +27514,7 @@
               "listed": [
                 {
                   "feed_guid": "r2",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "type", "word": "Single"}, {"type": "state", "word": "role from the release"}]},
                   "kind": "single"
                 }
               ],
@@ -27709,7 +27672,8 @@
             "works": {
               "listed": [
                 {
-                  "feed_guid": "p3"
+                  "feed_guid": "p3",
+                  "line": {"dot": {"color": "curator", "hollow": true}, "parts": [{"type": "state", "word": "Role from the release"}]}
                 }
               ],
               "claims": []
@@ -27907,13 +27871,11 @@
               ],
               "claims": [
                 {
-                  "dot": "feed",
                   "feed_guid": "l3",
                   "kind": null,
-                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Claim",
+                  "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "state", "word": "Claim"}]},
                   "state": "claim",
                   "target": {
                     "feed_guid": "l3",
@@ -27926,13 +27888,11 @@
               ],
               "listed": [
                 {
-                  "dot": "label",
                   "feed_guid": "l1",
                   "kind": null,
-                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Label",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": []},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "l1",
@@ -27943,13 +27903,11 @@
                   "title_is_fallback": false
                 },
                 {
-                  "dot": "label",
                   "feed_guid": "l2",
                   "kind": null,
-                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Label",
+                  "line": {"dot": {"color": "feed", "hollow": false}, "parts": []},
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "l2",
@@ -30667,11 +30625,11 @@
       "source": "Phone Lists task 001",
       "steps": [
         {"event": {"type": "open", "kind": "artist", "feed_guid": "pub"}, "effects": [{"request": 1, "type": "send", "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "expect": {"works": null}},
-        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "pub", "title": "Kiza G", "feed_url": "https://feed.example/pub", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "publisher": [{"direction": "publisher_to_music", "music_feed_guid": "a", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "a", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album A", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 10, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "b", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "b", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album B", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 20, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "x", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "x", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Single X", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 12, "remote_feed_medium": "music", "remote_episode_count": 1}, {"direction": "publisher_to_music", "music_feed_guid": "y", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": false, "reciprocal_declared": false, "remote_feed_guid": "y", "role_source": "default", "two_way_validated": true, "role_agreement": "one_side", "publisher_rel": null, "music_rel": "artist", "remote_feed_title": "Single Y", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 13, "remote_feed_medium": "music", "remote_episode_count": 1}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a"}, {"feed_guid": "b"}, {"feed_guid": "x"}, {"feed_guid": "y"}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [1, 0], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": false}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}},
-        {"event": {"type": "lists", "saved_json": "{\"AlbumsAndEps\":{\"sort\":\"PageOrder\",\"layout\":\"Tiles\"},\"Singles\":{\"sort\":\"PageOrder\"}}"}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a"}, {"feed_guid": "b"}, {"feed_guid": "x"}, {"feed_guid": "y"}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [0, 1], "layout": "Tiles", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Page Order", "layout": "Tiles", "sorts": [{"sort": "Newest", "label": "Newest", "checked": false}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": true}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": false}, {"layout": "Tiles", "label": "Tiles", "checked": true}], "accessible_name": "Sort and View, now Page Order, Tiles"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}},
+        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "pub", "title": "Kiza G", "feed_url": "https://feed.example/pub", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "publisher": [{"direction": "publisher_to_music", "music_feed_guid": "a", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "a", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album A", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 10, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "b", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "b", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album B", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 20, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "x", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "x", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Single X", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 12, "remote_feed_medium": "music", "remote_episode_count": 1}, {"direction": "publisher_to_music", "music_feed_guid": "y", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": false, "reciprocal_declared": false, "remote_feed_guid": "y", "role_source": "default", "two_way_validated": true, "role_agreement": "one_side", "publisher_rel": null, "music_rel": "artist", "remote_feed_title": "Single Y", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 13, "remote_feed_medium": "music", "remote_episode_count": 1}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 10, "part": "year"}]}}, {"feed_guid": "b", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 20, "part": "year"}]}}, {"feed_guid": "x", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Single"}, {"type": "date", "unix_secs": 12, "part": "year"}]}}, {"feed_guid": "y", "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "type", "word": "Single"}, {"type": "date", "unix_secs": 13, "part": "year"}, {"type": "state", "word": "role from the release"}]}}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [1, 0], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": false}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}},
+        {"event": {"type": "lists", "saved_json": "{\"AlbumsAndEps\":{\"sort\":\"PageOrder\",\"layout\":\"Tiles\"},\"Singles\":{\"sort\":\"PageOrder\"}}"}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 10, "part": "year"}]}}, {"feed_guid": "b", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 20, "part": "year"}]}}, {"feed_guid": "x", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Single"}, {"type": "date", "unix_secs": 12, "part": "year"}]}}, {"feed_guid": "y", "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "type", "word": "Single"}, {"type": "date", "unix_secs": 13, "part": "year"}, {"type": "state", "word": "role from the release"}]}}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [0, 1], "layout": "Tiles", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Page Order", "layout": "Tiles", "sorts": [{"sort": "Newest", "label": "Newest", "checked": false}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": true}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": false}, {"layout": "Tiles", "label": "Tiles", "checked": true}], "accessible_name": "Sort and View, now Page Order, Tiles"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}},
         {"event": {"type": "closed"}, "effects": [], "expect": {"works": null}},
         {"event": {"type": "open", "kind": "artist", "feed_guid": "pub"}, "effects": [{"request": 2, "type": "send", "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "expect": {"works": null}},
-        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "pub", "title": "Kiza G", "feed_url": "https://feed.example/pub", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "publisher": [{"direction": "publisher_to_music", "music_feed_guid": "a", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "a", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album A", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 10, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "b", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "b", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album B", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 20, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "x", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "x", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Single X", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 12, "remote_feed_medium": "music", "remote_episode_count": 1}, {"direction": "publisher_to_music", "music_feed_guid": "y", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": false, "reciprocal_declared": false, "remote_feed_guid": "y", "role_source": "default", "two_way_validated": true, "role_agreement": "one_side", "publisher_rel": null, "music_rel": "artist", "remote_feed_title": "Single Y", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 13, "remote_feed_medium": "music", "remote_episode_count": 1}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a"}, {"feed_guid": "b"}, {"feed_guid": "x"}, {"feed_guid": "y"}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [0, 1], "layout": "Tiles", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Page Order", "layout": "Tiles", "sorts": [{"sort": "Newest", "label": "Newest", "checked": false}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": true}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": false}, {"layout": "Tiles", "label": "Tiles", "checked": true}], "accessible_name": "Sort and View, now Page Order, Tiles"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}}
+        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "pub", "title": "Kiza G", "feed_url": "https://feed.example/pub", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "publisher": [{"direction": "publisher_to_music", "music_feed_guid": "a", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "a", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album A", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 10, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "b", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "b", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Album B", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 20, "remote_feed_medium": "music", "remote_episode_count": 2}, {"direction": "publisher_to_music", "music_feed_guid": "x", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": true, "reciprocal_declared": true, "remote_feed_guid": "x", "role_source": "publisher_rel", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "studio", "music_rel": "studio", "remote_feed_title": "Single X", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 12, "remote_feed_medium": "music", "remote_episode_count": 1}, {"direction": "publisher_to_music", "music_feed_guid": "y", "music_names_publisher": true, "publisher_feed_guid": "pub", "publisher_link_resolution": "guid", "publisher_lists_music": false, "reciprocal_declared": false, "remote_feed_guid": "y", "role_source": "default", "two_way_validated": true, "role_agreement": "one_side", "publisher_rel": null, "music_rel": "artist", "remote_feed_title": "Single Y", "remote_feed_image_url": "https://img.example/r1", "newest_item_at": 13, "remote_feed_medium": "music", "remote_episode_count": 1}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "expect": {"works": {"listed": [{"feed_guid": "a", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 10, "part": "year"}]}}, {"feed_guid": "b", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Album"}, {"type": "date", "unix_secs": 20, "part": "year"}]}}, {"feed_guid": "x", "line": {"dot": {"color": "feed", "hollow": false}, "parts": [{"type": "type", "word": "Single"}, {"type": "date", "unix_secs": 12, "part": "year"}]}}, {"feed_guid": "y", "line": {"dot": {"color": "feed", "hollow": true}, "parts": [{"type": "type", "word": "Single"}, {"type": "date", "unix_secs": 13, "part": "year"}, {"type": "state", "word": "role from the release"}]}}]}, "artist_play": ["b", "y", "x", "a"], "section_lists": [{"order": [0, 1], "layout": "Tiles", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Page Order", "layout": "Tiles", "sorts": [{"sort": "Newest", "label": "Newest", "checked": false}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}, {"sort": "PageOrder", "label": "Page Order", "checked": true}, {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": false}, {"layout": "Tiles", "label": "Tiles", "checked": true}], "accessible_name": "Sort and View, now Page Order, Tiles"}}, {"order": [3, 2], "layout": "Rows", "menu": {"sort_title": "Sort", "view_title": "View", "sort_name": "Newest", "layout": "Rows", "sorts": [{"sort": "Newest", "label": "Newest", "checked": true}, {"sort": "Oldest", "label": "Oldest", "checked": false}, {"sort": "AToZ", "label": "A to Z", "checked": false}, {"sort": "ZToA", "label": "Z to A", "checked": false}], "layouts": [{"layout": "Rows", "label": "Rows", "checked": true}, {"layout": "Tiles", "label": "Tiles", "checked": false}], "accessible_name": "Sort and View, now Newest, Rows"}}]}}
       ]
     },
     {

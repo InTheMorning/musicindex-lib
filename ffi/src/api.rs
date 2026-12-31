@@ -11,6 +11,7 @@ use crate::library::LibraryArtistRoute;
 use crate::library::ListSort;
 use crate::phone_list::{ListArrangement, ListLayout, ListMenu, ListSelections};
 use crate::publisher::{RowDotColor, SearchRowEntity};
+use crate::row_lines::RowLine;
 use crate::search::{ReleaseKind, SearchNote, SearchPlanOptions};
 
 /// The artwork of an entity.
@@ -3583,14 +3584,8 @@ pub struct PageWork {
     pub newest_item_at: Option<i64>,
     /// The link state (musicindex ADR 0143).
     pub state: crate::publisher::LinkState,
-    /// The row text of the role word and the state (musicindex ADR 0143
-    /// R-LINKSTATE-2 item 2).
-    pub row_text: String,
-    /// The entity color of the dot: the first role of the row text, as on a
-    /// publisher search row. A claim has the feed color.
-    pub dot: RowDotColor,
-    /// `true` when the dot is a ring: each state but `Confirmed`.
-    pub hollow: bool,
+    /// The line below the title (musicindex ADR 0180 R-ROWTEXT-4).
+    pub line: Option<RowLine>,
     /// The page that a tap opens.
     pub target: SearchListRowTarget,
     /// The release type.
@@ -3607,9 +3602,7 @@ impl From<api::PageWork> for PageWork {
             image_url: value.image_url,
             newest_item_at: value.newest_item_at,
             state: value.state.into(),
-            row_text: value.row_text,
-            dot: value.dot.into(),
-            hollow: value.hollow,
+            line: value.line.map(Into::into),
             target: value.target.into(),
             kind: value.kind.map(Into::into),
         }

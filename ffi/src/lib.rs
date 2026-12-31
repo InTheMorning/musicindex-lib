@@ -22,6 +22,7 @@ pub mod playlists;
 pub mod publisher;
 pub mod relay;
 pub mod report;
+pub mod row_lines;
 pub mod search;
 pub mod stream;
 pub mod value;

@@ -1134,10 +1134,23 @@ func linkStateText(_ state: LinkState) -> String {
     case .name: return "name"
     }
 }
+func rowLineJSON(_ line: RowLine) -> Object {
+    let dot: Object? = line.dot.map { ["color":"\($0.color)", "hollow":$0.hollow] }
+    let parts: [Object] = line.parts.map { part in
+        switch part {
+        case .type(let word): return ["type":"type", "word":word]
+        case .date(let unixSecs, let part):
+            return ["type":"date", "unix_secs":unixSecs, "part":"\(part)"]
+        case .state(let word): return ["type":"state", "word":word]
+        }
+    }
+    return ["dot":nullable(dot), "parts":parts]
+}
 func workJSON(_ w: PageWork) -> Object {
     ["feed_guid":w.feedGuid, "title":w.title, "title_is_fallback":w.titleIsFallback, "image_url":nullable(w.imageUrl),
      "kind":nullable(w.kind.map { "\($0)" }),
-     "newest_item_at":nullable(w.newestItemAt), "state":linkStateText(w.state), "row_text":w.rowText, "dot":"\(w.dot)", "hollow":w.hollow, "target":feedTarget(w.target)]
+     "newest_item_at":nullable(w.newestItemAt), "state":linkStateText(w.state),
+     "line":nullable(w.line.map(rowLineJSON)), "target":feedTarget(w.target)]
 }
 func feedTarget(_ value: SearchListRowTarget) -> Object {
     switch value {
