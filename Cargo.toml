@@ -1,3 +1,8 @@
 [workspace]
 resolver = "3"
 members = ["api", "api-codegen", "build-info", "convert", "feed", "fetch", "fetch-guard", "ffi", "language", "moodbar", "node", "nwc", "publisher", "relay-client", "runner-common", "search", "stream", "tags", "transcript", "value", "wasm"]
+
+# One code generation unit for each crate. More units give more copies of the same generated code, and the phone library
+# is then 2.1 MB larger. scripts/check-library-size.sh has the limit.
+[profile.release]
+codegen-units = 1

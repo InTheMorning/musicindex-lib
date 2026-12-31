@@ -86,6 +86,6 @@ Mechanical:
 
 - In `api` and `ffi`: `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test`.
 - `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh`, if the sandbox can run them. Report each check that did not run.
-- The main session runs `scripts/check-library-size.sh`. The limit is 13,500,000 bytes.
+- The main session runs `scripts/check-library-size.sh`. The script has the limit.
 
 Visual: none in this repository. The phone app sessions do the check on a phone.
