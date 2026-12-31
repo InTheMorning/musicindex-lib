@@ -1953,7 +1953,7 @@
         7
       ],
       "item": {
-        "title": "Reverse",
+        "title": "Reverse order",
         "accessible_name": "Reverse, now Track Order",
         "is_on": false
       },
@@ -1977,7 +1977,7 @@
         0
       ],
       "item": {
-        "title": "Reverse",
+        "title": "Reverse order",
         "accessible_name": "Reverse, now Track Order, Reversed",
         "is_on": true
       },
@@ -2012,7 +2012,7 @@
         7
       ],
       "item": {
-        "title": "Reverse",
+        "title": "Reverse order",
         "accessible_name": "Reverse, now Playlist Order",
         "is_on": false
       },
@@ -2037,7 +2037,7 @@
         0
       ],
       "item": {
-        "title": "Reverse",
+        "title": "Reverse order",
         "accessible_name": "Reverse, now Playlist Order, Reversed",
         "is_on": true
       },
@@ -2051,7 +2051,7 @@
       "track_count": 2,
       "reversed": true,
       "order": [1, 0],
-      "item": {"title": "Reverse", "accessible_name": "Reverse, now Playlist Order, Reversed", "is_on": true},
+      "item": {"title": "Reverse order", "accessible_name": "Reverse, now Playlist Order, Reversed", "is_on": true},
       "can_move": false
     },
     {
@@ -2074,7 +2074,7 @@
       "item": null,
       "can_move": false
     },
-    {"name": "personal_playlist-2-usual", "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "track_count": 2, "reversed": false, "order": [0, 1], "item": {"title": "Reverse", "accessible_name": "Reverse, now Playlist Order", "is_on": false}, "can_move": true},
+    {"name": "personal_playlist-2-usual", "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "track_count": 2, "reversed": false, "order": [0, 1], "item": {"title": "Reverse order", "accessible_name": "Reverse, now Playlist Order", "is_on": false}, "can_move": true},
     {"name": "personal_playlist-1-reversed", "owner": "musicindex ADR 0122 R-CLIENT-6 item 3 and The Phone Lists", "source": "Phone Lists task 001", "kind": "personal_playlist", "track_count": 1, "reversed": true, "order": [0], "item": null, "can_move": false}
   ]
 }

@@ -4592,7 +4592,7 @@ pub fn page_track_order(kind: PageKind, track_count: u32, reversed: bool) -> Vec
 /// The binding of `ReverseItem` (musicindex ADR 0054 R-LIST-14)
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct PageReverseItem {
-    /// The visible word "Reverse".
+    /// The visible words "Reverse order" (musicindex ADR 0166 R-PAGEHEADER-1 item 3).
     pub title: String,
     /// The accessible name, which states the current order.
     pub accessible_name: String,

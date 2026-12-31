@@ -568,7 +568,7 @@ pub fn track_order(kind: PageKind, track_count: u32, reversed: bool) -> Vec<u32>
 /// The Reverse toggle of a page (musicindex ADR 0054 R-LIST-14)
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReverseItem {
-    /// The visible word "Reverse" (item 1).
+    /// The visible words "Reverse order" (musicindex ADR 0166 R-PAGEHEADER-1 item 3).
     pub title: String,
     /// The accessible name, which states the current order (item 3).
     pub accessible_name: String,
