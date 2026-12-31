@@ -1,5 +1,6 @@
 //! Gives the groups and group pages of Browse Releases (musicindex ADR 0169).
 
+use crate::row_lines::{RowItem, RowItemKind, RowLine, singles_group_row_lines};
 use musicindex_language::{Language, Message, Value};
 use musicindex_publisher::{
     names::PLACEHOLDER_SOURCE,
@@ -32,6 +33,8 @@ pub enum RecentFeedItem {
 /// The display data of a group of singles
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SinglesGroup {
+    /// The lines below the title.
+    pub lines: Vec<RowLine>,
     /// The group ID from the feed GUID of the anchor.
     pub id: String,
     /// The artist name to show.
@@ -293,21 +296,22 @@ impl SinglesGroup {
                 }
             }
         }
+        let count = window.members.len() as u64;
+        let facts = RowItem {
+            count: Some(count),
+            date: Some(window.anchor_date),
+            oldest_date: Some(window.oldest_date),
+            ..RowItem::new(RowItemKind::SinglesGroup)
+        };
         Self {
+            lines: singles_group_row_lines(&facts, window.open, language),
             id: format!("singles:{}", anchor.feed_guid),
             artist,
             rows: window.members.iter().copied().map(row_index).collect(),
             newest_date: window.anchor_date,
             oldest_date: window.oldest_date,
             open: window.open,
-            count_text: language.text(
-                if window.open {
-                    Message::SinglesOpenCount
-                } else {
-                    Message::SinglesCount
-                },
-                &[("count", row_count(window.members.len()))],
-            ),
+            count_text: singles_count_text(count, window.open, language),
             cover_image_urls,
             target,
         }
@@ -343,4 +347,13 @@ pub(crate) fn row_index(index: usize) -> u32 {
 
 fn row_count(count: usize) -> Value<'static> {
     Value::Count(i64::from(row_index(count)))
+}
+
+pub(crate) fn singles_count_text(count: u64, open: bool, language: Language) -> String {
+    let message = if open {
+        Message::SinglesOpenCount
+    } else {
+        Message::SinglesCount
+    };
+    language.text(message, &[("count", Value::WideCount(i128::from(count)))])
 }

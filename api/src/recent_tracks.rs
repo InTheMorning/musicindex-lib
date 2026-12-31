@@ -20,6 +20,7 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { request: 1, url, .. }
 //!     if url == "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"));
 //! ```
+use crate::row_lines::{RowItem, RowItemKind, RowLine, RowList, row_lines};
 use musicindex_language::Language;
 use std::collections::HashSet;
 
@@ -43,6 +44,8 @@ const MAX_PER_RELEASE: u32 = 2;
 /// A row of the newest tracks list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RecentTrackRow {
+    /// The lines below the title.
+    pub lines: Vec<RowLine>,
     /// The row has the explicit mark.
     pub is_explicit: bool,
     /// The stable ID, in the form `track:feed_guid:track_guid`. It is the ID of
@@ -192,7 +195,13 @@ fn track_row(item: ArtistTrackItem, language: Language) -> RecentTrackRow {
     } else {
         item.feed_title
     };
+    let facts = RowItem {
+        credit: item.track_artist,
+        duration_secs: item.duration_secs,
+        ..RowItem::new(RowItemKind::Track)
+    };
     RecentTrackRow {
+        lines: row_lines(RowList::BrowseTracks, &facts, language),
         is_explicit: is_explicit(item.explicit, None),
         id: track_row_id(&item.feed_guid, &item.track_guid),
         target: RowTarget::Release {

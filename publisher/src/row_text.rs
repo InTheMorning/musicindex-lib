@@ -237,6 +237,8 @@ pub struct TypeWord {
     /// stated kind and no count (musicindex ADR 0080 R-WORD-1 item 7), or a feed
     /// with a medium that is not music. The app shows no other word in its place.
     pub word: Option<String>,
+    /// The type word with no link state suffix.
+    pub role_word: Option<String>,
     /// The entity color of the dot.
     pub dot: RowDot,
     /// `true` when nothing confirms the role, so the dot is a ring (R-CLIENT-4
@@ -253,6 +255,7 @@ pub struct TypeWord {
 impl TypeWord {
     fn filled(word: Option<String>, dot: RowDot) -> Self {
         Self {
+            role_word: word.clone(),
             word,
             dot,
             hollow: false,
@@ -262,6 +265,7 @@ impl TypeWord {
 
     fn hollow(word: String, dot: RowDot) -> Self {
         Self {
+            role_word: Some(word.clone()),
             word: Some(word),
             dot,
             hollow: true,
@@ -273,6 +277,7 @@ impl TypeWord {
     /// the state. The dot is filled only for `Confirmed` (R-LINKSTATE-3).
     fn linked(role_word: &str, dot: RowDot, state: LinkState, language: Language) -> Self {
         Self {
+            role_word: Some(role_word.to_owned()),
             word: Some(state.row_text(role_word, language)),
             dot,
             hollow: state != LinkState::Confirmed,
@@ -368,6 +373,7 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool, language: Lan
     if state == LinkState::Claim {
         return TypeWord {
             state: Some(state),
+            role_word: None,
             ..TypeWord::hollow(state.label(language), RowDot::Feed)
         };
     }
@@ -430,6 +436,7 @@ pub fn work_type_word(
         LinkState::Claim => {
             return Some(TypeWord {
                 state: Some(state),
+                role_word: None,
                 ..TypeWord::hollow(state.label(language), RowDot::Feed)
             });
         }
@@ -472,6 +479,7 @@ pub fn artist_row_type_word(group: ArtistGroup, language: Language) -> TypeWord 
         ),
         ArtistGroup::Names => TypeWord {
             word: Some(artist_name_word(language)),
+            role_word: None,
             dot,
             hollow: false,
             state: Some(state),

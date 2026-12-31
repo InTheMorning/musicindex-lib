@@ -75,6 +75,9 @@ func equal(_ actual: Any, _ expected: Any) -> Bool {
     if let left = actual as? Int64, let right = expected as? NSNumber {
         return CFGetTypeID(right) != CFBooleanGetTypeID() && left == right.int64Value
     }
+    if let left = actual as? UInt64, let right = expected as? NSNumber {
+        return CFGetTypeID(right) != CFBooleanGetTypeID() && NSNumber(value: left).compare(right) == .orderedSame
+    }
     if let left = actual as? UInt32 {
         return equal(Int64(left), expected)
     }
@@ -224,6 +227,7 @@ precondition(tabs.map { browseTabTitle(tab: $0, language: "en") } ==
     ["Releases", "Artists", "Tracks", "Podcasts", "Backstage"])
 var differences: [String] = []
 let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
+try runRowLines(searchCaseURL.deletingLastPathComponent().appendingPathComponent("row-lines-cases.json"))
 try runStoredGroups(searchCaseURL.deletingLastPathComponent().appendingPathComponent("stored-group-cases.json"))
 try runPlayFeed(searchCaseURL.deletingLastPathComponent().appendingPathComponent("play-feed-cases.json"))
 try runInfoMenu(searchCaseURL.deletingLastPathComponent().appendingPathComponent("info-menu-cases.json"))
@@ -1142,6 +1146,16 @@ func rowLineJSON(_ line: RowLine) -> Object {
         case .date(let unixSecs, let part):
             return ["type":"date", "unix_secs":unixSecs, "part":"\(part)"]
         case .state(let word): return ["type":"state", "word":word]
+        case .credit(let text, let fallback): return ["type":"credit", "text":text, "fallback":fallback]
+        case .feedName(let text): return ["type":"feed_name", "text":text]
+        case .itemTitle(let text): return ["type":"item_title", "text":text]
+        case .count(let kind, let value, let text):
+            return ["type":"count", "kind":"\(kind)", "value":value, "text":text]
+        case .duration(let secs): return ["type":"duration", "secs":secs]
+        case .dateRange(let oldest, let newest):
+            return ["type":"date_range", "oldest":oldest, "newest":newest]
+        case .liveNow(let word): return ["type":"live_now", "word":word]
+        case .startTime(let unixSecs): return ["type":"start_time", "unix_secs":unixSecs]
         }
     }
     return ["dot":nullable(dot), "parts":parts]
@@ -2329,4 +2343,81 @@ func runPhoneLists(_ path: String) throws {
     }
     let defaults = readListSelections(json: nil, browseLayout: .tiles).write()
     precondition(readListSelections(json: defaults, browseLayout: .rows).layout(list: .browseReleases) == .rows)
+}
+
+func runRowLines(_ url: URL) throws {
+    let document = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object
+    let lists: [String: RowList] = [
+        "library_artists": .libraryArtists,
+        "library_releases": .libraryReleases,
+        "library_tracks": .libraryTracks,
+        "library_shows": .libraryShows,
+        "personal_playlists": .personalPlaylists,
+        "library_curators": .libraryCurators,
+        "library_public_playlists": .libraryPublicPlaylists,
+        "entity_page_releases": .entityPageReleases,
+        "curator_page_playlists": .curatorPagePlaylists,
+        "release_page": .releasePage,
+        "playlist_page": .playlistPage,
+        "singles_page": .singlesPage,
+        "search_library": .searchLibrary,
+        "search_releases": .searchReleases,
+        "search_tracks": .searchTracks,
+        "search_artists": .searchArtists,
+        "search_backstage": .searchBackstage,
+        "search_podcasts": .searchPodcasts,
+        "browse_singles_groups": .browseSinglesGroups,
+        "browse_tracks": .browseTracks,
+        "browse_artists": .browseArtists,
+        "browse_backstage": .browseBackstage,
+        "browse_podcasts": .browsePodcasts,
+        "queue": .queue,
+        "live_items": .liveItems,
+        "live_page_row": .livePageRow,
+    ]
+    let kinds: [String: RowItemKind] = [
+        "release": .release, "show": .show, "track": .track, "episode": .episode,
+        "playlist": .playlist, "publisher": .publisher, "singles_group": .singlesGroup, "live": .live,
+    ]
+    let states: [String: LinkState] = [
+        "confirmed": .confirmed, "role_from_release": .roleFromRelease, "claim": .claim, "name": .name,
+    ]
+    let colors: [String: RowDotColor] = [
+        "feed": .feed, "track": .track, "playlist": .playlist, "artist": .artist,
+        "label": .label, "curator": .curator,
+    ]
+    for entry in document["cases"] as! [Object] {
+        let list: RowList
+        if let name = entry["list"] as? String {
+            list = lists[name]!
+        } else {
+            let facts = entry["list"] as! Object
+            precondition(facts["kind"] as? String == "browse_releases")
+            list = .browseReleases(singlesOnly: facts["singles_only"] as! Bool)
+        }
+        let facts = entry["item"] as! Object
+        let dot = (facts["dot"] as? Object).map {
+            RowLineDot(color: colors[$0["color"] as! String]!, hollow: $0["hollow"] as! Bool)
+        }
+        let live: RowLive? = (facts["live"] as? Object).map {
+            switch $0["kind"] as! String {
+            case "now": return .now
+            case "starts": return .starts(unixSecs: ($0["unix_secs"] as! NSNumber).int64Value)
+            default: preconditionFailure("Unknown live state.")
+            }
+        }
+        let item = RowItem(
+            kind: kinds[facts["kind"] as! String]!, typeWord: facts["type_word"] as? String,
+            dot: dot, linkState: (facts["link_state"] as? String).map { states[$0]! },
+            credit: facts["credit"] as? String, creditUnread: facts["credit_unread"] as? Bool ?? false,
+            feedTitle: facts["feed_title"] as? String, itemTitle: facts["item_title"] as? String,
+            count: (facts["count"] as? NSNumber)?.uint64Value, date: (facts["date"] as? NSNumber)?.int64Value,
+            oldestDate: (facts["oldest_date"] as? NSNumber)?.int64Value,
+            durationSecs: (facts["duration_secs"] as? NSNumber)?.int64Value, live: live
+        )
+        let actual = rowLines(list: list, item: item, language: entry["language"] as! String).map(rowLineJSON)
+        precondition(equal(actual, entry["lines"]!), "\(entry["name"]!): \(actual)")
+    }
+    precondition(rowLines(list: .queue, item: RowItem(kind: .episode), language: "en").isEmpty)
+    print("Swift binding: row-lines-cases.json passes.")
 }

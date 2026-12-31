@@ -766,6 +766,26 @@ impl From<RowDot> for RowDotColor {
     }
 }
 
+impl From<RowDotColor> for RowDot {
+    fn from(color: RowDotColor) -> Self {
+        match color {
+            RowDotColor::Feed => RowDot::Feed,
+            RowDotColor::Neutral => RowDot::Neutral,
+            RowDotColor::Playlist => RowDot::Playlist,
+            RowDotColor::Track => RowDot::Track,
+            RowDotColor::Artist => Self::Role(KnownRole::Artist),
+            RowDotColor::Label => Self::Role(KnownRole::Label),
+            RowDotColor::Hosting => Self::Role(KnownRole::Hosting),
+            RowDotColor::Curator => Self::Role(KnownRole::Curator),
+            RowDotColor::Producer => Self::Role(KnownRole::Producer),
+            RowDotColor::Host => Self::Role(KnownRole::Host),
+            RowDotColor::Author => Self::Role(KnownRole::Author),
+            RowDotColor::Network => Self::Role(KnownRole::Network),
+            RowDotColor::Sponsor => Self::Role(KnownRole::Sponsor),
+        }
+    }
+}
+
 /// The facts of a search row that give its type word.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchRowFacts {

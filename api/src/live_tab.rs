@@ -22,6 +22,7 @@
 //!     if url == "https://node.example/v1/live-items?view=now"));
 //! ```
 
+use crate::row_lines::{RowItem, RowItemKind, RowLine, RowList, RowLive, row_lines};
 use musicindex_language::Language;
 use std::collections::{HashMap, HashSet};
 
@@ -133,6 +134,8 @@ pub enum LiveTabSection {
     reason = "Each flag gives a different property."
 )]
 pub struct LiveTabRow {
+    /// The lines below the title.
+    pub lines: Vec<RowLine>,
     /// The row has the explicit mark.
     pub is_explicit: bool,
     /// The source route group.
@@ -821,6 +824,7 @@ impl LiveTabList {
         ] {
             for row in rows {
                 row.added = self.station_feeds.contains(&row.feed_guid);
+                row.set_lines(language);
             }
         }
         let has_unknown = |segment, rows: &[LiveTabRow]| {
@@ -903,8 +907,9 @@ pub(crate) fn feed_live_play_item(
     item: &LiveItemResponse,
     feed: &FeedResponse,
     group: MediumGroup,
+    language: Language,
 ) -> LiveTabRow {
-    row(
+    let mut row = row(
         LiveItemListResponse {
             alternate_enclosures: item.alternate_enclosures.clone(),
             confirming_relay: item.confirming_relay,
@@ -931,7 +936,9 @@ pub(crate) fn feed_live_play_item(
         LiveTabSection::LiveNow,
         group,
         true,
-    )
+    );
+    row.set_lines(language);
+    row
 }
 
 fn row(
@@ -950,6 +957,7 @@ fn row(
         .and_then(|candidate| candidate.sources.first())
         .cloned();
     LiveTabRow {
+        lines: Vec::new(),
         is_explicit: is_explicit(item.explicit, None),
         group,
         added: false,
@@ -979,5 +987,23 @@ fn row(
                 protocol: v.protocol.unwrap_or_default(),
             })
             .collect(),
+    }
+}
+
+impl LiveTabRow {
+    fn set_lines(&mut self, language: Language) {
+        let facts = RowItem {
+            feed_title: self.feed_title.clone().filter(|title| title != &self.title),
+            live: if self.shows_live_dot {
+                Some(RowLive::Now)
+            } else if self.section == LiveTabSection::StartingSoon {
+                self.scheduled_start
+                    .map(|unix_secs| RowLive::Starts { unix_secs })
+            } else {
+                None
+            },
+            ..RowItem::new(RowItemKind::Live)
+        };
+        self.lines = row_lines(RowList::LiveItems, &facts, language);
     }
 }

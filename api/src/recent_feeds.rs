@@ -21,6 +21,7 @@ use crate::library::ListSort;
 use crate::list_filter::{
     explicit_list_param, is_explicit, optional_params, retain_visible, shows_explicit,
 };
+use crate::row_lines::{RowItem, RowItemKind, RowLine, RowList, row_lines};
 use crate::{FilterState, ListFilter, NodeOptions};
 use musicindex_language::{Language, Message};
 use musicindex_search::{
@@ -159,6 +160,8 @@ impl ReleaseFilter {
 /// A recent feed row with its credit line
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RecentFeedRow {
+    /// The lines below the title.
+    pub lines: Vec<RowLine>,
     /// The row has the explicit mark.
     pub is_explicit: bool,
     /// The stable feed GUID.
@@ -559,11 +562,18 @@ impl RecentFeedsQueryState {
         selections: &ListSelections,
         language: Language,
     ) -> RecentFeedsView {
+        let list = match self.query.group {
+            MediumGroup::Music if self.query.artist_key.is_some() => RowList::EntityPageReleases,
+            MediumGroup::Music => RowList::BrowseReleases {
+                singles_only: self.release_filter == Some(ReleaseFilter::Singles),
+            },
+            MediumGroup::Podcast => RowList::BrowsePodcasts,
+        };
         let rows: Vec<_> = self
             .rows
             .iter()
             .cloned()
-            .map(|item| feed_row(item, self.query.group, language, self.show_explicit))
+            .map(|item| feed_row(item, self.query.group, list, language, self.show_explicit))
             .collect();
         let sections = if self.query.group == MediumGroup::Music && self.query.artist_key.is_some()
         {
@@ -627,6 +637,7 @@ pub(crate) fn feed_kind(item: &FeedResponse, group: MediumGroup) -> Option<Relea
 fn feed_row(
     item: FeedResponse,
     group: MediumGroup,
+    list: RowList,
     language: Language,
     show_explicit: bool,
 ) -> RecentFeedRow {
@@ -665,7 +676,23 @@ fn feed_row(
             language,
         )
     };
+    let facts = RowItem {
+        type_word: type_word.clone(),
+        credit: credit
+            .as_ref()
+            .filter(|line| !line.fallback)
+            .map(|line| line.text.clone()),
+        date: item.newest_item_at,
+        ..RowItem::new(match FeedRowKind::of(item.raw_medium.as_deref()) {
+            FeedRowKind::Playlist => RowItemKind::Playlist,
+            FeedRowKind::Publisher => RowItemKind::Publisher,
+            _ if group == MediumGroup::Podcast => RowItemKind::Show,
+            FeedRowKind::MusicRelease => RowItemKind::Release,
+            FeedRowKind::Podcast | FeedRowKind::Other => RowItemKind::Show,
+        })
+    };
     RecentFeedRow {
+        lines: row_lines(list, &facts, language),
         is_explicit: is_explicit(Some(item.explicit), None),
         id: item.feed_guid.clone(),
         feed_guid: item.feed_guid,
@@ -906,6 +933,7 @@ impl RecentFeedsList {
                 feed_row(
                     open.rows[row as usize].clone(),
                     open.query.group,
+                    RowList::SinglesPage,
                     language,
                     open.show_explicit,
                 )

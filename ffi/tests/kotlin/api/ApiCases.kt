@@ -205,6 +205,7 @@ fun main(args: Array<String>) {
     check(tabs == listOf(BrowseTab.RELEASES, BrowseTab.ARTISTS, BrowseTab.TRACKS, BrowseTab.PODCASTS, BrowseTab.BACKSTAGE))
     check(tabs.map { browseTabTitle(it, language = "en") } == listOf("Releases", "Artists", "Tracks", "Podcasts", "Backstage"))
     val searchCaseFile = File(args[0])
+    runRowLines(searchCaseFile.resolveSibling("row-lines-cases.json"))
     runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
     runPlayFeed(searchCaseFile.resolveSibling("play-feed-cases.json"))
     runInfoMenu(searchCaseFile.resolveSibling("info-menu-cases.json"))
@@ -1034,6 +1035,15 @@ private fun rowLineJSON(line: RowLine): JSONObject = obj(
             is RowPart.Type -> obj("type" to "type", "word" to part.word)
             is RowPart.Date -> obj("type" to "date", "unix_secs" to part.unixSecs, "part" to part.part.name.lowercase())
             is RowPart.State -> obj("type" to "state", "word" to part.word)
+            is RowPart.Credit -> obj("type" to "credit", "text" to part.text, "fallback" to part.fallback)
+            is RowPart.FeedName -> obj("type" to "feed_name", "text" to part.text)
+            is RowPart.ItemTitle -> obj("type" to "item_title", "text" to part.text)
+            is RowPart.Count -> obj("type" to "count", "kind" to part.kind.name.lowercase(),
+                "value" to part.value.jsonNumber(), "text" to part.text)
+            is RowPart.Duration -> obj("type" to "duration", "secs" to part.secs)
+            is RowPart.DateRange -> obj("type" to "date_range", "oldest" to part.oldest, "newest" to part.newest)
+            is RowPart.LiveNow -> obj("type" to "live_now", "word" to part.word)
+            is RowPart.StartTime -> obj("type" to "start_time", "unix_secs" to part.unixSecs)
         }
     }),
 )
@@ -2152,4 +2162,72 @@ private fun runPhoneLists(path: String) {
     }
     val defaults = readListSelections(null, ListLayout.TILES).write()
     check(readListSelections(defaults, ListLayout.ROWS).layout(PhoneList.BROWSE_RELEASES) == ListLayout.ROWS)
+}
+
+private fun runRowLines(file: File) {
+    val lists = mapOf(
+        "library_artists" to RowList.LibraryArtists,
+        "library_releases" to RowList.LibraryReleases,
+        "library_tracks" to RowList.LibraryTracks,
+        "library_shows" to RowList.LibraryShows,
+        "personal_playlists" to RowList.PersonalPlaylists,
+        "library_curators" to RowList.LibraryCurators,
+        "library_public_playlists" to RowList.LibraryPublicPlaylists,
+        "entity_page_releases" to RowList.EntityPageReleases,
+        "curator_page_playlists" to RowList.CuratorPagePlaylists,
+        "release_page" to RowList.ReleasePage,
+        "playlist_page" to RowList.PlaylistPage,
+        "singles_page" to RowList.SinglesPage,
+        "search_library" to RowList.SearchLibrary,
+        "search_releases" to RowList.SearchReleases,
+        "search_tracks" to RowList.SearchTracks,
+        "search_artists" to RowList.SearchArtists,
+        "search_backstage" to RowList.SearchBackstage,
+        "search_podcasts" to RowList.SearchPodcasts,
+        "browse_singles_groups" to RowList.BrowseSinglesGroups,
+        "browse_tracks" to RowList.BrowseTracks,
+        "browse_artists" to RowList.BrowseArtists,
+        "browse_backstage" to RowList.BrowseBackstage,
+        "browse_podcasts" to RowList.BrowsePodcasts,
+        "queue" to RowList.Queue,
+        "live_items" to RowList.LiveItems,
+        "live_page_row" to RowList.LivePageRow,
+    )
+    for (entry in JSONObject(file.readText()).getJSONArray("cases").objects()) {
+        val list = when (val context = entry.get("list")) {
+            is String -> lists.getValue(context)
+            is JSONObject -> {
+                check(context.text("kind") == "browse_releases")
+                RowList.BrowseReleases(context.getBoolean("singles_only"))
+            }
+            else -> error("Unknown row list.")
+        }
+        val facts = entry.getJSONObject("item")
+        fun text(key: String) = if (facts.isNull(key)) null else facts.getString(key)
+        fun number(key: String) = if (facts.isNull(key)) null else facts.getLong(key)
+        val dot = facts.optJSONObject("dot")?.let {
+            RowLineDot(RowDotColor.valueOf(it.text("color").uppercase()), it.getBoolean("hollow"))
+        }
+        val live = facts.optJSONObject("live")?.let {
+            when (it.text("kind")) {
+                "now" -> RowLive.Now
+                "starts" -> RowLive.Starts(it.getLong("unix_secs"))
+                else -> error("Unknown live state.")
+            }
+        }
+        val item = RowItem(
+            kind = RowItemKind.valueOf(facts.text("kind").uppercase()),
+            typeWord = text("type_word"), dot = dot,
+            linkState = text("link_state")?.let { LinkState.valueOf(it.uppercase()) },
+            credit = text("credit"), creditUnread = facts.flag("credit_unread"),
+            feedTitle = text("feed_title"), itemTitle = text("item_title"),
+            count = if (facts.isNull("count")) null else facts.get("count").toString().toULong(),
+            date = number("date"), oldestDate = number("oldest_date"),
+            durationSecs = number("duration_secs"), live = live,
+        )
+        val actual = rowLines(list, item, entry.text("language")).map(::rowLineJSON)
+        check(json(actual) == json(entry.getJSONArray("lines"))) { "${entry.text("name")}: $actual" }
+    }
+    check(rowLines(RowList.Queue, RowItem(kind = RowItemKind.EPISODE), "en").isEmpty())
+    println("Kotlin binding: row-lines-cases.json passes.")
 }

@@ -435,11 +435,15 @@ pub struct SearchListRow {
     /// The cover image URLs of the releases of this row.
     #[uniffi(default = [])]
     pub cover_image_urls: Vec<String>,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 
 impl From<api::SearchListRow> for SearchListRow {
     fn from(row: api::SearchListRow) -> Self {
         Self {
+            lines: row.lines.into_iter().map(Into::into).collect(),
             is_explicit: row.is_explicit,
             id: row.id,
             entity: row.entity.into(),
@@ -831,6 +835,9 @@ pub struct RecentFeedRow {
     /// The release type.
     #[uniffi(default = None)]
     pub kind: Option<ReleaseKind>,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 
 /// The binding form of `musicindex_api::PublisherLink`.
@@ -861,6 +868,7 @@ impl From<api::PublisherLink> for PublisherLink {
 impl From<api::RecentFeedRow> for RecentFeedRow {
     fn from(value: api::RecentFeedRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             id: value.id,
             feed_guid: value.feed_guid,
@@ -952,11 +960,15 @@ pub struct SinglesGroup {
     pub cover_image_urls: Vec<String>,
     /// The artist page or the search for the link to all singles.
     pub target: SearchListRowTarget,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 
 impl From<api::SinglesGroup> for SinglesGroup {
     fn from(value: api::SinglesGroup) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             id: value.id,
             artist: value.artist,
             rows: value.rows,
@@ -973,6 +985,7 @@ impl From<api::SinglesGroup> for SinglesGroup {
 impl From<SinglesGroup> for api::SinglesGroup {
     fn from(value: SinglesGroup) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             id: value.id,
             artist: value.artist,
             rows: value.rows,
@@ -1508,10 +1521,14 @@ pub struct ArtistBrowseRow {
     /// The cover image URLs of the releases of this row.
     #[uniffi(default = [])]
     pub cover_image_urls: Vec<String>,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 impl From<api::ArtistBrowseRow> for ArtistBrowseRow {
     fn from(value: api::ArtistBrowseRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             id: value.id,
             name: value.name,
@@ -1786,10 +1803,14 @@ pub struct RecentTrackRow {
     pub duration_secs: Option<i64>,
     /// The screen that the row opens: the release of the track.
     pub target: SearchListRowTarget,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 impl From<api::RecentTrackRow> for RecentTrackRow {
     fn from(value: api::RecentTrackRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             id: value.id,
             feed_guid: value.feed_guid,
@@ -2502,6 +2523,9 @@ pub struct LiveTabRow {
     /// A `StartingSoon` row cannot play (musicindex ADR 0172 R-PUSH-11 item 1).
     /// Other rows can play if they have a media candidate.
     pub can_play: bool,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 
 /// An event for the Live tab
@@ -2651,6 +2675,7 @@ impl From<LiveTabEvent> for api::LiveTabEvent {
 impl From<api::LiveTabRow> for LiveTabRow {
     fn from(value: api::LiveTabRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             group: value.group.into(),
             status: value.status,
@@ -2682,6 +2707,7 @@ impl From<api::LiveTabRow> for LiveTabRow {
 impl From<LiveTabRow> for api::LiveTabRow {
     fn from(value: LiveTabRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             group: value.group.into(),
             status: value.status,
@@ -3431,10 +3457,14 @@ pub struct FeedPageRow {
     pub item: Option<FeedPageItem>,
     /// The item index in the playable rows.
     pub queue_index: Option<u64>,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 impl From<api::FeedPageRow> for FeedPageRow {
     fn from(value: api::FeedPageRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             id: value.id,
             feed_guid: value.feed_guid,
@@ -3455,6 +3485,7 @@ impl From<api::FeedPageRow> for FeedPageRow {
 impl From<FeedPageRow> for api::FeedPageRow {
     fn from(value: FeedPageRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             id: value.id,
             feed_guid: value.feed_guid,

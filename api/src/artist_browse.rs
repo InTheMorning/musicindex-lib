@@ -21,6 +21,7 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { url, .. }
 //!     if url.ends_with("/v1/artist-names?limit=200&include=link_facts")));
 //! ```
+use crate::row_lines::{RowItem, RowItemKind, RowLine, RowLineDot, RowList, row_lines};
 use musicindex_language::Language;
 use std::collections::{HashMap, HashSet};
 
@@ -102,6 +103,8 @@ pub enum ArtistBrowseEvent {
 /// A row of the artist browse list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistBrowseRow {
+    /// The lines below the title.
+    pub lines: Vec<RowLine>,
     /// The row has the explicit mark.
     pub is_explicit: bool,
     /// The stable ID, in the form `kind:key`.
@@ -644,7 +647,22 @@ impl BrowseRow {
                 ),
             )
         };
+        let list = match self.group {
+            BrowseRowGroup::Artist(_) => RowList::BrowseArtists,
+            BrowseRowGroup::Backstage(_) => RowList::BrowseBackstage,
+        };
+        let facts = RowItem {
+            type_word: word.role_word,
+            dot: Some(RowLineDot {
+                color: word.dot,
+                hollow: word.hollow,
+            }),
+            link_state: word.state,
+            count: releases.and_then(|count| u64::try_from(count).ok()),
+            ..RowItem::new(RowItemKind::Publisher)
+        };
         ArtistBrowseRow {
+            lines: row_lines(list, &facts, language),
             is_explicit: is_explicit(item.explicit, None),
             id: self.id.clone(),
             name: item.name.clone(),

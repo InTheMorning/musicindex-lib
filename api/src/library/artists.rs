@@ -3,11 +3,13 @@
 use super::stored::same_key;
 use super::{FollowKind, LibraryArtistInputs, LibraryView, ListSort};
 use crate::MediumGroup;
+use crate::row_lines::{RowItem, RowItemKind, RowLine, RowLineDot, RowList, row_lines};
 use musicindex_language::Language;
 use musicindex_publisher::kind::ArtistGroup;
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::release_artist::{ReleaseArtist, ReleasePublisherRow, release_artist};
-use musicindex_publisher::row_text::{artist_row_type_word, unknown_artist};
+use musicindex_publisher::roles::KnownRole;
+use musicindex_publisher::row_text::{RowDot, artist_row_type_word, unknown_artist};
 use serde::{Serialize, Serializer};
 
 /// The kind of a Library artist row
@@ -37,6 +39,9 @@ pub enum LibraryArtistRoute {
 /// One Library artist and its Library item IDs
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LibraryArtistRow {
+    /// The lines below the title.
+    #[serde(skip)]
+    pub lines: Vec<RowLine>,
     /// The item has the explicit mark.
     pub is_explicit: bool,
     /// The stable row ID.
@@ -98,6 +103,19 @@ impl LibraryArtistInputs {
     }
 }
 impl LibraryArtistRow {
+    fn set_lines(&mut self, language: Language) {
+        let facts = RowItem {
+            dot: self.link_state.map(|_| RowLineDot {
+                color: RowDot::Role(KnownRole::Artist),
+                hollow: self.hollow,
+            }),
+            link_state: self.link_state,
+            count: Some(self.feed_guids.len() as u64),
+            ..RowItem::new(RowItemKind::Publisher)
+        };
+        self.lines = row_lines(RowList::LibraryArtists, &facts, language);
+    }
+
     /// Sets the kind, and the type word, the dot and the link state of the kind.
     /// The values are those of an artist browse row of the same group
     /// (`artist_row_type_word`).
@@ -137,6 +155,7 @@ fn row(
     language: Language,
 ) -> LibraryArtistRow {
     let mut row = LibraryArtistRow {
+        lines: Vec::new(),
         is_explicit: false,
         id,
         title,
@@ -376,6 +395,9 @@ pub(super) fn rows(
                 None,
             );
         }
+    }
+    for row in &mut rows {
+        row.set_lines(language);
     }
     let rows = sorted_rows(rows, view, sort);
     (rows, needs, missing)

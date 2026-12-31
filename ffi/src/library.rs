@@ -1,6 +1,7 @@
 //! The Library binding (musicindex ADR 0117 R-CORE-1).
 
 use crate::player::QueueToolReason;
+use crate::row_lines::RowLine;
 use musicindex_api::library as core;
 use musicindex_language::Language;
 use std::sync::{Arc, Mutex};
@@ -1410,10 +1411,14 @@ pub struct LibraryArtistRow {
     /// The cover image URLs of the publisher's releases.
     #[uniffi(default = [])]
     pub cover_image_urls: Vec<String>,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 impl From<core::LibraryArtistRow> for LibraryArtistRow {
     fn from(value: core::LibraryArtistRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             id: value.id,
             title: value.title,
@@ -2117,10 +2122,14 @@ pub struct LibraryFollowRow {
     pub is_followed: bool,
     /// The route values.
     pub route: LibraryFollowRoute,
+    /// The lines below the title.
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 impl From<core::LibraryFollowRow> for LibraryFollowRow {
     fn from(value: core::LibraryFollowRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             id: value.id,
             follow: value.follow.into(),
@@ -2530,6 +2539,7 @@ impl From<LibraryCuratorData> for core::LibraryCuratorData {
 impl From<LibraryFollowRow> for core::LibraryFollowRow {
     fn from(value: LibraryFollowRow) -> Self {
         Self {
+            lines: value.lines.into_iter().map(Into::into).collect(),
             is_explicit: value.is_explicit,
             id: value.id,
             follow: value.follow.into(),

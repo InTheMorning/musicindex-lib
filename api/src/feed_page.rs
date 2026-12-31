@@ -41,7 +41,7 @@ use crate::phone_list::{
 use crate::recent_feeds::FeedRowKind;
 use crate::release_sections::{ReleaseSection, release_sections};
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
-use crate::row_lines::{RowLine, entity_work_line};
+use crate::row_lines::{RowItem, RowItemKind, RowLine, RowList, entity_work_line, row_lines};
 use crate::station::{
     StationRowState, index_item_media, live_item_media, next_start, upcoming_start,
 };
@@ -305,6 +305,8 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
     reason = "The app reads each flag separately"
 )]
 pub struct FeedPageRow {
+    /// The lines below the title.
+    pub lines: Vec<RowLine>,
     /// The reason that the row cannot play or download.
     pub play_block: Option<crate::PlayBlock>,
     /// The item has the explicit mark.
@@ -986,13 +988,14 @@ impl OpenPage {
             && !self.is_withheld()
     }
 
-    fn live_row(&self, unix_secs: i64) -> Option<FeedLiveRow> {
+    fn live_row(&self, unix_secs: i64, language: Language) -> Option<FeedLiveRow> {
         if !self.can_show_live_row() {
             return None;
         }
         let (item, state, candidates, play_item) =
             if let Some(item) = self.live_items.iter().find(|item| item.in_now_view) {
-                let play_item = feed_live_play_item(item, self.feed.as_ref()?, self.route_group);
+                let play_item =
+                    feed_live_play_item(item, self.feed.as_ref()?, self.route_group, language);
                 let candidates = play_item.candidates.clone();
                 let play_item = play_item.can_play.then_some(play_item);
                 (item, StationRowState::LiveNow, candidates, play_item)
@@ -1573,7 +1576,22 @@ impl OpenPage {
                     queue_index += 1;
                     index
                 });
+                let list = if self.kind == FeedPageKind::PublicPlaylist {
+                    RowList::PlaylistPage
+                } else {
+                    RowList::ReleasePage
+                };
+                let facts = RowItem {
+                    credit: track.and_then(|track| track.track_artist.clone()),
+                    credit_unread: track.is_none(),
+                    duration_secs,
+                    ..RowItem::new(match self.route_group {
+                        MediumGroup::Music => RowItemKind::Track,
+                        MediumGroup::Podcast => RowItemKind::Episode,
+                    })
+                };
                 Some(FeedPageRow {
+                    lines: row_lines(list, &facts, language),
                     play_block,
                     is_explicit: explicit,
                     id: id as u64,
@@ -2173,7 +2191,7 @@ impl FeedPage {
         );
         FeedPageView {
             has_live_item: !open.live_items.is_empty(),
-            live_row: open.live_row(self.unix_secs),
+            live_row: open.live_row(self.unix_secs, language),
             is_withheld,
             explicit_note: (is_withheld || hidden.count > 0)
                 .then(|| language.text(Message::PageExplicitHidden, &[])),

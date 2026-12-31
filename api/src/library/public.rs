@@ -2,8 +2,9 @@
 
 use super::remote::SavedRows;
 use super::{Follow, FollowKind, ListSort};
-use crate::generated::FeedResponse;
+use crate::generated::{FeedResponse, PlaylistPublisherRow};
 use crate::list_filter::is_explicit;
+use crate::row_lines::{RowItem, RowItemKind, RowLine, RowList, row_lines};
 use crate::search_list::named_artist_line;
 use musicindex_language::{Language, Message};
 use musicindex_publisher::curators::{CuratorOrder, CuratorRouteRow, PlaylistLink, curator_rows};
@@ -45,6 +46,9 @@ pub struct LibraryCuratorData {
 /// A followed curator, followed playlist or public playlist
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LibraryFollowRow {
+    /// The lines below the title.
+    #[serde(skip)]
+    pub lines: Vec<RowLine>,
     /// The row has the explicit mark.
     pub is_explicit: bool,
     /// The stable row ID.
@@ -70,6 +74,7 @@ pub struct LibraryFollowRow {
 }
 fn row(follow: &Follow) -> LibraryFollowRow {
     LibraryFollowRow {
+        lines: Vec::new(),
         is_explicit: false,
         id: format!(
             "{}:{}",
@@ -158,15 +163,11 @@ pub(super) fn rows(
         let Some(follow) = curators.iter().find(|f| f.key == detail.feed_guid) else {
             continue;
         };
-        let mut item = row(follow);
-        item.title.clone_from(&detail.title);
-        item.sort_name.clone_from(&detail.title);
-        if let Some(curator) = route.iter().find(|c| c.feed_guid == detail.feed_guid) {
-            item.artwork_url.clone_from(&curator.image_url);
-            item.is_explicit = is_explicit(Some(curator.explicit), None);
-        }
-        item.curator = Some(detail.into());
-        rows.push(item);
+        let facts = route
+            .iter()
+            .copied()
+            .find(|c| c.feed_guid == detail.feed_guid);
+        rows.push(curator_row(follow, detail, facts, language));
     }
     let plain = curators
         .iter()
@@ -190,6 +191,7 @@ pub(super) fn rows(
                 }
                 let mut item = row(f);
                 if let Some(playlist) = playlist {
+                    item.lines = playlist_lines(playlist, language);
                     item.artwork_url.clone_from(&playlist.image_url);
                     item.is_explicit = is_explicit(Some(playlist.explicit), None);
                     if playlist.unconfirmed_publisher.is_some() {
@@ -205,8 +207,32 @@ pub(super) fn rows(
         &playlists,
         &hidden,
         sort,
+        language,
     ));
     rows
+}
+
+fn curator_row(
+    follow: &Follow,
+    detail: musicindex_publisher::curators::CuratorRow,
+    curator: Option<&PlaylistPublisherRow>,
+    language: Language,
+) -> LibraryFollowRow {
+    let mut item = row(follow);
+    item.title.clone_from(&detail.title);
+    item.sort_name.clone_from(&detail.title);
+    if let Some(curator) = curator {
+        item.artwork_url.clone_from(&curator.image_url);
+        item.is_explicit = is_explicit(Some(curator.explicit), None);
+    }
+    let facts = RowItem {
+        count: detail.count.and_then(|count| u64::try_from(count).ok()),
+        date: detail.newest_playlist_at,
+        ..RowItem::new(RowItemKind::Publisher)
+    };
+    item.lines = row_lines(RowList::LibraryCurators, &facts, language);
+    item.curator = Some(detail.into());
+    item
 }
 
 fn public_playlist_rows(
@@ -214,6 +240,7 @@ fn public_playlist_rows(
     playlists: &[&Follow],
     hidden: &impl Fn(&FeedResponse) -> bool,
     sort: ListSort,
+    language: Language,
 ) -> Vec<LibraryFollowRow> {
     let mut seen = std::collections::HashSet::new();
     sorted(
@@ -230,6 +257,7 @@ fn public_playlist_rows(
                     key: p.feed_guid.clone(),
                     name: p.title.clone(),
                 });
+                item.lines = playlist_lines(p, language);
                 item.is_followed = false;
                 item.is_explicit = is_explicit(Some(p.explicit), None);
                 // A playlist row gets no "Unknown artist" fallback (musicindex
@@ -245,6 +273,18 @@ fn public_playlist_rows(
             })
             .collect(),
     )
+}
+
+fn playlist_lines(playlist: &FeedResponse, language: Language) -> Vec<RowLine> {
+    let facts = RowItem {
+        credit: named_artist_line(
+            playlist.release_artist.as_deref(),
+            playlist.release_artist_source.as_deref(),
+        )
+        .map(|line| line.text),
+        ..RowItem::new(RowItemKind::Playlist)
+    };
+    row_lines(RowList::LibraryPublicPlaylists, &facts, language)
 }
 
 impl From<musicindex_publisher::curators::CuratorRow> for LibraryCuratorData {

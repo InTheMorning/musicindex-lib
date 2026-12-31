@@ -93,7 +93,10 @@ pub use feed_page::{
 };
 
 pub mod row_lines;
-pub use row_lines::{RowDatePart, RowLine, RowLineDot, RowPart};
+pub use row_lines::{
+    RowCountKind, RowDatePart, RowItem, RowItemKind, RowLine, RowLineDot, RowList, RowLive,
+    RowPart, row_lines,
+};
 
 pub mod library;
 pub use library::{

@@ -333,6 +333,7 @@ fn screen_cases() {
             "source_name" => {
                 let l = &c["live_item"];
                 let live = (!l.is_null()).then(|| musicindex_api::LiveTabRow {
+                    lines: Vec::new(),
                     is_explicit: false,
                     group: l.get("group").map_or(MediumGroup::Music, |group| {
                         serde_json::from_value(group.clone()).unwrap()

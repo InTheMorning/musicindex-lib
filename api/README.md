@@ -63,6 +63,19 @@ The app gets a copy of the group page from `singles_page` when the page opens, a
 The app supplies the two local days and their texts for the date range.
 `ReleaseSection` gives the two sections of an artist page. The count is empty until the list is complete.
 
+## Row lines
+
+musicindex ADR 0180 R-ROWTEXT-1 to R-ROWTEXT-4 own the lines below the title of a row.
+`row_lines` gives the lines from the list, the facts of the item and the language.
+Each row that belongs to one list has the result in `lines`.
+The app calls `row_lines` with a `RowItem` for each other row, and it sets only the facts that it has.
+These rows are a Library track, a Library release, a show, a personal playlist, a queue item and the live row of a page.
+
+1. Draw the dot of the line, if the line has one.
+2. Write each part in its sequence and put " · " between the parts. Do not add or remove a part.
+3. Write a date, a play time and a start time from the number of the part. Each other part has its text.
+4. Use the muted color for a credit with `fallback`.
+
 ## Phone list controls
 
 musicindex ADR 0122 R-CLIENT-6 and R-CLIENT-7 own the list controls.

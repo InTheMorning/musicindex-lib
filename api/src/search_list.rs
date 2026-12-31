@@ -9,6 +9,7 @@
 //! at `ad915ba`. The module has no I/O.
 
 use crate::is_private_key;
+use crate::row_lines::{RowItem, RowItemKind, RowLine, RowLineDot, RowList, row_lines};
 use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
@@ -18,8 +19,8 @@ use musicindex_publisher::kind::{PublisherRow, is_backstage, publisher_scope_rol
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
-    RowDot, SearchEntity, SearchRow, item_type_word, release_credit_line, release_type_word,
-    search_row_type_word, track_credit_line,
+    RowDot, SearchEntity, SearchRow, TypeWord, item_type_word, release_credit_line,
+    release_type_word, search_row_type_word, track_credit_line,
 };
 use musicindex_search::field_list::Library;
 use musicindex_search::name_order::order_key;
@@ -311,6 +312,8 @@ impl RowTarget {
 /// One row of a scope.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchListRow {
+    /// The lines below the title.
+    pub lines: Vec<RowLine>,
     /// The row has the explicit mark.
     pub is_explicit: bool,
     /// `entity_type:feed_guid:entity_id`. It is unique in its scope, and it does
@@ -651,7 +654,9 @@ impl SearchList {
                 search.entities[2]
                     .rows
                     .iter()
-                    .filter_map(|item| list_row(item, self.options, language))
+                    .filter_map(|item| {
+                        list_row(item, RowList::SearchArtists, self.options, language)
+                    })
                     .collect()
             })
             .unwrap_or_default();
@@ -964,7 +969,18 @@ impl SearchList {
                 let row = if entity.entity == IndexEntity::Podcast {
                     podcast_row(item, language)
                 } else {
-                    list_row(item, self.options, language)
+                    list_row(
+                        item,
+                        match scope {
+                            SearchScope::Releases => RowList::SearchReleases,
+                            SearchScope::Tracks => RowList::SearchTracks,
+                            SearchScope::Artists => RowList::SearchArtists,
+                            SearchScope::Backstage => RowList::SearchBackstage,
+                            SearchScope::Podcasts => RowList::SearchPodcasts,
+                        },
+                        self.options,
+                        language,
+                    )
                 };
                 unknown |= row.is_some() && item.explicit.is_none();
                 row
@@ -1099,6 +1115,7 @@ pub(crate) fn named_artist_line(
 /// or a track with no feed. The source is `BrowserSearch.row` of Rainbrook.
 fn list_row(
     item: &SearchResponseItem,
+    list: RowList,
     options: SearchListOptions,
     language: Language,
 ) -> Option<SearchListRow> {
@@ -1109,22 +1126,21 @@ fn list_row(
         "publisher" => SearchEntity::Publisher,
         _ => return None,
     };
-    let facts = SearchRow {
-        entity,
-        medium: item.medium.clone(),
-        release_kind: item.release_kind.clone(),
-        episode_count: item.episode_count,
-        publisher: publisher_facts(item, &title),
-    };
-    let word = search_row_type_word(&facts, options.playlist_links, language);
+    let word = list_type_word(item, entity, &title, options, language);
     let feed_guid = item.entity_id.clone();
+    let named_credit = || {
+        named_artist_line(
+            item.release_artist.as_deref(),
+            item.release_artist_source.as_deref(),
+        )
+    };
     let (target, credit) = match entity {
         SearchEntity::Feed if word.dot == RowDot::Playlist => (
             RowTarget::Playlist {
                 feed_guid,
                 title: title.clone(),
             },
-            None,
+            named_credit(),
         ),
         SearchEntity::Feed => (
             RowTarget::Release {
@@ -1145,21 +1161,36 @@ fn list_row(
             },
             track_credit_line(Some("music"), item.track_artist.as_deref(), language),
         ),
-        SearchEntity::Publisher => (publisher_target(word.dot, feed_guid, title.clone()), None),
+        SearchEntity::Publisher => (
+            publisher_target(word.dot, feed_guid, title.clone()),
+            named_credit(),
+        ),
     };
-    // A playlist row and a publisher row have no credit line of their own. They
-    // are not release rows, so the "Unknown artist" fallback of musicindex ADR
-    // 0122 R-CLIENT-3 item 2 does not apply to them. Such a row shows the
-    // release artist of the node only when it is a name: an empty text or the
-    // source `placeholder` gives no subtitle (ADR 0067 item 78).
-    let credit = credit.or_else(|| {
-        named_artist_line(
-            item.release_artist.as_deref(),
-            item.release_artist_source.as_deref(),
-        )
-    });
     let is_track = entity == SearchEntity::Track;
+    let facts = RowItem {
+        type_word: word.role_word,
+        dot: Some(RowLineDot {
+            color: word.dot,
+            hollow: word.hollow,
+        }),
+        link_state: word.state,
+        credit: credit
+            .as_ref()
+            .filter(|line| !line.fallback)
+            .map(|line| line.text.clone()),
+        count: item
+            .two_way_link_count
+            .and_then(|count| u64::try_from(count).ok()),
+        duration_secs: item.duration_secs.filter(|_| is_track),
+        ..RowItem::new(match entity {
+            SearchEntity::Feed if word.dot == RowDot::Playlist => RowItemKind::Playlist,
+            SearchEntity::Feed => RowItemKind::Release,
+            SearchEntity::Track => RowItemKind::Track,
+            SearchEntity::Publisher => RowItemKind::Publisher,
+        })
+    };
     Some(SearchListRow {
+        lines: row_lines(list, &facts, language),
         is_explicit: is_explicit(item.explicit, None),
         id: search_item_id(item),
         entity,
@@ -1186,6 +1217,23 @@ fn list_row(
         duration_secs: item.duration_secs.filter(|_| is_track),
         target,
     })
+}
+
+fn list_type_word(
+    item: &SearchResponseItem,
+    entity: SearchEntity,
+    title: &str,
+    options: SearchListOptions,
+    language: Language,
+) -> TypeWord {
+    let facts = SearchRow {
+        entity,
+        medium: item.medium.clone(),
+        release_kind: item.release_kind.clone(),
+        episode_count: item.episode_count,
+        publisher: publisher_facts(item, title),
+    };
+    search_row_type_word(&facts, options.playlist_links, language)
 }
 
 pub(crate) fn publisher_target(dot: RowDot, feed_guid: String, name: String) -> RowTarget {
@@ -1234,7 +1282,20 @@ fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchLi
         _ => return None,
     };
     let is_track = entity == SearchEntity::Track;
+    let facts = RowItem {
+        feed_title: item.feed_title.clone(),
+        credit: credit
+            .as_ref()
+            .filter(|line| !line.fallback)
+            .map(|line| line.text.clone()),
+        ..RowItem::new(if is_track {
+            RowItemKind::Episode
+        } else {
+            RowItemKind::Show
+        })
+    };
     Some(SearchListRow {
+        lines: row_lines(RowList::SearchPodcasts, &facts, language),
         is_explicit: is_explicit(item.explicit, None),
         id: search_item_id(item),
         entity,

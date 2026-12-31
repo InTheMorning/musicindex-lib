@@ -93,6 +93,7 @@ section for the albums and EPs and a section for the singles (musicindex ADR 016
 Each phone list gives its sorts, its layouts and the menu for them, and the app stores the selections. The node sorts the
 Browse lists, and the client sorts the complete lists that it holds (musicindex ADR 0122 R-CLIENT-6 and R-CLIENT-7).
 **Reverse order** starts at two tracks, and a personal playlist has it also (musicindex ADR 0122 R-CLIENT-6).
+Each row gets its text lines as typed parts, and the lines depend on the list of the row (musicindex ADR 0180).
 The API gives the song list, its marks and texts, navigation and boost targets for an episode (Rainbrook ADR 0035 and
 ADR 0047).
 The player gives the Quality menu and keeps the selection for stations and live items.

@@ -1,18 +1,21 @@
 //! Runs the feed page and page action cases through the Rust API
+
 mod common;
 #[path = "common/phone_lists.rs"]
 mod phone_lists;
+#[path = "common/row_lines.rs"]
+mod row_lines;
 use common::{body, document, effect, state};
 use musicindex_api::library::{LibraryArtistRoute, LibraryEvent, LibraryModel};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, LiveTabRow,
     LiveTabSection, MediumGroup, PageActions, PageButtonState, PageDownloads, PageKind,
-    PageLibrary, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowDatePart, RowLine, RowPart,
-    RowTarget, library_track, page_actions, page_button, page_follow_word, reverse_item,
-    track_order,
+    PageLibrary, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget, library_track,
+    page_actions, page_button, page_follow_word, reverse_item, track_order,
 };
 use musicindex_language::Language;
 use phone_lists::{arrangement_json, menu_json};
+use row_lines::row_line_json;
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
     match text {
@@ -167,29 +170,6 @@ fn target(value: &RowTarget) -> Value {
         }
     }
 }
-fn row_line_json(line: &RowLine) -> Value {
-    let dot = line
-        .dot
-        .as_ref()
-        .map(|dot| json!({"color":dot.color.token(),"hollow":dot.hollow}));
-    let parts: Vec<_> = line
-        .parts
-        .iter()
-        .map(|part| match part {
-            RowPart::Type { word } => json!({"type":"type","word":word}),
-            RowPart::Date { unix_secs, part } => {
-                let part = match part {
-                    RowDatePart::Year => "year",
-                    RowDatePart::Day => "day",
-                };
-                json!({"type":"date","unix_secs":unix_secs,"part":part})
-            }
-            RowPart::State { word } => json!({"type":"state","word":word}),
-        })
-        .collect();
-    json!({"dot":dot,"parts":parts})
-}
-
 fn work(value: &PageWork) -> Value {
     json!({"feed_guid":value.feed_guid,"title":value.title,"title_is_fallback":value.title_is_fallback,
         "kind":value.kind.map(|kind| kind.noun().to_ascii_lowercase()),
@@ -1111,6 +1091,7 @@ fn page_queue_json(c: &Value) -> Value {
         .unwrap()
         .iter()
         .map(|row| FeedPageRow {
+            lines: Vec::new(),
             play_block: serde_json::from_value(row["play_block"].clone()).expect("play block"),
             is_explicit: false,
             id: row["id"].as_u64().unwrap(),

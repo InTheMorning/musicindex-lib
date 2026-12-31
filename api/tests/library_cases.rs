@@ -220,6 +220,7 @@ fn live_tab_row(row: &Value) -> LiveTabRow {
         other => panic!("Unknown section: {other}"),
     };
     LiveTabRow {
+        lines: Vec::new(),
         is_explicit: false,
         group: MediumGroup::Podcast,
         status: String::new(),
