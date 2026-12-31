@@ -196,10 +196,26 @@ Send `AppPaused` before `Launch` when the app starts in the background.
 Use `wait_reason` for the text of a queued download that waits for Wi-Fi.
 
 Send `LibraryEvent::AutoDownloadPodcasts` at startup and after each change to **Auto-download** for podcasts.
-The first read of a saved show records its episode GUIDs. Subsequent reads add new episodes to the saved show.
+The first read of a saved public show records its episode GUIDs. Subsequent reads add new episodes to the show.
+
+The usual private feed fetch adds episodes to a saved private show, with **Auto-download** on or off.
+With **Auto-download** on, an add records the item GUIDs or enclosure URLs.
+If no record exists, the first fetch that succeeds records these values.
+Subsequent fetches can download new episodes.
+
+Private feeds with `medium` set to `music` or `musicL` use the Music settings.
+Uppercase and lowercase letters give the same result.
+All other private feeds use the Podcasts settings. This includes feeds with no `medium` value.
+
 After the save effects, `LibraryEffect::Download` gives a maximum of three new episodes for each show.
 It gives the newest episode first.
 The app makes jobs from these episodes and sends `Enqueue`.
+
+Removing an episode keeps its show in the Library.
+A public show records the removed episode's track GUID in `removedEpisodes`.
+A private show records the first available value of `match`, `itemGuid`, and the enclosure URL.
+A read skips episodes in this list. Adding or restoring an episode removes its identity from the list.
+For Undo, send `RestoreEpisodes` with the earlier show record and the GUIDs of the removed tracks.
 
 Supply the play block to `track_row_actions` for the row menu and slide actions.
 The app reads Library files and performs each save effect.

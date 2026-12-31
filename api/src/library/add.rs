@@ -291,6 +291,7 @@ impl LibraryRelease {
                 .clone()
                 .filter(|url| url::Url::parse(url).is_ok()),
             tracks,
+            removed_episodes: Vec::new(),
             source: None,
             medium: None,
             podcast_guid: None,

@@ -701,7 +701,8 @@ impl DownloadModel {
     pub fn auto_download_jobs(&self, items: &LibraryAddItems) -> Vec<DownloadJob> {
         let tracks = match items {
             LibraryAddItems::Release { release }
-                if release.group == MediumGroup::Music && self.settings.music.auto_download =>
+                if release.download_group() == MediumGroup::Music
+                    && self.settings.music.auto_download =>
             {
                 &release.tracks
             }
@@ -713,7 +714,10 @@ impl DownloadModel {
             .filter(|track| {
                 crate::play_block(track.is_explicit, self.show_explicit).is_none()
                     && (matches!(items, LibraryAddItems::Release { .. })
-                        || self.settings.for_group(track.group).auto_download)
+                        || self
+                            .settings
+                            .for_group(track.download_group())
+                            .auto_download)
             })
             .map(DownloadJob::from)
             .collect()

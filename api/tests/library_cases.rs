@@ -6,7 +6,8 @@ mod queue_tool;
 use musicindex_api::download::{DownloadEffect, DownloadEvent, DownloadModel};
 use musicindex_api::library::{
     FollowKind, FollowList, LibraryContents, LibraryEffect, LibraryEvent, LibraryModel,
-    LibraryNameField, QueueMore, RandomAlbum, queue_more_tracks,
+    LibraryNameField, PrivateFeedFetch, PrivateFeedResponse, PrivateFeedSource, PrivateFeedStep,
+    QueueMore, RandomAlbum, queue_more_tracks,
 };
 use musicindex_api::player::{PlaybackQueue, QueueEvent, QueueItem, QueueSection, QueueToolReason};
 use musicindex_api::{EntityArtwork, LiveTabRow, LiveTabSection, MediumGroup, entity_artwork};
@@ -33,6 +34,10 @@ fn file(event: &Value, key: &str) -> Option<Vec<u8>> {
         .map(|value| serde_json::to_vec(value).unwrap())
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "This match reads the shared Library events."
+)]
 fn event(value: &Value) -> LibraryEvent {
     let text = |key: &str| value[key].as_str().unwrap().to_owned();
     match value["type"].as_str().unwrap() {
@@ -106,6 +111,11 @@ fn event(value: &Value) -> LibraryEvent {
         "remove_track" => LibraryEvent::RemoveTrack {
             track_guid: text("track_guid"),
         },
+        "restore_episodes" => LibraryEvent::RestoreEpisodes {
+            release: serde_json::from_value(value["release"].clone()).unwrap(),
+            track_guids: serde_json::from_value(value["track_guids"].clone()).unwrap(),
+        },
+        "private_fetch" => private_fetch(value),
         "set_artist_inputs" => LibraryEvent::SetArtistInputs {
             feed_guid: text("feed_guid"),
             inputs: serde_json::from_value(value["inputs"].clone()).unwrap(),
@@ -133,6 +143,74 @@ fn event(value: &Value) -> LibraryEvent {
         "app_resumed" => LibraryEvent::AppResumed,
         other => panic!("Unknown event: {other}"),
     }
+}
+
+fn private_fetch(value: &Value) -> LibraryEvent {
+    let now_ms = value["now_ms"].as_u64().unwrap();
+    let url = "https://example.org/private.xml".to_owned();
+    let release_id = value["release_id"].as_str();
+    let step = if release_id.is_some() {
+        PrivateFeedFetch::add(url, now_ms)
+    } else {
+        PrivateFeedFetch::refresh(
+            PrivateFeedSource {
+                url,
+                etag: None,
+                last_modified: None,
+                last_fetch: value["previous_fetch"].as_f64(),
+                last_result: None,
+            },
+            now_ms,
+        )
+    };
+    let outcome = match step {
+        PrivateFeedStep::Done(outcome) => outcome,
+        PrivateFeedStep::Request(request) => PrivateFeedFetch::finish(
+            request,
+            PrivateFeedResponse::Http {
+                status: value["status"].as_u64().unwrap_or(200).try_into().unwrap(),
+                etag: None,
+                last_modified: None,
+                body: value["body"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .as_bytes()
+                    .to_vec(),
+            },
+        ),
+    };
+    let track_ids = serde_json::from_value(value["track_ids"].clone()).unwrap();
+    if let Some(release_id) = release_id {
+        LibraryEvent::AddPrivateFeed {
+            feed: outcome.feed.unwrap(),
+            source: outcome.source,
+            release_id: release_id.into(),
+            track_ids,
+        }
+    } else {
+        LibraryEvent::ApplyPrivateFeed {
+            feed_guid: "private:show".into(),
+            outcome,
+            downloaded_track_keys: value.get("downloaded").map_or_else(Vec::new, |keys| {
+                serde_json::from_value(keys.clone()).unwrap()
+            }),
+            track_ids,
+        }
+    }
+}
+
+fn show_state(payload: &Value) -> Value {
+    let releases: Vec<_> = payload["releases"].as_array().unwrap().iter().map(|release| {
+        let tracks: Vec<_> = release["tracks"].as_array().unwrap().iter().map(|track| &track["trackGuid"]).collect();
+        json!({"feed": release["feedGuid"], "tracks": tracks, "removed": release.get("removedEpisodes").cloned().unwrap_or(json!([]))})
+    }).collect();
+    let singles: Vec<_> = payload["singleTracks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|track| &track["trackGuid"])
+        .collect();
+    json!({"releases": releases, "singles": singles})
 }
 
 fn live_tab_row(row: &Value) -> LiveTabRow {
@@ -289,6 +367,9 @@ fn library_cases() {
                         }
                     };
                     let mut payload: Value = serde_json::from_slice(&bytes).unwrap();
+                    if kind == "save_library" && step["show_state"] == true {
+                        payload = show_state(&payload);
+                    }
                     if kind == "save_follows" && step["view"].get("artist_push_feeds").is_none() {
                         for follow in payload["follows"].as_array_mut().unwrap() {
                             follow.as_object_mut().unwrap().remove("pushFeeds");

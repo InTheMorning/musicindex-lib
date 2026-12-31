@@ -99,6 +99,9 @@ The player gives the Quality menu and keeps the selection for stations and live 
 Music and podcasts have separate download settings. The download queue obeys them and the network kind, and a download
 that waits for Wi-Fi gives its reason (musicindex ADR 0177).
 The Library reads the saved shows for new episodes while **Auto-download** of Podcasts is on (musicindex ADR 0177).
+A private show uses the Podcasts settings, and its own fetch gives the new episodes (musicindex ADR 0177 R-AUTODL-4).
+The removal of one episode keeps its show, and an undo or an add puts the episode back into the show
+(musicindex ADR 0177 R-KEEPSHOW-1).
 The queue plays a tapped row of Up Next, the context or the history (musicindex ADR 0170).
 With the explicit setting off, an explicit track does not play or download, and its row gives the reason
 (musicindex ADR 0164).

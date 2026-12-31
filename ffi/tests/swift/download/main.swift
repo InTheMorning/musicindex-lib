@@ -175,7 +175,10 @@ func event(_ e: Object) -> DownloadEvent {
     case "task_started":return .taskStarted(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"))
     case "progress":return .progress(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"),fraction:fraction(e["fraction"]))
     case "completed":let o=e["outcome"] as! Object;let outcome:DownloadOutcome=txt(o,"type")=="stored" ? .stored:.failed(status:(o["status"] as? NSNumber).map { $0.uint16Value },retryAfter:o["retry_after"] as? String);return .completed(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"),outcome:outcome,nowMs:now)
-    case "enqueue":return .enqueue(jobs:(e["jobs"] as! [Object]).map(job),nowMs:now)
+    case "enqueue":
+        let jobs = (e["tracks"] as? [Object])?.map { try! downloadJob(track: libraryTrack($0)) }
+            ?? (e["jobs"] as! [Object]).map(job)
+        return .enqueue(jobs: jobs, nowMs: now)
     case "enqueue_batch":return .enqueueBatch(undo:uint(e,"undo"),jobs:(e["jobs"] as! [Object]).map(job),nowMs:now)
     case "undo_enqueue_batch":return .undoEnqueueBatch(undo:uint(e,"undo"),keep:list(e,"keep"),nowMs:now)
     case "stop":return .stop(trackGuids:list(e,"track_guids"),nowMs:now)
@@ -199,13 +202,14 @@ func effectJSON(_ e: DownloadEffect) -> Object {
     }
 }
 func libraryTrack(_ v: Object) -> LibraryTrack {
-    LibraryTrack(isExplicit: v["isExplicit"] as? Bool ?? false, group:group(v) ?? .music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")), versions: [],match:nil,itemGuid:nil,channelValueBlocks:nil)
+    LibraryTrack(isExplicit: v["isExplicit"] as? Bool ?? false, group:group(v) ?? .music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:v["source"].map { String(decoding: data($0), as: UTF8.self) },medium:v["medium"] as? String,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")), versions: [],match:nil,itemGuid:nil,channelValueBlocks:nil)
 }
 func libraryRelease(_ v: Object) -> LibraryRelease {
     LibraryRelease(isExplicit: v["isExplicit"] as? Bool ?? false, group: group(v) ?? .music,
                    feedGuid: txt(v, "feedGuid"), title: txt(v, "title"), artist: txt(v, "artist"),
                    artistInputs: nil, typeWord: txt(v, "typeWord"), releaseKind: nil, trackCount: nil,
-                   source: nil, medium: nil, podcastGuid: nil, valueBlocks: nil, releaseDate: nil,
+                   source: v["source"].map { String(decoding: data($0), as: UTF8.self) },
+                   medium: v["medium"] as? String, podcastGuid: nil, valueBlocks: nil, releaseDate: nil,
                    artworkUrl: nil, tracks: (v["tracks"] as! [Object]).map(libraryTrack))
 }
 func groupViewJSON(_ view: DownloadSettingsGroupView) -> Object {

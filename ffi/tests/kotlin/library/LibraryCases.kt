@@ -171,6 +171,7 @@ private fun libraryRelease(v: JSONObject) = LibraryRelease(
     releaseDate = (v.optional("releaseDate") as? Number)?.toLong(),
     artworkUrl = v.optional("artworkURL") as? String,
     tracks = v.getJSONArray("tracks").objects().map(::libraryTrack),
+    removedEpisodes = if (v.has("removedEpisodes")) v.strings("removedEpisodes") else emptyList(),
 )
 private fun obj(v: LibraryRelease): JSONObject = JSONObject().apply {
     if (v.group == MediumGroup.PODCAST) put("group", "podcast")
@@ -189,6 +190,7 @@ private fun obj(v: LibraryRelease): JSONObject = JSONObject().apply {
     put("releaseDate", v.releaseDate)
     put("artworkURL", v.artworkUrl)
     put("tracks", JSONArray(v.tracks.map(::obj)))
+    if (v.removedEpisodes.isNotEmpty()) put("removedEpisodes", JSONArray(v.removedEpisodes))
 }
 private fun bytes(v: JSONObject, key: String, root: File): ByteArray? = when {
     v.has(key + "_fixture") -> File(root, "library/" + v.getString(key + "_fixture")).readBytes()
@@ -233,6 +235,8 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     "add_track" -> LibraryEvent.AddTrack(libraryTrack(v.getJSONObject("track")))
     "remove_release" -> LibraryEvent.RemoveRelease(v.getString("feed_guid"))
     "remove_track" -> LibraryEvent.RemoveTrack(v.getString("track_guid"))
+    "restore_episodes" -> LibraryEvent.RestoreEpisodes(libraryRelease(v.getJSONObject("release")), v.strings("track_guids"))
+    "private_fetch" -> privateFetch(v)
     "set_artist_inputs" -> LibraryEvent.SetArtistInputs(v.getString("feed_guid"), libraryArtistInputs(v.getJSONObject("inputs")))
     "follow" -> LibraryEvent.Follow(follow(v.getJSONObject("follow")))
     "unfollow" -> LibraryEvent.Unfollow(kind(v.getString("kind")), v.getString("key"))
@@ -244,6 +248,31 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     "app_paused" -> LibraryEvent.AppPaused
     "app_resumed" -> LibraryEvent.AppResumed
     else -> error("Unknown Library event: $v")
+}
+private fun privateFetch(v: JSONObject): LibraryEvent {
+    val url = "https://example.org/private.xml"
+    val now = v.getLong("now_ms").toULong()
+    val releaseId = v.optional("release_id") as? String
+    val step = if (releaseId != null) privateFeedAdd(url, now) else privateFeedRefresh(
+        PrivateFeedSource(url, null, null, (v.optional("previous_fetch") as? Number)?.toDouble(), null), now)
+    val outcome = when (step) {
+        is PrivateFeedStep.Done -> step.outcome
+        is PrivateFeedStep.Request -> privateFeedFinish(step.request, PrivateFeedResponse.Http(
+            v.optInt("status", 200).toUShort(), null, null, v.optString("body").toByteArray()))
+    }
+    val ids = v.strings("track_ids")
+    return if (releaseId != null) LibraryEvent.AddPrivateFeed(checkNotNull(outcome.feed), outcome.source, releaseId, ids)
+        else LibraryEvent.ApplyPrivateFeed("private:show", outcome, v.strings("downloaded"), ids)
+}
+
+private fun showState(payload: JSONObject): JSONObject {
+    val releases = payload.getJSONArray("releases").objects().map { release ->
+        JSONObject().put("feed", release.getString("feedGuid"))
+            .put("tracks", JSONArray(release.getJSONArray("tracks").objects().map { it.getString("trackGuid") }))
+            .put("removed", release.optJSONArray("removedEpisodes") ?: JSONArray())
+    }
+    val singles = payload.getJSONArray("singleTracks").objects().map { it.getString("trackGuid") }
+    return JSONObject().put("releases", JSONArray(releases)).put("singles", JSONArray(singles))
 }
 private fun removePushFeeds(stored: JSONObject) {
     stored.getJSONArray("follows").objects().forEach { it.remove("pushFeeds") }
@@ -573,6 +602,9 @@ fun main(args: Array<String>) {
                 val expected = step.optJSONObject("view") ?: JSONObject()
                 val effects = JSONArray(model.update(event(step.getJSONObject("event"), file.parentFile)).map { effect ->
                     obj(effect).also {
+                        if (step.optBoolean("show_state") && effect is LibraryEffect.SaveLibrary) {
+                            it.put("json", showState(it.getJSONObject("json")))
+                        }
                         if (!expected.has("artist_push_feeds") && effect is LibraryEffect.SaveFollows) {
                             removePushFeeds(it.getJSONObject("json"))
                         }

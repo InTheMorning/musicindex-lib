@@ -166,6 +166,20 @@ impl<'de, D: Deserialize<'de>> Deserialize<'de> for LibraryTrack<D> {
 }
 
 impl<D> LibraryTrack<D> {
+    pub(crate) fn download_group(&self) -> MediumGroup {
+        download_group(self.group, self.is_private(), self.medium.as_deref())
+    }
+
+    pub(super) fn episode_identity(&self) -> &str {
+        if !self.is_private() && !is_private_key(&self.feed_guid) {
+            return &self.track_guid;
+        }
+        self.r#match
+            .as_deref()
+            .or(self.item_guid.as_deref())
+            .unwrap_or(&self.audio_url)
+    }
+
     /// Gives the stable GUID of the row
     #[must_use]
     pub fn id(&self) -> &str {
@@ -260,9 +274,55 @@ pub struct LibraryRelease<D = i64> {
     pub artwork_url: Option<String>,
     /// The `tracks` value.
     pub tracks: Vec<LibraryTrack<D>>,
+    /// The identities of removed episodes
+    ///
+    /// A public episode uses its track GUID.
+    /// A private episode uses the first available value of `match`, `item_guid`, and the enclosure URL.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed_episodes: Vec<String>,
 }
 
 impl<D> LibraryRelease<D> {
+    pub(crate) fn download_group(&self) -> MediumGroup {
+        download_group(self.group, self.is_private(), self.medium.as_deref())
+    }
+
+    pub(super) fn episode_was_removed(&self, identity: &str) -> bool {
+        self.removed_episodes
+            .iter()
+            .any(|removed| same_key(removed, identity))
+    }
+
+    pub(super) fn clear_removed_episode(&mut self, identity: &str) {
+        self.removed_episodes
+            .retain(|removed| !same_key(removed, identity));
+    }
+
+    pub(super) fn remove_episode(&mut self, track_guid: &str) {
+        if let Some(index) = self
+            .tracks
+            .iter()
+            .position(|track| track.track_guid == track_guid)
+        {
+            let track = self.tracks.remove(index);
+            self.record_removed_episode(track.episode_identity());
+        }
+    }
+
+    pub(super) fn remove_episode_by_identity(&mut self, identity: &str, record_removal: bool) {
+        self.tracks
+            .retain(|track| !same_key(track.episode_identity(), identity));
+        if record_removal {
+            self.record_removed_episode(identity);
+        }
+    }
+
+    fn record_removed_episode(&mut self, identity: &str) {
+        if !self.episode_was_removed(identity) {
+            self.removed_episodes.push(identity.to_owned());
+        }
+    }
+
     /// Gives the stable GUID of the row
     #[must_use]
     pub fn id(&self) -> &str {
@@ -299,7 +359,21 @@ impl<D> LibraryRelease<D> {
                 .into_iter()
                 .map(|track| track.map_date(convert))
                 .collect(),
+            removed_episodes: self.removed_episodes,
         }
+    }
+}
+
+fn download_group(group: MediumGroup, private: bool, medium: Option<&str>) -> MediumGroup {
+    if !private {
+        return group;
+    }
+    if medium.is_some_and(|medium| {
+        medium.eq_ignore_ascii_case("music") || medium.eq_ignore_ascii_case("musicL")
+    }) {
+        MediumGroup::Music
+    } else {
+        MediumGroup::Podcast
     }
 }
 

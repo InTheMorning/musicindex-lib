@@ -253,6 +253,13 @@ fn shared_download_cases() {
                     let mut model = DownloadModel::new();
                     for step in c["steps"].as_array().unwrap() {
                         let mut event = step["event"].clone();
+                        if event["type"] == "enqueue"
+                            && let Some(tracks) = event.get("tracks")
+                        {
+                            let tracks: Vec<musicindex_api::library::LibraryTrack> = read(tracks);
+                            event["jobs"] =
+                                json!(tracks.iter().map(DownloadJob::from).collect::<Vec<_>>());
+                        }
                         if event["type"] == "launch" {
                             for k in ["queue", "pending_deletions"] {
                                 if !event[k].is_null() {

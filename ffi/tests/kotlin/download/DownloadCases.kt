@@ -133,7 +133,8 @@ private fun event(e:JSONObject):DownloadEvent {
         "task_started"->DownloadEvent.TaskStarted(e.getString("track_guid"),e.getString("task_id"))
         "progress"->DownloadEvent.Progress(e.getString("track_guid"),e.getString("task_id"),fraction(e.optional("fraction")))
         "completed"->{val o=e.getJSONObject("outcome");DownloadEvent.Completed(e.getString("track_guid"),e.getString("task_id"),if(o.getString("type")=="stored") DownloadOutcome.Stored else DownloadOutcome.Failed((o.optional("status") as? Number)?.toInt()?.toUShort(),o.optional("retry_after") as? String),now)}
-        "enqueue"->DownloadEvent.Enqueue(e.objects("jobs").map(::job),now)
+        "enqueue"->DownloadEvent.Enqueue(
+            if (e.has("tracks")) e.objects("tracks").map { downloadJob(libraryTrack(it)) } else e.objects("jobs").map(::job), now)
         "enqueue_batch"->DownloadEvent.EnqueueBatch(e.u("undo"),e.objects("jobs").map(::job),now)
         "undo_enqueue_batch"->DownloadEvent.UndoEnqueueBatch(e.u("undo"),e.strings("keep"),now)
         "stop"->DownloadEvent.Stop(e.strings("track_guids"),now)
@@ -154,12 +155,13 @@ private fun effectJson(e:DownloadEffect):JSONObject=when(e) {
     is DownloadEffect.SavePendingDeletions->obj("type" to "save_pending_deletions","json" to json(e.json))
     is DownloadEffect.WakeAt->obj("type" to "wake_at","at_ms" to ul(e.atMs))
 }
-private fun libraryTrack(v:JSONObject)=LibraryTrack(isExplicit = v.optBoolean("isExplicit"), group=group(v) ?: MediumGroup.MUSIC,feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")), versions = emptyList(),match=null,itemGuid=null,channelValueBlocks=null)
+private fun libraryTrack(v:JSONObject)=LibraryTrack(isExplicit = v.optBoolean("isExplicit"), group=group(v) ?: MediumGroup.MUSIC,feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=v.optJSONObject("source")?.toString(),medium=v.optString("medium").takeIf { v.has("medium") },podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")), versions = emptyList(),match=null,itemGuid=null,channelValueBlocks=null)
 private fun libraryRelease(v: JSONObject) = LibraryRelease(
     isExplicit = v.optBoolean("isExplicit"), group = group(v) ?: MediumGroup.MUSIC,
     feedGuid = v.getString("feedGuid"), title = v.getString("title"), artist = v.getString("artist"),
     artistInputs = null, typeWord = v.getString("typeWord"), releaseKind = null, trackCount = null,
-    source = null, medium = null, podcastGuid = null, valueBlocks = null, releaseDate = null,
+    source = v.optJSONObject("source")?.toString(), medium = v.optString("medium").takeIf { v.has("medium") },
+    podcastGuid = null, valueBlocks = null, releaseDate = null,
     artworkUrl = null, tracks = v.objects("tracks").map(::libraryTrack)
 )
 private fun groupViewJson(view: DownloadSettingsGroupView) = obj(

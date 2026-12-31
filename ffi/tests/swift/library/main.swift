@@ -179,7 +179,8 @@ func libraryRelease(_ v: Object) -> LibraryRelease {
         valueBlocks: opaque(v["valueBlocks"]),
         releaseDate: (v["releaseDate"] as? NSNumber)?.int64Value,
         artworkUrl: v["artworkURL"] as? String,
-        tracks: (v["tracks"] as! [Object]).map(libraryTrack)
+        tracks: (v["tracks"] as! [Object]).map(libraryTrack),
+        removedEpisodes: v["removedEpisodes"] as? [String] ?? []
     )
 }
 func object(_ v: LibraryRelease) -> Object {
@@ -200,6 +201,7 @@ func object(_ v: LibraryRelease) -> Object {
     result["releaseDate"] = v.releaseDate
     result["artworkURL"] = v.artworkUrl
     result["tracks"] = v.tracks.map(object)
+    if !v.removedEpisodes.isEmpty { result["removedEpisodes"] = v.removedEpisodes }
     return result
 }
 func bytes(_ v: Object, _ key: String, _ root: URL) -> Data? {
@@ -240,6 +242,9 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
     case "add_track": return .addTrack(track: libraryTrack(v["track"] as! Object))
     case "remove_release": return .removeRelease(feedGuid: text(v, "feed_guid"))
     case "remove_track": return .removeTrack(trackGuid: text(v, "track_guid"))
+    case "restore_episodes": return .restoreEpisodes(release: libraryRelease(v["release"] as! Object),
+        trackGuids: v["track_guids"] as! [String])
+    case "private_fetch": return privateFetch(v)
     case "set_artist_inputs": return .setArtistInputs(feedGuid: text(v, "feed_guid"), inputs: libraryArtistInputs(v["inputs"] as! Object))
     case "follow": return .follow(follow: follow(v["follow"] as! Object))
     case "unfollow": return .unfollow(kind: kind(text(v, "kind")), key: text(v, "key"))
@@ -252,6 +257,39 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
     case "app_resumed": return .appResumed
     default: fatalError("Unknown Library event: \(v)")
     }
+}
+
+func privateFetch(_ v: Object) -> LibraryEvent {
+    let url = "https://example.org/private.xml"
+    let now = (v["now_ms"] as! NSNumber).uint64Value
+    let releaseID = v["release_id"] as? String
+    let step = releaseID != nil ? privateFeedAdd(url: url, nowMs: now) : privateFeedRefresh(source:
+        PrivateFeedSource(url: url, etag: nil, lastModified: nil, lastFetch: v["previous_fetch"] as? Double,
+                          lastResult: nil), nowMs: now)
+    let outcome: PrivateFeedOutcome
+    switch step {
+    case .done(let value): outcome = value
+    case .request(let request):
+        let response = PrivateFeedResponse.http(status: (v["status"] as? NSNumber)?.uint16Value ?? 200,
+            etag: nil, lastModified: nil, body: Data((v["body"] as? String ?? "").utf8))
+        outcome = privateFeedFinish(request: request, response: response)
+    }
+    let ids = v["track_ids"] as! [String]
+    if let releaseID {
+        return .addPrivateFeed(feed: outcome.feed!, source: outcome.source, releaseId: releaseID, trackIds: ids)
+    }
+    return .applyPrivateFeed(feedGuid: "private:show", outcome: outcome,
+                             downloadedTrackKeys: v["downloaded"] as? [String] ?? [], trackIds: ids)
+}
+
+func showState(_ payload: Object) -> Object {
+    let releases = (payload["releases"] as! [Object]).map { release -> Object in
+        ["feed": text(release, "feedGuid"),
+         "tracks": (release["tracks"] as! [Object]).map { text($0, "trackGuid") },
+         "removed": release["removedEpisodes"] as? [String] ?? []]
+    }
+    let singles = (payload["singleTracks"] as! [Object]).map { text($0, "trackGuid") }
+    return ["releases": releases, "singles": singles]
 }
 func followsWithoutPush(_ stored: Object) -> Object {
     var result = stored
@@ -581,6 +619,9 @@ for c in cases {
         let expectedView = step["view"] as? Object ?? [:]
         let effects = try model.update(event: event(step["event"] as! Object, path.deletingLastPathComponent())).map { effect in
             var result = object(effect)
+            if step["show_state"] as? Bool == true, result["type"] as? String == "save_library" {
+                result["json"] = showState(result["json"] as! Object)
+            }
             if expectedView["artist_push_feeds"] == nil, result["type"] as? String == "save_follows" {
                 result["json"] = followsWithoutPush(result["json"] as! Object)
             }

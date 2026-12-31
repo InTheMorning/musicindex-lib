@@ -155,8 +155,13 @@ pub enum LibraryEvent {
     AddTrack { track: LibraryTrack<i64> },
     /// Removes a release and its tracks.
     RemoveRelease { feed_guid: String },
-    /// Removes a track and keeps the other release tracks as single tracks.
+    /// Removes a track. The show stays if the track is an episode.
     RemoveTrack { track_guid: String },
+    /// Restores named episodes to a saved show from its earlier record
+    RestoreEpisodes {
+        release: LibraryRelease,
+        track_guids: Vec<String>,
+    },
     /// Sets the artist inputs of each item of a feed.
     SetArtistInputs {
         feed_guid: String,
@@ -395,7 +400,7 @@ impl LibraryModel {
             }
             LibraryAddItems::Tracks { tracks } => {
                 for track in tracks {
-                    self.add_single_track(track.map_date(stored_date));
+                    self.add_track(track.map_date(stored_date));
                 }
             }
         }
@@ -726,20 +731,28 @@ impl LibraryModel {
         }
         let before = self.contents.clone();
         let mut follows_changed = false;
+        let mut episodes = Vec::new();
         match event {
             LibraryEvent::AddPrivateFeed {
                 feed,
                 source,
                 release_id,
                 track_ids,
-            } => self.add_private_feed(&feed, &source, &release_id, &track_ids),
+            } => {
+                follows_changed = self.add_private_feed(&feed, &source, &release_id, &track_ids);
+            }
             LibraryEvent::ApplyPrivateFeed {
                 feed_guid,
                 outcome,
                 downloaded_track_keys,
                 track_ids,
             } => {
-                self.apply_private_feed(&feed_guid, outcome, &downloaded_track_keys, &track_ids);
+                (follows_changed, episodes) = self.apply_private_feed(
+                    &feed_guid,
+                    outcome,
+                    &downloaded_track_keys,
+                    &track_ids,
+                );
             }
             LibraryEvent::Add { items } => self.add(items),
             LibraryEvent::AddBatch { undo, items } => self.add_batch(undo, items),
@@ -755,7 +768,7 @@ impl LibraryModel {
                 self.contents.add_release(release.map_date(stored_date));
             }
             LibraryEvent::AddTrack { track } => {
-                self.add_single_track(track.map_date(stored_date));
+                self.add_track(track.map_date(stored_date));
             }
             LibraryEvent::RemoveRelease { feed_guid } => {
                 self.cancel_new_add(&feed_guid);
@@ -776,6 +789,12 @@ impl LibraryModel {
                     self.cancel_new_add(&feed_guid);
                 }
                 self.contents.remove_track(&track_guid);
+            }
+            LibraryEvent::RestoreEpisodes {
+                release,
+                track_guids,
+            } => {
+                self.contents.restore_episodes(&release, &track_guids);
             }
             LibraryEvent::SetArtistInputs { feed_guid, inputs } => {
                 self.contents.set_artist_inputs(&feed_guid, &inputs);
@@ -839,6 +858,7 @@ impl LibraryModel {
         } else {
             self.drive_library_reads(&mut effects);
         }
+        show_reads::download_episodes(episodes, self.remote.shows_explicit(), &mut effects);
         effects
     }
 
@@ -914,9 +934,11 @@ impl LibraryModel {
             let (now_ms, unix_secs) = self.show_clock;
             let elapsed_secs = i64::try_from(self.followed.now_ms.saturating_sub(now_ms) / 1000)
                 .unwrap_or(i64::MAX);
-            let requests = self
-                .show_reads
-                .next(&self.follows, unix_secs.saturating_add(elapsed_secs));
+            let requests = self.show_reads.next(
+                &self.contents,
+                &self.follows,
+                unix_secs.saturating_add(elapsed_secs),
+            );
             effects.extend(self.route_effects(show_reads::SHOW_SOURCE, requests));
         }
     }
@@ -1042,7 +1064,7 @@ impl LibraryModel {
             .iter()
             .flat_map(|release| &release.tracks)
             .chain(&self.contents.single_tracks)
-            .filter(|track| track.group == crate::MediumGroup::Podcast)
+            .filter(|track| track.download_group() == crate::MediumGroup::Podcast)
             .map(|track| track.track_guid.clone())
             .collect::<BTreeSet<_>>()
             .into_iter()
@@ -1195,10 +1217,89 @@ impl LibraryContents {
             .any(|track| track.track_guid == guid)
     }
 
-    fn add_track(&mut self, track: LibraryTrack<Number>) {
-        if !self.contains_track(&track.track_guid) {
+    fn add_track(&mut self, track: LibraryTrack<Number>) -> bool {
+        let already_saved = self.contains_track(&track.track_guid);
+        if let Some(show) = self.saved_show_mut(&track.feed_guid) {
+            let identity = track.episode_identity();
+            show.clear_removed_episode(identity);
+            if already_saved
+                || show
+                    .tracks
+                    .iter()
+                    .any(|saved| stored::same_key(saved.episode_identity(), identity))
+            {
+                return false;
+            }
+            let index = episode_insert_index(&show.tracks, &track);
+            show.tracks.insert(index, track);
+        } else if already_saved {
+            return false;
+        } else {
             self.single_tracks.push(track);
         }
+        true
+    }
+
+    fn saved_show_mut(&mut self, feed_guid: &str) -> Option<&mut LibraryRelease<Number>> {
+        self.releases.iter_mut().find(|release| {
+            release.feed_guid == feed_guid
+                && release.download_group() == crate::MediumGroup::Podcast
+        })
+    }
+
+    fn restore_episodes(&mut self, earlier: &LibraryRelease, track_guids: &[String]) {
+        let Some(show) = self.saved_show_mut(&earlier.feed_guid) else {
+            return;
+        };
+        let mut current_guids: Vec<_> = earlier
+            .tracks
+            .iter()
+            .map(|track| {
+                show.tracks
+                    .iter()
+                    .find(|saved| {
+                        stored::same_key(saved.episode_identity(), track.episode_identity())
+                    })
+                    .map(|saved| saved.track_guid.clone())
+            })
+            .collect();
+        let mut restored = HashSet::new();
+        for (index, track) in earlier.tracks.iter().enumerate() {
+            if !track_guids.contains(&track.track_guid) {
+                continue;
+            }
+            show.clear_removed_episode(track.episode_identity());
+            if current_guids[index].is_some() {
+                continue;
+            }
+            let position = show
+                .tracks
+                .iter()
+                .position(|saved| {
+                    current_guids[index + 1..]
+                        .iter()
+                        .flatten()
+                        .any(|guid| guid == &saved.track_guid)
+                })
+                .or_else(|| {
+                    show.tracks
+                        .iter()
+                        .rposition(|saved| {
+                            current_guids[..index]
+                                .iter()
+                                .flatten()
+                                .any(|guid| guid == &saved.track_guid)
+                        })
+                        .map(|position| position + 1)
+                })
+                .unwrap_or(show.tracks.len());
+            current_guids[index] = Some(track.track_guid.clone());
+            restored.insert(track.track_guid.clone());
+            show.tracks
+                .insert(position, track.clone().map_date(stored_date));
+        }
+        self.single_tracks
+            .retain(|track| !restored.contains(&track.track_guid));
     }
 
     fn add_release(&mut self, release: LibraryRelease<Number>) {
@@ -1222,8 +1323,11 @@ impl LibraryContents {
 
     fn remove_track(&mut self, guid: &str) {
         let mut removed = Vec::new();
-        self.releases.retain(|release| {
-            if release.tracks.iter().any(|track| track.track_guid == guid) {
+        self.releases.retain_mut(|release| {
+            if release.download_group() == crate::MediumGroup::Podcast {
+                release.remove_episode(guid);
+                true
+            } else if release.tracks.iter().any(|track| track.track_guid == guid) {
                 removed.extend(
                     release
                         .tracks
@@ -1238,7 +1342,9 @@ impl LibraryContents {
         });
         self.single_tracks.retain(|track| track.track_guid != guid);
         for track in removed {
-            self.add_track(track);
+            if !self.contains_track(&track.track_guid) {
+                self.single_tracks.push(track);
+            }
         }
     }
 
@@ -1283,6 +1389,31 @@ impl LibraryContents {
             track.set_type_word_again(0);
         }
     }
+}
+
+fn episode_insert_index(tracks: &[LibraryTrack<Number>], episode: &LibraryTrack<Number>) -> usize {
+    let Some(date) = episode.pub_date.as_ref().map(unix_date) else {
+        return tracks.len();
+    };
+    let mut dates = tracks
+        .iter()
+        .enumerate()
+        .filter_map(|(index, track)| Some((index, unix_date(track.pub_date.as_ref()?))));
+    let Some((last_index, last)) = dates.next_back() else {
+        return 0;
+    };
+    let first = dates.clone().next().map_or(last, |(_, date)| date);
+    let oldest_first = first < last;
+    dates
+        .chain(std::iter::once((last_index, last)))
+        .find(|(_, saved)| {
+            if oldest_first {
+                *saved > date
+            } else {
+                *saved < date
+            }
+        })
+        .map_or(last_index + 1, |(index, _)| index)
 }
 
 fn is_queue_album(release: &LibraryRelease<Number>) -> bool {

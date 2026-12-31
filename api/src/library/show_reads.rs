@@ -3,12 +3,14 @@
 use super::followed::read_due;
 use super::new_items::LibraryPage;
 use super::stored::stored_date;
-use super::{FollowList, LibraryContents, LibraryEffect, LibraryTrack};
+use super::{FollowList, LibraryContents, LibraryEffect, LibraryRelease, LibraryTrack};
 use crate::feed_page::{FilteredRelease, TrackReadFilter};
 use crate::{ListEffect, MediumGroup};
 use serde::{Deserialize, Serialize};
+use serde_json::Number;
 use std::cmp::Reverse;
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+use unicode_normalization::UnicodeNormalization;
 
 pub(super) const SHOW_SOURCE: u8 = 6;
 const DOWNLOAD_LIMIT: usize = 3;
@@ -37,13 +39,26 @@ pub(super) struct ShowReads {
     round_started_at_ms: Option<u64>,
 }
 
-fn saved_shows(library: &LibraryContents) -> impl Iterator<Item = &str> {
-    library.releases.iter().filter_map(|release| {
-        (release.group == MediumGroup::Podcast
-            && !release.is_private()
-            && !crate::url::is_private_key(&release.feed_guid))
-        .then_some(release.feed_guid.as_str())
-    })
+fn public_shows(library: &LibraryContents) -> impl Iterator<Item = &str> {
+    library
+        .releases
+        .iter()
+        .filter(|release| release.download_group() == MediumGroup::Podcast && !release.is_private())
+        .map(|release| release.feed_guid.as_str())
+        .filter(|guid| !crate::url::is_private_key(guid))
+}
+
+pub(super) fn download_episodes(
+    mut tracks: Vec<LibraryTrack>,
+    show_explicit: bool,
+    effects: &mut Vec<LibraryEffect>,
+) {
+    tracks.retain(|track| crate::play_block(track.is_explicit, show_explicit).is_none());
+    tracks.sort_by_key(|track| Reverse(track.pub_date));
+    tracks.truncate(DOWNLOAD_LIMIT);
+    if !tracks.is_empty() {
+        effects.push(LibraryEffect::Download { tracks });
+    }
 }
 
 impl ShowReads {
@@ -90,7 +105,7 @@ impl ShowReads {
         let continues = !self.reading && !self.pending.is_empty();
         if refresh || (!continues && read_due(now_ms, self.round_started_at_ms)) {
             self.round_started_at_ms = Some(now_ms);
-            self.pending = saved_shows(library)
+            self.pending = public_shows(library)
                 .filter(|guid| {
                     self.current
                         .as_ref()
@@ -106,11 +121,18 @@ impl ShowReads {
         if self.setting != Some(true) && follows.saved_shows.is_empty() {
             return false;
         }
-        let shows: HashSet<_> = saved_shows(library).collect();
+        let shows: HashSet<_> = public_shows(library).collect();
+        let private_shows = library.releases.iter().filter(|release| {
+            release.is_private() && release.download_group() == MediumGroup::Podcast
+        });
+        let private_shows: HashSet<_> = private_shows
+            .map(|release| release.feed_guid.as_str())
+            .collect();
         let count = follows.saved_shows.len();
-        follows
-            .saved_shows
-            .retain(|guid, _| self.setting != Some(false) && shows.contains(guid.as_str()));
+        follows.saved_shows.retain(|guid, _| {
+            self.setting != Some(false)
+                && (shows.contains(guid.as_str()) || private_shows.contains(guid.as_str()))
+        });
         let mut changed = follows.saved_shows.len() != count;
         if !follows.saved_shows.is_empty() {
             for track in library
@@ -118,6 +140,7 @@ impl ShowReads {
                 .iter()
                 .flat_map(|release| &release.tracks)
                 .chain(&library.single_tracks)
+                .filter(|track| shows.contains(track.feed_guid.as_str()))
             {
                 if let Some(known) = follows.saved_shows.get_mut(&track.feed_guid)
                     && !known.known_guids.contains(&track.track_guid)
@@ -137,7 +160,7 @@ impl ShowReads {
                 self.current = None;
                 self.reader.close();
             }
-            for guid in saved_shows(library) {
+            for guid in public_shows(library) {
                 if !self.shows.contains(guid)
                     && !follows.saved_shows.contains_key(guid)
                     && !self.pending.iter().any(|pending| pending == guid)
@@ -151,22 +174,91 @@ impl ShowReads {
         changed
     }
 
+    pub(super) fn record_private_read<'a>(
+        &self,
+        follows: &mut FollowList,
+        release: &LibraryRelease,
+        previous: Option<&'a LibraryRelease<Number>>,
+        identities: impl Iterator<Item = &'a str>,
+        read_at: Option<i64>,
+    ) -> (bool, Vec<LibraryTrack>) {
+        if self.setting != Some(true) || release.download_group() != MediumGroup::Podcast {
+            return (false, Vec::new());
+        }
+        let Some(read_at) = read_at else {
+            return (false, Vec::new());
+        };
+        let earlier_identities = previous.into_iter().flat_map(|release| {
+            release
+                .tracks
+                .iter()
+                .map(LibraryTrack::episode_identity)
+                .chain(release.removed_episodes.iter().map(String::as_str))
+        });
+        let Some(known) = previous.and_then(|_| follows.saved_shows.get_mut(&release.feed_guid))
+        else {
+            let baseline = KnownEpisodes {
+                first_read: read_at,
+                known_guids: identities
+                    .chain(earlier_identities)
+                    .map(str::to_owned)
+                    .collect(),
+            };
+            let changed = follows.saved_shows.get(&release.feed_guid) != Some(&baseline);
+            follows
+                .saved_shows
+                .insert(release.feed_guid.clone(), baseline);
+            return (changed, Vec::new());
+        };
+        let count = known.known_guids.len();
+        known
+            .known_guids
+            .extend(earlier_identities.map(str::to_owned));
+        let mut seen: HashSet<String> = known
+            .known_guids
+            .iter()
+            .map(|key| key.nfc().collect())
+            .collect();
+        let tracks = release
+            .tracks
+            .iter()
+            .filter(|track| {
+                seen.insert(track.episode_identity().nfc().collect())
+                    && track.pub_date.is_none_or(|date| date >= known.first_read)
+            })
+            .cloned()
+            .collect();
+        known.known_guids.extend(identities.map(str::to_owned));
+        (count != known.known_guids.len(), tracks)
+    }
+
     pub(super) fn is_active(&self) -> bool {
         self.current.is_some()
     }
 
-    pub(super) fn next(&mut self, follows: &FollowList, unix_secs: i64) -> Vec<ListEffect> {
+    pub(super) fn next(
+        &mut self,
+        library: &LibraryContents,
+        follows: &FollowList,
+        unix_secs: i64,
+    ) -> Vec<ListEffect> {
         if !self.reading || self.is_active() || !self.reader.page.requests_mut().app_is_active() {
             return Vec::new();
         }
         let Some(guid) = self.pending.pop_front() else {
             return Vec::new();
         };
+        let removed = library
+            .releases
+            .iter()
+            .find(|release| release.feed_guid == guid)
+            .into_iter()
+            .flat_map(|release| release.removed_episodes.iter());
         let filter = follows
             .saved_shows
             .get(&guid)
             .map_or(TrackReadFilter::Baseline, |known| TrackReadFilter::New {
-                known: known.known_guids.clone(),
+                known: known.known_guids.iter().chain(removed).cloned().collect(),
                 first_read: known.first_read,
             });
         let effects =
@@ -217,11 +309,19 @@ impl ShowReads {
             });
             return;
         };
+        let Some(release) = library
+            .releases
+            .iter()
+            .find(|release| release.feed_guid == current.guid)
+        else {
+            return;
+        };
         let mut added = HashSet::new();
-        let mut tracks: Vec<_> = items
+        let tracks: Vec<_> = items
             .iter()
             .filter(|item| {
                 !known.known_guids.contains(&item.track_guid)
+                    && !release.episode_was_removed(&item.track_guid)
                     && !library.contains_track(&item.track_guid)
                     && added.insert(&item.track_guid)
             })
@@ -267,11 +367,6 @@ impl ShowReads {
                 json: follows.write(),
             });
         }
-        tracks.retain(|track| crate::play_block(track.is_explicit, show_explicit).is_none());
-        tracks.sort_by_key(|track| Reverse(track.pub_date));
-        tracks.truncate(DOWNLOAD_LIMIT);
-        if !tracks.is_empty() {
-            effects.push(LibraryEffect::Download { tracks });
-        }
+        download_episodes(tracks, show_explicit, effects);
     }
 }

@@ -24,7 +24,7 @@ pub struct DownloadJob {
     /// The index of the current source across all candidates.
     #[serde(default)]
     pub source: u32,
-    /// The Library group. A job can have no group in an earlier queue format.
+    /// The download group. An earlier queue format can have no group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<MediumGroup>,
 }
@@ -54,7 +54,7 @@ impl<D> From<&LibraryTrack<D>> for DownloadJob {
             audio_url: track.audio_url.clone(),
             candidates: track.candidates.clone(),
             source: 0,
-            group: Some(track.group),
+            group: Some(track.download_group()),
         }
     }
 }

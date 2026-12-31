@@ -1,4 +1,5 @@
 //! Private feed rules (Rainbrook ADR 0045, musicindex ADR 0124).
+use super::stored::{same_key, stored_date, unix_date};
 use super::{APPLE_EPOCH_OFFSET, LibraryRelease, LibraryTrack};
 use crate::MediumGroup;
 use musicindex_feed::{PrivateFeed, PrivateFeedError, ValueBlock};
@@ -8,7 +9,7 @@ use musicindex_relay_client::live_value::{
     LiveValueDestination, LiveValuePayload, on_demand_payload, payable_destination,
 };
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{Number, Value, json};
 
 const UNTITLED_FEED: &str = "Untitled feed";
 
@@ -56,6 +57,13 @@ impl PrivateFeedSource {
     #[must_use]
     pub fn write(&self) -> Value {
         json!({"privateFeed": {"_0": self}})
+    }
+
+    fn fetch_unix_time(&self) -> Option<i64> {
+        self.last_fetch
+            .and_then(Number::from_f64)
+            .as_ref()
+            .map(unix_date)
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -260,6 +268,22 @@ fn valid_url(url: Option<&str>) -> Option<String> {
     url.filter(|u| url::Url::parse(u).is_ok())
         .map(str::to_owned)
 }
+
+fn private_type_words(medium: &str, count: i64) -> (&'static str, &'static str) {
+    let group = if uses_music_words(Some(medium)) {
+        MediumGroup::Music
+    } else {
+        MediumGroup::Podcast
+    };
+    let release = super::stored_release_type_word(group, None, Some(count));
+    let track = match medium {
+        "music" | "musicL" => release,
+        _ if group == MediumGroup::Music => "Track",
+        _ => super::STORED_EPISODE_WORD,
+    };
+    (release, track)
+}
+
 /// Builds a release only when the app supplied all item identifiers.
 #[must_use]
 pub fn private_feed_release(
@@ -270,26 +294,28 @@ pub fn private_feed_release(
     downloaded: &[String],
     track_ids: &[String],
 ) -> Option<LibraryRelease> {
+    build_private_release(feed, source, key, previous, downloaded, track_ids, &[])
+}
+
+fn build_private_release(
+    feed: &PrivateFeed,
+    source: &PrivateFeedSource,
+    key: String,
+    previous: &[LibraryTrack],
+    downloaded: &[String],
+    track_ids: &[String],
+    removed_episodes: &[String],
+) -> Option<LibraryRelease> {
     if track_ids.len() < feed.items.len() {
         return None;
     }
     let title = feed.title.as_deref().unwrap_or(UNTITLED_FEED).to_owned();
     let count = i64::try_from(feed.items.len()).unwrap_or(i64::MAX);
-    let group = if uses_music_words(Some(&feed.medium)) {
-        MediumGroup::Music
-    } else {
-        MediumGroup::Podcast
-    };
-    let word = super::stored_release_type_word(group, None, Some(count));
-    let track_word = match feed.medium.as_str() {
-        "music" | "musicL" => word,
-        _ if group == MediumGroup::Music => "Track",
-        _ => super::STORED_EPISODE_WORD,
-    };
+    let (word, track_word) = private_type_words(&feed.medium, count);
     let channel = blocks(&feed.value_blocks);
     let mut remaining = previous.to_vec();
     let mut tracks = vec![];
-    for (item, id) in feed.items.iter().zip(track_ids) {
+    for ((item, identity), id) in feed.items.iter().zip(feed_identities(feed)).zip(track_ids) {
         let Some(audio_url) = item
             .enclosure
             .candidates
@@ -299,14 +325,15 @@ pub fn private_feed_release(
         else {
             continue;
         };
-        let identity = item.guid.as_ref().unwrap_or(&item.enclosure.url);
+        if removed_episodes
+            .iter()
+            .any(|removed| same_key(removed, identity))
+        {
+            continue;
+        }
         let old = remaining
             .iter()
-            .position(|t| {
-                t.r#match
-                    .as_deref()
-                    .is_some_and(|m| super::stored::same_key(m, identity))
-            })
+            .position(|t| same_key(t.episode_identity(), identity))
             .map(|i| remaining.remove(i));
         tracks.push(LibraryTrack {
             is_explicit: item.is_explicit,
@@ -335,7 +362,7 @@ pub fn private_feed_release(
             audio_url,
             candidates: item.enclosure.candidates.clone(),
             versions: item.enclosure.versions.clone(),
-            r#match: Some(identity.clone()),
+            r#match: Some(identity.to_owned()),
             item_guid: item.guid.clone(),
             channel_value_blocks: Some(channel.clone()),
             has_songs: Some(item.has_songs),
@@ -369,6 +396,7 @@ pub fn private_feed_release(
         release_date: None,
         artwork_url: valid_url(feed.image_url.as_deref()),
         tracks,
+        removed_episodes: removed_episodes.to_vec(),
     })
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -537,18 +565,36 @@ impl super::LibraryModel {
         source: &PrivateFeedSource,
         release_id: &str,
         track_ids: &[String],
-    ) {
-        if let Some(release) = private_feed_release(
+    ) -> bool {
+        let feed_guid = format!("private:{release_id}");
+        let old = self
+            .contents
+            .releases
+            .iter()
+            .find(|release| release.feed_guid == feed_guid);
+        let previous = old
+            .cloned()
+            .map(|release| release.map_date(|date| unix_date(&date)));
+        let Some(release) = build_private_release(
             feed,
             source,
-            format!("private:{release_id}"),
-            &[],
+            feed_guid,
+            previous.as_ref().map_or(&[], |release| &release.tracks),
             &[],
             track_ids,
-        ) {
-            self.contents
-                .add_release(release.map_date(super::stored::stored_date));
-        }
+            old.map_or(&[], |release| release.removed_episodes.as_slice()),
+        ) else {
+            return false;
+        };
+        let (changed, _) = self.show_reads.record_private_read(
+            &mut self.follows,
+            &release,
+            old,
+            feed_identities(feed),
+            source.fetch_unix_time(),
+        );
+        self.contents.add_release(release.map_date(stored_date));
+        changed
     }
 
     pub(super) fn apply_private_feed(
@@ -557,9 +603,9 @@ impl super::LibraryModel {
         outcome: PrivateFeedOutcome,
         downloaded: &[String],
         track_ids: &[String],
-    ) {
+    ) -> (bool, Vec<LibraryTrack>) {
         if outcome.skipped {
-            return;
+            return (false, Vec::new());
         }
         let Some(index) = self
             .contents
@@ -567,31 +613,60 @@ impl super::LibraryModel {
             .iter()
             .position(|r| r.feed_guid == feed_guid && r.is_private())
         else {
-            return;
+            return (false, Vec::new());
         };
-        let old = self.contents.releases[index].clone();
+        let old = &self.contents.releases[index];
+        let mut downloads = (false, Vec::new());
         let next = if let Some(feed) = outcome.feed {
-            let previous = old.clone().map_date(|d| super::stored::unix_date(&d));
-            private_feed_release(
+            let previous = old.clone().map_date(|d| unix_date(&d));
+            let Some(release) = build_private_release(
                 &feed,
                 &outcome.source,
                 feed_guid.into(),
                 &previous.tracks,
                 downloaded,
                 track_ids,
-            )
-            .map(|r| r.map_date(super::stored::stored_date))
+                &old.removed_episodes,
+            ) else {
+                return downloads;
+            };
+            if outcome.error.is_none()
+                && outcome.source.last_result != Some(PrivateFeedFetchResult::Failed)
+            {
+                downloads = self.show_reads.record_private_read(
+                    &mut self.follows,
+                    &release,
+                    Some(old),
+                    feed_identities(&feed),
+                    outcome.source.fetch_unix_time(),
+                );
+            }
+            release.map_date(stored_date)
         } else {
+            if outcome.error.is_none()
+                && outcome.source.last_result == Some(PrivateFeedFetchResult::NotModified)
+            {
+                let release = old.clone().map_date(|d| unix_date(&d));
+                downloads = self.show_reads.record_private_read(
+                    &mut self.follows,
+                    &release,
+                    Some(old),
+                    release
+                        .tracks
+                        .iter()
+                        .map(LibraryTrack::episode_identity)
+                        .chain(release.removed_episodes.iter().map(String::as_str)),
+                    outcome.source.fetch_unix_time(),
+                );
+            }
             let mut kept = old.clone();
             kept.source = Some(outcome.source.write());
             for track in &mut kept.tracks {
                 track.source.clone_from(&kept.source);
             }
-            Some(kept)
+            kept
         };
-        if let Some(next) = next
-            && next != old
-        {
+        if &next != old {
             let removed: std::collections::HashSet<_> = old
                 .tracks
                 .iter()
@@ -603,5 +678,12 @@ impl super::LibraryModel {
                 .retain(|t| !removed.contains(&t.track_guid));
             self.contents.add_release(next);
         }
+        downloads
     }
+}
+
+fn feed_identities(feed: &PrivateFeed) -> impl Iterator<Item = &str> {
+    feed.items
+        .iter()
+        .map(|item| item.guid.as_deref().unwrap_or(&item.enclosure.url))
 }

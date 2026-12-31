@@ -281,6 +281,9 @@ pub struct LibraryRelease {
     pub artwork_url: Option<String>,
     /// The `tracks` value.
     pub tracks: Vec<LibraryTrack>,
+    /// The identities of the removed episodes of a show
+    #[uniffi(default = [])]
+    pub removed_episodes: Vec<String>,
 }
 impl From<core::LibraryRelease<i64>> for LibraryRelease {
     fn from(value: core::LibraryRelease<i64>) -> Self {
@@ -301,6 +304,7 @@ impl From<core::LibraryRelease<i64>> for LibraryRelease {
             release_date: value.release_date,
             artwork_url: value.artwork_url,
             tracks: value.tracks.into_iter().map(Into::into).collect(),
+            removed_episodes: value.removed_episodes,
         }
     }
 }
@@ -328,6 +332,7 @@ impl TryFrom<LibraryRelease> for core::LibraryRelease<i64> {
                 .into_iter()
                 .map(TryInto::try_into)
                 .collect::<Result<_, _>>()?,
+            removed_episodes: value.removed_episodes,
         })
     }
 }
@@ -542,8 +547,13 @@ pub enum LibraryEvent {
     AddTrack { track: LibraryTrack },
     /// Removes a release.
     RemoveRelease { feed_guid: String },
-    /// Removes a track and keeps the other release tracks.
+    /// Removes a track. The show stays if the track is an episode.
     RemoveTrack { track_guid: String },
+    /// Restores named episodes to a saved show from its earlier record
+    RestoreEpisodes {
+        release: LibraryRelease,
+        track_guids: Vec<String>,
+    },
     /// Sets the artist inputs of each item of a feed.
     SetArtistInputs {
         feed_guid: String,
@@ -704,6 +714,13 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
             },
             LibraryEvent::RemoveRelease { feed_guid } => Self::RemoveRelease { feed_guid },
             LibraryEvent::RemoveTrack { track_guid } => Self::RemoveTrack { track_guid },
+            LibraryEvent::RestoreEpisodes {
+                release,
+                track_guids,
+            } => Self::RestoreEpisodes {
+                release: release.try_into()?,
+                track_guids,
+            },
             LibraryEvent::SetArtistInputs { feed_guid, inputs } => Self::SetArtistInputs {
                 feed_guid,
                 inputs: inputs.try_into()?,
