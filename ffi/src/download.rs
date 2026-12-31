@@ -4,6 +4,10 @@
     reason = "UniFFI owns the values at the binding boundary"
 )]
 
+use crate::{
+    library::{LibraryAddItems, LibraryBindingError},
+    station::MediumGroup,
+};
 use musicindex_api::download as core;
 use musicindex_language::Language;
 use std::sync::Mutex;
@@ -22,6 +26,8 @@ pub struct DownloadJob {
     pub candidates: Vec<crate::feed::MediaCandidate>,
     /// The index of the current source across all candidates.
     pub source: u32,
+    /// The Library group.
+    pub group: Option<MediumGroup>,
 }
 
 impl From<DownloadJob> for core::DownloadJob {
@@ -32,6 +38,7 @@ impl From<DownloadJob> for core::DownloadJob {
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             source: value.source,
+            group: value.group.map(Into::into),
             is_explicit: value.is_explicit,
         }
     }
@@ -44,6 +51,7 @@ impl From<core::DownloadJob> for DownloadJob {
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             source: value.source,
+            group: value.group.map(Into::into),
             is_explicit: value.is_explicit,
         }
     }
@@ -386,16 +394,177 @@ impl From<core::DownloadOutcome> for DownloadOutcome {
         }
     }
 }
+/// The download settings for one type
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct DownloadTypeSettings {
+    pub auto_download: bool,
+    pub wifi_only: bool,
+}
+
+impl From<DownloadTypeSettings> for core::DownloadTypeSettings {
+    fn from(value: DownloadTypeSettings) -> Self {
+        Self {
+            auto_download: value.auto_download,
+            wifi_only: value.wifi_only,
+        }
+    }
+}
+
+impl From<core::DownloadTypeSettings> for DownloadTypeSettings {
+    fn from(value: core::DownloadTypeSettings) -> Self {
+        Self {
+            auto_download: value.auto_download,
+            wifi_only: value.wifi_only,
+        }
+    }
+}
+
+/// The settings for music and for podcasts
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct DownloadSettings {
+    pub music: DownloadTypeSettings,
+    pub podcasts: DownloadTypeSettings,
+}
+
+impl From<DownloadSettings> for core::DownloadSettings {
+    fn from(value: DownloadSettings) -> Self {
+        Self {
+            music: value.music.into(),
+            podcasts: value.podcasts.into(),
+        }
+    }
+}
+
+impl From<core::DownloadSettings> for DownloadSettings {
+    fn from(value: core::DownloadSettings) -> Self {
+        Self {
+            music: value.music.into(),
+            podcasts: value.podcasts.into(),
+        }
+    }
+}
+
+/// Gives the default download settings
+#[uniffi::export]
+#[must_use]
+pub fn default_download_settings() -> DownloadSettings {
+    core::DownloadSettings::default().into()
+}
+
+/// Gives the download settings for a group
+#[uniffi::export]
+#[must_use]
+pub fn download_settings_for_group(
+    settings: DownloadSettings,
+    group: MediumGroup,
+) -> DownloadTypeSettings {
+    core::DownloadSettings::from(settings)
+        .for_group(group.into())
+        .into()
+}
+
+/// The network kind reported by the app
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum DownloadNetwork {
+    None,
+    Metered,
+    NotMetered,
+}
+
+impl From<DownloadNetwork> for core::DownloadNetwork {
+    fn from(value: DownloadNetwork) -> Self {
+        match value {
+            DownloadNetwork::None => Self::None,
+            DownloadNetwork::Metered => Self::Metered,
+            DownloadNetwork::NotMetered => Self::NotMetered,
+        }
+    }
+}
+
+impl From<core::DownloadNetwork> for DownloadNetwork {
+    fn from(value: core::DownloadNetwork) -> Self {
+        match value {
+            core::DownloadNetwork::None => Self::None,
+            core::DownloadNetwork::Metered => Self::Metered,
+            core::DownloadNetwork::NotMetered => Self::NotMetered,
+        }
+    }
+}
+
+/// The texts and switch values for a download settings group
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct DownloadSettingsGroupView {
+    pub heading: String,
+    pub auto_download_label: String,
+    pub auto_download_help: String,
+    pub auto_download: bool,
+    pub wifi_only_label: String,
+    pub wifi_only: bool,
+}
+
+impl From<core::DownloadSettingsGroupView> for DownloadSettingsGroupView {
+    fn from(value: core::DownloadSettingsGroupView) -> Self {
+        Self {
+            heading: value.heading,
+            auto_download_label: value.auto_download_label,
+            auto_download_help: value.auto_download_help,
+            auto_download: value.auto_download,
+            wifi_only_label: value.wifi_only_label,
+            wifi_only: value.wifi_only,
+        }
+    }
+}
+
+/// The Library row value and its download settings groups
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct DownloadSettingsView {
+    pub library_value: String,
+    pub music: DownloadSettingsGroupView,
+    pub podcasts: DownloadSettingsGroupView,
+}
+
+/// Gives the Library row value and the two settings groups
+#[uniffi::export]
+#[must_use]
+pub fn download_settings_view(
+    settings: DownloadSettings,
+    language: String,
+) -> DownloadSettingsView {
+    let view = core::download_settings_view(settings.into(), Language::from_tag(&language));
+    DownloadSettingsView {
+        library_value: view.library_value,
+        music: view.music.into(),
+        podcasts: view.podcasts.into(),
+    }
+}
+
 /// The binding type for `DownloadEvent`
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum DownloadEvent {
     /// Set the explicit setting before Launch and after each change.
     ExplicitItems { show: bool, now_ms: u64 },
+    /// Sets the download settings.
+    Settings {
+        settings: DownloadSettings,
+        now_ms: u64,
+    },
+    /// Sets the current network kind.
+    Network {
+        network: DownloadNetwork,
+        now_ms: u64,
+    },
+    /// Gives jobs to the system for background downloads.
+    ///
+    /// An app that starts in the background sends this event before `Launch`.
+    AppPaused { now_ms: u64 },
+    /// Applies the current network kind when the app resumes.
+    AppResumed { now_ms: u64 },
     /// Gives the stored files and the audio GUIDs found at launch.
     Launch {
         queue: Option<Vec<u8>>,
         pending_deletions: Option<Vec<u8>>,
         downloaded: Vec<String>,
+        podcast_guids: Vec<String>,
     },
     /// Gives the platform tasks found after a restart.
     Recovered {
@@ -461,17 +630,30 @@ pub enum DownloadEvent {
 }
 
 impl From<DownloadEvent> for core::DownloadEvent {
+    #[expect(clippy::too_many_lines, reason = "Each arm converts one event")]
     fn from(value: DownloadEvent) -> Self {
         match value {
             DownloadEvent::ExplicitItems { show, now_ms } => Self::ExplicitItems { show, now_ms },
+            DownloadEvent::Settings { settings, now_ms } => Self::Settings {
+                settings: settings.into(),
+                now_ms,
+            },
+            DownloadEvent::Network { network, now_ms } => Self::Network {
+                network: network.into(),
+                now_ms,
+            },
+            DownloadEvent::AppPaused { now_ms } => Self::AppPaused { now_ms },
+            DownloadEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
             DownloadEvent::Launch {
                 queue,
                 pending_deletions,
                 downloaded,
+                podcast_guids,
             } => Self::Launch {
                 queue,
                 pending_deletions,
                 downloaded,
+                podcast_guids,
             },
             DownloadEvent::Recovered { tasks, now_ms } => Self::Recovered {
                 tasks: tasks.into_iter().map(Into::into).collect(),
@@ -556,19 +738,32 @@ impl From<DownloadEvent> for core::DownloadEvent {
     }
 }
 impl From<core::DownloadEvent> for DownloadEvent {
+    #[expect(clippy::too_many_lines, reason = "Each arm converts one event")]
     fn from(value: core::DownloadEvent) -> Self {
         match value {
             core::DownloadEvent::ExplicitItems { show, now_ms } => {
                 Self::ExplicitItems { show, now_ms }
             }
+            core::DownloadEvent::Settings { settings, now_ms } => Self::Settings {
+                settings: settings.into(),
+                now_ms,
+            },
+            core::DownloadEvent::Network { network, now_ms } => Self::Network {
+                network: network.into(),
+                now_ms,
+            },
+            core::DownloadEvent::AppPaused { now_ms } => Self::AppPaused { now_ms },
+            core::DownloadEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
             core::DownloadEvent::Launch {
                 queue,
                 pending_deletions,
                 downloaded,
+                podcast_guids,
             } => Self::Launch {
                 queue,
                 pending_deletions,
                 downloaded,
+                podcast_guids,
             },
             core::DownloadEvent::Recovered { tasks, now_ms } => Self::Recovered {
                 tasks: tasks.into_iter().map(Into::into).collect(),
@@ -656,7 +851,10 @@ impl From<core::DownloadEvent> for DownloadEvent {
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum DownloadEffect {
     /// Creates a suspended task and reports its identity after this effect batch.
-    StartDownload { job: DownloadJob },
+    StartDownload {
+        job: DownloadJob,
+        needs_unmetered: bool,
+    },
     /// Resumes an existing or newly registered task.
     ResumeTask { task_id: String },
     /// Cancels a platform task.
@@ -674,7 +872,13 @@ pub enum DownloadEffect {
 impl From<DownloadEffect> for core::DownloadEffect {
     fn from(value: DownloadEffect) -> Self {
         match value {
-            DownloadEffect::StartDownload { job } => Self::StartDownload { job: job.into() },
+            DownloadEffect::StartDownload {
+                job,
+                needs_unmetered,
+            } => Self::StartDownload {
+                job: job.into(),
+                needs_unmetered,
+            },
             DownloadEffect::ResumeTask { task_id } => Self::ResumeTask { task_id },
             DownloadEffect::CancelTask { task_id } => Self::CancelTask { task_id },
             DownloadEffect::DeleteFiles { track_guids } => Self::DeleteFiles { track_guids },
@@ -687,7 +891,13 @@ impl From<DownloadEffect> for core::DownloadEffect {
 impl From<core::DownloadEffect> for DownloadEffect {
     fn from(value: core::DownloadEffect) -> Self {
         match value {
-            core::DownloadEffect::StartDownload { job } => Self::StartDownload { job: job.into() },
+            core::DownloadEffect::StartDownload {
+                job,
+                needs_unmetered,
+            } => Self::StartDownload {
+                job: job.into(),
+                needs_unmetered,
+            },
             core::DownloadEffect::ResumeTask { task_id } => Self::ResumeTask { task_id },
             core::DownloadEffect::CancelTask { task_id } => Self::CancelTask { task_id },
             core::DownloadEffect::DeleteFiles { track_guids } => Self::DeleteFiles { track_guids },
@@ -859,6 +1069,36 @@ impl DownloadModel {
             )
             .into()
     }
+    /// Gives the reason for a track that waits for Wi-Fi
+    pub fn wait_reason(&self, track_guid: String, language: String) -> Option<String> {
+        crate::lock(&self.inner).wait_reason(&track_guid, Language::from_tag(&language))
+    }
+
+    /// Gives the reason when each existing job of the release waits for Wi-Fi
+    pub fn release_wait_reason(
+        &self,
+        track_guids: Vec<String>,
+        language: String,
+    ) -> Option<String> {
+        crate::lock(&self.inner).release_wait_reason(&track_guids, Language::from_tag(&language))
+    }
+
+    /// Gives automatic download jobs for items that the person adds to the Library
+    ///
+    /// # Errors
+    /// Returns the Library conversion error for an invalid opaque JSON field.
+    pub fn auto_download_jobs(
+        &self,
+        items: LibraryAddItems,
+    ) -> Result<Vec<DownloadJob>, LibraryBindingError> {
+        let items = items.try_into()?;
+        Ok(crate::lock(&self.inner)
+            .auto_download_jobs(&items)
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
     /// Checks download eligibility
     pub fn can_download(&self, track_guid: String) -> bool {
         crate::lock(&self.inner).can_download(&track_guid)
@@ -930,6 +1170,17 @@ pub fn release_item_state(in_library: bool, tracks: Vec<LibraryItemState>) -> Li
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn library_item_word(state: LibraryItemState, language: String) -> String {
     core::LibraryItemState::from(state).word(Language::from_tag(&language))
+}
+/// Gives the screen reader word with the reason for a queued download
+#[uniffi::export]
+#[must_use]
+pub fn library_item_word_with_reason(
+    state: LibraryItemState,
+    reason: Option<String>,
+    language: String,
+) -> String {
+    core::LibraryItemState::from(state)
+        .word_with_reason(reason.as_deref(), Language::from_tag(&language))
 }
 /// Gives the page word
 #[uniffi::export]

@@ -9,6 +9,7 @@ mod item_state;
 mod model;
 mod playback;
 mod queue;
+mod settings;
 mod stored;
 mod track_actions;
 
@@ -21,6 +22,10 @@ pub use playback::{
     DOWNLOAD_WHAT_YOU_ADD_DEFAULT, DOWNLOAD_WHAT_YOU_ADD_KEY, PlaybackSource, playback_source,
 };
 pub use queue::{DownloadJob, DownloadJobState, DownloadQueue};
+pub use settings::{
+    DownloadNetwork, DownloadSettings, DownloadSettingsGroupView, DownloadSettingsView,
+    DownloadTypeSettings, download_settings_view,
+};
 pub use stored::{read_pending_deletions, write_pending_deletions};
 pub use track_actions::{
     TrackRowAction, TrackRowActions, TrackRowInput, TrackRowItem, TrackRowPlace, track_row_actions,

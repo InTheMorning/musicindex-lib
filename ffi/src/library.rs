@@ -481,6 +481,12 @@ pub enum LibraryEvent {
         now_ms: u64,
         unix_secs: i64,
     },
+    /// Sets automatic downloads for saved shows
+    AutoDownloadPodcasts {
+        on: bool,
+        now_ms: u64,
+        unix_secs: i64,
+    },
     /// Starts a due read or an explicit refresh.
     ReadFollowedFeeds {
         now_ms: u64,
@@ -620,6 +626,15 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
                 now_ms,
                 unix_secs,
             },
+            LibraryEvent::AutoDownloadPodcasts {
+                on,
+                now_ms,
+                unix_secs,
+            } => Self::AutoDownloadPodcasts {
+                on,
+                now_ms,
+                unix_secs,
+            },
             LibraryEvent::ReadFollowedFeeds {
                 now_ms,
                 unix_secs,
@@ -725,6 +740,8 @@ pub enum LibraryEffect {
     SaveLibrary { json: Vec<u8> },
     /// Writes the follow file.
     SaveFollows { json: Vec<u8> },
+    /// Gives new episodes to download
+    Download { tracks: Vec<LibraryTrack> },
 }
 impl From<core::LibraryEffect> for LibraryEffect {
     fn from(effect: core::LibraryEffect) -> Self {
@@ -733,6 +750,9 @@ impl From<core::LibraryEffect> for LibraryEffect {
             core::LibraryEffect::WakeAt { at_ms } => Self::WakeAt { at_ms },
             core::LibraryEffect::SaveLibrary { json } => Self::SaveLibrary { json },
             core::LibraryEffect::SaveFollows { json } => Self::SaveFollows { json },
+            core::LibraryEffect::Download { tracks } => Self::Download {
+                tracks: tracks.into_iter().map(Into::into).collect(),
+            },
         }
     }
 }
@@ -870,6 +890,11 @@ impl LibraryModel {
         Self {
             model: Mutex::new(core::LibraryModel::with_base_url(base_url)),
         }
+    }
+
+    /// Gives the GUIDs of the podcast tracks in the Library
+    pub fn podcast_track_guids(&self) -> Vec<String> {
+        crate::lock(&self.model).podcast_track_guids()
     }
 
     /// Applies one event and gives the effects for the app

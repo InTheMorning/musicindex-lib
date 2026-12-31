@@ -3,12 +3,13 @@
 use crate::url::is_private_key;
 
 use super::new_items::{FollowRead, KnownGuids, NewItems};
+use super::show_reads::KnownEpisodes;
 use crate::MediumGroup;
 use musicindex_feed::MediaCandidate;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Number, Value};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 /// The offset from the Apple date epoch to the Unix epoch
 pub const APPLE_EPOCH_OFFSET: i64 = 978_307_200;
@@ -384,6 +385,7 @@ pub struct FollowList {
     known_guids: HashMap<(FollowKind, String), KnownGuids>,
     push_feeds: HashMap<(FollowKind, String), Vec<LibraryPushFeed>>,
     pub(super) new_items: NewItems,
+    pub(super) saved_shows: BTreeMap<String, KnownEpisodes>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -397,10 +399,12 @@ struct StoredFollow<F, K, P> {
 }
 
 #[derive(Serialize, Deserialize)]
-struct StoredFollows<F, K, P, N> {
+struct StoredFollows<F, K, P, N, S> {
     follows: Vec<StoredFollow<F, K, P>>,
     #[serde(rename = "newItems", skip_serializing_if = "Option::is_none")]
     new_items: Option<N>,
+    #[serde(rename = "savedShows", skip_serializing_if = "Option::is_none")]
+    saved_shows: Option<S>,
 }
 
 fn read_object<T: DeserializeOwned>(value: Value) -> Option<T> {
@@ -423,6 +427,7 @@ impl Serialize for FollowList {
                 })
                 .collect(),
             new_items: (!self.new_items.is_empty()).then_some(&self.new_items),
+            saved_shows: (!self.saved_shows.is_empty()).then_some(&self.saved_shows),
         }
         .serialize(serializer)
     }
@@ -430,9 +435,17 @@ impl Serialize for FollowList {
 
 impl<'de> Deserialize<'de> for FollowList {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let stored = StoredFollows::<Follow, Value, Value, Value>::deserialize(deserializer)?;
+        let stored =
+            StoredFollows::<Follow, Value, Value, Value, Value>::deserialize(deserializer)?;
         let mut list = Self {
             new_items: stored.new_items.and_then(read_object).unwrap_or_default(),
+            saved_shows: stored
+                .saved_shows
+                .and_then(read_object::<BTreeMap<String, Value>>)
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|(guid, value)| Some((guid, read_object(value)?)))
+                .collect(),
             ..Self::default()
         };
         for StoredFollow {

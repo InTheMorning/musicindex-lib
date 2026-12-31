@@ -144,6 +144,19 @@ The app keeps the HTTP downloads, files, settings store and screens.
 Send `DownloadEvent::ExplicitItems` before `Launch` and after each change to **Show explicit content**.
 When **Show explicit content** is off, the model ignores new explicit downloads and stops existing explicit downloads.
 A stored `DownloadJob` without `isExplicit` has no explicit mark.
+
+Music and podcasts each have **Auto-download** and **Wi-Fi only** settings (musicindex ADR 0177).
+Send `Settings` and `Network` before `Launch`. Send new values when they change.
+Give the system task the network condition from `StartDownload`.
+Send `AppPaused` before `Launch` when the app starts in the background.
+Use `wait_reason` for the text of a queued download that waits for Wi-Fi.
+
+Send `LibraryEvent::AutoDownloadPodcasts` at startup and after each change to **Auto-download** for podcasts.
+The first read of a saved show records its episode GUIDs. Subsequent reads add new episodes to the saved show.
+After the save effects, `LibraryEffect::Download` gives a maximum of three new episodes for each show.
+It gives the newest episode first.
+The app makes jobs from these episodes and sends `Enqueue`.
+
 Supply the play block to `track_row_actions` for the row menu and slide actions.
 The app reads Library files and performs each save effect.
 For a personal playlist, the app supplies identifiers and time and keeps the state for Undo.

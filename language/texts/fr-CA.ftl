@@ -12,6 +12,7 @@ pill-remove-playlist = { PLURAL($count) ->
     }
 request-no-podcasts = Cet index n’a aucun balado.
 scope-podcasts = Balados
+download-auto-podcasts = Téléchargement automatique : balados
 role-sponsor = Commanditaire
 count-playlist = { PLURAL($count) ->
     [one] { NUMBER($count) } liste de lecture

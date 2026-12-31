@@ -59,8 +59,19 @@ private fun equal(a:Any?,b:Any?):Boolean {
 }
 private fun checkValue(a:Any?,b:Any?) { check(equal(a,b)) { "Actual: $a\nExpected: $b" } }
 private fun ul(v:ULong?):Any?=v?.let { java.math.BigInteger(it.toString()) }
-private fun job(v:JSONObject) = DownloadJob(v.optBoolean("isExplicit"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),v.optLong("source").toUInt())
-private fun jobJson(v:DownloadJob)=obj("feedGuid" to v.feedGuid,"trackGuid" to v.trackGuid,"audioURL" to v.audioUrl,"candidates" to candidatesJson(v.candidates),"source" to v.source.toLong()).apply { if (v.isExplicit) put("isExplicit", true) }
+private fun group(v: JSONObject) = (v.optional("group") as? String)?.let { MediumGroup.valueOf(it.uppercase()) }
+private fun job(v: JSONObject): DownloadJob {
+    val url = v.getString("audioURL")
+    return DownloadJob(v.optBoolean("isExplicit"), v.getString("feedGuid"), v.getString("trackGuid"),
+        url, readCandidates(v, url), v.optLong("source").toUInt(), group(v))
+}
+private fun jobJson(v: DownloadJob) = obj(
+    "feedGuid" to v.feedGuid, "trackGuid" to v.trackGuid, "audioURL" to v.audioUrl,
+    "candidates" to candidatesJson(v.candidates), "source" to v.source.toLong()
+).apply {
+    if (v.isExplicit) put("isExplicit", true)
+    v.group?.let { put("group", it.name.lowercase()) }
+}
 private fun jobState(v:Any?):DownloadJobState?=when(v) { "queued"->DownloadJobState.QUEUED;"running"->DownloadJobState.RUNNING;"failed"->DownloadJobState.FAILED;else->null }
 private fun jobStateJson(v:DownloadJobState?):Any?=v?.name?.lowercase()
 private fun fraction(v:Any?):Double?=when(v) { "nan"->Double.NaN;"infinity"->Double.POSITIVE_INFINITY;"-infinity"->Double.NEGATIVE_INFINITY;else->(v as? Number)?.toDouble() }
@@ -99,11 +110,25 @@ private fun checkTrackActions(c: JSONObject) {
         if (full != null) check(slide.firstOrNull()?.action == full)
     }
 }
+private fun settings(value: JSONObject): DownloadSettings {
+    fun typeSettings(key: String): DownloadTypeSettings {
+        val group = value.getJSONObject(key)
+        return DownloadTypeSettings(group.getBoolean("auto_download"), group.getBoolean("wifi_only"))
+    }
+    return DownloadSettings(typeSettings("music"), typeSettings("podcasts"))
+}
 private fun event(e:JSONObject):DownloadEvent {
     val now=e.u("now_ms")
     return when(e.getString("type")) {
         "explicit_items"->DownloadEvent.ExplicitItems(e.getBoolean("show"),now)
-        "launch"->DownloadEvent.Launch(e.optional("queue")?.let(::bytes),e.optional("pending_deletions")?.let(::bytes),e.strings("downloaded"))
+        "settings" -> DownloadEvent.Settings(settings(e.getJSONObject("settings")), now)
+        "network" -> DownloadEvent.Network(DownloadNetwork.valueOf(e.getString("network").uppercase()), now)
+        "app_paused" -> DownloadEvent.AppPaused(now)
+        "app_resumed" -> DownloadEvent.AppResumed(now)
+        "launch" -> DownloadEvent.Launch(
+            e.optional("queue")?.let(::bytes), e.optional("pending_deletions")?.let(::bytes),
+            e.strings("downloaded"), if (e.has("podcast_guids")) e.strings("podcast_guids") else emptyList()
+        )
         "recovered"->DownloadEvent.Recovered(e.objects("tasks").map { ExistingTask(it.optional("track_guid") as? String,it.getString("task_id"),it.getBoolean("live")) },now)
         "task_started"->DownloadEvent.TaskStarted(e.getString("track_guid"),e.getString("task_id"))
         "progress"->DownloadEvent.Progress(e.getString("track_guid"),e.getString("task_id"),fraction(e.optional("fraction")))
@@ -121,7 +146,7 @@ private fun event(e:JSONObject):DownloadEvent {
     }
 }
 private fun effectJson(e:DownloadEffect):JSONObject=when(e) {
-    is DownloadEffect.StartDownload->obj("type" to "start_download","job" to jobJson(e.job))
+    is DownloadEffect.StartDownload->obj("type" to "start_download","job" to jobJson(e.job), "needs_unmetered" to e.needsUnmetered)
     is DownloadEffect.ResumeTask->obj("type" to "resume_task","task_id" to e.taskId)
     is DownloadEffect.CancelTask->obj("type" to "cancel_task","task_id" to e.taskId)
     is DownloadEffect.DeleteFiles->obj("type" to "delete_files","track_guids" to JSONArray(e.trackGuids))
@@ -129,10 +154,60 @@ private fun effectJson(e:DownloadEffect):JSONObject=when(e) {
     is DownloadEffect.SavePendingDeletions->obj("type" to "save_pending_deletions","json" to json(e.json))
     is DownloadEffect.WakeAt->obj("type" to "wake_at","at_ms" to ul(e.atMs))
 }
-private fun libraryTrack(v:JSONObject)=LibraryTrack(isExplicit = v.optBoolean("isExplicit"), group=MediumGroup.MUSIC,feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")), versions = emptyList(),match=null,itemGuid=null,channelValueBlocks=null)
+private fun libraryTrack(v:JSONObject)=LibraryTrack(isExplicit = v.optBoolean("isExplicit"), group=group(v) ?: MediumGroup.MUSIC,feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")), versions = emptyList(),match=null,itemGuid=null,channelValueBlocks=null)
+private fun libraryRelease(v: JSONObject) = LibraryRelease(
+    isExplicit = v.optBoolean("isExplicit"), group = group(v) ?: MediumGroup.MUSIC,
+    feedGuid = v.getString("feedGuid"), title = v.getString("title"), artist = v.getString("artist"),
+    artistInputs = null, typeWord = v.getString("typeWord"), releaseKind = null, trackCount = null,
+    source = null, medium = null, podcastGuid = null, valueBlocks = null, releaseDate = null,
+    artworkUrl = null, tracks = v.objects("tracks").map(::libraryTrack)
+)
+private fun groupViewJson(view: DownloadSettingsGroupView) = obj(
+    "heading" to view.heading, "auto_download_label" to view.autoDownloadLabel,
+    "auto_download_help" to view.autoDownloadHelp, "auto_download" to view.autoDownload,
+    "wifi_only_label" to view.wifiOnlyLabel, "wifi_only" to view.wifiOnly
+)
+private fun checkSettings(c: JSONObject) {
+    when (c.getString("op")) {
+        "view" -> {
+            val values = c.optJSONObject("settings")?.let(::settings) ?: defaultDownloadSettings()
+            val view = downloadSettingsView(values, c.getString("language"))
+            checkValue(obj("library_value" to view.libraryValue, "music" to groupViewJson(view.music),
+                "podcasts" to groupViewJson(view.podcasts)), c.get("expected"))
+        }
+        "auto" -> {
+            val model = DownloadModel()
+            for (e in c.objects("events")) check(model.update(event(e)).isEmpty())
+            for (query in c.objects("queries")) {
+                val items = query.getJSONObject("items")
+                val add = if (items.getString("type") == "release")
+                    LibraryAddItems.Release(libraryRelease(items.getJSONObject("release")))
+                else LibraryAddItems.Tracks(items.objects("tracks").map(::libraryTrack))
+                checkValue(JSONArray(model.autoDownloadJobs(add).map(::jobJson)), query.get("expected"))
+            }
+        }
+        "podcast_guids" -> {
+            val library = LibraryModel()
+            library.update(LibraryEvent.Load(bytes(c.get("library")), null))
+            checkValue(JSONArray(library.podcastTrackGuids()), c.get("expected"))
+        }
+        else -> error("Unknown operation.")
+    }
+}
+private fun checkReasons(model: DownloadModel, step: JSONObject) {
+    for (query in step.objects("reasons")) {
+        val language = query.getString("language")
+        val reason = if (query.has("track_guid")) model.waitReason(query.getString("track_guid"), language)
+            else model.releaseWaitReason(query.strings("track_guids"), language)
+        checkValue(reason, query.get("expected"))
+        query.optional("word")?.let { word ->
+            checkValue(libraryItemWordWithReason(state(query.getJSONObject("state")), reason, language), word)
+        }
+    }
+}
 fun main(args:Array<String>) {
     val root=File(args[0])
-    for(subject in listOf("queue","stored","file-name","item-state","model","playback","track-actions")) {
+    for(subject in listOf("queue","stored","file-name","item-state","model","network","settings","playback","track-actions")) {
         val cases=JSONArray(File(root,"$subject-cases.json").readText())
         for(index in 0 until cases.length()) {
             val c=cases.getJSONObject(index)
@@ -177,8 +252,10 @@ fun main(args:Array<String>) {
                     }
                     else->error("Unknown operation")
                 }
-                "model"->{val model=DownloadModel();for(s in c.objects("steps")) {
+                "settings" -> checkSettings(c)
+                "model", "network"->{val model=DownloadModel();for(s in c.objects("steps")) {
                     checkValue(JSONArray(model.update(event(s.getJSONObject("event"))).map(::effectJson)),s.get("effects"))
+                    checkReasons(model, s)
                     s.optJSONObject("batch")?.let { batch ->
                         val undo = batch.u("undo")
                         checkValue(model.batchCount(undo).toLong(),batch.get("count"))

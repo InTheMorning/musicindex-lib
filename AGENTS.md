@@ -93,6 +93,9 @@ section for the albums and EPs and a section for the singles (musicindex ADR 016
 The API gives the song list, its marks and texts, navigation and boost targets for an episode (Rainbrook ADR 0035 and
 ADR 0047).
 The player gives the Quality menu and keeps the selection for stations and live items.
+Music and podcasts have separate download settings. The download queue obeys them and the network kind, and a download
+that waits for Wi-Fi gives its reason (musicindex ADR 0177).
+The Library reads the saved shows for new episodes while **Auto-download** of Podcasts is on (musicindex ADR 0177).
 The queue plays a tapped row of Up Next, the context or the history (musicindex ADR 0170).
 With the explicit setting off, an explicit track does not play or download, and its row gives the reason
 (musicindex ADR 0164).

@@ -1,10 +1,12 @@
 //! The download step function from Rainbrook `DownloadModel.swift` at `530cfdb`.
 use super::queue::Entry;
 use super::{
-    DownloadJob, DownloadJobState, DownloadQueue, LibraryItemState, read_pending_deletions,
-    release_item_state, track_item_state, write_pending_deletions,
+    DownloadJob, DownloadJobState, DownloadNetwork, DownloadQueue, DownloadSettings,
+    LibraryItemState, read_pending_deletions, release_item_state, track_item_state,
+    write_pending_deletions,
 };
-use crate::paging::retry_after_secs;
+use crate::{MediumGroup, library::LibraryAddItems, paging::retry_after_secs};
+use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -41,11 +43,30 @@ pub enum DownloadEvent {
         /// The current monotonic time.
         now_ms: u64,
     },
+    /// Sets the download settings.
+    Settings {
+        settings: DownloadSettings,
+        now_ms: u64,
+    },
+    /// Sets the current network kind.
+    Network {
+        network: DownloadNetwork,
+        now_ms: u64,
+    },
+    /// Gives jobs to the system for background downloads.
+    ///
+    /// An app that starts in the background sends this event before `Launch`.
+    AppPaused { now_ms: u64 },
+    /// Applies the current network kind when the app resumes.
+    AppResumed { now_ms: u64 },
     /// Gives the stored files and the audio GUIDs found at launch.
     Launch {
         queue: Option<Vec<u8>>,
         pending_deletions: Option<Vec<u8>>,
         downloaded: Vec<String>,
+        /// The Library podcast track GUIDs for jobs from an earlier queue format.
+        #[serde(default)]
+        podcast_guids: Vec<String>,
     },
     /// Gives the platform tasks found after a restart.
     Recovered {
@@ -118,7 +139,11 @@ pub enum DownloadEvent {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum DownloadEffect {
     /// Creates a suspended task and reports its identity after this effect batch.
-    StartDownload { job: DownloadJob },
+    StartDownload {
+        job: DownloadJob,
+        /// The system task needs a network that is not metered.
+        needs_unmetered: bool,
+    },
     /// Resumes an existing or newly registered task.
     ResumeTask { task_id: String },
     /// Cancels a platform task.
@@ -154,6 +179,9 @@ struct FailedJob {
 #[derive(Clone, Debug, Default)]
 pub struct DownloadModel {
     show_explicit: bool,
+    settings: DownloadSettings,
+    network: Option<DownloadNetwork>,
+    paused: bool,
     queue: DownloadQueue,
     sequence: u64,
     job_sequences: BTreeMap<String, u64>,
@@ -190,19 +218,49 @@ impl DownloadModel {
                     self.advance(now_ms, &mut effects);
                 }
             }
+            DownloadEvent::Settings { settings, now_ms } => {
+                self.settings = settings;
+                self.apply_conditions(now_ms, &mut effects);
+            }
+            DownloadEvent::Network { network, now_ms } => {
+                self.network = Some(network);
+                self.apply_conditions(now_ms, &mut effects);
+            }
+            DownloadEvent::AppPaused { now_ms } => {
+                self.paused = true;
+                self.advance(now_ms, &mut effects);
+            }
+            DownloadEvent::AppResumed { now_ms } => {
+                self.paused = false;
+                self.apply_conditions(now_ms, &mut effects);
+            }
             DownloadEvent::Launch {
                 queue,
                 pending_deletions,
                 downloaded,
+                podcast_guids,
             } => {
                 *self = Self {
                     show_explicit: self.show_explicit,
+                    settings: self.settings,
+                    network: self.network,
+                    paused: self.paused,
                     ..Self::new()
                 };
                 self.queue = queue
                     .as_deref()
                     .map(DownloadQueue::read)
                     .unwrap_or_default();
+                let podcasts: BTreeSet<_> = podcast_guids.into_iter().collect();
+                for entry in &mut self.queue.entries {
+                    if entry.job.group.is_none() {
+                        entry.job.group = Some(if podcasts.contains(entry.job.id()) {
+                            MediumGroup::Podcast
+                        } else {
+                            MediumGroup::Music
+                        });
+                    }
+                }
                 self.blocked = pending_deletions
                     .as_deref()
                     .map(read_pending_deletions)
@@ -249,11 +307,19 @@ impl DownloadModel {
                 for (guid, task, outcome, _) in std::mem::take(&mut self.early_results) {
                     self.completed(&guid, &task, &outcome, now_ms, true, &mut effects);
                 }
+                self.requeue_incompatible_jobs(&mut effects);
                 self.remove_blocked_jobs(&mut effects);
                 self.queue
                     .requeue_running(&self.tasks.keys().cloned().collect());
                 self.ready = true;
                 self.advance(now_ms, &mut effects);
+                effects.retain(|effect| match effect {
+                    DownloadEffect::ResumeTask { task_id } => {
+                        !self.canceled.contains(task_id)
+                            && self.tasks.values().any(|id| id == task_id)
+                    }
+                    _ => true,
+                });
             }
             DownloadEvent::TaskStarted {
                 track_guid,
@@ -592,6 +658,67 @@ impl DownloadModel {
                 .collect::<Vec<_>>(),
         )
     }
+    /// Gives the reason for a track that waits for Wi-Fi
+    #[must_use]
+    pub fn wait_reason(&self, track_guid: &str, language: Language) -> Option<String> {
+        self.queue
+            .entries
+            .iter()
+            .any(|entry| entry.job.id() == track_guid && self.waits_for_wifi(entry))
+            .then(|| language.text(Message::DownloadWaitsForWifi, &[]))
+    }
+
+    /// Gives the reason when each existing job of the release waits for Wi-Fi
+    #[must_use]
+    pub fn release_wait_reason(
+        &self,
+        track_guids: &[String],
+        language: Language,
+    ) -> Option<String> {
+        let guids: BTreeSet<_> = track_guids.iter().map(String::as_str).collect();
+        let mut entries = self
+            .queue
+            .entries
+            .iter()
+            .filter(|entry| guids.contains(entry.job.id()));
+        let first = entries.next()?;
+        (self.waits_for_wifi(first) && entries.all(|entry| self.waits_for_wifi(entry)))
+            .then(|| language.text(Message::DownloadWaitsForWifi, &[]))
+    }
+
+    fn waits_for_wifi(&self, entry: &Entry) -> bool {
+        entry.state == DownloadJobState::Queued
+            && !self.pending.contains(entry.job.id())
+            && self
+                .settings
+                .for_group(entry.job.group.unwrap_or_default())
+                .wifi_only
+            && self.network != Some(DownloadNetwork::NotMetered)
+    }
+
+    /// Gives automatic download jobs for items that the person adds to the Library
+    #[must_use]
+    pub fn auto_download_jobs(&self, items: &LibraryAddItems) -> Vec<DownloadJob> {
+        let tracks = match items {
+            LibraryAddItems::Release { release }
+                if release.group == MediumGroup::Music && self.settings.music.auto_download =>
+            {
+                &release.tracks
+            }
+            LibraryAddItems::Release { .. } => return Vec::new(),
+            LibraryAddItems::Tracks { tracks } => tracks,
+        };
+        tracks
+            .iter()
+            .filter(|track| {
+                crate::play_block(track.is_explicit, self.show_explicit).is_none()
+                    && (matches!(items, LibraryAddItems::Release { .. })
+                        || self.settings.for_group(track.group).auto_download)
+            })
+            .map(DownloadJob::from)
+            .collect()
+    }
+
     /// Tells if the app can start a job or end a pending deletion
     #[must_use]
     pub fn can_download(&self, track_guid: &str) -> bool {
@@ -637,12 +764,36 @@ impl DownloadModel {
         if !self.ready {
             return;
         }
-        effects.extend(
+        let settings = self.settings;
+        let network = self.network;
+        let condition = |job: &DownloadJob| {
+            let setting = settings.for_group(job.group.unwrap_or_default());
+            setting.permits(network).then_some(setting.wifi_only)
+        };
+        let (mut started, requeued) =
             self.queue
-                .start_available(now_ms, &self.pending)
-                .into_iter()
-                .map(|job| DownloadEffect::StartDownload { job }),
-        );
+                .start_available(now_ms, &self.pending, condition, self.paused);
+        self.cancel_requeued_tasks(&requeued, effects);
+        if self.paused {
+            let (waiting, _) = self.queue.start_available(
+                now_ms,
+                &self.pending,
+                |job| {
+                    settings
+                        .for_group(job.group.unwrap_or_default())
+                        .wifi_only
+                        .then_some(true)
+                },
+                false,
+            );
+            started.extend(waiting);
+        }
+        effects.extend(started.into_iter().map(|(job, needs_unmetered)| {
+            DownloadEffect::StartDownload {
+                job,
+                needs_unmetered,
+            }
+        }));
         effects.push(DownloadEffect::SaveQueue {
             json: self.queue.write(),
         });
@@ -703,21 +854,44 @@ impl DownloadModel {
         if !self.ready {
             return false;
         }
-        let mut stopped = false;
-        for entry in &mut self.queue.entries {
-            let guid = entry.job.id();
-            if entry.state == DownloadJobState::Running && self.pending.contains(guid) {
-                entry.state = DownloadJobState::Queued;
-                stopped = true;
-                self.fractions.remove(guid);
-                if let Some(task_id) = self.tasks.remove(guid) {
-                    self.allowed.remove(&task_id);
-                    self.canceled.insert(task_id.clone());
-                    effects.push(DownloadEffect::CancelTask { task_id });
-                }
+        let pending = &self.pending;
+        let guids = self
+            .queue
+            .requeue_matching(|entry| pending.contains(entry.job.id()));
+        self.cancel_requeued_tasks(&guids, effects);
+        !guids.is_empty()
+    }
+
+    fn apply_conditions(&mut self, now_ms: u64, effects: &mut Vec<DownloadEffect>) {
+        if self.ready {
+            self.requeue_incompatible_jobs(effects);
+            self.advance(now_ms, effects);
+        }
+    }
+
+    fn requeue_incompatible_jobs(&mut self, effects: &mut Vec<DownloadEffect>) {
+        let (settings, network, paused) = (self.settings, self.network, self.paused);
+        let tasks = &self.tasks;
+        let guids = self.queue.requeue_matching(|entry| {
+            let wifi_only = settings
+                .for_group(entry.job.group.unwrap_or_default())
+                .wifi_only;
+            (self.ready || tasks.contains_key(entry.job.id()))
+                && (entry.unmetered != wifi_only
+                    || (!paused && wifi_only && network == Some(DownloadNetwork::Metered)))
+        });
+        self.cancel_requeued_tasks(&guids, effects);
+    }
+
+    fn cancel_requeued_tasks(&mut self, guids: &[String], effects: &mut Vec<DownloadEffect>) {
+        for guid in guids {
+            self.fractions.remove(guid);
+            if let Some(task_id) = self.tasks.remove(guid) {
+                self.allowed.remove(&task_id);
+                self.canceled.insert(task_id.clone());
+                effects.push(DownloadEffect::CancelTask { task_id });
             }
         }
-        stopped
     }
 
     fn completed(

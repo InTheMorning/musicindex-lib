@@ -222,6 +222,7 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
         return .filter(filter: filter)
     case "public_playlists_filter": return .publicPlaylistsFilter(on: v["on"] as! Bool)
     case "push_artists": return .pushArtists(on: v["on"] as! Bool, nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value)
+    case "auto_download_podcasts": return .autoDownloadPodcasts(on: v["on"] as! Bool, nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value)
     case "read_followed_feeds": return .readFollowedFeeds(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value, refresh: v["refresh"] as! Bool)
     case "response": return .response(request: (v["request"] as! NSNumber).uint64Value, status: (v["status"] as! NSNumber).uint16Value, retryAfter: v["retry_after"] as? String, body: try! JSONSerialization.data(withJSONObject: v["body"]!), nowMs: (v["now_ms"] as! NSNumber).uint64Value)
     case "network_failed": return .networkFailed(request: (v["request"] as! NSNumber).uint64Value)
@@ -266,6 +267,7 @@ func object(_ e: LibraryEffect) -> Object {
     case .wakeAt(let at): return ["type": "wake_at", "at_ms": at]
     case .saveLibrary(let json): return ["type": "save_library", "json": try! JSONSerialization.jsonObject(with: json)]
     case .saveFollows(let json): return ["type": "save_follows", "json": try! JSONSerialization.jsonObject(with: json)]
+    case .download(let tracks): return ["type": "download", "tracks": tracks.map(\.trackGuid)]
     }
 }
 func list(_ s: String) -> LibraryList {
@@ -556,12 +558,27 @@ for c in batchCases {
     }
 }
 print("Swift binding: \(batchCases.count) Library batch cases pass.")
-let cases = storedCases + listCases + (extra["cases"] as! [Object]) + publicCases + podcastCases
+func removeDownload(_ guid: String) {
+    let downloads = DownloadModel()
+    _ = downloads.update(event: .launch(queue: nil, pendingDeletions: nil, downloaded: [guid], podcastGuids: [guid]))
+    precondition(downloads.hasDownload(trackGuid: guid))
+    let effects = downloads.update(event: .cancelAndDelete(trackGuids: [guid], nowMs: 0))
+    precondition(effects.contains {
+        if case .deleteFiles(let guids) = $0 { return guids == [guid] }
+        return false
+    })
+    precondition(!downloads.hasDownload(trackGuid: guid))
+}
+
+let savedShowPath = path.deletingLastPathComponent().appendingPathComponent("saved-show-cases.json")
+let savedShowCases = (try JSONSerialization.jsonObject(with: Data(contentsOf: savedShowPath)) as! Object)["cases"] as! [Object]
+let cases = storedCases + listCases + (extra["cases"] as! [Object]) + publicCases + podcastCases + savedShowCases
 for c in cases {
     let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
     var previous: LibraryView?
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
-        let expectedView = step["view"] as! Object
+        if let guid = step["remove_download"] as? String { removeDownload(guid) }
+        let expectedView = step["view"] as? Object ?? [:]
         let effects = try model.update(event: event(step["event"] as! Object, path.deletingLastPathComponent())).map { effect in
             var result = object(effect)
             if expectedView["artist_push_feeds"] == nil, result["type"] as? String == "save_follows" {
@@ -569,7 +586,12 @@ for c in cases {
             }
             return result
         }
+        precondition(equalJson(effects, step["effects"]!), "\(text(c, "name")) step \(index) effects: \(effects)")
         let v = model.view(language: "en")
+        if let count = step["new_count"] as? NSNumber {
+            precondition(v.lists.new.count == count.uint32Value, text(c, "name"))
+        }
+        if step["view"] == nil { continue }
         if let marks = step["public_marks"] as? [Any] {
             precondition(!v.explicitUnknown)
             precondition(equalJson(v.lists.publicRows.map { [$0.id, $0.isExplicit] as [Any] }, marks))
@@ -623,7 +645,7 @@ for c in cases {
             }
             expected["lists"] = lists
         }
-        guard equalJson(effects, step["effects"]!), equalJson(actual, expected) else {
+        guard equalJson(actual, expected) else {
             fatalError("Library case \(c["name"]!) step \(index): \(actual), effects \(effects), expected \(step)")
         }
         for r in v.releases { precondition(model.containsFeed(feedGuid: r.feedGuid)) }
@@ -875,6 +897,8 @@ func runNewCases(_ path: URL) throws {
                     storedWithoutPush = nextWithoutPush
                 case .wakeAt:
                     break
+                case .download:
+                    preconditionFailure("Unexpected download")
                 }
             }
         }

@@ -18,6 +18,12 @@ use std::collections::{BTreeSet, VecDeque};
 /// The time between full reads, in seconds
 pub const FOLLOWED_READ_INTERVAL_SECS: i64 = 900;
 
+pub(super) fn read_due(now_ms: u64, read_at_ms: Option<u64>) -> bool {
+    read_at_ms.is_none_or(|at| {
+        now_ms.saturating_sub(at) >= FOLLOWED_READ_INTERVAL_SECS.unsigned_abs() * 1000
+    })
+}
+
 #[derive(Debug)]
 enum Read {
     ArtistName(Vec<(&'static str, String)>),
@@ -345,9 +351,7 @@ impl Followed {
     }
 
     pub fn due(&self) -> bool {
-        self.read_at_ms.is_none_or(|at| {
-            self.now_ms.saturating_sub(at) >= FOLLOWED_READ_INTERVAL_SECS.unsigned_abs() * 1000
-        })
+        read_due(self.now_ms, self.read_at_ms)
     }
 
     pub fn state(&self) -> RequestState {

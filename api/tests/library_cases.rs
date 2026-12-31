@@ -3,6 +3,7 @@
 #[path = "common/queue_tool.rs"]
 mod queue_tool;
 
+use musicindex_api::download::{DownloadEffect, DownloadEvent, DownloadModel};
 use musicindex_api::library::{
     FollowKind, FollowList, LibraryContents, LibraryEffect, LibraryEvent, LibraryModel,
     LibraryNameField, QueueMore, RandomAlbum, queue_more_tracks,
@@ -49,6 +50,11 @@ fn event(value: &Value) -> LibraryEvent {
             on: value["on"].as_bool().unwrap(),
         },
         "push_artists" => LibraryEvent::PushArtists {
+            on: value["on"].as_bool().unwrap(),
+            now_ms: value["now_ms"].as_u64().unwrap(),
+            unix_secs: value["unix_secs"].as_i64().unwrap(),
+        },
+        "auto_download_podcasts" => LibraryEvent::AutoDownloadPodcasts {
             on: value["on"].as_bool().unwrap(),
             now_ms: value["now_ms"].as_u64().unwrap(),
             unix_secs: value["unix_secs"].as_i64().unwrap(),
@@ -211,6 +217,25 @@ fn library_name_cases() {
     }
 }
 
+fn remove_download(guid: &str) {
+    let mut downloads = DownloadModel::new();
+    downloads.update(DownloadEvent::Launch {
+        queue: None,
+        pending_deletions: None,
+        downloaded: vec![guid.into()],
+        podcast_guids: vec![guid.into()],
+    });
+    assert!(downloads.has_download(guid));
+    let effects = downloads.update(DownloadEvent::CancelAndDelete {
+        track_guids: vec![guid.into()],
+        now_ms: 0,
+    });
+    assert!(effects.contains(&DownloadEffect::DeleteFiles {
+        track_guids: vec![guid.into()]
+    }));
+    assert!(!downloads.has_download(guid));
+}
+
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -226,6 +251,8 @@ fn library_cases() {
         serde_json::from_str(include_str!("../cases/library-public-cases.json")).unwrap();
     let podcasts: Value =
         serde_json::from_str(include_str!("../cases/library-podcast-cases.json")).unwrap();
+    let shows: Value =
+        serde_json::from_str(include_str!("../cases/saved-show-cases.json")).unwrap();
     for case in stored["cases"]
         .as_array()
         .unwrap()
@@ -234,10 +261,14 @@ fn library_cases() {
         .chain(reads["cases"].as_array().unwrap())
         .chain(public["cases"].as_array().unwrap())
         .chain(podcasts["cases"].as_array().unwrap())
+        .chain(shows["cases"].as_array().unwrap())
     {
         let mut model = LibraryModel::with_base_url("https://node.example");
         let mut previous = None;
         for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
+            if let Some(guid) = step["remove_download"].as_str() {
+                remove_download(guid);
+            }
             let effects: Vec<_> = model
                 .update(event(&step["event"]))
                 .into_iter()
@@ -251,6 +282,11 @@ fn library_cases() {
                         }
                         LibraryEffect::SaveLibrary { json } => ("save_library", json),
                         LibraryEffect::SaveFollows { json } => ("save_follows", json),
+                        LibraryEffect::Download { tracks } => {
+                            let guids: Vec<_> =
+                                tracks.iter().map(|track| &track.track_guid).collect();
+                            return json!({"type": "download", "tracks": guids});
+                        }
                     };
                     let mut payload: Value = serde_json::from_slice(&bytes).unwrap();
                     if kind == "save_follows" && step["view"].get("artist_push_feeds").is_none() {
@@ -269,6 +305,12 @@ fn library_cases() {
                 case["name"]
             );
             let view = model.view(Language::En);
+            if let Some(count) = step.get("new_count") {
+                assert_eq!(json!(view.lists.new.count), *count, "step {index}");
+            }
+            if step.get("view").is_none() {
+                continue;
+            }
             let mut actual = json!({"releases": view.releases, "singleTracks": view.single_tracks, "follows": view.follows, "allTracks": view.all_tracks});
             if let Some(expected) = step.get("public_marks") {
                 assert!(!view.explicit_unknown);

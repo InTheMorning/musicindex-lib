@@ -217,6 +217,7 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     })
     "public_playlists_filter" -> LibraryEvent.PublicPlaylistsFilter(v.getBoolean("on"))
     "push_artists" -> LibraryEvent.PushArtists(v.getBoolean("on"), v.getLong("now_ms").toULong(), v.getLong("unix_secs"))
+    "auto_download_podcasts" -> LibraryEvent.AutoDownloadPodcasts(v.getBoolean("on"), v.getLong("now_ms").toULong(), v.getLong("unix_secs"))
     "read_followed_feeds" -> LibraryEvent.ReadFollowedFeeds(v.getLong("now_ms").toULong(), v.getLong("unix_secs"), v.getBoolean("refresh"))
     "response" -> LibraryEvent.Response(v.getLong("request").toULong(), v.getInt("status").toUShort(), v.optional("retry_after") as? String, v.getJSONObject("body").toString().toByteArray(), v.getLong("now_ms").toULong())
     "network_failed" -> LibraryEvent.NetworkFailed(v.getLong("request").toULong())
@@ -253,6 +254,7 @@ private fun obj(e: LibraryEffect): JSONObject = when (e) {
     is LibraryEffect.WakeAt -> JSONObject().put("type", "wake_at").put("at_ms", e.atMs.toLong())
     is LibraryEffect.SaveLibrary -> JSONObject().put("type", "save_library").put("json", JSONObject(String(e.json)))
     is LibraryEffect.SaveFollows -> JSONObject().put("type", "save_follows").put("json", JSONObject(String(e.json)))
+    is LibraryEffect.Download -> JSONObject().put("type", "download").put("tracks", JSONArray(e.tracks.map { it.trackGuid }))
 }
 private fun normalized(v: Any?): Any? = when (v) {
     is JSONObject -> v.keySet().associateWith { normalized(v.get(it)) }
@@ -536,6 +538,16 @@ private fun runLiveRowCases(root: File) {
     }
 }
 
+private fun removeDownload(guid: String) {
+    DownloadModel().use { downloads ->
+        downloads.update(DownloadEvent.Launch(null, null, listOf(guid), listOf(guid)))
+        check(downloads.hasDownload(guid))
+        val effects = downloads.update(DownloadEvent.CancelAndDelete(listOf(guid), 0uL))
+        check(DownloadEffect.DeleteFiles(listOf(guid)) in effects)
+        check(!downloads.hasDownload(guid))
+    }
+}
+
 fun main(args: Array<String>) {
     check(libraryListSorts(LibraryList.ARTISTS).map(::sortText) == listOf("AToZ", "ZToA", "Newest", "Oldest"))
     for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
@@ -550,12 +562,14 @@ fun main(args: Array<String>) {
         listFixture.getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-public-cases.json").readText()).getJSONArray("cases").objects() +
-        JSONObject(File(file.parentFile, "library-podcast-cases.json").readText()).getJSONArray("cases").objects()
+        JSONObject(File(file.parentFile, "library-podcast-cases.json").readText()).getJSONArray("cases").objects() +
+        JSONObject(File(file.parentFile, "saved-show-cases.json").readText()).getJSONArray("cases").objects()
     for (c in cases) {
         LibraryModel.withBaseUrl("https://node.example").use { model ->
             var previous: LibraryView? = null
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
-                val expected = step.getJSONObject("view")
+                (step.optional("remove_download") as? String)?.let(::removeDownload)
+                val expected = step.optJSONObject("view") ?: JSONObject()
                 val effects = JSONArray(model.update(event(step.getJSONObject("event"), file.parentFile)).map { effect ->
                     obj(effect).also {
                         if (!expected.has("artist_push_feeds") && effect is LibraryEffect.SaveFollows) {
@@ -563,7 +577,10 @@ fun main(args: Array<String>) {
                         }
                     }
                 })
+                check(normalized(effects) == normalized(step.getJSONArray("effects"))) { "${c.getString("name")} step $index effects: $effects" }
                 val v = model.view(language = "en")
+                if (step.has("new_count")) check(v.lists.new.count.toLong() == step.getLong("new_count")) { c.getString("name") }
+                if (!step.has("view")) continue
                 step.optJSONArray("public_marks")?.let { marks ->
                     check(!v.explicitUnknown)
                     check(normalized(JSONArray(v.lists.publicRows.map { listOf(it.id, it.isExplicit) })) == normalized(marks))
@@ -601,7 +618,6 @@ fun main(args: Array<String>) {
                 }
                 if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
                 if (step.getJSONObject("view").has("podcasts")) actual.put("podcasts", podcasts(model, v))
-                check(normalized(effects) == normalized(step.getJSONArray("effects"))) { "${c.getString("name")} step $index effects: $effects" }
                 expected.optJSONObject("lists")?.getJSONArray("artists")?.objects()?.forEach { row ->
                     if (!row.has("cover_image_urls")) row.put("cover_image_urls", JSONArray())
                 }
@@ -825,6 +841,7 @@ private fun runNewCases(file: File) {
                             storedWithoutPush = nextWithoutPush
                         }
                         is LibraryEffect.WakeAt -> Unit
+                        is LibraryEffect.Download -> error("Unexpected download")
                     }
                 }
             }

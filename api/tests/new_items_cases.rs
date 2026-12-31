@@ -269,6 +269,7 @@ fn cases() {
                     }
                     LibraryEffect::SaveLibrary { .. } => library_saves += 1,
                     LibraryEffect::WakeAt { .. } => {}
+                    LibraryEffect::Download { .. } => panic!("Unexpected download"),
                 }
             }
         }

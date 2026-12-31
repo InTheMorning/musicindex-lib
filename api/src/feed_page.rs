@@ -57,7 +57,7 @@ use musicindex_publisher::row_text::{
 };
 use musicindex_relay_client::track_display::SupportLink;
 use musicindex_search::kind::ReleaseKind;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 /// A feed page that the model can open
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
@@ -734,9 +734,37 @@ pub(crate) fn read_track_batch<'a>(
     }
 }
 #[derive(Debug)]
+pub(crate) enum TrackReadFilter {
+    Baseline,
+    New {
+        known: BTreeSet<String>,
+        first_read: i64,
+    },
+}
+
+#[derive(Debug)]
+pub(crate) struct FilteredRelease {
+    pub(crate) guids: Vec<String>,
+    pub(crate) release: FeedPageRelease,
+    pub(crate) items: Vec<FeedPageItem>,
+}
+
+impl TrackReadFilter {
+    fn includes(&self, guid: &str, pub_date: Option<i64>) -> bool {
+        match self {
+            Self::Baseline => false,
+            Self::New { known, first_read } => {
+                !known.contains(guid) && pub_date.is_none_or(|date| date >= *first_read)
+            }
+        }
+    }
+}
+
+#[derive(Debug)]
 struct Entry {
     key: Option<TrackKey>,
     title: String,
+    pub_date: Option<i64>,
     duration: Option<i64>,
     image: Option<String>,
     explicit: Option<bool>,
@@ -757,6 +785,7 @@ struct OpenPage {
     track_information: Option<InformationData>,
     split_reads: Option<SplitReads>,
     feed_page: PagedRequest,
+    track_filter: Option<TrackReadFilter>,
     entries: Vec<Entry>,
     /// The publisher rows of each feed answer page of a publisher kind.
     links: Vec<PublisherResponse>,
@@ -823,6 +852,7 @@ impl OpenPage {
             track_information: None,
             split_reads: None,
             feed_page: PagedRequest::new(true),
+            track_filter: None,
             entries: Vec::new(),
             links: Vec::new(),
             keys: Vec::new(),
@@ -920,6 +950,7 @@ impl OpenPage {
                 &mut self.feed_page,
                 |cursor| {
                     let include = match self.kind {
+                        FeedPageKind::Release if self.track_filter.is_some() => "tracks",
                         FeedPageKind::Release => "tracks,remote_items,source_links,publisher",
                         FeedPageKind::PublicPlaylist => "tracks,remote_items,source_links",
                         FeedPageKind::ArtistPublisher | FeedPageKind::Curator => {
@@ -1112,6 +1143,7 @@ impl OpenPage {
                     self.entries.push(Entry {
                         key: Some((feed.feed_guid.clone(), track.track_guid)),
                         title: track.title,
+                        pub_date: track.pub_date,
                         duration: track.duration_secs,
                         image: track.track_image_url.or(track.image_url),
                         explicit: if is_explicit(track.explicit, Some(feed_explicit)) {
@@ -1137,6 +1169,7 @@ impl OpenPage {
                             .remote_track_guid
                             .map(|guid| (track.remote_feed_guid, guid)),
                         title: track.remote_track_title.unwrap_or_default(),
+                        pub_date: None,
                         duration: track.remote_track_duration_secs,
                         image: track.remote_track_image_url,
                         explicit: track.remote_explicit,
@@ -1248,7 +1281,7 @@ impl OpenPage {
                 self.group_response(requests, response, effects);
                 return;
             }
-            if response.status == 404 {
+            if response.status == 404 && self.track_filter.is_none() {
                 self.finish_track(None);
             } else if let Some(tracks) = requests.response::<TrackDetailPage>(
                 &mut self.track_page,
@@ -1256,7 +1289,18 @@ impl OpenPage {
                 ListFailure::Unavailable,
                 effects,
             ) {
-                self.finish_track(tracks.into_iter().next());
+                let track = tracks.into_iter().next();
+                let same_track = track
+                    .as_ref()
+                    .zip(self.keys.get(self.tracks.len()))
+                    .is_some_and(|(track, key)| {
+                        track.feed_guid == key.0 && track.track_guid == key.1
+                    });
+                if self.track_filter.is_some() && (self.track_page.has_more || !same_track) {
+                    self.track_page.fail(ListFailure::Unavailable);
+                } else {
+                    self.finish_track(track);
+                }
             }
             return;
         }
@@ -1267,6 +1311,12 @@ impl OpenPage {
             effects,
         ) {
             for mut feed in feeds {
+                if self.track_filter.is_some()
+                    && (feed.feed_guid != self.guid || feed.tracks.is_none())
+                {
+                    self.feed_page.fail(ListFailure::Unavailable);
+                    return;
+                }
                 let live_items = feed.live_items.take();
                 if self.feed.is_none() && self.withholds(&feed) {
                     feed.source_links = None;
@@ -1299,13 +1349,22 @@ impl OpenPage {
                     self.set_live_items(items, response.now_ms, effects);
                 }
             }
-            if self.feed_page.has_next_page() {
-                self.feed_page.load_more();
+            let more = if self.track_filter.is_some() {
+                self.feed_page.can_continue()
             } else {
+                self.feed_page.has_next_page()
+            };
+            if more {
+                self.feed_page.load_more();
+            } else if self.track_filter.is_none() || self.complete_feed() {
                 self.append_track_keys();
                 self.track_page = PagedRequest::new(!self.keys.is_empty());
             }
         }
+    }
+
+    fn complete_feed(&self) -> bool {
+        self.feed.is_some() && self.feed_page.ended() && !self.feed_page.has_more
     }
 
     fn group_response(
@@ -1415,7 +1474,13 @@ impl OpenPage {
                     .visibility
                     .hides(entry.explicit, self.entry_saved(entry))
             })
-            .filter_map(|(_, entry)| entry.key.as_ref())
+            .filter_map(|(_, entry)| {
+                let key = entry.key.as_ref()?;
+                self.track_filter
+                    .as_ref()
+                    .is_none_or(|filter| filter.includes(&key.1, entry.pub_date))
+                    .then_some(key)
+            })
             .filter(|key| seen.insert(*key))
             .cloned()
             .collect();
@@ -1427,6 +1492,9 @@ impl OpenPage {
         self.selected_entries()
             .filter_map(|(id, entry)| {
                 let answer = entry.key.as_ref().and_then(|key| self.tracks.get(key));
+                if self.track_filter.is_some() && answer.is_none() {
+                    return None;
+                }
                 let track = answer.and_then(Option::as_ref);
                 let flag = Self::entry_flag(entry, track);
                 let explicit = flag == Some(true);
@@ -1472,7 +1540,11 @@ impl OpenPage {
                         candidates,
                         versions,
                         duration_secs,
-                        pub_date: track.pub_date,
+                        pub_date: if self.track_filter.is_some() {
+                            entry.pub_date
+                        } else {
+                            track.pub_date
+                        },
                     })
                 });
                 let play_block = crate::play_block(explicit, self.visibility.show);
@@ -1688,6 +1760,56 @@ impl FeedPage {
         Self::with_information(base_url, false)
     }
 
+    pub(crate) fn open_filtered_release(
+        &mut self,
+        guid: String,
+        group: MediumGroup,
+        filter: TrackReadFilter,
+    ) -> Vec<ListEffect> {
+        let mut open = OpenPage::new(
+            FeedPageKind::Release,
+            guid,
+            None,
+            group,
+            self.visibility.clone(),
+            self.read_information,
+        );
+        open.feed_page = PagedRequest::new(true).with_page_limit(None);
+        open.track_filter = Some(filter);
+        self.open = Some(open);
+        let mut effects = Vec::new();
+        self.requests.wake(self.waiting(), &mut effects);
+        self.send(&mut effects);
+        effects
+    }
+
+    pub(crate) fn complete_filtered_release(&self) -> Option<FilteredRelease> {
+        let open = self.open.as_ref()?;
+        if !open.complete_feed() || open.keys.len() != open.tracks.len() {
+            return None;
+        }
+        let language = Language::En;
+        let release = open.release(language)?;
+        let items = if open.keys.is_empty() {
+            Vec::new()
+        } else {
+            open.rows(language, &mut HiddenItems::default())
+                .into_iter()
+                .filter_map(|row| row.item)
+                .collect()
+        };
+        let guids = open
+            .entries
+            .iter()
+            .filter_map(|entry| entry.key.as_ref().map(|key| key.1.clone()))
+            .collect();
+        Some(FilteredRelease {
+            guids,
+            release,
+            items,
+        })
+    }
+
     fn with_information(base_url: &str, read_information: bool) -> Self {
         Self {
             base_url: base_url.into(),
@@ -1788,15 +1910,14 @@ impl FeedPage {
                 self.clock(now_ms, unix_secs, true, &mut effects);
             }
         }
-        if let Some(open) = &mut self.open {
-            open.send(
-                &self.base_url,
-                &self.options,
-                &mut self.requests,
-                &mut effects,
-            );
-        }
+        self.send(&mut effects);
         effects
+    }
+
+    fn send(&mut self, effects: &mut Vec<ListEffect>) {
+        if let Some(open) = &mut self.open {
+            open.send(&self.base_url, &self.options, &mut self.requests, effects);
+        }
     }
 
     fn set_explicit_items(

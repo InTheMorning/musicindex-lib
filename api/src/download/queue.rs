@@ -1,5 +1,5 @@
 //! The download sequence and retry rules (Rainbrook ADR 0044 items 25 to 30).
-use crate::library::LibraryTrack;
+use crate::{MediumGroup, library::LibraryTrack};
 use musicindex_feed::MediaCandidate;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet};
@@ -24,6 +24,9 @@ pub struct DownloadJob {
     /// The index of the current source across all candidates.
     #[serde(default)]
     pub source: u32,
+    /// The Library group. A job can have no group in an earlier queue format.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<MediumGroup>,
 }
 
 impl Serialize for DownloadJob {
@@ -51,6 +54,7 @@ impl<D> From<&LibraryTrack<D>> for DownloadJob {
             audio_url: track.audio_url.clone(),
             candidates: track.candidates.clone(),
             source: 0,
+            group: Some(track.group),
         }
     }
 }
@@ -92,6 +96,16 @@ pub(super) struct Entry {
     #[serde(with = "super::stored::state")]
     pub state: DownloadJobState,
     pub tries: u32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unmetered: bool,
+}
+
+impl Entry {
+    fn requeue(&mut self) -> String {
+        self.state = DownloadJobState::Queued;
+        self.unmetered = false;
+        self.job.track_guid.clone()
+    }
 }
 
 /// The ordered queue with host stops that are not stored
@@ -115,13 +129,15 @@ impl DownloadQueue {
 
     /// Adds new jobs and resets failed jobs in their original position
     pub fn enqueue(&mut self, jobs: Vec<DownloadJob>) {
-        for job in jobs {
+        for mut job in jobs {
+            job.group.get_or_insert(MediumGroup::Music);
             if let Some(entry) = self.entries.iter_mut().find(|e| e.job.id() == job.id()) {
                 if entry.state == DownloadJobState::Failed {
                     *entry = Entry {
                         job,
                         state: DownloadJobState::Queued,
                         tries: 0,
+                        unmetered: false,
                     };
                 }
             } else {
@@ -129,6 +145,7 @@ impl DownloadQueue {
                     job,
                     state: DownloadJobState::Queued,
                     tries: 0,
+                    unmetered: false,
                 });
             }
         }
@@ -136,48 +153,71 @@ impl DownloadQueue {
 
     /// Starts available jobs in stored sequence
     pub fn start(&mut self, now_ms: u64) -> Vec<DownloadJob> {
-        self.start_available(now_ms, &BTreeSet::new())
+        self.start_available(now_ms, &BTreeSet::new(), |_| Some(false), false)
+            .0
+            .into_iter()
+            .map(|(job, _)| job)
+            .collect()
     }
 
     pub(super) fn start_available(
         &mut self,
         now_ms: u64,
         pending: &BTreeSet<String>,
-    ) -> Vec<DownloadJob> {
-        let mut running = self
+        condition: impl Fn(&DownloadJob) -> Option<bool>,
+        replace_held: bool,
+    ) -> (Vec<(DownloadJob, bool)>, Vec<String>) {
+        let mut running: Vec<_> = self
             .entries
             .iter()
-            .filter(|e| e.state == DownloadJobState::Running)
-            .count();
-        let mut feeds: BTreeSet<String> = self
-            .entries
-            .iter()
-            .filter(|e| e.state == DownloadJobState::Running)
-            .map(|e| e.job.feed_guid.clone())
+            .enumerate()
+            .filter_map(|(index, entry)| {
+                (entry.state == DownloadJobState::Running).then_some(index)
+            })
             .collect();
         let mut started = Vec::new();
-        for entry in &mut self.entries {
-            if running >= Self::MAXIMUM_RUNNING as usize {
+        let mut requeued = Vec::new();
+        for index in 0..self.entries.len() {
+            let limit = Self::MAXIMUM_RUNNING as usize;
+            let full = running.len() == limit;
+            if running.len() > limit || (full && !replace_held) {
                 break;
             }
+            let entry = &self.entries[index];
             let stopped = host(&entry.job)
                 .and_then(|h| self.stopped_hosts.get(&h))
                 .is_some_and(|until| now_ms < *until);
             if entry.state != DownloadJobState::Queued
                 || pending.contains(entry.job.id())
-                || feeds.contains(&entry.job.feed_guid)
+                || running
+                    .iter()
+                    .any(|&index| self.entries[index].job.feed_guid == entry.job.feed_guid)
                 || stopped
             {
                 continue;
             }
+            let Some(unmetered) = condition(&entry.job) else {
+                continue;
+            };
+            if full {
+                let Some(position) = running
+                    .iter()
+                    .rposition(|&index| condition(&self.entries[index].job).is_none())
+                else {
+                    break;
+                };
+                let held = running.remove(position);
+                requeued.push(self.entries[held].requeue());
+            }
+            let entry = &mut self.entries[index];
             entry.state = DownloadJobState::Running;
-            running += 1;
-            feeds.insert(entry.job.feed_guid.clone());
+            entry.unmetered = unmetered;
+            running.push(index);
             let mut job = entry.job.clone();
             entry.job.current_url().clone_into(&mut job.audio_url);
-            started.push(job);
+            started.push((job, unmetered));
         }
-        started
+        (started, requeued)
     }
 
     /// Removes the finished job
@@ -204,11 +244,13 @@ impl DownloadQueue {
                 let mut entry = self.entries.remove(index);
                 entry.job.source = next;
                 entry.state = DownloadJobState::Queued;
+                entry.unmetered = false;
                 self.entries.insert(0, entry);
                 return;
             }
             entry.job.source = 0;
         }
+        entry.unmetered = false;
         entry.tries = entry.tries.saturating_add(1);
         entry.state = if entry.tries >= Self::MAXIMUM_TRIES {
             DownloadJobState::Failed
@@ -248,11 +290,15 @@ impl DownloadQueue {
 
     /// Requeues running jobs with no active task
     pub fn requeue_running(&mut self, except: &BTreeSet<String>) {
-        for entry in &mut self.entries {
-            if entry.state == DownloadJobState::Running && !except.contains(entry.job.id()) {
-                entry.state = DownloadJobState::Queued;
-            }
-        }
+        self.requeue_matching(|entry| !except.contains(entry.job.id()));
+    }
+
+    pub(super) fn requeue_matching(&mut self, matches: impl Fn(&Entry) -> bool) -> Vec<String> {
+        self.entries
+            .iter_mut()
+            .filter(|entry| entry.state == DownloadJobState::Running && matches(entry))
+            .map(Entry::requeue)
+            .collect()
     }
 
     /// Gives the job state for a track

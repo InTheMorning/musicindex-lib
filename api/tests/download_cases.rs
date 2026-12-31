@@ -56,10 +56,71 @@ fn check_track_actions(c: &Value) {
         }
     }
 }
+fn check_settings(c: &Value) {
+    use musicindex_api::library::{LibraryAddItems, LibraryEvent, LibraryModel};
+    let language = Language::from_tag(c["language"].as_str().unwrap_or("en"));
+    match text(c, "op") {
+        "view" => {
+            let settings = c
+                .get("settings")
+                .map_or_else(DownloadSettings::default, read);
+            let view = download_settings_view(settings, language);
+            assert_eq!(json!(view), c["expected"]);
+        }
+        "auto" => {
+            let mut model = DownloadModel::new();
+            for event in c["events"].as_array().unwrap() {
+                assert_eq!(model.update(read(event)), [] as [DownloadEffect; 0]);
+            }
+            for query in c["queries"].as_array().unwrap() {
+                let items = &query["items"];
+                let items = match text(items, "type") {
+                    "release" => LibraryAddItems::Release {
+                        release: read(&items["release"]),
+                    },
+                    "tracks" => LibraryAddItems::Tracks {
+                        tracks: read(&items["tracks"]),
+                    },
+                    op => panic!("Unknown add type {op}"),
+                };
+                let jobs = model.auto_download_jobs(&items);
+                assert_eq!(json!(jobs), query["expected"]);
+            }
+        }
+        "podcast_guids" => {
+            let mut library = LibraryModel::new();
+            library.update(LibraryEvent::Load {
+                library: Some(bytes(&c["library"])),
+                follows: None,
+            });
+            assert_eq!(json!(library.podcast_track_guids()), c["expected"]);
+        }
+        op => panic!("Unknown operation {op}"),
+    }
+}
+
+fn check_reasons(model: &DownloadModel, step: &Value) {
+    if let Some(queries) = step["reasons"].as_array() {
+        for query in queries {
+            let language = Language::from_tag(text(query, "language"));
+            let reason = if let Some(track) = query["track_guid"].as_str() {
+                model.wait_reason(track, language)
+            } else {
+                model.release_wait_reason(&read::<Vec<String>>(&query["track_guids"]), language)
+            };
+            assert_eq!(json!(reason), query["expected"]);
+            if let Some(word) = query["word"].as_str() {
+                let state: LibraryItemState = read(&query["state"]);
+                assert_eq!(state.word_with_reason(reason.as_deref(), language), word);
+            }
+        }
+    }
+}
+
 #[test]
 #[expect(
     clippy::too_many_lines,
-    reason = "The runner checks the seven shared case files"
+    reason = "The runner applies the shared case files"
 )]
 fn shared_download_cases() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("cases/download");
@@ -69,6 +130,8 @@ fn shared_download_cases() {
         "file-name",
         "item-state",
         "model",
+        "network",
+        "settings",
         "playback",
         "track-actions",
     ] {
@@ -81,6 +144,7 @@ fn shared_download_cases() {
             assert!(c["owner"].is_string() && c["source"].is_string());
             match subject {
                 "track-actions" => check_track_actions(c),
+                "settings" => check_settings(c),
                 "queue" => {
                     let mut queue = DownloadQueue::new();
                     for step in c["steps"].as_array().unwrap() {
@@ -185,7 +249,7 @@ fn shared_download_cases() {
                     }
                     op => panic!("Unknown operation {op}"),
                 },
-                "model" => {
+                "model" | "network" => {
                     let mut model = DownloadModel::new();
                     for step in c["steps"].as_array().unwrap() {
                         let mut event = step["event"].clone();
@@ -202,6 +266,7 @@ fn shared_download_cases() {
                             "{}",
                             step["event"]
                         );
+                        check_reasons(&model, step);
                         if let Some(batch) = step.get("batch") {
                             let undo = batch["undo"].as_u64().unwrap();
                             assert_eq!(json!(model.batch_count(undo)), batch["count"]);

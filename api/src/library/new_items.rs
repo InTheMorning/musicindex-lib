@@ -8,7 +8,7 @@ use super::{
 use crate::download::{TrackRowAction, TrackRowItem};
 use crate::{
     FeedPage, FeedPageEvent, FeedPageKind, ListEffect, ListState, MediumGroup,
-    request::{RequestState, Requests},
+    request::RequestState,
 };
 use musicindex_language::{Language, Message, Value};
 use musicindex_publisher::row_text::{playlist_word, release_type_word, unknown_artist};
@@ -852,72 +852,29 @@ impl NewItems {
 pub(super) const ADD_SOURCE: u8 = 4;
 
 #[derive(Debug)]
-pub(super) struct NewAdd {
-    page: FeedPage,
-    current: Option<(LibraryAddTarget, HashSet<String>)>,
-    attempted: Option<HashSet<String>>,
+pub(super) struct LibraryPage {
+    pub(super) page: FeedPage,
 }
 
-impl NewAdd {
+impl LibraryPage {
     pub(super) fn new(base_url: &str) -> Self {
         let mut page = FeedPage::without_information(base_url);
         page.update(FeedPageEvent::ExplicitItems {
             show: true,
             saved: crate::SavedItems::default(),
         });
-        Self {
-            page,
-            current: None,
-            attempted: None,
-        }
-    }
-
-    pub(super) fn requests_mut(&mut self) -> &mut Requests {
-        self.page.requests_mut()
-    }
-
-    pub(super) fn start(&mut self) {
-        self.attempted = Some(
-            self.current
-                .iter()
-                .flat_map(|(_, guids)| guids.iter().cloned())
-                .collect(),
-        );
-    }
-
-    /// Permits the adds after a resumed read. An add that is in progress keeps its attempts.
-    pub(super) fn resume_read(&mut self) {
-        if self.attempted.is_none() {
-            self.start();
-        }
+        Self { page }
     }
 
     pub(super) fn close(&mut self) {
-        self.current = None;
-        self.attempted = None;
         self.page.update(FeedPageEvent::Closed);
     }
 
-    pub(super) fn cancel(&mut self, feed_guid: &str, items: &NewItems) -> bool {
-        if let Some(attempted) = &mut self.attempted {
-            attempted.extend(
-                items
-                    .tracks
-                    .iter()
-                    .filter(|track| track.has_release_source(feed_guid))
-                    .map(|track| track.track.track_guid.clone()),
-            );
-        }
-        if self.current.as_ref().is_some_and(|(target, _)| {
-            matches!(target, LibraryAddTarget::ReleaseFeed { feed_guid: current, .. }
-                | LibraryAddTarget::Track { feed_guid: current, .. } if current == feed_guid)
-        }) {
-            self.current = None;
-            self.page.update(FeedPageEvent::Closed);
-            true
-        } else {
-            false
-        }
+    pub(super) fn is_finished(&self) -> bool {
+        matches!(
+            self.page.state(),
+            RequestState::Idle | RequestState::Failed { .. }
+        )
     }
 
     pub(super) fn event(
@@ -929,10 +886,6 @@ impl NewAdd {
         // The Library page has no live row.
         let unix_secs = 0;
         let page_event = match event {
-            LibraryEvent::Closed => {
-                self.close();
-                return Vec::new();
-            }
             LibraryEvent::Response {
                 body,
                 retry_after,
@@ -956,6 +909,71 @@ impl NewAdd {
         };
         page_event.map_or_else(Vec::new, |event| self.page.update(event))
     }
+}
+
+#[derive(Debug)]
+pub(super) struct NewAdd {
+    pub(super) reader: LibraryPage,
+    current: Option<(LibraryAddTarget, HashSet<String>)>,
+    attempted: Option<HashSet<String>>,
+}
+
+impl NewAdd {
+    pub(super) fn new(base_url: &str) -> Self {
+        Self {
+            reader: LibraryPage::new(base_url),
+            current: None,
+            attempted: None,
+        }
+    }
+
+    pub(super) fn is_active(&self) -> bool {
+        self.current.is_some()
+    }
+
+    pub(super) fn start(&mut self) {
+        self.attempted = Some(
+            self.current
+                .iter()
+                .flat_map(|(_, guids)| guids.iter().cloned())
+                .collect(),
+        );
+    }
+
+    /// Permits the adds after a resumed read. An add that is in progress keeps its attempts.
+    pub(super) fn resume_read(&mut self) {
+        if self.attempted.is_none() {
+            self.start();
+        }
+    }
+
+    pub(super) fn close(&mut self) {
+        self.current = None;
+        self.attempted = None;
+        self.reader.close();
+    }
+
+    pub(super) fn cancel(&mut self, feed_guid: &str, items: &NewItems) -> bool {
+        if let Some(attempted) = &mut self.attempted {
+            attempted.extend(
+                items
+                    .tracks
+                    .iter()
+                    .filter(|track| track.has_release_source(feed_guid))
+                    .map(|track| track.track.track_guid.clone()),
+            );
+        }
+        if self.current.as_ref().is_some_and(|(target, _)| {
+            matches!(target, LibraryAddTarget::ReleaseFeed { feed_guid: current, .. }
+                | LibraryAddTarget::Track { feed_guid: current, .. } if current == feed_guid)
+        }) {
+            self.current = None;
+            self.reader.close();
+            true
+        } else {
+            false
+        }
+    }
 
     pub(super) fn next(&mut self, items: &NewItems, library: &LibraryContents) -> Vec<ListEffect> {
         if self.current.is_some() {
@@ -973,25 +991,22 @@ impl NewAdd {
         };
         attempted.extend(guids.iter().cloned());
         self.current = Some((target, guids));
-        self.page.update(open)
+        self.reader.page.update(open)
     }
 
     pub(super) fn finish(&mut self, items: &mut NewItems) -> Option<LibraryAddItems> {
-        if !matches!(
-            self.page.state(),
-            RequestState::Idle | RequestState::Failed { .. }
-        ) {
+        if !self.reader.is_finished() {
             return None;
         }
         let (target, guids) = self.current.take()?;
-        let page = self.page.view(Language::En);
+        let page = self.reader.page.view(Language::En);
         let finished: HashSet<_> = page
             .rows
             .iter()
-            .filter_map(|row| self.page.release_row_track_guid(row))
+            .filter_map(|row| self.reader.page.release_row_track_guid(row))
             .filter_map(|guid| guids.get(guid).cloned())
             .collect();
-        self.page.update(FeedPageEvent::Closed);
+        self.reader.close();
         let feed_guid = &page.release.as_ref()?.feed_guid;
         if page.state != ListState::Idle {
             return None;

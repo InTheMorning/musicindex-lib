@@ -49,9 +49,23 @@ func equal(_ a: Any, _ b: Any) -> Bool {
     return (a as? String).map { $0 == b as? String } ?? false
 }
 func check(_ actual: Any, _ expected: Any) { precondition(equal(actual,expected),"Actual: \(actual)\nExpected: \(expected)") }
-func job(_ v: Object) -> DownloadJob { DownloadJob(isExplicit:v["isExplicit"] as? Bool ?? false,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),source:(v["source"] as? NSNumber)?.uint32Value ?? 0) }
+func group(_ v: Object) -> MediumGroup? {
+    switch v["group"] as? String {
+    case "music": .music
+    case "podcast": .podcast
+    default: nil
+    }
+}
+func job(_ v: Object) -> DownloadJob {
+    let url = txt(v, "audioURL")
+    return DownloadJob(isExplicit: v["isExplicit"] as? Bool ?? false,
+                       feedGuid: txt(v, "feedGuid"), trackGuid: txt(v, "trackGuid"),
+                       audioUrl: url, candidates: readCandidates(v, url: url),
+                       source: (v["source"] as? NSNumber)?.uint32Value ?? 0, group: group(v))
+}
 func jobJSON(_ v: DownloadJob) -> Object {
     var result: Object = ["feedGuid":v.feedGuid,"trackGuid":v.trackGuid,"audioURL":v.audioUrl,"candidates":v.candidates.map(candidateJSON),"source":v.source]
+    if let group = v.group { result["group"] = group == .podcast ? "podcast" : "music" }
     if v.isExplicit { result["isExplicit"] = true }
     return result
 }
@@ -130,11 +144,33 @@ func tapName(_ tap: DownloadTap) -> String {
     case .retryDownload: "retry_download"
     }
 }
+func settings(_ value: Object) -> DownloadSettings {
+    func typeSettings(_ key: String) -> DownloadTypeSettings {
+        let group = value[key] as! Object
+        return DownloadTypeSettings(autoDownload: flag(group, "auto_download"), wifiOnly: flag(group, "wifi_only"))
+    }
+    return DownloadSettings(music: typeSettings("music"), podcasts: typeSettings("podcasts"))
+}
 func event(_ e: Object) -> DownloadEvent {
     let now=uint(e,"now_ms")
     switch txt(e,"type") {
     case "explicit_items": return .explicitItems(show:flag(e,"show"),nowMs:now)
-    case "launch": return .launch(queue:(e["queue"] is NSNull) ? nil:data(e["queue"]!),pendingDeletions:(e["pending_deletions"] is NSNull) ? nil:data(e["pending_deletions"]!),downloaded:list(e,"downloaded"))
+    case "settings": return .settings(settings: settings(e["settings"] as! Object), nowMs: now)
+    case "network":
+        let network: DownloadNetwork
+        switch txt(e, "network") {
+        case "none": network = .none
+        case "metered": network = .metered
+        case "not_metered": network = .notMetered
+        default: fatalError("Unknown network kind.")
+        }
+        return .network(network: network, nowMs: now)
+    case "app_paused": return .appPaused(nowMs: now)
+    case "app_resumed": return .appResumed(nowMs: now)
+    case "launch":
+        return .launch(queue: (e["queue"] is NSNull) ? nil : data(e["queue"]!),
+                       pendingDeletions: (e["pending_deletions"] is NSNull) ? nil : data(e["pending_deletions"]!),
+                       downloaded: list(e, "downloaded"), podcastGuids: e["podcast_guids"] as? [String] ?? [])
     case "recovered":return .recovered(tasks:(e["tasks"] as! [Object]).map { ExistingTask(trackGuid:$0["track_guid"] as? String,taskId:txt($0,"task_id"),live:flag($0,"live")) },nowMs:now)
     case "task_started":return .taskStarted(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"))
     case "progress":return .progress(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"),fraction:fraction(e["fraction"]))
@@ -153,7 +189,7 @@ func event(_ e: Object) -> DownloadEvent {
 }
 func effectJSON(_ e: DownloadEffect) -> Object {
     switch e {
-    case .startDownload(let job):["type":"start_download","job":jobJSON(job)]
+    case .startDownload(let job, let unmetered):["type":"start_download","job":jobJSON(job),"needs_unmetered":unmetered]
     case .resumeTask(let id):["type":"resume_task","task_id":id]
     case .cancelTask(let id):["type":"cancel_task","task_id":id]
     case .deleteFiles(let guids):["type":"delete_files","track_guids":guids]
@@ -163,10 +199,61 @@ func effectJSON(_ e: DownloadEffect) -> Object {
     }
 }
 func libraryTrack(_ v: Object) -> LibraryTrack {
-    LibraryTrack(isExplicit: v["isExplicit"] as? Bool ?? false, group:.music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")), versions: [],match:nil,itemGuid:nil,channelValueBlocks:nil)
+    LibraryTrack(isExplicit: v["isExplicit"] as? Bool ?? false, group:group(v) ?? .music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")), versions: [],match:nil,itemGuid:nil,channelValueBlocks:nil)
+}
+func libraryRelease(_ v: Object) -> LibraryRelease {
+    LibraryRelease(isExplicit: v["isExplicit"] as? Bool ?? false, group: group(v) ?? .music,
+                   feedGuid: txt(v, "feedGuid"), title: txt(v, "title"), artist: txt(v, "artist"),
+                   artistInputs: nil, typeWord: txt(v, "typeWord"), releaseKind: nil, trackCount: nil,
+                   source: nil, medium: nil, podcastGuid: nil, valueBlocks: nil, releaseDate: nil,
+                   artworkUrl: nil, tracks: (v["tracks"] as! [Object]).map(libraryTrack))
+}
+func groupViewJSON(_ view: DownloadSettingsGroupView) -> Object {
+    ["heading": view.heading, "auto_download_label": view.autoDownloadLabel,
+     "auto_download_help": view.autoDownloadHelp, "auto_download": view.autoDownload,
+     "wifi_only_label": view.wifiOnlyLabel, "wifi_only": view.wifiOnly]
+}
+func checkSettings(_ c: Object) {
+    switch txt(c, "op") {
+    case "view":
+        let values = (c["settings"] as? Object).map(settings) ?? defaultDownloadSettings()
+        let view = downloadSettingsView(settings: values, language: txt(c, "language"))
+        check(["library_value": view.libraryValue, "music": groupViewJSON(view.music),
+               "podcasts": groupViewJSON(view.podcasts)], c["expected"]!)
+    case "auto":
+        let model = DownloadModel()
+        for e in c["events"] as! [Object] { check(model.update(event: event(e)).map(effectJSON), []) }
+        for query in c["queries"] as! [Object] {
+            let items = query["items"] as! Object
+            let add: LibraryAddItems = txt(items, "type") == "release"
+                ? .release(release: libraryRelease(items["release"] as! Object))
+                : .tracks(tracks: (items["tracks"] as! [Object]).map(libraryTrack))
+            check(try! model.autoDownloadJobs(items: add).map(jobJSON), query["expected"]!)
+        }
+    case "podcast_guids":
+        let library = LibraryModel()
+        _ = try! library.update(event: .load(library: data(c["library"]!), follows: nil))
+        check(library.podcastTrackGuids(), c["expected"]!)
+    default: fatalError("Unknown operation.")
+    }
+}
+func checkReasons(_ model: DownloadModel, _ step: Object) {
+    for query in step["reasons"] as? [Object] ?? [] {
+        let language = txt(query, "language")
+        let reason: String?
+        if let guid = query["track_guid"] as? String {
+            reason = model.waitReason(trackGuid: guid, language: language)
+        } else {
+            reason = model.releaseWaitReason(trackGuids: list(query, "track_guids"), language: language)
+        }
+        check(opt(reason), query["expected"]!)
+        if let word = query["word"] as? String {
+            check(libraryItemWordWithReason(state: state(query["state"] as! Object), reason: reason, language: language), word)
+        }
+    }
 }
 let root=URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
-for subject in ["queue","stored","file-name","item-state","model","playback","track-actions"] {
+for subject in ["queue","stored","file-name","item-state","model","network","settings","playback","track-actions"] {
     let cases=json(try! Data(contentsOf:root.appendingPathComponent(subject+"-cases.json"))) as! [Object]
     for c in cases {
         print(subject+": "+txt(c,"name"))
@@ -218,10 +305,12 @@ for subject in ["queue","stored","file-name","item-state","model","playback","tr
                 check(color, c["color_role"]!)
             default:fatalError("Unknown operation")
             }
-        case "model":
+        case "settings": checkSettings(c)
+        case "model", "network":
             let model=DownloadModel()
             for s in c["steps"] as! [Object] {
                 check(model.update(event:event(s["event"] as! Object)).map(effectJSON),s["effects"]!)
+                checkReasons(model, s)
                 if let batch = s["batch"] as? Object {
                     let undo = uint(batch,"undo")
                     check(model.batchCount(undo:undo),batch["count"]!)

@@ -77,6 +77,17 @@ impl LibraryItemState {
             Self::Failed => language.text(Message::DownloadFailed, &[]),
         }
     }
+    /// Gives the screen reader word with the reason for a queued download
+    #[must_use]
+    pub fn word_with_reason(&self, reason: Option<&str>, language: Language) -> String {
+        match (self, reason) {
+            (Self::Queued, Some(reason)) => language.text(
+                Message::DownloadQueuedWithReason,
+                &[("reason", Value::Text(reason))],
+            ),
+            _ => self.word(language),
+        }
+    }
     /// Gives the release page word
     #[must_use]
     pub fn page_word(&self, language: Language) -> String {
