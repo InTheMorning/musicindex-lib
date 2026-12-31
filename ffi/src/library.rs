@@ -1829,7 +1829,10 @@ fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
             crate::api::ListState::Paused { until_ms } => {
                 musicindex_api::ListState::Paused { until_ms }
             }
-            crate::api::ListState::Failed { text } => musicindex_api::ListState::Failed { text },
+            crate::api::ListState::Failed { text, failure } => musicindex_api::ListState::Failed {
+                text,
+                failure: failure.into(),
+            },
         },
         header: None,
         footer: page.footer.map(|footer| musicindex_api::PageFooter {

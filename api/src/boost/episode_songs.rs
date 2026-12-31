@@ -242,6 +242,7 @@ pub struct EpisodeSongs {
     keys: Vec<Option<TrackKey>>,
     reads: HashMap<TrackKey, ReadResult>,
     queue: VecDeque<TrackKey>,
+    transport_failed: Vec<TrackKey>,
     /// The song that the model reads before the other songs of the queue.
     first: Option<TrackKey>,
     active: Option<TrackRequest>,
@@ -295,6 +296,7 @@ impl EpisodeSongs {
             keys,
             reads: HashMap::new(),
             queue: VecDeque::new(),
+            transport_failed: Vec::new(),
             first: None,
             active: None,
             requests: Requests::default(),
@@ -588,7 +590,14 @@ impl EpisodeSongs {
                 }
             }
             EpisodeSongsEvent::NetworkFailed { request } => {
-                if let Some(active) = self.take_request(request) {
+                let Some(mut active) = self.take_request(request) else {
+                    return effects;
+                };
+                self.requests.network_failed(&mut active.page, &mut effects);
+                if active.page.waiting() {
+                    self.active = Some(active);
+                } else {
+                    self.transport_failed.extend(active.keys.iter().cloned());
                     self.fail(active.keys);
                 }
             }
@@ -597,8 +606,15 @@ impl EpisodeSongs {
                     .clock(now_ms, self.active.is_some(), &mut effects);
             }
             EpisodeSongsEvent::AppResumed { now_ms } => {
-                self.requests
-                    .resume(now_ms, self.active.is_some(), &mut effects);
+                for key in std::mem::take(&mut self.transport_failed) {
+                    self.reads.insert(key.clone(), ReadResult::Reading);
+                    self.queue.push_back(key);
+                }
+                self.requests.resume(
+                    now_ms,
+                    self.active.is_some() || !self.queue.is_empty(),
+                    &mut effects,
+                );
             }
             EpisodeSongsEvent::AppPaused => self.requests.pause_app(),
         }
@@ -618,6 +634,7 @@ impl EpisodeSongs {
             if let Some(key) = self.result_key(i).cloned()
                 && matches!(self.reads.get(&key), Some(ReadResult::Failed))
             {
+                self.transport_failed.retain(|failed| *failed != key);
                 self.reads.insert(key.clone(), ReadResult::Reading);
                 if i == first {
                     self.first = Some(key.clone());
@@ -792,4 +809,83 @@ fn ready(
             payload,
         });
     EpisodeBoost::Ready { target, show, note }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resume_queues_transport_failures_once() {
+        let mut songs = EpisodeSongs::new(
+            "https://node.example",
+            TrackValue {
+                title: "Episode".into(),
+                feed_guid: "show".into(),
+                item_guid: "episode".into(),
+                feed_title: None,
+                play_id: "play".into(),
+                destinations: vec![],
+                payload: None,
+                has_songs: Some(true),
+                splits: ["transport", "answer", "manual"]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, track)| EpisodeSplit {
+                        start: [0.0, 10.0, 20.0][index],
+                        duration: Some(10.0),
+                        percentage: 100.0,
+                        target: EpisodeSplitTarget::Remote {
+                            feed_guid: "album".into(),
+                            item_guid: track.into(),
+                        },
+                    })
+                    .collect(),
+            },
+        )
+        .unwrap();
+        let send = |request, track| ListEffect::Send {
+            request,
+            url: format!(
+                "https://node.example/v1/feeds/album/tracks/{track}?include=payment_routes"
+            ),
+            body: None,
+        };
+        let answer = |request| EpisodeSongsEvent::Response {
+            request,
+            status: 500,
+            retry_after: None,
+            body: vec![],
+            now_ms: 2,
+        };
+        let fail = |request| EpisodeSongsEvent::NetworkFailed { request };
+        let resume = EpisodeSongsEvent::AppResumed { now_ms: 1 };
+
+        assert_eq!(
+            songs.update(EpisodeSongsEvent::Open),
+            [send(1, "transport")]
+        );
+        assert_eq!(songs.update(fail(1)), [send(2, "transport")]);
+        assert_eq!(songs.update(fail(2)), [send(3, "answer")]);
+        assert_eq!(songs.update(answer(3)), [send(4, "manual")]);
+        assert_eq!(songs.update(fail(4)), [send(5, "manual")]);
+
+        assert_eq!(songs.update(resume.clone()), [] as [ListEffect; 0]);
+        assert_eq!(songs.update(resume.clone()), [] as [ListEffect; 0]);
+        assert_eq!(songs.read_result(0).state(), EpisodeSongState::Reading);
+        assert_eq!(songs.read_result(1).state(), EpisodeSongState::Failed);
+
+        assert_eq!(songs.update(fail(5)), [send(6, "transport")]);
+        assert_eq!(songs.update(fail(6)), [send(7, "transport")]);
+        assert_eq!(songs.update(fail(7)), [] as [ListEffect; 0]);
+        assert_eq!(
+            songs.update(EpisodeSongsEvent::Position { position: 20.0 }),
+            [send(8, "manual")]
+        );
+        assert_eq!(songs.transport_failed, [] as [TrackKey; 0]);
+        assert_eq!(songs.update(resume), [] as [ListEffect; 0]);
+        assert_eq!(songs.update(answer(8)), [send(9, "transport")]);
+        assert_eq!(songs.update(answer(9)), [send(10, "answer")]);
+        assert_eq!(songs.update(answer(10)), [] as [ListEffect; 0]);
+    }
 }

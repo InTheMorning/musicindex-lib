@@ -871,9 +871,20 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/podcast/v1/feeds/f/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"}],
+          "view": {
+            "state": "loading",
+            "button": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "button": false
           }
         },
@@ -888,7 +899,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/podcast/v1/feeds/f/tracks/t?include=source_enclosures%2Csource_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
@@ -900,7 +911,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "body": {
               "data": {
                 "feed_guid": "f",
@@ -1028,7 +1039,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 4,
+              "request": 5,
               "url": "https://node.example/v1/feeds/music/tracks/song"
             }
           ],
@@ -2490,9 +2501,20 @@
             "type": "network_failed",
             "request": 1
           },
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"}],
+          "view": {
+            "state": "loading",
+            "retry": null
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
           "effects": [],
           "view": {
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "retry": "Try Again"
           }
         },
@@ -2506,7 +2528,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 2,
+              "request": 3,
               "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
@@ -2517,7 +2539,7 @@
         {
           "event": {
             "type": "response",
-            "request": 2,
+            "request": 3,
             "body": {},
             "status": 429,
             "now_ms": 0,
@@ -2541,7 +2563,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"
             }
           ],
@@ -2552,7 +2574,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "body": {
               "data": {
                 "feed_guid": "f",
@@ -3733,7 +3755,7 @@
           },
           "effects": [],
           "view": {
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "retry": "Try Again"
           }
         }
@@ -3789,7 +3811,7 @@
           },
           "effects": [],
           "view": {
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "retry": "Try Again"
           }
         }
@@ -3958,7 +3980,7 @@
           },
           "effects": [],
           "view": {
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "retry": "Try Again"
           }
         }
@@ -4513,9 +4535,19 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/podcast/v1/feeds/show?include=value_blocks"}],
+          "view": {
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
-            "state": "failed:musicindex is not available"
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}
           }
         },
         {
@@ -4528,7 +4560,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/podcast/v1/feeds/show?include=value_blocks"
             }
           ],
@@ -4539,7 +4571,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -4564,7 +4596,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 4,
+              "request": 5,
               "url": "https://node.example/v1/track-batch",
               "body": {
                 "tracks": [
@@ -4605,7 +4637,7 @@
         {
           "event": {
             "type": "response",
-            "request": 4,
+            "request": 5,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -5601,13 +5633,18 @@
         },
         {
           "event": {"type": "network_failed", "request": 3},
-          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/feeds/album/tracks/two"}],
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/feeds/album/tracks/one"}],
+          "view": {"state": "idle", "sheet": {"subject": "Episode"}}
+        },
+        {
+          "event": {"type": "network_failed", "request": 4},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/album/tracks/two"}],
           "view": {"state": "idle", "sheet": {"subject": "Episode"}}
         },
         {
           "event": {
             "type": "response",
-            "request": 4,
+            "request": 5,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -5627,7 +5664,7 @@
               "meta": {"api_version": "v1", "node_pubkey": "node"}
             }
           },
-          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/album/tracks/three"}],
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/feeds/album/tracks/three"}],
           "view": {
             "state": "idle",
             "sheet": {
@@ -5691,7 +5728,7 @@
         {
           "event": {
             "type": "response",
-            "request": 5,
+            "request": 6,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -7274,6 +7311,25 @@
             {
               "type": "send",
               "request": 5,
+              "url": "https://node.example/v1/feeds/album/tracks/failed"
+            }
+          ],
+          "view": {
+            "state": "idle",
+            "sheet": {
+              "subject": "Episode"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 5
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 6,
               "url": "https://node.example/v1/feeds/album"
             }
           ],
@@ -7287,7 +7343,7 @@
         {
           "event": {
             "type": "response",
-            "request": 5,
+            "request": 6,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -8102,6 +8158,17 @@
         }
       ],
       "owner": "musicindex ADR 0162 R-LANG-10"
+    },
+    {
+      "name": "Track Information loads after one transport error",
+      "model": "track",
+      "language": "en",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "open", "feed_guid": "f", "group": "music", "track_guid": "t"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"}], "view": {"state": "loading"}},
+        {"event": {"type": "network_failed", "request": 1}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f/tracks/t?include=source_links%2Csource_contributors%2Cvalue_blocks%2Cvalue_time_splits%2Clocal_value_time_splits"}], "view": {"state": "loading"}},
+        {"event": {"type": "response", "request": 2, "body": {"data": {"feed_guid": "f", "track_guid": "t", "title": "Track", "feed_title": "Release", "explicit": false, "created_at": 0, "updated_at": 0, "source_links": [{"entity_id": "f", "entity_type": "feed", "extraction_path": "entity.link", "link_type": "website", "observed_at": 0, "position": 0, "source": "rss", "url_scheme_added": false, "url": "https://band.example", "label": null}, {"entity_id": "t", "entity_type": "track", "extraction_path": "entity.link", "link_type": "web_page", "observed_at": 0, "position": 1, "source": "rss", "url_scheme_added": false, "url": "https://track.example", "label": null}, {"entity_id": "t", "entity_type": "track", "extraction_path": "entity.link", "link_type": "funding", "observed_at": 0, "position": 2, "source": "rss", "url_scheme_added": false, "url": "https://tip.example", "label": null}]}, "pagination": {"has_more": false}, "meta": {"node_pubkey": "node", "api_version": "v1"}}, "status": 200, "now_ms": 0}, "effects": [], "view": {"state": "idle", "sheet": {"title": "Information", "subject": "Track", "links": {"title": "Links", "labels": ["Website: track.example"], "urls": ["https://track.example"], "support": ["tip.example"]}, "payments": null, "credits": null}}}
+      ]
     }
   ]
 }

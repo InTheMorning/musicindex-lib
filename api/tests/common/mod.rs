@@ -12,12 +12,20 @@ pub fn effect(value: &ListEffect) -> Value {
         ListEffect::WakeAt { at_ms } => json!({"type":"wake_at","at_ms":at_ms}),
     }
 }
-pub fn state(value: &ListState) -> String {
+pub fn state(value: &ListState) -> Value {
     match value {
         ListState::Idle => "idle".into(),
         ListState::Loading => "loading".into(),
-        ListState::Paused { until_ms } => format!("paused:{until_ms}"),
-        ListState::Failed { text } => format!("failed:{text}"),
+        ListState::Paused { until_ms } => json!(format!("paused:{until_ms}")),
+        ListState::Failed { text, failure } => {
+            json!({"type":"failed","text":text,"failure":failure_name(*failure)})
+        }
+    }
+}
+pub fn failure_name(failure: musicindex_api::ReadFailure) -> &'static str {
+    match failure {
+        musicindex_api::ReadFailure::Transport => "transport",
+        musicindex_api::ReadFailure::Answer => "answer",
     }
 }
 pub fn body(value: &Value) -> Vec<u8> {

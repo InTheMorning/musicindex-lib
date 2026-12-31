@@ -1123,7 +1123,7 @@
         {
           "event": {"type": "response", "request": 3, "status": 503, "retry_after": null, "body_text": "", "now_ms": 0},
           "effects": [],
-          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "failed:musicindex is not available", "has_more": false, "can_load_more": false, "earlier_state": "failed:musicindex is not available", "has_earlier": true, "can_load_earlier": true, "jump": null, "groups": [], "shows_letter_rail": true}
+          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "has_more": false, "can_load_more": false, "earlier_state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "has_earlier": true, "can_load_earlier": true, "jump": null, "groups": [], "shows_letter_rail": true}
         },
         {
           "event": {"type": "jump", "letter": "X"},
@@ -2296,28 +2296,23 @@
         },
         {
           "event": {"type": "network_failed", "request": 1},
-          "effects": [],
-          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "failed:musicindex is not available", "has_more": false, "can_load_more": true, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}
-        },
-        {
-          "event": {"type": "open"},
           "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts"}],
           "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}
         },
         {
-          "event": {"type": "response", "request": 2, "status": 400, "retry_after": null, "body_text": "", "now_ms": 0},
+          "event": {"type": "network_failed", "request": 2},
           "effects": [],
-          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "failed:musicindex is not available", "has_more": false, "can_load_more": true, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}
+          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_more": false, "can_load_more": true, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}
         },
         {
-          "event": {"type": "jump", "letter": "K"},
-          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&from=k"}],
-          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": true, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": true}
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts"}],
+          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}
         },
         {
-          "event": {"type": "response", "request": 3, "status": 500, "retry_after": null, "body_text": "", "now_ms": 0},
+          "event": {"type": "response", "request": 3, "status": 400, "retry_after": null, "body_text": "", "now_ms": 0},
           "effects": [],
-          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "failed:musicindex is not available", "has_more": false, "can_load_more": true, "earlier_state": "idle", "has_earlier": true, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": true}
+          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "has_more": false, "can_load_more": true, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}
         },
         {
           "event": {"type": "jump", "letter": "K"},
@@ -2325,7 +2320,17 @@
           "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": true, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": true}
         },
         {
-          "event": {"type": "response", "request": 4, "status": 200, "retry_after": null, "body": {
+          "event": {"type": "response", "request": 4, "status": 500, "retry_after": null, "body_text": "", "now_ms": 0},
+          "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "has_more": false, "can_load_more": true, "earlier_state": "idle", "has_earlier": true, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": true}
+        },
+        {
+          "event": {"type": "jump", "letter": "K"},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&from=k"}],
+          "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": true, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": true}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "retry_after": null, "body": {
               "data": [
                 {"kind": "publisher", "key": "pub-kappa", "feed_guid": "pub-kappa", "name": "Kappa", "sort_name": "kappa", "release_count": 99, "two_way_link_count": 1, "agreed_roles": [], "confirmed_release_artists": ["Kappa"], "newest_release_at": null},
                 {"kind": "name", "key": "kayak", "name": "Kayak", "sort_name": "kayak", "release_count": 2, "newest_release_at": null}
@@ -2341,7 +2346,7 @@
         },
         {
           "event": {"type": "load_more"},
-          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&from=k&cursor=k2"}],
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&from=k&cursor=k2"}],
           "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": true}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
               {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
               {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
@@ -2349,47 +2354,71 @@
         },
         {
           "event": {"type": "load_earlier"},
-          "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&reverse=true&from=j"}],
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&reverse=true&from=j"}],
           "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
               {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
               {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
             ], "state": "loading", "has_more": true, "can_load_more": false, "earlier_state": "loading", "has_earlier": true, "can_load_earlier": false, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
         },
         {
-          "event": {"type": "network_failed", "request": 5},
-          "effects": [],
-          "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
-              {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
-              {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
-            ], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true, "earlier_state": "loading", "has_earlier": true, "can_load_earlier": false, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
-        },
-        {
           "event": {"type": "network_failed", "request": 6},
+          "effects": [{"type": "send", "request": 8, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&from=k&cursor=k2"}],
+          "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
+              {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
+              {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false, "earlier_state": "loading", "has_earlier": true, "can_load_earlier": false, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 8},
           "effects": [],
           "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
               {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
               {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
-            ], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true, "earlier_state": "failed:musicindex is not available", "has_earlier": true, "can_load_earlier": true, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
-        },
-        {
-          "event": {"type": "load_earlier"},
-          "effects": [{"type": "send", "request": 7, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&reverse=true&from=j"}],
-          "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
-              {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
-              {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
-            ], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true, "earlier_state": "loading", "has_earlier": true, "can_load_earlier": false, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
+            ], "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_more": true, "can_load_more": true, "earlier_state": "loading", "has_earlier": true, "can_load_earlier": false, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
         },
         {
           "event": {"type": "network_failed", "request": 7},
+          "effects": [{"type": "send", "request": 9, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&reverse=true&from=j"}],
+          "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
+              {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
+              {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
+            ], "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_more": true, "can_load_more": true, "earlier_state": "loading", "has_earlier": true, "can_load_earlier": false, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 9},
           "effects": [],
           "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
               {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
               {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
-            ], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true, "earlier_state": "failed:musicindex is not available", "has_earlier": true, "can_load_earlier": true, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
+            ], "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_more": true, "can_load_more": true, "earlier_state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_earlier": true, "can_load_earlier": true, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
+        },
+        {
+          "event": {"type": "load_earlier"},
+          "effects": [{"type": "send", "request": 10, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&reverse=true&from=j"}],
+          "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
+              {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
+              {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
+            ], "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_more": true, "can_load_more": true, "earlier_state": "loading", "has_earlier": true, "can_load_earlier": false, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 10},
+          "effects": [{"type": "send", "request": 11, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&reverse=true&from=j"}],
+          "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
+              {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
+              {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
+            ], "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_more": true, "can_load_more": true, "earlier_state": "loading", "has_earlier": true, "can_load_earlier": false, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
+        },
+        {
+          "event": {"type": "network_failed", "request": 11},
+          "effects": [],
+          "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
+              {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
+              {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
+            ], "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_more": true, "can_load_more": true, "earlier_state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_earlier": true, "can_load_earlier": true, "jump": {"number": 2, "row_id": "publisher:pub-kappa"}, "groups": [{"id": "K", "letter": "K", "first_row": 0, "rows": 2}], "shows_letter_rail": true}
         },
         {
           "event": {"type": "open"},
-          "effects": [{"type": "send", "request": 8, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&from=k&cursor=k2"}, {"type": "send", "request": 9, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&reverse=true&from=j"}],
+          "effects": [{"type": "send", "request": 12, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&from=k&cursor=k2"}, {"type": "send", "request": 13, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&reverse=true&from=j"}],
           "needs": [{"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "end", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}, {"edge": "start", "row": null, "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [
               {"id": "publisher:pub-kappa", "name": "Kappa", "image_url": null, "dot": "artist", "hollow": true, "link_state": "role_from_release", "subtitle": "Artist · role from the release · 1 release", "heading": "K", "target": {"kind": "artist_publisher", "feed_guid": "pub-kappa", "name": "Kappa"}},
               {"id": "name:kayak", "name": "Kayak", "image_url": null, "dot": "artist", "hollow": false, "link_state": "name", "subtitle": "Artist name · 2 releases", "heading": "K", "target": {"kind": "artist_name", "artist_key": "kayak", "name": "Kayak"}}
@@ -2401,7 +2430,7 @@
           "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "end", "row": "name:kayak", "expected": false}, {"edge": "start", "row": null, "expected": false}, {"edge": "start", "row": "publisher:pub-kappa", "expected": false}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "idle", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}
         },
         {
-          "event": {"type": "response", "request": 8, "status": 200, "retry_after": null, "body": {
+          "event": {"type": "response", "request": 12, "status": 200, "retry_after": null, "body": {
               "data": [
                 {"kind": "publisher", "key": "pub-kilo", "feed_guid": "pub-kilo", "name": "Kilo", "sort_name": "kilo", "release_count": 99, "two_way_link_count": 7, "agreed_roles": ["artist"], "confirmed_release_artists": ["Kilo"], "newest_release_at": null},
                 {"kind": "name", "key": "lima", "name": "Lima", "sort_name": "lima", "release_count": 1, "newest_release_at": null},
@@ -2682,6 +2711,18 @@
           "effects": [],
           "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "idle", "has_more": true, "can_load_more": true, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false, "marks": []}
         }
+      ]
+    },
+    {
+      "name": "Artist Browse loads rows after one transport error",
+      "owner": "Rainbrook ADR 0050 item 19",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "group": "backstage",
+      "artist_newest": false,
+      "steps": [
+        {"event": {"type": "open"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/by-name?limit=200&include=link_facts&medium=publisher"}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}},
+        {"event": {"type": "network_failed", "request": 1}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/by-name?limit=200&include=link_facts&medium=publisher"}], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [], "state": "loading", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [], "shows_letter_rail": false}},
+        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "curator", "title": "Curator", "sort_name": "curator", "feed_url": "https://feeds.example/curator", "raw_medium": "publisher", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "agreed_roles": ["curator"], "two_way_link_count": 1, "two_way_playlist_link_count": 1}, {"feed_guid": "label", "title": "Label", "sort_name": "label", "feed_url": "https://feeds.example/label", "raw_medium": "publisher", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "agreed_roles": ["label"], "two_way_link_count": 1, "two_way_playlist_link_count": 0}], "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "view": {"filter": "off", "sort": "a_to_z", "sorts": ["a_to_z"], "rows": [{"id": "publisher:curator", "name": "Curator", "image_url": null, "dot": "curator", "hollow": false, "link_state": "confirmed", "subtitle": "Curator · 1 release", "heading": "C", "target": {"kind": "curator", "feed_guid": "curator", "name": "Curator"}}, {"id": "publisher:label", "name": "Label", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label · 1 release", "heading": "L", "target": {"kind": "artist_publisher", "feed_guid": "label", "name": "Label"}}], "state": "idle", "has_more": false, "can_load_more": false, "earlier_state": "idle", "has_earlier": false, "can_load_earlier": false, "jump": null, "groups": [{"id": "C", "letter": "C", "first_row": 0, "rows": 1}, {"id": "L", "letter": "L", "first_row": 1, "rows": 1}], "shows_letter_rail": true}}
       ]
     }
   ]

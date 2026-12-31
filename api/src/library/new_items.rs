@@ -885,6 +885,13 @@ impl NewAdd {
         );
     }
 
+    /// Permits the adds after a resumed read. An add that is in progress keeps its attempts.
+    pub(super) fn resume_read(&mut self) {
+        if self.attempted.is_none() {
+            self.start();
+        }
+    }
+
     pub(super) fn close(&mut self) {
         self.current = None;
         self.attempted = None;

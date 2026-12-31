@@ -92,7 +92,9 @@ fn state(v: &StationState) -> Value {
         StationState::Unread => json!({"type":"unread"}),
         StationState::Loading => json!({"type":"loading"}),
         StationState::OffAir => json!({"type":"off_air"}),
-        StationState::Failed { text } => json!({"type":"failed","text":text}),
+        StationState::Failed { text, failure } => {
+            json!({"type":"failed","text":text,"failure":common::failure_name(*failure)})
+        }
         StationState::Ready {
             live_item_guid,
             status,

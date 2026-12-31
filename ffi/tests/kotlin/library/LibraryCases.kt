@@ -624,7 +624,7 @@ private fun state(s: ListState): JSONObject = when(s) {
     ListState.Idle -> JSONObject().put("type", "idle")
     ListState.Loading -> JSONObject().put("type", "loading")
     is ListState.Paused -> JSONObject().put("type", "paused").put("until_ms", s.untilMs.toLong())
-    is ListState.Failed -> JSONObject().put("type", "failed").put("text", s.text)
+    is ListState.Failed -> JSONObject().put("type", "failed").put("text", s.text).put("failure", s.failure.name.lowercase())
 }
 private fun addItems(v: JSONObject): LibraryAddItems = if (v.getString("type") == "release")
     LibraryAddItems.Release(libraryRelease(v.getJSONObject("release"))) else LibraryAddItems.Tracks(v.getJSONArray("tracks").objects().map(::libraryTrack))

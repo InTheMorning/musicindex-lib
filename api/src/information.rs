@@ -839,6 +839,9 @@ pub(crate) struct SplitReads {
     request: PagedRequest,
     tracks: VecDeque<(TrackKey, Vec<usize>)>,
     releases: VecDeque<(String, Vec<usize>)>,
+    failed_tracks: VecDeque<(TrackKey, Vec<usize>)>,
+    failed_releases: VecDeque<(String, Vec<usize>)>,
+    retry_failed: bool,
     remaining: usize,
     /// The request that is open is a batch request.
     in_batch: bool,
@@ -854,6 +857,9 @@ impl SplitReads {
             request: PagedRequest::new(true),
             tracks: VecDeque::new(),
             releases: VecDeque::new(),
+            failed_tracks: VecDeque::new(),
+            failed_releases: VecDeque::new(),
+            retry_failed: false,
             remaining: SPLIT_READ_LIMIT,
             in_batch: false,
             batch_refused: false,
@@ -886,7 +892,9 @@ impl SplitReads {
 
     // All song reads go first. A release read can serve both types of row.
     fn add_release(&mut self, feed: &str, rows: Vec<usize>) {
-        if let Some((_, existing)) = self.releases.iter_mut().find(|(key, _)| key == feed) {
+        // A release that got no answer is read at the next resume, and not before it.
+        let mut releases = self.releases.iter_mut().chain(&mut self.failed_releases);
+        if let Some((_, existing)) = releases.find(|(key, _)| key == feed) {
             existing.extend(rows);
         } else if self.remaining > 0 {
             self.releases.push_back((feed.into(), rows));
@@ -913,7 +921,11 @@ impl SplitReads {
             return;
         }
         if let Some(((feed, track), _)) = self.tracks.front() {
-            let batch = options.track_batch && !self.batch_refused;
+            let batch = if self.request.repeating_transport() {
+                self.in_batch
+            } else {
+                options.track_batch && !self.batch_refused
+            };
             if batch {
                 send_track_batch(
                     requests,
@@ -945,16 +957,45 @@ impl SplitReads {
 
     fn next(&mut self) {
         self.in_batch = false;
+        self.restore_failed();
         self.request = PagedRequest::new(!self.tracks.is_empty() || !self.releases.is_empty());
     }
 
-    pub(crate) fn network_failed(&mut self) {
+    pub(crate) fn network_failed(&mut self, requests: &Requests, effects: &mut Vec<ListEffect>) {
+        requests.network_failed(&mut self.request, effects);
+        if !self.request.transport_failed() {
+            return;
+        }
+        // Restore earlier failures before this read enters the record.
+        let mut tracks = VecDeque::new();
+        let mut release = None;
         if self.in_batch {
-            self.tracks.clear();
-        } else if self.tracks.pop_front().is_none() {
-            self.releases.pop_front();
+            tracks = std::mem::take(&mut self.tracks);
+        } else if let Some(track) = self.tracks.pop_front() {
+            tracks.push_back(track);
+        } else {
+            release = self.releases.pop_front();
         }
         self.next();
+        self.failed_tracks.append(&mut tracks);
+        self.failed_releases.extend(release);
+    }
+
+    pub(crate) fn retry_transport(&mut self) {
+        if self.failed_tracks.is_empty() && self.failed_releases.is_empty() {
+            return;
+        }
+        self.retry_failed = true;
+        if self.request.idle() {
+            self.next();
+        }
+    }
+
+    fn restore_failed(&mut self) {
+        if std::mem::take(&mut self.retry_failed) {
+            self.tracks.append(&mut self.failed_tracks);
+            self.releases.append(&mut self.failed_releases);
+        }
     }
 
     pub(crate) fn response(
@@ -1413,13 +1454,14 @@ impl TrackInformation {
                     return effects;
                 };
                 if open.request.sending(request) {
-                    open.request.fail(ListFailure::Unavailable);
+                    self.requests
+                        .network_failed(&mut open.request, &mut effects);
                 } else if let Some(reads) = open
                     .split_reads
                     .as_mut()
                     .filter(|reads| reads.sending(request))
                 {
-                    reads.network_failed();
+                    reads.network_failed(&self.requests, &mut effects);
                 } else {
                     return effects;
                 }
@@ -1428,6 +1470,13 @@ impl TrackInformation {
                 self.requests.clock(now_ms, waiting, &mut effects);
             }
             TrackInformationEvent::AppResumed { now_ms } => {
+                if let Some(open) = &mut self.open {
+                    open.request.retry_transport();
+                    if let Some(reads) = &mut open.split_reads {
+                        reads.retry_transport();
+                    }
+                }
+                let waiting = self.open.as_ref().is_some_and(OpenTrack::waiting);
                 self.requests.resume(now_ms, waiting, &mut effects);
             }
             TrackInformationEvent::AppPaused => {
@@ -1499,5 +1548,113 @@ impl TrackInformation {
             state,
             sheet,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn split_resume_preserves_the_open_read_until_its_answer() {
+        let mut data = InformationData {
+            title: "Episode".into(),
+            links: LinkFacts::new(&[], None),
+            credits: vec![],
+            blocks: Blocks::new(&[]),
+            splits: vec![],
+            duration: None,
+            publisher: false,
+        };
+        let mut reads = SplitReads {
+            request: PagedRequest::new(true),
+            tracks: ["failed", "open", "next"]
+                .map(|track| (("album".into(), track.into()), vec![]))
+                .into(),
+            releases: VecDeque::new(),
+            failed_tracks: VecDeque::new(),
+            failed_releases: VecDeque::new(),
+            retry_failed: false,
+            remaining: SPLIT_READ_LIMIT - 3,
+            in_batch: false,
+            batch_refused: false,
+        };
+        let mut requests = Requests::default();
+        let mut effects = vec![];
+        let base = "https://node.example";
+        let options = NodeOptions::default();
+
+        for request in 1..=2 {
+            reads.send(base, &options, &mut requests, &mut effects);
+            assert_eq!(
+                std::mem::take(&mut effects),
+                [ListEffect::Send {
+                    request,
+                    url: format!("{base}/v1/feeds/album/tracks/failed"),
+                    body: None,
+                }]
+            );
+            reads.network_failed(&requests, &mut effects);
+        }
+        reads.send(base, &options, &mut requests, &mut effects);
+        assert_eq!(
+            std::mem::take(&mut effects),
+            [ListEffect::Send {
+                request: 3,
+                url: format!("{base}/v1/feeds/album/tracks/open"),
+                body: None,
+            }]
+        );
+
+        reads.retry_transport();
+        reads.send(base, &options, &mut requests, &mut effects);
+        assert_eq!(effects, [] as [ListEffect; 0]);
+        assert_eq!(
+            reads
+                .tracks
+                .iter()
+                .map(|((_, track), _)| track.as_str())
+                .collect::<Vec<_>>(),
+            ["open", "next"]
+        );
+
+        reads.response(
+            &mut data,
+            &mut requests,
+            Response {
+                status: 500,
+                retry_after: None,
+                body: b"",
+                now_ms: 0,
+            },
+            &mut effects,
+        );
+        assert_eq!(
+            reads
+                .tracks
+                .iter()
+                .map(|((_, track), _)| track.as_str())
+                .collect::<Vec<_>>(),
+            ["next", "failed"]
+        );
+        assert_eq!(reads.failed_tracks, [] as [(TrackKey, Vec<usize>); 0]);
+    }
+
+    #[test]
+    fn a_track_with_no_answer_row_joins_the_failed_read_of_its_release() {
+        let mut reads = SplitReads {
+            request: PagedRequest::new(true),
+            tracks: VecDeque::new(),
+            releases: VecDeque::new(),
+            failed_tracks: VecDeque::new(),
+            failed_releases: [("album".into(), vec![0])].into(),
+            retry_failed: false,
+            remaining: SPLIT_READ_LIMIT - 2,
+            in_batch: false,
+            batch_refused: false,
+        };
+        reads.add_release("album", vec![1]);
+        assert!(reads.releases.is_empty());
+        assert_eq!(reads.failed_releases, [("album".into(), vec![0, 1])]);
     }
 }

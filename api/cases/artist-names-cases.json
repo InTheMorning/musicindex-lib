@@ -366,7 +366,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available"
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}
           }
         },
         {
@@ -402,10 +402,21 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/artist-names?from=a"}],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available"
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}
           }
         },
         {
@@ -416,7 +427,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/old/v1/artist-names?from=a"
             }
           ],
@@ -428,7 +439,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "retry_after": null,
             "body": {
@@ -487,7 +498,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available"
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}
           }
         },
         {
@@ -523,10 +534,21 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/artist-names?from=a"}],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available"
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}
           }
         },
         {
@@ -537,7 +559,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/old/v1/artist-names?from=a"
             }
           ],
@@ -549,7 +571,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "retry_after": null,
             "body": {
@@ -608,7 +630,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available"
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}
           }
         },
         {
@@ -644,10 +666,21 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/artist-names?from=a"}],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available"
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}
           }
         },
         {
@@ -658,7 +691,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/old/v1/artist-names?from=a"
             }
           ],
@@ -670,7 +703,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "retry_after": null,
             "body": {
@@ -729,7 +762,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available"
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}
           }
         }
       ]
@@ -1958,6 +1991,16 @@
             ],
             "state": "idle"}
         }
+      ]
+    },
+    {
+      "name": "Artist Names loads rows after one transport error",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "open", "prefix": "A"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/artist-names?from=a"}], "view": {"rows": [], "state": "loading"}},
+        {"event": {"type": "network_failed", "request": 1}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/artist-names?from=a"}], "view": {"rows": [], "state": "loading"}},
+        {"event": {"type": "response", "request": 2, "status": 200, "retry_after": null, "body": {"data": [{"kind": "name", "key": "0", "name": "Artist 0", "sort_name": "artist 0"}, {"kind": "name", "key": "1", "name": "Artist 1", "sort_name": "artist 1"}, {"kind": "name", "key": "2", "name": "Artist 2", "sort_name": "artist 2"}, {"kind": "name", "key": "3", "name": "Artist 3", "sort_name": "artist 3"}, {"kind": "name", "key": "4", "name": "Artist 4", "sort_name": "artist 4"}, {"kind": "name", "key": "5", "name": "Artist 5", "sort_name": "artist 5"}, {"kind": "name", "key": "6", "name": "Artist 6", "sort_name": "artist 6"}, {"kind": "name", "key": "7", "name": "Artist 7", "sort_name": "artist 7"}, {"kind": "name", "key": "8", "name": "Artist 8", "sort_name": "artist 8"}, {"kind": "name", "key": "9", "name": "Artist 9", "sort_name": "artist 9"}, {"kind": "name", "key": "10", "name": "Artist 10", "sort_name": "artist 10"}, {"kind": "name", "key": "11", "name": "Artist 11", "sort_name": "artist 11"}], "pagination": {"has_more": true, "cursor": "next", "limit": 100}, "meta": {"api_version": "1", "node_pubkey": "node"}}, "now_ms": 0}, "effects": [], "view": {"rows": [{"id": "name:0", "name": "Artist 0", "feed_guid": null, "image_url": null}, {"id": "name:1", "name": "Artist 1", "feed_guid": null, "image_url": null}, {"id": "name:2", "name": "Artist 2", "feed_guid": null, "image_url": null}, {"id": "name:3", "name": "Artist 3", "feed_guid": null, "image_url": null}, {"id": "name:4", "name": "Artist 4", "feed_guid": null, "image_url": null}, {"id": "name:5", "name": "Artist 5", "feed_guid": null, "image_url": null}, {"id": "name:6", "name": "Artist 6", "feed_guid": null, "image_url": null}, {"id": "name:7", "name": "Artist 7", "feed_guid": null, "image_url": null}], "state": "idle"}}
       ]
     }
   ]

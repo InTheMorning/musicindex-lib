@@ -36,6 +36,7 @@ pub(super) struct SavedRows {
 enum PublicPlaylists {
     Hidden,
     Reading,
+    TransportFailed,
     Ready {
         rows: Vec<FeedResponse>,
         filter: FilterState,
@@ -72,10 +73,12 @@ pub(super) struct Remote {
     /// The facts read time in `now_ms`, for the elapsed interval as in Swift.
     facts_at_ms: Option<u64>,
     facts_read: Option<Read<FeedResponse>>,
+    facts_failure: Option<ListFailure>,
     pub saved_rows: Option<SavedRows>,
     public: PublicPlaylists,
     public_filter_on: bool,
     public_open: bool,
+    public_transport_failed: bool,
     curator_read: Option<Read<PlaylistPublisherRow>>,
     curators: Option<Vec<PlaylistPublisherRow>>,
     recent: RecentFeedsList,
@@ -99,10 +102,12 @@ impl Remote {
             facts_at: None,
             facts_at_ms: None,
             facts_read: None,
+            facts_failure: None,
             saved_rows: None,
             public: PublicPlaylists::Hidden,
             public_filter_on: true,
             public_open: false,
+            public_transport_failed: false,
             curator_read: None,
             curators: None,
             recent: {
@@ -128,14 +133,21 @@ impl Remote {
         ]
     }
     pub fn facts_state(&self, language: Language) -> ListState {
-        self.facts_read.as_ref().map_or(ListState::Idle, |r| {
-            self.requests.state(&r.page).view(language)
-        })
+        self.facts_read.as_ref().map_or_else(
+            || {
+                self.facts_failure.map_or(ListState::Idle, |failure| {
+                    RequestState::Failed { failure }.view(language)
+                })
+            },
+            |r| self.requests.state(&r.page).view(language),
+        )
     }
     pub fn public_rows(&self) -> Option<&[FeedResponse]> {
         match &self.public {
             PublicPlaylists::Ready { rows, .. } => Some(rows),
-            PublicPlaylists::Hidden | PublicPlaylists::Reading => None,
+            PublicPlaylists::Hidden
+            | PublicPlaylists::Reading
+            | PublicPlaylists::TransportFailed => None,
         }
     }
     pub fn public_filter(&self) -> FilterState {
@@ -161,11 +173,15 @@ impl Remote {
     }
     fn stop_public_reads(&mut self) {
         self.public_open = false;
+        self.public_transport_failed = false;
         self.curator_read = None;
         self.curators = None;
         self.recent.update(RecentFeedsEvent::Closed);
         self.filtered.update(RecentFeedsEvent::Closed);
-        if matches!(self.public, PublicPlaylists::Reading) {
+        if matches!(
+            self.public,
+            PublicPlaylists::Reading | PublicPlaylists::TransportFailed
+        ) {
             self.public = PublicPlaylists::Hidden;
         }
     }
@@ -233,7 +249,8 @@ impl Remote {
             return;
         };
         match state {
-            RequestState::Failed { .. } => {
+            RequestState::Failed { failure } => {
+                self.public_transport_failed = failure == ListFailure::Transport;
                 self.curators = None;
                 self.recent.update(RecentFeedsEvent::Closed);
             }
@@ -259,6 +276,9 @@ impl Remote {
             return;
         };
         self.public = match state {
+            RequestState::Failed {
+                failure: ListFailure::Transport,
+            } => PublicPlaylists::TransportFailed,
             RequestState::Failed { .. } => PublicPlaylists::Hidden,
             RequestState::Idle if can_load_more => {
                 effects.extend(self.filtered.update(RecentFeedsEvent::LoadMore));
@@ -304,7 +324,14 @@ impl Remote {
                     &mut filtered_effects,
                 );
             }
-            LibraryEvent::NetworkFailed { .. } => self.network_failed(route),
+            LibraryEvent::NetworkFailed { .. } => {
+                self.network_failed(
+                    route,
+                    &mut effects,
+                    &mut recent_effects,
+                    &mut filtered_effects,
+                );
+            }
             LibraryEvent::Clock {
                 now_ms, unix_secs, ..
             } => {
@@ -330,20 +357,11 @@ impl Remote {
                 self.filtered.update(RecentFeedsEvent::AppPaused);
             }
             LibraryEvent::AppResumed => {
-                self.requests.resume(
-                    self.now_ms,
-                    self.facts_read.is_some() || self.curator_read.is_some(),
-                    &mut effects,
-                );
-                recent_effects.extend(self.recent.update(RecentFeedsEvent::AppResumed {
-                    now_ms: self.now_ms,
-                }));
-                filtered_effects.extend(self.filtered.update(RecentFeedsEvent::AppResumed {
-                    now_ms: self.now_ms,
-                }));
+                self.resume(&mut effects, &mut recent_effects, &mut filtered_effects);
             }
             LibraryEvent::Closed => {
                 self.facts_read = None;
+                self.facts_failure = None;
                 self.stop_public_reads();
             }
             _ => {}
@@ -378,35 +396,80 @@ impl Remote {
             (FILTERED_PLAYLISTS_SOURCE, filtered_effects),
         ]
     }
-    fn network_failed(&mut self, route: Option<(u8, u64)>) {
+    fn resume(
+        &mut self,
+        effects: &mut Vec<ListEffect>,
+        recent_effects: &mut Vec<ListEffect>,
+        filtered_effects: &mut Vec<ListEffect>,
+    ) {
+        if self.facts_failure == Some(ListFailure::Transport) && self.options.link_facts {
+            self.start_facts();
+        }
+        self.requests.resume(
+            self.now_ms,
+            self.facts_read.is_some() || self.curator_read.is_some(),
+            effects,
+        );
+        recent_effects.extend(self.recent.update(RecentFeedsEvent::AppResumed {
+            now_ms: self.now_ms,
+        }));
+        filtered_effects.extend(self.filtered.update(RecentFeedsEvent::AppResumed {
+            now_ms: self.now_ms,
+        }));
+        if self.public_transport_failed && self.options.list.playlist_links {
+            self.start_public(effects);
+        }
+        if matches!(self.public, PublicPlaylists::TransportFailed) && self.public_open {
+            self.restart_playlists(filtered_effects);
+        }
+    }
+
+    fn network_failed(
+        &mut self,
+        route: Option<(u8, u64)>,
+        effects: &mut Vec<ListEffect>,
+        recent_effects: &mut Vec<ListEffect>,
+        filtered_effects: &mut Vec<ListEffect>,
+    ) {
         match route {
             Some((1, request))
-                if self
-                    .facts_read
-                    .as_ref()
-                    .is_some_and(|r| r.page.sending(request)) =>
+                if repeat_read(&mut self.facts_read, request, &self.requests, effects) =>
             {
-                self.fail_facts();
+                if let Some(read) = self.facts_read.take() {
+                    self.fail_facts(&read, ListFailure::Transport);
+                }
             }
             Some((2, request))
-                if self
-                    .curator_read
-                    .as_ref()
-                    .is_some_and(|r| r.page.sending(request)) =>
+                if repeat_read(&mut self.curator_read, request, &self.requests, effects) =>
             {
                 self.curator_read = None;
+                self.public_transport_failed = true;
             }
-            Some((3, request)) => {
-                self.recent
-                    .update(RecentFeedsEvent::NetworkFailed { request });
-            }
-            Some((FILTERED_PLAYLISTS_SOURCE, request)) => {
-                self.filtered
-                    .update(RecentFeedsEvent::NetworkFailed { request });
+            Some((source @ (3 | FILTERED_PLAYLISTS_SOURCE), request)) => {
+                let (list, effects) = if source == 3 {
+                    (&mut self.recent, recent_effects)
+                } else {
+                    (&mut self.filtered, filtered_effects)
+                };
+                effects.extend(list.update(RecentFeedsEvent::NetworkFailed { request }));
             }
             _ => {}
         }
     }
+
+    fn start_facts(&mut self) {
+        self.facts_failure = None;
+        self.facts_read = Some(Read::new(
+            vec![
+                ("medium", "publisher".into()),
+                ("include", "link_facts".into()),
+                ("limit", "200".into()),
+            ],
+            self.unix_secs,
+            self.now_ms,
+        ));
+    }
+
     fn start_event(
         &mut self,
         event: &LibraryEvent,
@@ -428,6 +491,7 @@ impl Remote {
                     self.facts_at = None;
                     self.facts_at_ms = None;
                     self.facts_read = None;
+                    self.facts_failure = None;
                 }
                 if !options.list.playlist_links {
                     self.stop_public_reads();
@@ -462,15 +526,7 @@ impl Remote {
                             .is_none_or(|at| now_ms.saturating_sub(at) >= 3_600_000))
                 {
                     if self.options.link_facts {
-                        self.facts_read = Some(Read::new(
-                            vec![
-                                ("medium", "publisher".into()),
-                                ("include", "link_facts".into()),
-                                ("limit", "200".into()),
-                            ],
-                            *unix_secs,
-                            *now_ms,
-                        ));
+                        self.start_facts();
                         self.requests.wake(true, effects);
                     } else {
                         self.facts = None;
@@ -514,11 +570,7 @@ impl Remote {
                                 playlist_links: self.options.list.playlist_links,
                             });
                         }
-                        Err(read) => {
-                            self.facts = None;
-                            self.facts_at = Some(read.start);
-                            self.facts_at_ms = Some(read.start_ms);
-                        }
+                        Err(read) => self.fail_facts(&read, ListFailure::Unavailable),
                     }
                 }
             }
@@ -556,13 +608,28 @@ impl Remote {
             _ => {}
         }
     }
-    fn fail_facts(&mut self) {
-        let read = self.facts_read.take();
-        self.facts_at = read.as_ref().map(|r| r.start);
-        self.facts_at_ms = read.map(|r| r.start_ms);
+    fn fail_facts(&mut self, read: &Read<FeedResponse>, failure: ListFailure) {
+        self.facts_at = Some(read.start);
+        self.facts_at_ms = Some(read.start_ms);
         self.facts = None;
+        self.facts_failure = Some(failure);
     }
 }
+
+fn repeat_read<T>(
+    read: &mut Option<Read<T>>,
+    request: u64,
+    requests: &Requests,
+    effects: &mut Vec<ListEffect>,
+) -> bool {
+    read.as_mut()
+        .filter(|r| r.page.sending(request))
+        .is_some_and(|read| {
+            requests.network_failed(&mut read.page, effects);
+            read.page.transport_failed()
+        })
+}
+
 fn send<T>(
     base: &str,
     path: &str,

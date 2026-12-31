@@ -114,12 +114,12 @@ func effect(_ effect: ListEffect) -> Object {
     case .wakeAt(let atMs): return ["type": "wake_at", "at_ms": Int64(atMs)]
     }
 }
-func state(_ state: ListState) -> String {
+func state(_ state: ListState) -> Any {
     switch state {
     case .idle: return "idle"
     case .loading: return "loading"
     case .paused(let untilMs): return "paused:\(untilMs)"
-    case .failed(let text): return "failed:\(text)"
+    case .failed(let text, let failure): return ["type":"failed","text":text,"failure":failure == .transport ? "transport" : "answer"]
     }
 }
 func row(_ row: SearchListRow) -> Object {
@@ -814,7 +814,7 @@ for item in filterFile["list_cases"] as! [Object] {
                 precondition(view.scopes.map { filterState($0.filter) } == states)
             }
             if filterState(view.filter) == "no_row" || filterState(view.filter) == "too_many_exclusions" {
-                precondition(view.scopes.allSatisfy { state($0.state) == "idle" })
+                precondition(view.scopes.allSatisfy { $0.state == .idle })
             }
             applied = view.filter
         }
@@ -1337,7 +1337,7 @@ func stationState(_ state: StationState) -> Object {
     case .unread: return ["type":"unread"]
     case .loading: return ["type":"loading"]
     case .offAir: return ["type":"off_air"]
-    case .failed(let text): return ["type":"failed","text":text]
+    case .failed(let text, let failure): return ["type":"failed","text":text,"failure":failure == .transport ? "transport" : "answer"]
     case .ready(let guid, let status): return ["type":"ready","live_item_guid":nullable(guid),"status":status]
     }
 }

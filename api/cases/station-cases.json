@@ -6431,15 +6431,33 @@
             "result": {
               "changed": false,
               "error": null,
+              "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/feed%2Fa"}]
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {"type": "loading"},
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
               "effects": []
             },
             "view": {
               "rows": [
                 {
-                  "state": {
-                    "type": "failed",
-                    "text": "musicindex is not available"
-                  },
+                  "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
                   "can_play": false
                 }
               ]
@@ -6459,7 +6477,7 @@
               "effects": [
                 {
                   "type": "send",
-                  "request": 3,
+                  "request": 4,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
                 }
               ]
@@ -6469,7 +6487,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "body": {
               "data": {
@@ -6623,7 +6641,7 @@
                 },
                 {
                   "type": "send",
-                  "request": 4,
+                  "request": 5,
                   "url": "https://node.example/v1/feeds/feed%2Fa"
                 }
               ]
@@ -6646,7 +6664,7 @@
         {
           "event": {
             "type": "response",
-            "request": 4,
+            "request": 5,
             "status": 200,
             "body": {
               "data": {
@@ -10148,6 +10166,28 @@
           },
           "expect": {
             "result": {
+              "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": null,
+                  "live_item_guid": null,
+                  "can_play": false,
+                  "state": {"type": "loading"}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "expect": {
+            "result": {
               "effects": [],
               "play": null
             },
@@ -10157,10 +10197,7 @@
                   "row_state": null,
                   "live_item_guid": null,
                   "can_play": false,
-                  "state": {
-                    "type": "failed",
-                    "text": "musicindex is not available"
-                  }
+                  "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}
                 }
               ]
             }
@@ -10434,6 +10471,55 @@
           },
           "expect": {
             "result": {
+              "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "row_state": {
+                    "type": "live_now"
+                  },
+                  "live_item_guid": "saved",
+                  "can_play": true,
+                  "shows_live_dot": true,
+                  "candidates": [
+                    {
+                      "kind": "enclosure",
+                      "mimeType": null,
+                      "sources": [
+                        "https://audio.example/saved.mp3"
+                      ]
+                    }
+                  ],
+                  "versions": [
+                    {
+                      "kind": "alternate",
+                      "mimeType": "audio/mpeg",
+                      "sources": [
+                        "https://audio.example/version.mp3"
+                      ]
+                    }
+                  ],
+                  "live_values": [
+                    {
+                      "uri": "https://relay.example/show",
+                      "protocol": "socket.io"
+                    }
+                  ],
+                  "state": {"type": "loading"}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
+          "expect": {
+            "result": {
               "effects": [],
               "play": null
             },
@@ -10470,10 +10556,7 @@
                       "protocol": "socket.io"
                     }
                   ],
-                  "state": {
-                    "type": "failed",
-                    "text": "musicindex is not available"
-                  }
+                  "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}
                 }
               ]
             }
@@ -10494,7 +10577,7 @@
                 },
                 {
                   "type": "send",
-                  "request": 3,
+                  "request": 4,
                   "url": "https://node.example/v1/feeds/f"
                 }
               ],
@@ -10544,7 +10627,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 404,
             "body_text": ""
           },
@@ -11901,6 +11984,17 @@
             }
           }
         }
+      ]
+    },
+    {
+      "name": "Station Play keeps its request through one transport error",
+      "owner": "musicindex ADR 0140 R-STATION-2 item 4, check 10",
+      "stored": [{"id": "s", "kind": "feed", "feedGuid": "f", "group": "music", "liveItemGuid": "saved", "title": "Station"}],
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "play", "now_ms": 0, "unix_secs": 100, "id": "s"}, "expect": {"result": {"effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f"}], "play": null}}},
+        {"event": {"type": "network_failed", "request": 1}, "expect": {"result": {"effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}], "play": null}}},
+        {"event": {"type": "response", "request": 2, "status": 200, "body": {"data": {"feed_guid": "f", "title": "Station", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "live_items": [{"live_item_guid": "saved", "status": "ended", "title": "Show", "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "in_now_view": false, "in_upcoming_view": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/saved.mp3"}, {"live_item_guid": "other", "status": "live", "title": "Show", "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "in_now_view": true, "in_upcoming_view": false, "link_scheme_added": false, "enclosure_url": "https://audio.example/other.mp3"}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "expect": {"result": {"effects": [], "play": {"id": "s", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/other.mp3"]}]}}, "view": {"rows": [{"row_state": {"type": "live_now"}, "live_item_guid": "other", "state": {"type": "ready", "live_item_guid": "other", "status": "live"}}]}}, "feed_station_check": "saved"}
       ]
     }
   ]

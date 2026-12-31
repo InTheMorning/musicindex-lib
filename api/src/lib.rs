@@ -23,7 +23,7 @@ pub use search_list::{
 
 mod request;
 use musicindex_language::{Language, Message};
-pub use request::{ListEffect, ListState, no_podcasts_text, unavailable_text};
+pub use request::{ListEffect, ListState, ReadFailure, no_podcasts_text, unavailable_text};
 
 pub mod letter_rail;
 pub use letter_rail::{rail_letter_at, rail_letter_step, rail_letters, rail_marked_letter};

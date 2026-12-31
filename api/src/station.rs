@@ -356,6 +356,7 @@ pub enum StationState {
     OffAir,
     Failed {
         text: String,
+        failure: crate::ReadFailure,
     },
 }
 /// The current playback data from a feed answer
@@ -1032,7 +1033,10 @@ impl StationList {
             }
             StationEvent::NetworkFailed { request } => {
                 if let Some(read) = self.reads.values_mut().find(|r| r.page.sending(request)) {
-                    read.page.fail(ListFailure::Unavailable);
+                    self.requests
+                        .network_failed(&mut read.page, &mut result.effects);
+                } else {
+                    return result;
                 }
             }
             StationEvent::Response {
@@ -1369,6 +1373,7 @@ impl StationList {
         } else if let (Some(failure), Some(language)) = (self.failures.get(&station.id), language) {
             StationState::Failed {
                 text: failure.text(language),
+                failure: failure.cause(),
             }
         } else {
             data.state

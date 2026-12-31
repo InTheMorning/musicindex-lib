@@ -508,7 +508,7 @@ impl LibraryModel {
             }
             LibraryEvent::NetworkFailed { .. } => self
                 .followed
-                .network_failed(route.filter(|r| r.1 == 0).map_or(0, |r| r.2)),
+                .network_failed(route.filter(|r| r.1 == 0).map_or(0, |r| r.2), &mut requests),
             LibraryEvent::Clock {
                 now_ms,
                 unix_secs,
@@ -524,7 +524,11 @@ impl LibraryModel {
                 self.routes.clear();
             }
             LibraryEvent::AppPaused => self.followed.pause(),
-            LibraryEvent::AppResumed => self.followed.resume(&mut requests),
+            LibraryEvent::AppResumed => {
+                if self.followed.resume(&mut requests) {
+                    self.new_add.resume_read();
+                }
+            }
             _ => return None,
         }
         self.followed.drive(&self.follows, &mut requests);
@@ -1342,6 +1346,52 @@ mod tests {
             unix_secs,
             refresh: false,
         }
+    }
+
+    #[test]
+    fn facts_resume_at_the_first_page_after_a_transport_failure() {
+        let mut model = new_model();
+        let first = sends(&model.update(facts(0, 0)));
+        let [(request, first_url)] = first.as_slice() else {
+            panic!("Expected one facts request");
+        };
+        let second = sends(&model.update(response(
+            *request,
+            200,
+            0,
+            page(&[feed("partial")], Some("next")),
+        )));
+        assert_eq!(second, [(2, format!("{first_url}&cursor=next"))]);
+        let repeat = sends(&model.update(LibraryEvent::NetworkFailed { request: 2 }));
+        assert_eq!(repeat, [(3, second[0].1.clone())]);
+        assert_eq!(
+            model.update(LibraryEvent::NetworkFailed { request: 3 }),
+            [] as [LibraryEffect; 0]
+        );
+        assert_eq!(
+            model.view(Language::En).artist_facts_state,
+            crate::ListState::Failed {
+                text: crate::unavailable_text(Language::En),
+                failure: crate::ReadFailure::Transport,
+            }
+        );
+        assert_eq!(
+            sends(&model.update(LibraryEvent::AppResumed)),
+            [(4, first_url.clone())]
+        );
+        assert_eq!(
+            model.update(response(4, 200, 1, page(&[feed("complete")], None))),
+            [] as [LibraryEffect; 0]
+        );
+        assert_eq!(
+            model.remote.facts.as_ref().unwrap().publishers[0].feed_guid,
+            "complete"
+        );
+        assert_eq!(model.remote.facts.as_ref().unwrap().publishers.len(), 1);
+        assert_eq!(
+            model.update(LibraryEvent::AppResumed),
+            [] as [LibraryEffect; 0]
+        );
     }
 
     #[test]

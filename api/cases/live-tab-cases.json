@@ -3873,7 +3873,7 @@
             ],
             "starting_soon": [],
             "recently_live": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "read_at_ms": 60100,
             "segments": [
               "my_stations",
@@ -9534,7 +9534,7 @@
             "live_now": [],
             "starting_soon": [],
             "recently_live": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "read_at_ms": 100,
             "segments": [
               "my_stations",
@@ -9956,7 +9956,7 @@
             "live_now": [],
             "starting_soon": [],
             "recently_live": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "read_at_ms": 100,
             "segments": [
               "my_stations",
@@ -10367,7 +10367,7 @@
             "live_now": [],
             "starting_soon": [],
             "recently_live": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "read_at_ms": 100,
             "segments": [
               "my_stations",
@@ -12348,7 +12348,7 @@
               ]
             },
             "podcasts": {
-              "state": "failed:musicindex is not available"
+              "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}
             }
           }
         },
@@ -12677,6 +12677,14 @@
             "type": "network_failed",
             "request": 7
           },
+          "effects": [{"type": "send", "request": 9, "url": "https://node.example/old/v1/live-items?view=now"}],
+          "expect": {}
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 9
+          },
           "effects": [],
           "expect": {}
         },
@@ -12706,7 +12714,7 @@
           ],
           "expect": {
             "music": {
-              "state": "failed:musicindex is not available"
+              "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}
             },
             "podcasts": {
               "state": "loading"
@@ -12723,7 +12731,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 9,
+              "request": 10,
               "url": "https://node.example/old/podcast/v1/live-items?view=now&cursor=c2"
             }
           ],
@@ -12736,7 +12744,7 @@
         {
           "event": {
             "type": "response",
-            "request": 9,
+            "request": 10,
             "status": 200,
             "now_ms": 60000,
             "body": {
@@ -12785,7 +12793,8 @@
               ]
             }
           }
-        }
+        },
+        {"event": {"type": "app_resumed", "now_ms": 60001, "unix_secs": 1000}, "effects": [{"type": "send", "request": 11, "url": "https://node.example/old/v1/live-items?view=now"}, {"type": "send", "request": 12, "url": "https://node.example/old/v1/live-items?view=upcoming"}], "expect": {"segment": "podcasts", "music": {"state": "loading"}, "podcasts": {"state": "idle"}}}
       ]
     },
     {
@@ -13655,6 +13664,31 @@
             }
           }
         }
+      ]
+    },
+    {
+      "name": "The Live tab loads its sections after one transport error",
+      "owner": "musicindex ADR 0140 R-LIVETAB-1 to R-LIVETAB-3",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "open", "feeds": [], "now_ms": 0, "unix_secs": 1000}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/live-items?view=now"}, {"type": "send", "request": 2, "url": "https://node.example/old/v1/live-items?view=upcoming"}, {"type": "send", "request": 3, "url": "https://node.example/old/podcast/v1/live-items?view=now"}, {"type": "send", "request": 4, "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"}], "expect": {"segment": "music", "segments": ["my_stations", "music", "podcasts"], "music": {"state": "loading"}, "podcasts": {"state": "loading"}}},
+        {"event": {"type": "network_failed", "request": 1}, "effects": [{"type": "send", "request": 5, "url": "https://node.example/old/v1/live-items?view=now"}], "expect": {"music": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 5, "status": 200, "now_ms": 0, "body": {"data": [{"live_item_guid": "m", "feed_guid": "feed", "title": "m", "status": "live", "enclosure_url": "https://stream.example/a", "scheduled_start": null, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "in_now_view": true, "in_upcoming_view": false, "link_scheme_added": false}], "meta": {"api_version": "1", "node_pubkey": "node"}, "pagination": {"has_more": false, "cursor": null}}}, "effects": [], "expect": {"music": {"live_now": [{"id": "m", "group": "music"}], "starting_soon": []}}},
+        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": [{"live_item_guid": "later", "feed_guid": "feed", "title": "later", "status": "pending", "enclosure_url": "https://stream.example/a", "scheduled_start": 100, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "in_now_view": true, "in_upcoming_view": false, "link_scheme_added": false}], "meta": {"api_version": "1", "node_pubkey": "node"}, "pagination": {"has_more": false, "cursor": null}}}, "effects": [{"type": "wake_at", "at_ms": 60000}], "expect": {"music": {"live_now": [{"id": "m", "can_play": true}], "starting_soon": [{"id": "later", "stream_url": "https://stream.example/a", "candidates": [{"kind": "enclosure", "sources": ["https://stream.example/a"]}], "can_play": false}], "state": "idle", "read_at_ms": 0}}},
+        {"event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": [{"live_item_guid": "p", "feed_guid": "feed", "title": "p", "status": "live", "enclosure_url": "https://stream.example/a", "scheduled_start": null, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "in_now_view": true, "in_upcoming_view": false, "link_scheme_added": false}], "meta": {"api_version": "1", "node_pubkey": "node"}, "pagination": {"has_more": false, "cursor": null}}}, "effects": [], "expect": {"segments": ["my_stations", "music", "podcasts"], "podcasts": {"live_now": [{"id": "p", "group": "podcast"}]}, "music": {"live_now": [{"id": "m"}]}}},
+        {"event": {"type": "response", "request": 4, "status": 200, "now_ms": 0, "body": {"data": [{"live_item_guid": "next-podcast", "feed_guid": "feed", "title": "Next show", "status": "pending", "enclosure_url": "https://stream.example/next", "scheduled_start": 1100, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "in_now_view": false, "in_upcoming_view": true, "link_scheme_added": false}], "meta": {"api_version": "1", "node_pubkey": "node"}, "pagination": {"has_more": false, "cursor": null}}}, "effects": [{"type": "wake_at", "at_ms": 60000}], "expect": {"podcasts": {"live_now": [{"id": "p", "can_play": true}], "starting_soon": [{"id": "next-podcast", "stream_url": "https://stream.example/next", "candidates": [{"kind": "enclosure", "sources": ["https://stream.example/next"]}], "can_play": false}], "state": "idle", "read_at_ms": 0}}}
+      ]
+    },
+    {
+      "name": "Resume after an HTTP error waits for the usual Live tab read",
+      "owner": "musicindex ADR 0140 R-LIVETAB-1 to R-LIVETAB-3",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "open", "feeds": [], "now_ms": 0, "unix_secs": 1000}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/live-items?view=now"}, {"type": "send", "request": 2, "url": "https://node.example/old/v1/live-items?view=upcoming"}, {"type": "send", "request": 3, "url": "https://node.example/old/podcast/v1/live-items?view=now"}, {"type": "send", "request": 4, "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"}], "expect": {"segment": "music"}},
+        {"event": {"type": "response", "request": 1, "status": 500, "now_ms": 0, "body": {}}, "effects": [], "expect": {}},
+        {"event": {"type": "response", "request": 2, "status": 500, "now_ms": 0, "body": {}}, "effects": [{"type": "wake_at", "at_ms": 60000}], "expect": {"music": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}}}},
+        {"event": {"type": "app_resumed", "now_ms": 30000, "unix_secs": 1030}, "effects": [], "expect": {"music": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}}}},
+        {"event": {"type": "app_resumed", "now_ms": 60000, "unix_secs": 1060}, "effects": [{"type": "send", "request": 5, "url": "https://node.example/old/v1/live-items?view=now"}, {"type": "send", "request": 6, "url": "https://node.example/old/v1/live-items?view=upcoming"}], "expect": {"music": {"state": "loading"}}}
       ]
     }
   ]

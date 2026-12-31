@@ -236,6 +236,7 @@ pub enum StationState {
     OffAir,
     Failed {
         text: String,
+        failure: crate::api::ReadFailure,
     },
 }
 impl From<api::StationState> for StationState {
@@ -251,7 +252,10 @@ impl From<api::StationState> for StationState {
                 status,
             },
             api::StationState::OffAir => StationState::OffAir,
-            api::StationState::Failed { text } => StationState::Failed { text },
+            api::StationState::Failed { text, failure } => StationState::Failed {
+                text,
+                failure: failure.into(),
+            },
         }
     }
 }
@@ -268,7 +272,10 @@ impl From<StationState> for api::StationState {
                 status,
             },
             StationState::OffAir => Self::OffAir,
-            StationState::Failed { text } => Self::Failed { text },
+            StationState::Failed { text, failure } => Self::Failed {
+                text,
+                failure: failure.into(),
+            },
         }
     }
 }

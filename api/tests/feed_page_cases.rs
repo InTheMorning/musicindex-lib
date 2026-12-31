@@ -825,15 +825,22 @@ fn failed_second_group_keeps_loaded_rows_and_retries_the_group() {
     let (_, _, body) = sent(&effects);
     let expected = body.unwrap().to_owned();
     let request = sent(&effects).0;
+    let repeat = page.update(FeedPageEvent::NetworkFailed { request });
+    assert_eq!(repeat.len(), 1);
+    let (repeated, repeated_url, repeated_body) = sent(&repeat);
+    assert_ne!(repeated, request);
+    assert_eq!(repeated_url, sent(&effects).1);
+    assert_eq!(repeated_body, Some(expected.as_str()));
     assert_eq!(
-        page.update(FeedPageEvent::NetworkFailed { request }),
+        page.update(FeedPageEvent::NetworkFailed { request: repeated }),
         [] as [musicindex_api::ListEffect; 0]
     );
     let view = page.view(Language::En);
     assert_eq!(
         view.state,
         musicindex_api::ListState::Failed {
-            text: "musicindex is not available".into()
+            text: "musicindex is not available".into(),
+            failure: musicindex_api::ReadFailure::Transport,
         }
     );
     assert!(view.rows[..100].iter().all(|row| !row.pending));

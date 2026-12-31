@@ -785,7 +785,9 @@ impl ArtistBrowseList {
                     && let Some(side) = open.side(request)
                     && let Some(page) = open.page(side)
                 {
-                    page.fail(ListFailure::Unavailable);
+                    self.requests.network_failed(page, &mut effects);
+                } else {
+                    return effects;
                 }
             }
             ArtistBrowseEvent::Clock { now_ms } => {
@@ -794,6 +796,12 @@ impl ArtistBrowseList {
             ArtistBrowseEvent::Closed => self.open = None,
             ArtistBrowseEvent::AppPaused => self.requests.pause_app(),
             ArtistBrowseEvent::AppResumed { now_ms } => {
+                if let Some(open) = &mut self.open {
+                    open.later.retry_transport();
+                    if let Some(page) = &mut open.earlier {
+                        page.retry_transport();
+                    }
+                }
                 self.requests.resume(now_ms, self.waiting(), &mut effects);
             }
         }

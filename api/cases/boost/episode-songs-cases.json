@@ -468,10 +468,18 @@
         },
         {
           "event": {"op": "network_failed", "request": 7},
-          "expected": [{"request": 8, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+          "expected": [{"request": 8, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
         },
         {
           "event": {"op": "network_failed", "request": 8},
+          "expected": [{"request": 9, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 9},
+          "expected": [{"request": 10, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 10},
           "expected": []
         },
         {
@@ -484,26 +492,34 @@
         },
         {
           "event": {"op": "position", "position": 12},
-          "expected": [{"request": 9, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
-        },
-        {
-          "event": {"op": "response", "request": 9, "status": 502},
-          "expected": [{"request": 10, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
-        },
-        {
-          "event": {"op": "network_failed", "request": 10},
-          "expected": []
-        },
-        {
-          "event": {"op": "sheet", "position": 12},
           "expected": [{"request": 11, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
         },
         {
-          "event": {"op": "response", "request": 11, "status": 200, "track": {"feed_guid": "album", "track_guid": "Second", "title": "Second", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "bad", "recipient_name": "Bad", "split": 100, "fee": false}], "release_artist": "Artist"}},
+          "event": {"op": "response", "request": 11, "status": 502},
           "expected": [{"request": 12, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
         },
         {
           "event": {"op": "network_failed", "request": 12},
+          "expected": [{"request": 13, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 13},
+          "expected": []
+        },
+        {
+          "event": {"op": "sheet", "position": 12},
+          "expected": [{"request": 14, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "response", "request": 14, "status": 200, "track": {"feed_guid": "album", "track_guid": "Second", "title": "Second", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "bad", "recipient_name": "Bad", "split": 100, "fee": false}], "release_artist": "Artist"}},
+          "expected": [{"request": 15, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 15},
+          "expected": [{"request": 16, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 16},
           "expected": []
         },
         {
@@ -520,10 +536,10 @@
         },
         {
           "event": {"op": "sheet", "position": 20},
-          "expected": [{"request": 13, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
+          "expected": [{"request": 17, "url": "https://node.example/v1/feeds/album/tracks/Third?include=payment_routes", "body": null}]
         },
         {
-          "event": {"op": "response", "request": 13, "status": 404, "body": {"error": "Track not found"}},
+          "event": {"op": "response", "request": 17, "status": 404, "body": {"error": "Track not found"}},
           "expected": []
         },
         {
@@ -607,10 +623,14 @@
         },
         {
           "event": {"op": "network_failed", "request": 1, "batch_summary": true},
-          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": [1, {"feed_guid": "album", "track_guid": "song-100"}, {"feed_guid": "album", "track_guid": "song-100"}]}]
+          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": [100, {"feed_guid": "album", "track_guid": "song-0"}, {"feed_guid": "album", "track_guid": "song-99"}]}]
         },
         {
-          "event": {"op": "response", "request": 2, "status": 200, "batch": [["wrong", "song-100", null, null]]},
+          "event": {"op": "network_failed", "request": 2, "batch_summary": true},
+          "expected": [{"request": 3, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": [1, {"feed_guid": "album", "track_guid": "song-100"}, {"feed_guid": "album", "track_guid": "song-100"}]}]
+        },
+        {
+          "event": {"op": "response", "request": 3, "status": 200, "batch": [["wrong", "song-100", null, null]]},
           "expected": []
         },
         {
@@ -619,7 +639,7 @@
         },
         {
           "event": {"op": "sheet", "position": 100, "batch_summary": true},
-          "expected": [{"request": 3, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": [100, {"feed_guid": "album", "track_guid": "song-100"}, {"feed_guid": "album", "track_guid": "song-98"}]}]
+          "expected": [{"request": 4, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": [100, {"feed_guid": "album", "track_guid": "song-100"}, {"feed_guid": "album", "track_guid": "song-98"}]}]
         }
       ]
     },
@@ -850,6 +870,10 @@
         },
         {
           "event": {"op": "network_failed", "request": 1},
+          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "First"}, {"feed_guid": "album", "track_guid": "Last"}]}}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 2},
           "expected": []
         },
         {
@@ -858,14 +882,14 @@
         },
         {
           "event": {"op": "sheet", "position": 25},
-          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "Last"}, {"feed_guid": "album", "track_guid": "First"}]}}]
+          "expected": [{"request": 3, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "Last"}, {"feed_guid": "album", "track_guid": "First"}]}}]
         },
         {
           "event": {"op": "boost", "position": 25},
           "expected": "reading"
         },
         {
-          "event": {"op": "response", "request": 2, "status": 200, "batch": [["album", "Last", {"feed_guid": "album", "track_guid": "Last", "title": "Last", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}, null], ["album", "First", {"feed_guid": "album", "track_guid": "First", "title": "First", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}, null]]},
+          "event": {"op": "response", "request": 3, "status": 200, "batch": [["album", "Last", {"feed_guid": "album", "track_guid": "Last", "title": "Last", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}, null], ["album", "First", {"feed_guid": "album", "track_guid": "First", "title": "First", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}, null]]},
           "expected": []
         },
         {
@@ -904,15 +928,19 @@
         },
         {
           "event": {"op": "network_failed", "request": 1},
-          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 2},
+          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
         },
         {
           "event": {"op": "sheet", "position": 5},
           "expected": []
         },
         {
-          "event": {"op": "response", "request": 2, "status": 200, "track": {"feed_guid": "album", "track_guid": "Second", "title": "Second", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
-          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+          "event": {"op": "response", "request": 3, "status": 200, "track": {"feed_guid": "album", "track_guid": "Second", "title": "Second", "feed_title": "Song Album", "payment_routes": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Artist", "split": 100, "fee": false}]}},
+          "expected": [{"request": 4, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
         }
       ]
     },
@@ -946,19 +974,27 @@
         },
         {
           "event": {"op": "network_failed", "request": 1},
-          "expected": [{"request": 2, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "Second"}, {"feed_guid": "album", "track_guid": "Third"}]}}]
+          "expected": [{"request": 2, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 2},
+          "expected": [{"request": 3, "url": "https://node.example/v1/track-batch?include=payment_routes", "body": {"tracks": [{"feed_guid": "album", "track_guid": "Second"}, {"feed_guid": "album", "track_guid": "Third"}]}}]
         },
         {
           "event": {"op": "sheet", "position": 5},
           "expected": []
         },
         {
-          "event": {"op": "response", "request": 2, "status": 400},
-          "expected": [{"request": 3, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+          "event": {"op": "response", "request": 3, "status": 400},
+          "expected": [{"request": 4, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
         },
         {
-          "event": {"op": "network_failed", "request": 3},
-          "expected": [{"request": 4, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
+          "event": {"op": "network_failed", "request": 4},
+          "expected": [{"request": 5, "url": "https://node.example/v1/feeds/album/tracks/First?include=payment_routes", "body": null}]
+        },
+        {
+          "event": {"op": "network_failed", "request": 5},
+          "expected": [{"request": 6, "url": "https://node.example/v1/feeds/album/tracks/Second?include=payment_routes", "body": null}]
         }
       ]
     },

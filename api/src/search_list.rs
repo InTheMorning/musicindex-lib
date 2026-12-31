@@ -597,9 +597,10 @@ impl SearchList {
                         .iter_mut()
                         .find(|entity| entity.page.sending(request))
                 {
-                    entity.page.fail(ListFailure::Unavailable);
+                    self.requests.network_failed(&mut entity.page, &mut effects);
+                } else {
+                    return effects;
                 }
-                return effects;
             }
             SearchListEvent::Clock { now_ms } => {
                 self.requests
@@ -614,6 +615,11 @@ impl SearchList {
                 return effects;
             }
             SearchListEvent::AppResumed { now_ms } => {
+                if let Some(search) = &mut self.search {
+                    for entity in &mut search.entities {
+                        entity.page.retry_transport();
+                    }
+                }
                 self.requests
                     .resume(now_ms, self.has_waiting(), &mut effects);
             }

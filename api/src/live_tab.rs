@@ -339,6 +339,7 @@ impl SectionRead {
 #[derive(Debug)]
 struct Read {
     probe: bool,
+    resumed: bool,
     start: u64,
     unix_secs: i64,
     follows: Vec<String>,
@@ -491,10 +492,7 @@ impl LiveTabList {
             }
             LiveTabEvent::AppResumed { now_ms, unix_secs } => {
                 self.time(now_ms, unix_secs);
-                self.requests.resume(now_ms, self.waiting(), &mut effects);
-                if self.visible && self.reads_segment(self.view.segment) {
-                    self.pending[self.view.segment.index()] |= self.due(self.view.segment);
-                }
+                self.resume(now_ms, &mut effects);
             }
             LiveTabEvent::AppPaused => {
                 self.requests.pause_app();
@@ -525,13 +523,17 @@ impl LiveTabList {
                 );
             }
             LiveTabEvent::NetworkFailed { request } => {
-                for read in self.reads.iter_mut().flatten() {
-                    if let Some(section) =
-                        read.sections.iter_mut().find(|s| s.page.sending(request))
-                    {
-                        section.page.fail(ListFailure::Unavailable);
-                    }
-                }
+                let Some(section) = self
+                    .reads
+                    .iter_mut()
+                    .flatten()
+                    .flat_map(|read| &mut read.sections)
+                    .find(|section| section.page.sending(request))
+                else {
+                    return effects;
+                };
+                self.requests
+                    .network_failed(&mut section.page, &mut effects);
             }
         }
         for segment in SEGMENTS {
@@ -544,23 +546,19 @@ impl LiveTabList {
                     segment == LiveSegment::Podcasts && self.availability == Availability::Unknown;
                 if (segment == self.view.segment || probe) && self.reads[i].is_none() {
                     if self.pending[i] {
-                        self.start(segment, &mut effects);
+                        self.start(segment, false, &mut effects);
                     } else if wake_again && segment == self.view.segment {
                         self.wake(segment, &mut effects);
                     }
                 }
             }
             for segment in SEGMENTS {
-                // An open request can finish after a segment change. Its next page waits until that segment shows.
-                if segment != self.view.segment
-                    && !(segment == LiveSegment::Podcasts
-                        && self.reads[2].as_ref().is_some_and(|r| r.probe))
-                {
-                    continue;
-                }
                 if let Some(read) = &mut self.reads[segment.index()] {
+                    let send = segment == self.view.segment || read.probe || read.resumed;
                     for section in &mut read.sections {
-                        section.send(&self.base_url, &mut self.requests, &mut effects);
+                        if send || section.page.repeating_transport() {
+                            section.send(&self.base_url, &mut self.requests, &mut effects);
+                        }
                     }
                 }
             }
@@ -570,6 +568,33 @@ impl LiveTabList {
         }
         effects
     }
+    fn resume(&mut self, now_ms: u64, effects: &mut Vec<ListEffect>) {
+        let transport = RequestState::Failed {
+            failure: ListFailure::Transport,
+        };
+        for read in self.reads.iter_mut().flatten() {
+            for section in &mut read.sections {
+                read.resumed |= section.page.transport_failed();
+                section.page.retry_transport();
+            }
+        }
+        self.requests.resume(now_ms, self.waiting(), effects);
+        if !self.visible {
+            return;
+        }
+        for segment in SEGMENTS {
+            if !self.reads_segment(segment) {
+                continue;
+            }
+            let i = segment.index();
+            if self.states[i] == transport && self.reads[i].is_none() {
+                self.start(segment, true, effects);
+            } else if segment == self.view.segment {
+                self.pending[i] |= self.due(segment);
+            }
+        }
+    }
+
     fn response(&mut self, request: u64, response: Response<'_>, effects: &mut Vec<ListEffect>) {
         let owner = SEGMENTS.into_iter().find(|s| {
             self.reads[s.index()]
@@ -638,7 +663,7 @@ impl LiveTabList {
             });
         }
     }
-    fn start(&mut self, segment: LiveSegment, effects: &mut Vec<ListEffect>) {
+    fn start(&mut self, segment: LiveSegment, resumed: bool, effects: &mut Vec<ListEffect>) {
         self.pending[segment.index()] = false;
         let followed = segment == LiveSegment::MyStations;
         let sections = if followed {
@@ -652,6 +677,7 @@ impl LiveTabList {
         };
         self.reads[segment.index()] = Some(Read {
             probe: segment == LiveSegment::Podcasts && self.availability == Availability::Unknown,
+            resumed,
             start: self.now_ms,
             unix_secs: self.unix_secs,
             follows: self.follows.clone(),
@@ -738,15 +764,16 @@ impl LiveTabList {
             return;
         }
         let read = self.reads[segment.index()].take().expect("completed read");
-        self.states[segment.index()] = if states
-            .iter()
-            .any(|s| matches!(s, RequestState::Failed { .. }))
-        {
-            RequestState::Failed {
-                failure: ListFailure::Unavailable,
-            }
+        let transport = RequestState::Failed {
+            failure: ListFailure::Transport,
+        };
+        self.states[segment.index()] = if states.contains(&transport) {
+            transport
         } else {
-            RequestState::Idle
+            states
+                .into_iter()
+                .find(|state| matches!(state, RequestState::Failed { .. }))
+                .unwrap_or(RequestState::Idle)
         };
         if segment == LiveSegment::MyStations {
             self.view.read_at_ms = Some(read.start);

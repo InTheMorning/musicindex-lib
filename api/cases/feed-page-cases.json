@@ -2427,7 +2427,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": null,
             "rows": [],
             "can_play": false,
@@ -3681,7 +3681,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -3905,10 +3905,120 @@
             "type": "network_failed",
             "request": 4
           },
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"}],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Album",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Band",
+                "is_fallback": false,
+                "state": null,
+                "link": {
+                  "kind": "artist_publisher",
+                  "feed_guid": "artist",
+                  "name": "Band"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [
+                {
+                  "url": "https://zero.example",
+                  "label": "Support 0",
+                  "shown_text": "Support 0"
+                },
+                {
+                  "url": "https://two.example",
+                  "label": "Support 2",
+                  "shown_text": "Support 2"
+                },
+                {
+                  "url": "https://three.example",
+                  "label": "Support 3",
+                  "shown_text": "Support 3"
+                }
+              ],
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
+              "metadata_line": {"words": "Album", "date": null},
+              "description": null
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": "https://img.example/track",
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": "https://img.example/track",
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
+                },
+                "queue_index": 0,
+                "title_is_fallback": false
+              },
+              {
+                "id": 1,
+                "title": "Entry b",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/b",
+                "pending": true,
+                "item": null,
+                "queue_index": null,
+                "title_is_fallback": false
+              },
+              {
+                "id": 2,
+                "title": "Entry c",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/c",
+                "pending": true,
+                "item": null,
+                "queue_index": null,
+                "title_is_fallback": false
+              }
+            ],
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 3,
+              "type_word": "Album",
+              "publishers": []
+            },
+            "can_add_release": false,
+            "works": null,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 5
+          },
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -4019,7 +4129,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 5,
+              "request": 6,
               "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
@@ -4130,7 +4240,7 @@
         {
           "event": {
             "type": "response",
-            "request": 5,
+            "request": 6,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -4161,7 +4271,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 6,
+              "request": 7,
               "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures"
             }
           ],
@@ -4281,7 +4391,7 @@
         {
           "event": {
             "type": "response",
-            "request": 6,
+            "request": 7,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -4599,10 +4709,28 @@
             "type": "network_failed",
             "request": 1
           },
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "rows": [],
+            "can_play": false,
+            "release": null,
+            "can_add_release": false,
+            "works": null,
+            "footer": null
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "header": null,
             "rows": [],
             "can_play": false,
@@ -4621,7 +4749,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 2,
+              "request": 3,
               "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"
             }
           ],
@@ -4640,7 +4768,7 @@
         {
           "event": {
             "type": "response",
-            "request": 2,
+            "request": 3,
             "status": 200,
             "now_ms": 0,
             "body_text": "bad"
@@ -4648,7 +4776,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": null,
             "rows": [],
             "can_play": false,
@@ -5831,7 +5959,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -6070,10 +6198,83 @@
             "type": "network_failed",
             "request": 4
           },
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"}],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Album",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Band",
+                "is_fallback": false,
+                "state": null,
+                "link": {
+                  "kind": "artist_publisher",
+                  "feed_guid": "artist",
+                  "name": "Band"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [],
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "metadata_line": {"words": "Album", "date": null},
+              "description": null
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "Entry a",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/a",
+                "pending": true,
+                "item": null,
+                "queue_index": null,
+                "title_is_fallback": false
+              },
+              {
+                "id": 1,
+                "title": "Entry b",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/b",
+                "pending": true,
+                "item": null,
+                "queue_index": null,
+                "title_is_fallback": false
+              }
+            ],
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            },
+            "can_add_release": false,
+            "works": null,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 5
+          },
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -6147,7 +6348,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 5,
+              "request": 6,
               "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
@@ -10684,7 +10885,7 @@
           "effects": [],
           "view": {
             "kind": "public_playlist",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "public_playlist",
               "title": "Title",
@@ -11586,7 +11787,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": null,
             "rows": [],
             "can_play": false,
@@ -12915,7 +13116,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -13533,10 +13734,99 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/track-batch?include=source_enclosures", "body": {"tracks": [{"feed_guid": "f", "track_guid": "a"}, {"feed_guid": "f", "track_guid": "b"}]}}],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Album",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Band",
+                "is_fallback": false,
+                "state": null,
+                "link": {
+                  "kind": "artist_publisher",
+                  "feed_guid": "artist",
+                  "name": "Band"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [
+                {
+                  "url": "https://zero.example",
+                  "label": "Support 0",
+                  "shown_text": "Support 0"
+                },
+                {
+                  "url": "https://two.example",
+                  "label": "Support 2",
+                  "shown_text": "Support 2"
+                },
+                {
+                  "url": "https://three.example",
+                  "label": "Support 3",
+                  "shown_text": "Support 3"
+                }
+              ],
+              "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null},
+              "metadata_line": {"words": "Album", "date": null},
+              "description": null
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "Entry a",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/a",
+                "pending": true,
+                "item": null,
+                "queue_index": null,
+                "title_is_fallback": false
+              },
+              {
+                "id": 1,
+                "title": "Entry b",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/b",
+                "pending": true,
+                "item": null,
+                "queue_index": null,
+                "title_is_fallback": false
+              }
+            ],
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            },
+            "can_add_release": false,
+            "works": null,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -13626,7 +13916,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
@@ -13728,7 +14018,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -14160,7 +14450,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -14816,7 +15106,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -15491,7 +15781,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -19828,7 +20118,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -19938,7 +20228,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -21012,7 +21302,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Album",
@@ -21678,7 +21968,7 @@
           "effects": [],
           "view": {
             "kind": "release",
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "header": {
               "kind": "release",
               "title": "Title",
@@ -28393,36 +28683,41 @@
         },
         {
           "event": {"type": "network_failed", "request": 2},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
+          "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
+        },
+        {
+          "event": {"type": "network_failed", "request": 3},
           "effects": [],
           "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 120010, "unix_secs": 220},
-          "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}],
+          "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 4, "url": "https://node.example/v1/feeds/f"}],
           "expect": {}
         },
         {
-          "event": {"type": "response", "request": 3, "status": 500, "now_ms": 120011, "unix_secs": 220, "body_text": ""},
+          "event": {"type": "response", "request": 4, "status": 500, "now_ms": 120011, "unix_secs": 220, "body_text": ""},
           "effects": [],
           "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 180010, "unix_secs": 280},
-          "effects": [{"type": "wake_at", "at_ms": 240010}, {"type": "send", "request": 4, "url": "https://node.example/v1/feeds/f"}],
+          "effects": [{"type": "wake_at", "at_ms": 240010}, {"type": "send", "request": 5, "url": "https://node.example/v1/feeds/f"}],
           "expect": {}
         },
         {
-          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 180011, "unix_secs": 280, "body_text": "invalid JSON"},
+          "event": {"type": "response", "request": 5, "status": 200, "now_ms": 180011, "unix_secs": 280, "body_text": "invalid JSON"},
           "effects": [],
           "expect": {"live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}, "state": "idle"}
         },
         {
           "event": {"type": "clock", "now_ms": 240010, "unix_secs": 340},
-          "effects": [{"type": "wake_at", "at_ms": 300010}, {"type": "send", "request": 5, "url": "https://node.example/v1/feeds/f"}],
+          "effects": [{"type": "wake_at", "at_ms": 300010}, {"type": "send", "request": 6, "url": "https://node.example/v1/feeds/f"}],
           "expect": {}
         },
         {
-          "event": {"type": "response", "request": 5, "status": 404, "now_ms": 240011, "unix_secs": 340, "body_text": ""},
+          "event": {"type": "response", "request": 6, "status": 404, "now_ms": 240011, "unix_secs": 340, "body_text": ""},
           "effects": [],
           "expect": {"live_row": null, "state": "idle", "has_live_item": false}
         },
@@ -29642,20 +29937,25 @@
         },
         {
           "event": {"type": "network_failed", "request": 2},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"}],
+          "expect": {"state": "loading"}
+        },
+        {
+          "event": {"type": "network_failed", "request": 3},
           "effects": [],
-          "expect": {"state": "failed:musicindex is not available"}
+          "expect": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}}
         },
         {
           "event": {"type": "explicit_items", "show": false, "feed_guids": ["f"], "tracks": {}},
           "effects": [],
-          "expect": {"state": "failed:musicindex is not available", "rows": [{"id": 0}, {"id": 1}]}
+          "expect": {"state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "rows": [{"id": 0}, {"id": 1}]}
         },
         {
           "event": {"type": "open", "kind": "release", "feed_guid": "f"},
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
@@ -29664,7 +29964,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -29689,7 +29989,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 4,
+              "request": 5,
               "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
@@ -29705,7 +30005,7 @@
         {
           "event": {
             "type": "response",
-            "request": 4,
+            "request": 5,
             "status": 200,
             "now_ms": 0,
             "body": {
@@ -30197,6 +30497,42 @@
             "state": "idle"
           }
         }
+      ]
+    },
+    {
+      "name": "The release page loads after one transport error",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "open", "kind": "release", "feed_guid": "f"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "view": {"kind": "release", "state": "loading", "header": null, "rows": [], "can_play": false, "release": null, "can_add_release": false, "works": null, "footer": null}},
+        {"event": {"type": "network_failed", "request": 1}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "view": {"kind": "release", "state": "loading", "header": null, "rows": [], "can_play": false, "release": null, "can_add_release": false, "works": null, "footer": null}},
+        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "f", "title": "Album", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "release_kind": "album", "release_artist": "Band", "release_artist_source": "placeholder", "publisher_feed_guid": "artist", "image_url": "https://img.example/album", "tracks": []}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "view": {"kind": "release", "state": "idle", "header": {"kind": "release", "title": "Album", "type_word": "Album", "subtitle": {"text": "Unknown artist", "is_fallback": true, "state": null, "link": null}, "image_url": "https://img.example/album", "funding_links": [], "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null}, "metadata_line": {"words": "Album", "date": null}, "description": null}, "rows": [], "can_play": false, "release": {"feed_guid": "f", "title": "Album", "release_date": null, "image_url": "https://img.example/album", "release_kind": "album", "release_artist": "Band", "release_artist_source": "placeholder", "track_count": 0, "type_word": "Album", "publishers": []}, "can_add_release": false, "works": null, "footer": null}}
+      ]
+    },
+    {
+      "name": "The track batch repeats the same POST and loads the tracks",
+      "owner": "musicindex ADR 0125 and stophammer ADR 0127",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "node_options", "body": {"capabilities": ["track_batch"]}}, "effects": [], "view": {"kind": null, "state": "idle", "header": null, "release": null, "rows": [], "can_play": false, "can_add_release": false, "works": null, "footer": null}},
+        {"event": {"type": "open", "kind": "release", "feed_guid": "f"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "view": {"kind": "release", "state": "loading", "header": null, "rows": [], "can_play": false, "release": null, "can_add_release": false, "works": null, "footer": null}},
+        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": {"feed_guid": "f", "title": "Album", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "publisher_feed_guid": "artist", "image_url": "https://img.example/album", "tracks": [{"track_guid": "a", "title": "Entry a", "duration_secs": 10, "image_url": "https://img.example/a"}, {"track_guid": "b", "title": "Entry b", "duration_secs": 10, "image_url": "https://img.example/b"}], "source_links": [{"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 4, "source": "rss", "url_scheme_added": false, "url": "https://four.example", "label": "Support 4"}, {"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 1, "source": "rss", "url_scheme_added": false, "url": "ftp://bad.example", "label": "Support 1"}, {"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 3, "source": "rss", "url_scheme_added": false, "url": "https://three.example", "label": "Support 3"}, {"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 0, "source": "rss", "url_scheme_added": false, "url": "https://zero.example", "label": "Support 0"}, {"entity_id": "f", "entity_type": "feed", "extraction_path": "funding", "link_type": "funding", "observed_at": 0, "position": 2, "source": "rss", "url_scheme_added": false, "url": "https://two.example", "label": "Support 2"}]}, "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/track-batch?include=source_enclosures", "body": {"tracks": [{"feed_guid": "f", "track_guid": "a"}, {"feed_guid": "f", "track_guid": "b"}]}}], "view": {"kind": "release", "state": "loading", "header": {"kind": "release", "title": "Album", "type_word": "Album", "subtitle": {"text": "Band", "is_fallback": false, "state": null, "link": {"kind": "artist_publisher", "feed_guid": "artist", "name": "Band"}}, "image_url": "https://img.example/album", "funding_links": [{"url": "https://zero.example", "label": "Support 0", "shown_text": "Support 0"}, {"url": "https://two.example", "label": "Support 2", "shown_text": "Support 2"}, {"url": "https://three.example", "label": "Support 3", "shown_text": "Support 3"}], "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null}, "metadata_line": {"words": "Album", "date": null}, "description": null}, "rows": [{"id": 0, "title": "Entry a", "artist": null, "artist_is_fallback": false, "duration_secs": 10, "image_url": "https://img.example/a", "pending": true, "item": null, "queue_index": null, "title_is_fallback": false}, {"id": 1, "title": "Entry b", "artist": null, "artist_is_fallback": false, "duration_secs": 10, "image_url": "https://img.example/b", "pending": true, "item": null, "queue_index": null, "title_is_fallback": false}], "can_play": false, "release": {"feed_guid": "f", "title": "Album", "release_date": null, "image_url": "https://img.example/album", "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "track_count": 2, "type_word": "Album", "publishers": []}, "can_add_release": false, "works": null, "footer": {"date": null, "total": "2 tracks, 1 min"}}},
+        {"event": {"type": "network_failed", "request": 2}, "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/track-batch?include=source_enclosures", "body": {"tracks": [{"feed_guid": "f", "track_guid": "a"}, {"feed_guid": "f", "track_guid": "b"}]}}], "view": {"kind": "release", "state": "loading", "header": {"kind": "release", "title": "Album", "type_word": "Album", "subtitle": {"text": "Band", "is_fallback": false, "state": null, "link": {"kind": "artist_publisher", "feed_guid": "artist", "name": "Band"}}, "image_url": "https://img.example/album", "funding_links": [{"url": "https://zero.example", "label": "Support 0", "shown_text": "Support 0"}, {"url": "https://two.example", "label": "Support 2", "shown_text": "Support 2"}, {"url": "https://three.example", "label": "Support 3", "shown_text": "Support 3"}], "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share", "report"], "download_word": null, "remove_downloads_word": null}, "metadata_line": {"words": "Album", "date": null}, "description": null}, "rows": [{"id": 0, "title": "Entry a", "artist": null, "artist_is_fallback": false, "duration_secs": 10, "image_url": "https://img.example/a", "pending": true, "item": null, "queue_index": null, "title_is_fallback": false}, {"id": 1, "title": "Entry b", "artist": null, "artist_is_fallback": false, "duration_secs": 10, "image_url": "https://img.example/b", "pending": true, "item": null, "queue_index": null, "title_is_fallback": false}], "can_play": false, "release": {"feed_guid": "f", "title": "Album", "release_date": null, "image_url": "https://img.example/album", "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "track_count": 2, "type_word": "Album", "publishers": []}, "can_add_release": false, "works": null, "footer": {"date": null, "total": "2 tracks, 1 min"}}},
+        {"event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "f", "track_guid": "a", "track": {"feed_guid": "f", "track_guid": "a", "title": "A", "feed_title": "Album", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": "Singer", "release_artist": "Wrong artist", "duration_secs": 60, "enclosure_url": "https://audio.example/a", "track_image_url": "https://img.example/track", "image_url": "ignored", "feed_image_url": "ignored", "source_enclosures": [{"url": "https://audio.example/a.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg", "is_primary": false, "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}, {"url": "https://audio.example/a.flac", "position": 1, "extraction_path": "rss", "mime_type": "audio/flac", "is_primary": false, "is_default": true, "sources": [{"uri": "https://audio.example/a.flac", "content_type": null}, {"uri": "https://mirror.example/a.flac", "content_type": null}], "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}]}, "superseded_by": null}, {"feed_guid": "f", "track_guid": "b", "track": {"feed_guid": "f", "track_guid": "b", "title": "B", "feed_title": "Album", "created_at": 0, "updated_at": 0, "explicit": false, "track_artist": null, "release_artist": "Wrong artist", "duration_secs": 60, "enclosure_url": "https://audio.example/b", "feed_image_url": "https://img.example/feed"}, "superseded_by": null}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "view": {"kind": "release", "state": "idle", "header": {"kind": "release", "title": "Album", "type_word": "Album", "subtitle": {"text": "Band", "is_fallback": false, "state": null, "link": {"kind": "artist_publisher", "feed_guid": "artist", "name": "Band"}}, "image_url": "https://img.example/album", "funding_links": [{"url": "https://zero.example", "label": "Support 0", "shown_text": "Support 0"}, {"url": "https://two.example", "label": "Support 2", "shown_text": "Support 2"}, {"url": "https://three.example", "label": "Support 3", "shown_text": "Support 3"}], "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share", "report"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"}, "metadata_line": {"words": "Album", "date": null}, "description": null}, "rows": [{"id": 0, "title": "A", "artist": "Singer", "artist_is_fallback": false, "duration_secs": 60, "image_url": "https://img.example/track", "pending": false, "item": {"feed_guid": "f", "track_guid": "a", "title": "A", "artist": "Singer", "duration_secs": 60, "image_url": "https://img.example/track", "audio_url": "https://audio.example/a.flac", "candidates": [{"kind": "defaultAlternate", "mimeType": "audio/flac", "sources": ["https://audio.example/a.flac", "https://mirror.example/a.flac"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://audio.example/a.ogg"]}]}, "queue_index": 0, "title_is_fallback": false}, {"id": 1, "title": "B", "artist": "Unknown artist", "artist_is_fallback": true, "duration_secs": 60, "image_url": "https://img.example/feed", "pending": false, "item": {"feed_guid": "f", "track_guid": "b", "title": "B", "artist": null, "duration_secs": 60, "image_url": "https://img.example/feed", "audio_url": "https://audio.example/b", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]}, "queue_index": 1, "title_is_fallback": false}], "can_play": true, "release": {"feed_guid": "f", "title": "Album", "release_date": null, "image_url": "https://img.example/album", "release_kind": "album", "release_artist": "Band", "release_artist_source": "itunes_author", "track_count": 2, "type_word": "Album", "publishers": []}, "can_add_release": true, "works": null, "footer": {"date": null, "total": "2 tracks, 2 min"}}}
+      ]
+    },
+    {
+      "name": "Resume after an HTTP error waits for the usual live read",
+      "owner": "musicindex ADR 0140 R-LIVEROW-1",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "open", "kind": "release", "group": "music", "feed_guid": "f", "track_guid": null}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher%2Csource_ids%2Csource_contributors%2Cvalue_blocks"}], "expect": {"live_row": null, "state": "loading"}},
+        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 10, "unix_secs": 100, "body": {"data": {"feed_guid": "f", "title": "Feed title", "feed_url": "https://feed.example/rss", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "live_items": [{"live_item_guid": "live", "title": "Live set", "status": "live", "in_now_view": true, "in_upcoming_view": false, "alternate_enclosures": [], "live_values": [], "confirming_relay": false, "link_scheme_added": false}]}, "pagination": {"has_more": false}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [{"type": "wake_at", "at_ms": 60010}], "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}},
+        {"event": {"type": "clock", "now_ms": 60010, "unix_secs": 160}, "effects": [{"type": "wake_at", "at_ms": 120010}, {"type": "send", "request": 2, "url": "https://node.example/v1/feeds/f"}], "expect": {}},
+        {"event": {"type": "response", "request": 2, "status": 500, "now_ms": 60011, "unix_secs": 161, "body_text": ""}, "effects": [], "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}},
+        {"event": {"type": "app_paused"}, "effects": [], "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}},
+        {"event": {"type": "app_resumed", "now_ms": 90000, "unix_secs": 190}, "effects": [], "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}},
+        {"event": {"type": "clock", "now_ms": 120010, "unix_secs": 220}, "effects": [{"type": "wake_at", "at_ms": 180010}, {"type": "send", "request": 3, "url": "https://node.example/v1/feeds/f"}], "expect": {"state": "idle", "live_row": {"state": {"type": "live_now"}, "live_item_guid": "live", "title": "Live set", "candidates": [], "play_item": null}}}
       ]
     }
   ]

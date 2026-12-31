@@ -23,13 +23,21 @@ pub fn no_podcasts_text(language: Language) -> String {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum ListFailure {
     Unavailable,
+    Transport,
     CannotRunSearch,
 }
 
 impl ListFailure {
+    pub(crate) fn cause(self) -> ReadFailure {
+        match self {
+            Self::Transport => ReadFailure::Transport,
+            Self::Unavailable | Self::CannotRunSearch => ReadFailure::Answer,
+        }
+    }
+
     pub(crate) fn text(self, language: Language) -> String {
         match self {
-            Self::Unavailable => unavailable_text(language),
+            Self::Unavailable | Self::Transport => unavailable_text(language),
             Self::CannotRunSearch => crate::search_list::cannot_run_text(language),
         }
     }
@@ -50,6 +58,15 @@ pub enum ListEffect {
     WakeAt { at_ms: u64 },
 }
 
+/// The cause of the read error
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ReadFailure {
+    /// The read got no HTTP status, also after one repeat.
+    Transport,
+    /// The node gave an answer that the model cannot use.
+    Answer,
+}
+
 /// The load state of a scope.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ListState {
@@ -60,7 +77,7 @@ pub enum ListState {
     /// The request of the scope waits for the 429 pause to end at `until_ms`.
     Paused { until_ms: u64 },
     /// The last request of the scope failed. `text` is the text to show.
-    Failed { text: String },
+    Failed { text: String, failure: ReadFailure },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -79,6 +96,7 @@ impl RequestState {
             Self::Paused { until_ms } => ListState::Paused { until_ms },
             Self::Failed { failure } => ListState::Failed {
                 text: failure.text(language),
+                failure: failure.cause(),
             },
         }
     }
@@ -149,6 +167,7 @@ pub(crate) fn at_edge(row: Option<&str>, seen: Option<&str>) -> bool {
 pub(crate) struct PagedRequest {
     load: Load,
     rate_limit_repeats: u8,
+    transport_repeated: bool,
     pages: u32,
     /// The maximum count of pages, or `None` for a list that the person scrolls.
     page_limit: Option<u32>,
@@ -166,6 +185,7 @@ impl PagedRequest {
                 Load::Idle
             },
             rate_limit_repeats: 0,
+            transport_repeated: false,
             pages: 0,
             page_limit: Some(PAGE_LIMIT),
             has_more: false,
@@ -217,8 +237,39 @@ impl PagedRequest {
     pub(crate) fn retry(&mut self) {
         if let Load::Failed { cursor, .. } = &self.load {
             self.rate_limit_repeats = 0;
+            self.transport_repeated = false;
             self.load = Load::Waiting {
                 cursor: cursor.clone(),
+            };
+        }
+    }
+    pub(crate) fn transport_failed(&self) -> bool {
+        matches!(
+            self.load,
+            Load::Failed {
+                failure: ListFailure::Transport,
+                ..
+            }
+        )
+    }
+    pub(crate) fn retry_transport(&mut self) {
+        if self.transport_failed() {
+            self.retry();
+        }
+    }
+    pub(crate) fn repeating_transport(&self) -> bool {
+        self.transport_repeated && self.waiting()
+    }
+    pub(crate) fn network_failed(&mut self) {
+        if !matches!(self.load, Load::Sending { .. }) {
+            return;
+        }
+        if self.transport_repeated {
+            self.fail(ListFailure::Transport);
+        } else {
+            self.transport_repeated = true;
+            self.load = Load::Waiting {
+                cursor: self.cursor(),
             };
         }
     }
@@ -247,6 +298,7 @@ impl PagedRequest {
     }
     fn page(&mut self, pagination: Pagination) {
         self.rate_limit_repeats = 0;
+        self.transport_repeated = false;
         self.read_cursors.insert(self.cursor());
         self.pages += 1;
         self.has_more = pagination.has_more;
@@ -299,6 +351,10 @@ impl Requests {
         } else {
             self.wake(waiting, effects);
         }
+    }
+    pub(crate) fn network_failed(&self, page: &mut PagedRequest, effects: &mut Vec<ListEffect>) {
+        page.network_failed();
+        self.wake(page.waiting(), effects);
     }
     pub(crate) fn send(
         &mut self,

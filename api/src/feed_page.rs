@@ -868,6 +868,7 @@ impl OpenPage {
             if let Some((feed, track)) = self.keys.get(self.tracks.len()) {
                 if self.track_page.waiting()
                     && self.group.is_none()
+                    && !self.track_page.repeating_transport()
                     && requests.app_is_active()
                     && !matches!(
                         requests.state(&self.track_page),
@@ -1752,19 +1753,22 @@ impl FeedPage {
                     return effects;
                 };
                 if open.live_read.sending(request) {
-                    open.live_read.fail(ListFailure::Unavailable);
+                    self.requests
+                        .network_failed(&mut open.live_read, &mut effects);
                 } else if open.active().sending(request) {
                     if open.feed_done() {
-                        open.track_page.fail(ListFailure::Unavailable);
+                        self.requests
+                            .network_failed(&mut open.track_page, &mut effects);
                     } else {
-                        open.feed_page.fail(ListFailure::Unavailable);
+                        self.requests
+                            .network_failed(&mut open.feed_page, &mut effects);
                     }
                 } else if let Some(reads) = open
                     .split_reads
                     .as_mut()
                     .filter(|reads| reads.sending(request))
                 {
-                    reads.network_failed();
+                    reads.network_failed(&self.requests, &mut effects);
                 } else {
                     return effects;
                 }
@@ -1838,6 +1842,14 @@ impl FeedPage {
 
     fn clock(&mut self, now_ms: u64, unix_secs: i64, resumed: bool, effects: &mut Vec<ListEffect>) {
         self.unix_secs = unix_secs;
+        if resumed && let Some(open) = &mut self.open {
+            open.feed_page.retry_transport();
+            open.track_page.retry_transport();
+            open.live_read.retry_transport();
+            if let Some(reads) = &mut open.split_reads {
+                reads.retry_transport();
+            }
+        }
         let waiting = self.waiting();
         if resumed {
             self.requests.resume(now_ms, waiting, effects);

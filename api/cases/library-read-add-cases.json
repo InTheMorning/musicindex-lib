@@ -2721,10 +2721,7 @@
               "playlist-guid",
               "release-guid"
             ],
-            "followed_feeds_state": {
-              "type": "failed",
-              "text": "musicindex is not available"
-            },
+            "followed_feeds_state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "followed_feeds_read_at": 10,
             "followed_feeds_is_due": true
           }
@@ -3597,6 +3594,32 @@
             "type": "network_failed",
             "request": 5
           },
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/feeds/by-name?artist_key=artist-key&cursor=a%20b"}],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "allTracks": [],
+            "follows": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "name": "Artist"
+              }
+            ],
+            "followed_feeds": [
+              "feed-1",
+              "feed-2"
+            ],
+            "followed_feeds_state": {"type": "loading"},
+            "followed_feeds_read_at": 10,
+            "followed_feeds_is_due": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 6
+          },
           "effects": [],
           "view": {
             "releases": [],
@@ -3613,10 +3636,7 @@
               "feed-1",
               "feed-2"
             ],
-            "followed_feeds_state": {
-              "type": "failed",
-              "text": "musicindex is not available"
-            },
+            "followed_feeds_state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "followed_feeds_read_at": 10,
             "followed_feeds_is_due": false
           }
@@ -3631,75 +3651,8 @@
           "effects": [
             {
               "type": "send",
-              "request": 6,
-              "url": "https://node.example/v1/feeds/by-name?artist_key=artist-key"
-            }
-          ],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "allTracks": [],
-            "follows": [
-              {
-                "kind": "artistName",
-                "key": "artist-key",
-                "name": "Artist"
-              }
-            ],
-            "followed_feeds": [
-              "feed-1",
-              "feed-2"
-            ],
-            "followed_feeds_state": {
-              "type": "loading"
-            },
-            "followed_feeds_read_at": 10,
-            "followed_feeds_is_due": false
-          }
-        },
-        {
-          "event": {
-            "type": "response",
-            "request": 6,
-            "status": 200,
-            "body": {
-              "data": [
-                {
-                  "feed_guid": "new",
-                  "feed_url": "https://example.org/rss",
-                  "title": "Feed new",
-                  "copy_count": 0,
-                  "created_at": 0,
-                  "updated_at": 0,
-                  "explicit": false
-                },
-                {
-                  "feed_guid": "new",
-                  "feed_url": "https://example.org/rss",
-                  "title": "Feed new",
-                  "copy_count": 0,
-                  "created_at": 0,
-                  "updated_at": 0,
-                  "explicit": false
-                }
-              ],
-              "pagination": {
-                "has_more": true,
-                "cursor": "next"
-              },
-              "meta": {
-                "api_version": "v1",
-                "node_pubkey": "test"
-              }
-            },
-            "now_ms": 10000,
-            "retry_after": null
-          },
-          "effects": [
-            {
-              "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/feeds/by-name?artist_key=artist-key&cursor=next"
+              "url": "https://node.example/v1/feeds/by-name?artist_key=artist-key"
             }
           ],
           "view": {
@@ -3741,9 +3694,9 @@
                   "explicit": false
                 },
                 {
-                  "feed_guid": "last",
+                  "feed_guid": "new",
                   "feed_url": "https://example.org/rss",
-                  "title": "Feed last",
+                  "title": "Feed new",
                   "copy_count": 0,
                   "created_at": 0,
                   "updated_at": 0,
@@ -3751,8 +3704,8 @@
                 }
               ],
               "pagination": {
-                "has_more": false,
-                "cursor": null
+                "has_more": true,
+                "cursor": "next"
               },
               "meta": {
                 "api_version": "v1",
@@ -3766,7 +3719,7 @@
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/feeds/new?include=tracks"
+              "url": "https://node.example/v1/feeds/by-name?artist_key=artist-key&cursor=next"
             }
           ],
           "view": {
@@ -3796,19 +3749,27 @@
             "type": "response",
             "request": 8,
             "status": 200,
-            "now_ms": 10000,
             "body": {
-              "data": {
-                "feed_guid": "new",
-                "feed_url": "https://example.com/new.xml",
-                "title": "new",
-                "copy_count": 0,
-                "created_at": 0,
-                "updated_at": 0,
-                "explicit": false,
-                "raw_medium": "music",
-                "tracks": []
-              },
+              "data": [
+                {
+                  "feed_guid": "new",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Feed new",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false
+                },
+                {
+                  "feed_guid": "last",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Feed last",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false
+                }
+              ],
               "pagination": {
                 "has_more": false,
                 "cursor": null
@@ -3817,13 +3778,15 @@
                 "api_version": "v1",
                 "node_pubkey": "test"
               }
-            }
+            },
+            "now_ms": 10000,
+            "retry_after": null
           },
           "effects": [
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/v1/feeds/last?include=tracks"
+              "url": "https://node.example/v1/feeds/new?include=tracks"
             }
           ],
           "view": {
@@ -3852,6 +3815,63 @@
           "event": {
             "type": "response",
             "request": 9,
+            "status": 200,
+            "now_ms": 10000,
+            "body": {
+              "data": {
+                "feed_guid": "new",
+                "feed_url": "https://example.com/new.xml",
+                "title": "new",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "raw_medium": "music",
+                "tracks": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 10,
+              "url": "https://node.example/v1/feeds/last?include=tracks"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "allTracks": [],
+            "follows": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "name": "Artist"
+              }
+            ],
+            "followed_feeds": [
+              "feed-1",
+              "feed-2"
+            ],
+            "followed_feeds_state": {
+              "type": "loading"
+            },
+            "followed_feeds_read_at": 10,
+            "followed_feeds_is_due": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 10,
             "status": 200,
             "now_ms": 10000,
             "body": {
@@ -6368,10 +6388,7 @@
               "feed-1",
               "feed-2"
             ],
-            "followed_feeds_state": {
-              "type": "failed",
-              "text": "musicindex is not available"
-            },
+            "followed_feeds_state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "followed_feeds_read_at": 10,
             "followed_feeds_is_due": false
           }
@@ -9558,10 +9575,7 @@
               "feed-1",
               "feed-2"
             ],
-            "followed_feeds_state": {
-              "type": "failed",
-              "text": "musicindex is not available"
-            },
+            "followed_feeds_state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "followed_feeds_read_at": 10,
             "followed_feeds_is_due": false
           }

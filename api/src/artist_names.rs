@@ -355,9 +355,10 @@ impl ArtistNamesList {
             }
             ArtistNamesEvent::NetworkFailed { request } => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.page.sending(request)) {
-                    open.page.fail(ListFailure::Unavailable);
+                    self.requests.network_failed(&mut open.page, &mut effects);
+                } else {
+                    return effects;
                 }
-                return effects;
             }
             ArtistNamesEvent::Clock { now_ms } => {
                 self.requests.clock(now_ms, self.waiting(), &mut effects);
@@ -371,6 +372,9 @@ impl ArtistNamesList {
                 return effects;
             }
             ArtistNamesEvent::AppResumed { now_ms } => {
+                if let Some(open) = &mut self.open {
+                    open.page.retry_transport();
+                }
                 self.requests.resume(now_ms, self.waiting(), &mut effects);
             }
         }

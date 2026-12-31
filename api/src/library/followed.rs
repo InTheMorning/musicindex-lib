@@ -326,6 +326,7 @@ pub(super) struct Followed {
     push_read_candidates: Vec<Follow>,
     push_done: Vec<Follow>,
     failed: Vec<Follow>,
+    transport_failed: Vec<(Follow, Scope)>,
     pub read_at: Option<i64>,
     read_at_ms: Option<u64>,
     start: i64,
@@ -354,7 +355,11 @@ impl Followed {
             || {
                 if !self.failed.is_empty() {
                     RequestState::Failed {
-                        failure: ListFailure::Unavailable,
+                        failure: if self.transport_failed.is_empty() {
+                            ListFailure::Unavailable
+                        } else {
+                            ListFailure::Transport
+                        },
                     }
                 } else if self.is_active() {
                     RequestState::Loading
@@ -413,6 +418,8 @@ impl Followed {
             .retain(|f| follows.iter().any(|other| same(f, other)));
         self.failed
             .retain(|f| follows.iter().any(|other| same(f, other)));
+        self.transport_failed
+            .retain(|(f, _)| follows.iter().any(|other| same(f, other)));
         if self
             .current
             .as_ref()
@@ -438,6 +445,7 @@ impl Followed {
             self.done.clear();
             self.current = None;
             self.failed.clear();
+            self.transport_failed.clear();
             self.push_read_candidates.clear();
             self.push_done.clear();
             self.active = Some(Scope::Full);
@@ -453,15 +461,36 @@ impl Followed {
         self.current = None;
         self.active = None;
         self.push_done.clone_from(&self.push_read_candidates);
+        for (follow, _) in self.transport_failed.drain(..) {
+            self.failed.retain(|f| !same(f, &follow));
+        }
     }
 
     pub fn pause(&mut self) {
         self.requests.pause_app();
     }
 
-    pub fn resume(&mut self, effects: &mut Vec<ListEffect>) {
+    /// Reads the follows again that got no answer, and tells if a full read is one of them
+    pub fn resume(&mut self, effects: &mut Vec<ListEffect>) -> bool {
+        let mut full = false;
+        self.transport_failed.retain(|(follow, scope)| {
+            if *scope == Scope::PushOnly && !self.push_artists {
+                return true;
+            }
+            self.failed.retain(|f| !same(f, follow));
+            if *scope == Scope::Full {
+                self.done.retain(|f| !same(f, follow));
+                self.active = Some(Scope::Full);
+                full = true;
+            } else {
+                self.push_done.retain(|f| !same(f, follow));
+                self.active.get_or_insert(Scope::PushOnly);
+            }
+            false
+        });
         self.requests
             .resume(self.now_ms, self.active.is_some(), effects);
+        full
     }
 
     pub fn clock(&mut self, effects: &mut Vec<ListEffect>) {
@@ -469,13 +498,24 @@ impl Followed {
             .clock(self.now_ms, self.active.is_some(), effects);
     }
 
-    pub fn network_failed(&mut self, request: u64) {
-        if self
-            .current
-            .as_ref()
-            .is_some_and(|c| c.page.sending(request))
-        {
-            self.fail();
+    pub fn network_failed(&mut self, request: u64, effects: &mut Vec<ListEffect>) {
+        if let Some(current) = self.current.as_mut().filter(|c| c.page.sending(request)) {
+            self.requests.network_failed(&mut current.page, effects);
+            if current.page.transport_failed() {
+                if let Some((_, scope)) = self
+                    .transport_failed
+                    .iter_mut()
+                    .find(|(follow, _)| same(follow, &current.follow))
+                {
+                    if current.scope == Scope::Full {
+                        *scope = Scope::Full;
+                    }
+                } else {
+                    self.transport_failed
+                        .push((current.follow.clone(), current.scope));
+                }
+                self.fail();
+            }
         }
     }
 
@@ -526,7 +566,7 @@ impl Followed {
                 self.requests.state(&current.page),
                 RequestState::Failed { .. }
             ) {
-                self.fail();
+                self.fail_answer();
             }
             return false;
         };
@@ -539,7 +579,7 @@ impl Followed {
             return false;
         }
         if current.page.has_more {
-            self.fail();
+            self.fail_answer();
             return false;
         }
         if let Some(next) = current.pending.pop_front() {
@@ -558,7 +598,15 @@ impl Followed {
             .push_feeds
             .is_some_and(|feeds| follows.record_push_feeds(&current.follow, feeds));
         if current.scope == Scope::PushOnly {
-            self.failed.retain(|follow| !same(follow, &current.follow));
+            self.transport_failed
+                .retain(|(follow, scope)| *scope == Scope::Full || !same(follow, &current.follow));
+            if !self
+                .transport_failed
+                .iter()
+                .any(|(follow, _)| same(follow, &current.follow))
+            {
+                self.failed.retain(|follow| !same(follow, &current.follow));
+            }
             self.push_done.push(current.follow);
             return push_changed;
         }
@@ -566,6 +614,15 @@ impl Followed {
         self.cache(&current.follow, current.live_feeds);
         self.done.push(current.follow);
         changed || push_changed
+    }
+
+    /// Ends a read with an answer that the model cannot use. An earlier push read that got no answer is not read again.
+    fn fail_answer(&mut self) {
+        if let Some(current) = &self.current {
+            self.transport_failed
+                .retain(|(follow, scope)| *scope == Scope::Full || !same(follow, &current.follow));
+        }
+        self.fail();
     }
 
     fn fail(&mut self) {
@@ -735,6 +792,123 @@ impl Followed {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resume_reads_only_the_failed_follow_in_each_scope() {
+        let first = Follow {
+            kind: FollowKind::ArtistName,
+            key: "failed".into(),
+            name: "Failed".into(),
+        };
+        let done = Follow {
+            kind: FollowKind::ArtistName,
+            key: "done".into(),
+            name: "Done".into(),
+        };
+        for scope in [Scope::Full, Scope::PushOnly] {
+            let mut follows = FollowList::default();
+            follows.follows = vec![first.clone(), done.clone()];
+            let (full_done, push_done, push_read_candidates) = match scope {
+                Scope::Full => (vec![done.clone()], vec![], vec![]),
+                Scope::PushOnly => (
+                    follows.follows.clone(),
+                    vec![done.clone()],
+                    follows.follows.clone(),
+                ),
+            };
+            let mut followed = Followed {
+                base_url: "https://node.example".into(),
+                push_artists: scope == Scope::PushOnly,
+                active: Some(scope),
+                done: full_done,
+                push_done,
+                push_read_candidates,
+                ..Followed::default()
+            };
+            let mut effects = Vec::new();
+            let expected = |request| ListEffect::Send {
+                request,
+                url: "https://node.example/v1/feeds/by-name?artist_key=failed".into(),
+                body: None,
+            };
+            for request in 1..=2 {
+                followed.drive(&follows, &mut effects);
+                assert_eq!(std::mem::take(&mut effects), [expected(request)]);
+                followed.network_failed(request, &mut effects);
+            }
+            followed.drive(&follows, &mut effects);
+            assert_eq!(effects, [] as [ListEffect; 0]);
+            assert_eq!(
+                followed.state(),
+                RequestState::Failed {
+                    failure: ListFailure::Transport
+                }
+            );
+
+            followed.resume(&mut effects);
+            followed.drive(&follows, &mut effects);
+            assert_eq!(std::mem::take(&mut effects), [expected(3)]);
+            assert_eq!(followed.failed, [] as [Follow; 0]);
+            assert_eq!(followed.transport_failed, [] as [(Follow, Scope); 0]);
+            assert_eq!(followed.current.as_ref().unwrap().scope, scope);
+            followed.response(3, Response {
+                status: 200,
+                retry_after: None,
+                body: br#"{"data":[],"pagination":{"has_more":false},"meta":{"api_version":"v1","node_pubkey":"test"}}"#,
+                now_ms: 0,
+            }, &mut follows, &mut effects);
+            followed.drive(&follows, &mut effects);
+            assert_eq!(effects, [] as [ListEffect; 0]);
+            assert_eq!(followed.state(), RequestState::Idle);
+        }
+    }
+
+    #[test]
+    fn an_answer_failure_replaces_the_push_record_of_an_earlier_read() {
+        let follow = Follow {
+            kind: FollowKind::ArtistName,
+            key: "artist".into(),
+            name: "Artist".into(),
+        };
+        let mut follows = FollowList::default();
+        follows.follows.push(follow.clone());
+        let mut followed = Followed {
+            base_url: "https://node.example".into(),
+            push_artists: true,
+            active: Some(Scope::PushOnly),
+            done: vec![follow.clone()],
+            push_read_candidates: vec![follow],
+            ..Followed::default()
+        };
+        let mut effects = Vec::new();
+        for request in 1..=2 {
+            followed.drive(&follows, &mut effects);
+            followed.network_failed(request, &mut effects);
+        }
+        followed.drive(&follows, &mut effects);
+        assert_eq!(followed.transport_failed.len(), 1);
+
+        followed.set_push_artists(false, &follows, &mut effects);
+        followed.set_push_artists(true, &follows, &mut effects);
+        followed.drive(&follows, &mut effects);
+        effects.clear();
+        let answer = Response {
+            status: 404,
+            retry_after: None,
+            body: b"",
+            now_ms: 0,
+        };
+        followed.response(3, answer, &mut follows, &mut effects);
+        assert!(!followed.resume(&mut effects));
+        followed.drive(&follows, &mut effects);
+        assert_eq!(effects, []);
+        assert_eq!(
+            followed.state(),
+            RequestState::Failed {
+                failure: ListFailure::Unavailable
+            }
+        );
+    }
 
     #[test]
     fn private_keys_keep_their_earlier_values() {

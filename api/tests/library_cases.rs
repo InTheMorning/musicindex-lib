@@ -917,7 +917,9 @@ fn state(state: &musicindex_api::ListState) -> Value {
         ListState::Idle => json!({"type": "idle"}),
         ListState::Loading => json!({"type": "loading"}),
         ListState::Paused { until_ms } => json!({"type": "paused", "until_ms": until_ms}),
-        ListState::Failed { text } => json!({"type": "failed", "text": text}),
+        ListState::Failed { text, failure } => {
+            json!({"type": "failed", "text": text, "failure": match failure { musicindex_api::ReadFailure::Answer => "answer", musicindex_api::ReadFailure::Transport => "transport" }})
+        }
     }
 }
 fn add_items(value: &Value) -> musicindex_api::library::LibraryAddItems {

@@ -109,11 +109,11 @@ private fun effect(effect: ListEffect): JSONObject = when (effect) {
     }
     is ListEffect.WakeAt -> obj("type" to "wake_at", "at_ms" to effect.atMs.toLong())
 }
-private fun state(state: ListState): String = when (state) {
+private fun state(state: ListState): Any = when (state) {
     is ListState.Idle -> "idle"
     is ListState.Loading -> "loading"
     is ListState.Paused -> "paused:${state.untilMs}"
-    is ListState.Failed -> "failed:${state.text}"
+    is ListState.Failed -> obj("type" to "failed", "text" to state.text, "failure" to state.failure.name.lowercase())
 }
 private fun row(row: SearchListRow): JSONObject {
     val target = when (val t = row.target) {
@@ -1214,7 +1214,7 @@ private fun stationState(value: StationState): JSONObject = when (value) {
     StationState.Unread -> obj("type" to "unread")
     StationState.Loading -> obj("type" to "loading")
     StationState.OffAir -> obj("type" to "off_air")
-    is StationState.Failed -> obj("type" to "failed", "text" to value.text)
+    is StationState.Failed -> obj("type" to "failed", "text" to value.text, "failure" to value.failure.name.lowercase())
     is StationState.Ready -> obj("type" to "ready", "live_item_guid" to value.liveItemGuid, "status" to value.status)
 }
 private fun stationValues(values: List<LiveValueTag>) = JSONArray(values.map { obj("uri" to it.uri, "protocol" to it.protocol) })

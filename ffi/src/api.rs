@@ -459,6 +459,33 @@ impl From<api::SearchListRow> for SearchListRow {
     }
 }
 
+/// The cause of the read error
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum ReadFailure {
+    /// The read got no HTTP status, also after one repeat.
+    Transport,
+    /// The node gave an answer that the model cannot use.
+    Answer,
+}
+
+impl From<api::ReadFailure> for ReadFailure {
+    fn from(failure: api::ReadFailure) -> Self {
+        match failure {
+            api::ReadFailure::Transport => Self::Transport,
+            api::ReadFailure::Answer => Self::Answer,
+        }
+    }
+}
+
+impl From<ReadFailure> for api::ReadFailure {
+    fn from(failure: ReadFailure) -> Self {
+        match failure {
+            ReadFailure::Transport => Self::Transport,
+            ReadFailure::Answer => Self::Answer,
+        }
+    }
+}
+
 /// The load state of a scope.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum ListState {
@@ -469,7 +496,7 @@ pub enum ListState {
     /// The request waits for the 429 pause to end at `until_ms`.
     Paused { until_ms: u64 },
     /// The last request failed. `text` is the text to show.
-    Failed { text: String },
+    Failed { text: String, failure: ReadFailure },
 }
 
 impl From<api::ListState> for ListState {
@@ -478,7 +505,10 @@ impl From<api::ListState> for ListState {
             api::ListState::Idle => Self::Idle,
             api::ListState::Loading => Self::Loading,
             api::ListState::Paused { until_ms } => Self::Paused { until_ms },
-            api::ListState::Failed { text } => Self::Failed { text },
+            api::ListState::Failed { text, failure } => Self::Failed {
+                text,
+                failure: failure.into(),
+            },
         }
     }
 }

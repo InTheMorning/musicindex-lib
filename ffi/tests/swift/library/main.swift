@@ -641,7 +641,7 @@ func state(_ state: ListState) -> Object {
     case .idle: return ["type": "idle"]
     case .loading: return ["type": "loading"]
     case .paused(let until): return ["type": "paused", "until_ms": until]
-    case .failed(let text): return ["type": "failed", "text": text]
+    case .failed(let text, let failure): return ["type": "failed", "text": text, "failure": failure == .transport ? "transport" : "answer"]
     }
 }
 func addItems(_ v: Object) -> LibraryAddItems {

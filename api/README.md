@@ -13,6 +13,13 @@ Research: `research_notes/client-apps/api-search-list-brief.md` in `../musicinde
 The app sends each request, runs each timer and returns each result as an event.
 The app supplies clocks, formats dates and draws the views.
 
+A read with no HTTP status is a transport error. The app gives it as `NetworkFailed`, and it sets the timeout.
+The model then sends the same read one more time. A second transport error gives the failed state.
+`ListState::Failed` and `StationState::Failed` have the field `failure`. `Transport` is a read that got no answer, and
+`Answer` is an answer that the model cannot use. The text is the same for the two.
+At `AppResumed`, a model reads again after a `Transport` failure. The app sends `AppResumed` to each open model.
+The station list has no resume event, so it gives only the repeat. See musicindex ADR 0125 R-API-4.
+
 For an artist artwork mosaic in browse or search, the app must first get cover URLs for the row.
 On an artist page, the app supplies the tracks of each listed release for the download menu.
 Supply each track's `state` and `play_block` in a `PageTrackDownload`.
@@ -192,6 +199,8 @@ These choices of the crate are open for the operator:
 - The read cache of the follows uses only the kind and the key of a follow. The earlier Swift code also compared the
   name.
 - The model reads the generated response types as they are. Thus a fixture must have each required field.
+- An automatic Library add that got no answer waits for the next read of the followed feeds. The reads of the push
+  registration and of the private feeds have no repeat.
 - A follow of a publisher feed reads each linked release at each read, because a publisher link has no `updated_at`.
 
 The task files `api-task-006`, `api-task-016`, `api-task-032`, `api-task-050`, `api-task-055`, `api-task-065`,

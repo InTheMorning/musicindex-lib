@@ -289,3 +289,51 @@ fn cases() {
         }
     }
 }
+
+#[test]
+fn a_resumed_full_read_adds_a_new_track() {
+    let document: Value =
+        serde_json::from_str(include_str!("../cases/new-items-cases.json")).unwrap();
+    let case = document["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["name"] == "play during a track page read keeps the Library add")
+        .unwrap();
+    let steps = case["steps"].as_array().unwrap();
+    let send = |effects: Vec<LibraryEffect>| {
+        effects
+            .into_iter()
+            .find_map(|effect| match effect {
+                LibraryEffect::Send { request, url } => Some((request, url)),
+                _ => None,
+            })
+            .expect("The model sends a request")
+    };
+    let mut model = LibraryModel::with_base_url("https://node.example");
+    model.update(LibraryEvent::Load {
+        library: None,
+        follows: Some(serde_json::to_vec(&case["follows"]).unwrap()),
+    });
+    let (request, _) = send(model.update(LibraryEvent::ReadFollowedFeeds {
+        now_ms: 2_200_000,
+        unix_secs: 2200,
+        refresh: false,
+    }));
+    let (request, _) = send(model.update(LibraryEvent::NetworkFailed { request }));
+    assert_eq!(model.update(LibraryEvent::NetworkFailed { request }), []);
+
+    let mut next = send(model.update(LibraryEvent::AppResumed));
+    // The last answer gives the request of the Library add.
+    for step in &steps[1..3] {
+        assert_eq!(next.1, step["url"].as_str().unwrap());
+        next = send(model.update(LibraryEvent::Response {
+            request: next.0,
+            status: 200,
+            retry_after: None,
+            body: serde_json::to_vec(&step["body"]).unwrap(),
+            now_ms: 2_200_010,
+        }));
+    }
+    assert_eq!(next.1, steps[3]["url"].as_str().unwrap());
+}

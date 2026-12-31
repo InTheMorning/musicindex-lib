@@ -334,8 +334,13 @@
         },
         {
           "event": {"type": "network_failed", "request": 14},
+          "effects": [{"type": "send", "request": 15, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds&cursor=p14"}],
+          "view": {"row_ids": ["a", "b"], "state": "loading", "has_more": true, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+        },
+        {
+          "event": {"type": "network_failed", "request": 15},
           "effects": [],
-          "view": {"row_ids": ["a", "b"], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
+          "view": {"row_ids": ["a", "b"], "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"}, "has_more": true, "can_load_more": true, "items": [{"id": "singles:a", "artist": "Artist", "rows": [0, 1], "newest_date": 100, "oldest_date": 99, "open": true, "count_text": "2+ Singles", "cover_image_urls": [], "target": {"artist_key": "artist", "name": "Artist"}}]}
         }
       ]
     },
@@ -1782,7 +1787,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "has_more": false,
             "can_load_more": true
           }
@@ -1824,10 +1829,23 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "has_more": false,
             "can_load_more": true
           }
@@ -1840,7 +1858,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/old/v1/feeds/recent"
             }
           ],
@@ -1854,7 +1872,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "retry_after": null,
             "body": {
@@ -1917,7 +1935,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "has_more": false,
             "can_load_more": true
           }
@@ -1959,10 +1977,23 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "has_more": false,
             "can_load_more": true
           }
@@ -1975,7 +2006,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/old/v1/feeds/recent"
             }
           ],
@@ -1989,7 +2020,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "retry_after": null,
             "body": {
@@ -2052,7 +2083,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "has_more": false,
             "can_load_more": true
           }
@@ -2094,10 +2125,23 @@
             "type": "network_failed",
             "request": 2
           },
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/old/v1/feeds/recent"}],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 3
+          },
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "transport"},
             "has_more": false,
             "can_load_more": true
           }
@@ -2110,7 +2154,7 @@
           "effects": [
             {
               "type": "send",
-              "request": 3,
+              "request": 4,
               "url": "https://node.example/old/v1/feeds/recent"
             }
           ],
@@ -2124,7 +2168,7 @@
         {
           "event": {
             "type": "response",
-            "request": 3,
+            "request": 4,
             "status": 200,
             "retry_after": null,
             "body": {
@@ -2187,7 +2231,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "has_more": false,
             "can_load_more": true
           }
@@ -2656,7 +2700,7 @@
         {
           "event": {"type": "response", "request": 6, "status": 429, "retry_after": "0", "body": {}, "now_ms": 5100},
           "effects": [{"type": "wake_at", "at_ms": 6100}],
-          "view": {"rows": [], "state": "failed:musicindex is not available", "has_more": false, "can_load_more": true}
+          "view": {"rows": [], "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"}, "has_more": false, "can_load_more": true}
         },
         {
           "event": {"type": "open", "query": {}},
@@ -3363,7 +3407,7 @@
                 "type_word": null
               }
             ],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "has_more": true,
             "can_load_more": true
           }
@@ -4779,7 +4823,7 @@
           "effects": [],
           "view": {
             "rows": [],
-            "state": "failed:musicindex is not available",
+            "state": {"type": "failed", "text": "musicindex is not available", "failure": "answer"},
             "has_more": false,
             "can_load_more": true
           }
@@ -4843,6 +4887,16 @@
             ],
             "marks": [false, false, false, false], "state": "idle", "has_more": false, "can_load_more": false, "explicit_unknown": false}
         }
+      ]
+    },
+    {
+      "name": "Recent Feeds loads rows after one transport error",
+      "owner": "musicindex ADR 0169",
+      "source": "docs/tasks/transport-repeat-task-001.md",
+      "steps": [
+        {"event": {"type": "open", "query": {"releases": "all"}}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds"}], "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": []}},
+        {"event": {"type": "network_failed", "request": 1}, "effects": [{"type": "send", "request": 2, "url": "https://node.example/old/v1/feeds/recent?include=named_feeds"}], "view": {"row_ids": [], "state": "loading", "has_more": false, "can_load_more": false, "items": []}},
+        {"event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "a", "title": "a", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/a", "updated_at": 0, "episode_count": 1, "newest_item_at": 100, "release_artist": "First", "named_feeds": [{"publisher_feed_guid": "artist", "remote_feed_title": "Artist Feed", "two_way_validated": true, "role_agreement": "both", "role": "artist"}]}, {"feed_guid": "b", "title": "b", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/b", "updated_at": 0, "episode_count": 1, "newest_item_at": 99, "release_artist": "artist", "named_feeds": [{"publisher_feed_guid": "artist", "remote_feed_title": "Artist Feed", "two_way_validated": true, "role_agreement": "both", "role": "artist"}, {"publisher_feed_guid": "other", "remote_feed_title": "Second Feed", "two_way_validated": true, "role_agreement": "both", "role": "artist"}]}, {"feed_guid": "c", "title": "c", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/c", "updated_at": 0, "episode_count": 1, "newest_item_at": 98, "release_artist": "Second", "named_feeds": [{"publisher_feed_guid": "artist", "remote_feed_title": "Artist Feed", "two_way_validated": true, "role_agreement": "both", "role": "artist"}]}, {"feed_guid": "d", "title": "d", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/d", "updated_at": 0, "episode_count": 1, "newest_item_at": 97, "release_artist": "artist"}, {"feed_guid": "e", "title": "e", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/e", "updated_at": 0, "episode_count": 1, "newest_item_at": 96, "release_artist": "Credit", "named_feeds": [{"publisher_feed_guid": "untitled", "remote_feed_title": null, "two_way_validated": true, "role_agreement": "both", "role": "artist"}]}, {"feed_guid": "f", "title": "f", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/f", "updated_at": 0, "episode_count": 1, "newest_item_at": 95, "release_artist": "Other credit", "named_feeds": [{"publisher_feed_guid": "untitled", "remote_feed_title": null, "two_way_validated": true, "role_agreement": "both", "role": "artist"}]}, {"feed_guid": "g", "title": "g", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/g", "updated_at": 0, "episode_count": 1, "newest_item_at": 94, "release_artist": "Artist", "release_artist_source": "placeholder"}, {"feed_guid": "h", "title": "h", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/h", "updated_at": 0, "episode_count": 1, "newest_item_at": 93, "release_artist": "  "}, {"feed_guid": "i", "title": "i", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/i", "updated_at": 0, "episode_count": 1, "newest_item_at": 92, "release_artist": ""}, {"feed_guid": "j", "title": "j", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/j", "updated_at": 0, "episode_count": 1, "newest_item_at": 91, "release_artist": "artist", "raw_medium": "musicL"}, {"feed_guid": "k", "title": "k", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/k", "updated_at": 0, "episode_count": 1, "newest_item_at": 90, "release_artist": "Ada", "named_feeds": [{"publisher_feed_guid": "north", "remote_feed_title": "North", "two_way_validated": true, "role_agreement": "none", "role": null}]}, {"feed_guid": "l", "title": "l", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/l", "updated_at": 0, "episode_count": 1, "newest_item_at": 89, "release_artist": "Ada", "named_feeds": [{"publisher_feed_guid": "north", "remote_feed_title": "North", "two_way_validated": true, "role_agreement": "none", "role": null}]}, {"feed_guid": "m", "title": "m", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/m", "updated_at": 0, "episode_count": 1, "newest_item_at": 88, "release_artist": "Singer One", "named_feeds": [{"publisher_feed_guid": "covers", "remote_feed_title": "Covers", "two_way_validated": true, "role_agreement": "both", "role": "cover artist"}]}, {"feed_guid": "n", "title": "n", "copy_count": 0, "created_at": 0, "explicit": false, "feed_url": "https://feed.example/n", "updated_at": 0, "episode_count": 1, "newest_item_at": 87, "release_artist": "Singer Two", "named_feeds": [{"publisher_feed_guid": "covers", "remote_feed_title": "Covers", "two_way_validated": true, "role_agreement": "both", "role": "cover artist"}]}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "1", "node_pubkey": "node"}}}, "effects": [], "view": {"row_ids": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n"], "state": "idle", "has_more": false, "can_load_more": false, "items": [{"id": "singles:a", "artist": "Artist Feed", "rows": [0, 2], "newest_date": 100, "oldest_date": 98, "open": false, "count_text": "2 Singles", "cover_image_urls": [], "target": {"feed_guid": "artist", "name": "Artist Feed"}}, {"row": 1}, {"row": 3}, {"id": "singles:e", "artist": "Credit", "rows": [4, 5], "newest_date": 96, "oldest_date": 95, "open": false, "count_text": "2 Singles", "cover_image_urls": [], "target": {"feed_guid": "untitled", "name": "Credit"}}, {"row": 6}, {"row": 7}, {"row": 8}, {"row": 9}, {"id": "singles:k", "artist": "Ada", "rows": [10, 11], "newest_date": 90, "oldest_date": 89, "open": false, "count_text": "2 Singles", "cover_image_urls": [], "target": {"query": "Ada"}}, {"row": 12}, {"row": 13}]}, "pages": [{"id": "singles:a", "count": null, "expected": {"artist": "Artist Feed", "newest_date": 100, "oldest_date": 98, "rows": ["a", "c"], "play_label": "Play 2 Singles", "all_label": "All Singles", "all_target": {"feed_guid": "artist", "name": "Artist Feed"}}, "keep": false}]}
       ]
     }
   ]
