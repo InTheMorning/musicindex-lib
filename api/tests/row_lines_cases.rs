@@ -450,7 +450,7 @@ fn new_release_row_marks_the_unknown_artist_in_english_and_french() {
 }
 
 #[test]
-fn new_track_row_marks_the_unknown_artist_in_english_and_french() {
+fn new_track_row_does_not_show_the_release_artist() {
     let case = fixture_case(
         "new-items",
         "a release row with no artist shows Unknown artist and leaves after play",
@@ -459,6 +459,7 @@ fn new_track_row_marks_the_unknown_artist_in_english_and_french() {
     let tracks = follows["newItems"]["tracks"].as_array_mut().unwrap();
     tracks.truncate(1);
     tracks[0]["releaseIsNew"] = json!(false);
+    follows["newItems"]["releases"][0]["artist"] = json!("Ava Lark");
     let mut library = case["library"].clone();
     library["releases"][0]["tracks"][0]["artist"] = json!("");
     let mut model = LibraryModel::new();

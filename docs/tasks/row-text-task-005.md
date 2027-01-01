@@ -56,7 +56,7 @@ Only `NewRow.subtitle`. The new API is `NewRow.lines`.
    `Credit.fallback` is `true` only for the localized **Unknown artist**. A release row and a track row show it
    when the release has an empty artist.
 3. `NewRow::new` takes the line and not the subtitle. It makes `subtitle` from the texts of the parts with " · " between
-   them. The values of `subtitle` and `accessibility_label` do not change.
+   them. The first commit does not change the values of `subtitle` and `accessibility_label`.
 4. Each expected row in `api/cases/new-items-cases.json` gets `lines`. Work out each value from the table above. The
    Rust, Kotlin and Swift runners compare it. Use the JSON helpers of a line that the runners have. Do not make a copy of the Kotlin
    helper in a second Kotlin file.
@@ -78,6 +78,21 @@ Only `NewRow.subtitle`. The new API is `NewRow.lines`.
    `page/PageScreenState.kt` and `Core/LibraryPlatform.swift`.
 5. Tell the orchestrator session the commit of the pin.
 
+## Changes of the shown text
+
+A commit after the first one corrects two defects in the credit of a row of **New**. The apps get it in the same pin. The
+texts are those of ADR 0180 R-CLIENT-3.
+
+1. A track row shows the track artist. Before, it showed the release artist. A track with no artist shows **Unknown
+   artist**, with no replacement from the release (item 1).
+2. A release row with no artist, or with the source `placeholder`, shows **Unknown artist** with its mark. Before, it
+   showed the name of the follow or the placeholder (items 2 and 3).
+
+A phone can have a stored release with the name of the follow. That row keeps the name until it leaves **New** or the
+release gets one more new track. The stored data does not show that the name came from the follow.
+
+Each app examines these two texts in its tests and on the screen. An app test that expects one of the two incorrect texts changes.
+
 ## Crate work, second commit
 
 Start it only after the two apps have the pin and no code reads the fields. Search the two apps again. Delete
@@ -97,26 +112,19 @@ gives the total time of the page. Keep them in `api/` as crate fields, and delet
 ## Acceptance criteria (mechanical)
 
 - Each row of `new-items-cases.json` has its `lines` in the Rust, Kotlin and Swift runners.
-- Each `subtitle` and `accessibility_label` of the case file stays the same.
+- The first commit changes no `subtitle` and no `accessibility_label` of the case file.
+- The correction has cases for a guest artist, a track with no artist, a release with no artist and a placeholder artist.
 - An empty artist gives `Credit` with `fallback: true`, in English and in French.
 - The gate of `AGENTS.md` passes.
 
 ## Acceptance criteria (visual)
 
-- In the two apps, the rows of **New** show the same text as before the pin.
+- In the two apps, the rows of **New** show the same text as before the pin, with the two changes of the section "Changes
+  of the shown text".
+- A new track by a guest artist shows the guest artist, not the artist of the release.
+- A new release with no artist shows **Unknown artist**, not the name of the followed artist.
 - **Unknown artist** in a row of **New** has the muted color of the other rows.
 
 ## Open for the operator
 
 - A row of **New** has no type dot, as now. ADR 0180 gives only its texts.
-
-## Defects that this packet does not correct
-
-The review of the first commit found two defects of an earlier date in the credit of a row of **New**. A correction
-changes the text that the apps show, so each one needs its own task.
-
-1. A track row shows the release artist. ADR 0180 R-CLIENT-3 item 1 gives it the track artist.
-   Location: `NewRelease::row` in `api/src/library/new_items.rs`.
-2. A release with no artist in the response of the node gets the name of the follow. A placeholder artist gets no
-   fallback mark. ADR 0180 R-CLIENT-3 items 2 and 3 give **Unknown artist** with its mark. Location:
-   `api/src/library/followed.rs`, near line 196.

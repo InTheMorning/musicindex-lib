@@ -11,7 +11,9 @@ use crate::{
     RowLine, RowPart, request::RequestState,
 };
 use musicindex_language::{Language, Message, Value};
-use musicindex_publisher::row_text::{playlist_word, release_type_word, unknown_artist};
+use musicindex_publisher::row_text::{
+    CreditLine, playlist_word, release_credit_line, release_type_word, track_credit_line,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
@@ -519,6 +521,18 @@ impl NewTrack {
     }
 }
 
+/// Starts the parts of a music row with its credit (musicindex ADR 0180 R-CLIENT-3)
+fn credited_line(credit: Option<CreditLine>, parts: impl IntoIterator<Item = RowPart>) -> RowLine {
+    let credit = credit.map(|line| RowPart::Credit {
+        text: line.text,
+        fallback: line.fallback,
+    });
+    RowLine {
+        dot: None,
+        parts: credit.into_iter().chain(parts).collect(),
+    }
+}
+
 impl NewRelease {
     fn row(
         &self,
@@ -531,16 +545,6 @@ impl NewRelease {
         if tracks.iter().any(|track| !track.added) {
             return None;
         }
-        // musicindex ADR 0180 R-CLIENT-3 item 2.
-        let fallback = self.artist.is_empty();
-        let credit = RowPart::Credit {
-            text: if fallback {
-                unknown_artist(language)
-            } else {
-                self.artist.clone()
-            },
-            fallback,
-        };
         let new_release = tracks.iter().any(|track| track.release_is_new);
         if new_release || count > 1 {
             if tracks
@@ -561,14 +565,13 @@ impl NewRelease {
                 NewRowKind::Release,
                 (&self.feed_guid, None),
                 self.title.clone(),
-                RowLine {
-                    dot: None,
-                    parts: vec![
-                        credit,
+                credited_line(
+                    release_credit_line(Some("music"), Some(&self.artist), None, language),
+                    [
                         RowPart::Type { word },
                         track_count_part(count, all_new, language),
                     ],
-                },
+                ),
                 (
                     self.image_url.clone(),
                     self.is_explicit
@@ -591,18 +594,15 @@ impl NewRelease {
                 NewRowKind::Track,
                 (&self.feed_guid, Some(&track.track_guid)),
                 track.title.clone(),
-                RowLine {
-                    dot: None,
-                    parts: vec![
-                        credit,
-                        RowPart::NewItem {
-                            text: language.text(
-                                Message::LibraryNewTrackIn,
-                                &[("release", Value::Text(&self.title))],
-                            ),
-                        },
-                    ],
-                },
+                credited_line(
+                    track_credit_line(Some("music"), Some(&saved.artist), language),
+                    [RowPart::NewItem {
+                        text: language.text(
+                            Message::LibraryNewTrackIn,
+                            &[("release", Value::Text(&self.title))],
+                        ),
+                    }],
+                ),
                 (
                     saved.artwork_url.clone().or_else(|| self.image_url.clone()),
                     saved.is_explicit || track.is_explicit,

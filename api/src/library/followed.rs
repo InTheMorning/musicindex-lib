@@ -7,6 +7,7 @@ use crate::generated::{FeedDetailPage, FeedResponse, Pagination, ResponseMeta};
 use crate::list_filter::filtered_request;
 use crate::recent_feeds::FeedRowKind;
 use crate::request::{ListFailure, Page, PagedRequest, RequestState, Requests, Response};
+use crate::search_list::named_artist_line;
 use crate::url::{feed_path, is_private_key, url};
 use crate::{ListEffect, MediumGroup};
 use musicindex_search::saved_filter::ListRoute;
@@ -190,9 +191,14 @@ impl Current {
                             is_explicit: row.explicit,
                             feed_guid: guid.clone(),
                             title: row.title,
-                            artist: row
-                                .release_artist
-                                .unwrap_or_else(|| self.follow.name.clone()),
+                            // musicindex ADR 0180 R-CLIENT-3 item 2. An empty artist shows
+                            // "Unknown artist".
+                            artist: named_artist_line(
+                                row.release_artist.as_deref(),
+                                row.release_artist_source.as_deref(),
+                            )
+                            .map(|line| line.text)
+                            .unwrap_or_default(),
                             release_kind: row.release_kind,
                             track_count: row.episode_count,
                             image_url: row.image_url,
