@@ -131,45 +131,6 @@ pub fn search_scope_title(scope: SearchListScope, language: String) -> String {
     api::SearchScope::from(scope).title(Language::from_tag(&language))
 }
 
-/// The sort of the rows of each scope.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
-pub enum SearchListSort {
-    /// The sequence of the node.
-    Relevance,
-    /// The title from A to Z.
-    AToZ,
-    /// The title from Z to A.
-    ZToA,
-    /// The newest date first. A row with no date is last.
-    Newest,
-    /// The oldest date first. A row with no date is last.
-    Oldest,
-}
-
-impl From<SearchListSort> for api::SearchSort {
-    fn from(sort: SearchListSort) -> Self {
-        match sort {
-            SearchListSort::Relevance => Self::Relevance,
-            SearchListSort::AToZ => Self::AToZ,
-            SearchListSort::ZToA => Self::ZToA,
-            SearchListSort::Newest => Self::Newest,
-            SearchListSort::Oldest => Self::Oldest,
-        }
-    }
-}
-
-impl From<api::SearchSort> for SearchListSort {
-    fn from(sort: api::SearchSort) -> Self {
-        match sort {
-            api::SearchSort::Relevance => Self::Relevance,
-            api::SearchSort::AToZ => Self::AToZ,
-            api::SearchSort::ZToA => Self::ZToA,
-            api::SearchSort::Newest => Self::Newest,
-            api::SearchSort::Oldest => Self::Oldest,
-        }
-    }
-}
-
 /// An event that the app gives to [`SearchList::update`]. Each time is the
 /// milliseconds of one monotonic clock of the app.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -199,7 +160,7 @@ pub enum SearchListEvent {
     /// The app came back from the background.
     AppResumed { now_ms: u64 },
     /// The person selects `sort`. The sort stays for each later search.
-    Sort { sort: SearchListSort },
+    Sort { sort: ListSort },
 }
 
 impl From<SearchListEvent> for api::SearchListEvent {
@@ -507,6 +468,8 @@ impl From<api::ListState> for ListState {
 /// The view of one scope.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SearchListScopeView {
+    /// The sort menu, when the scope has two or more rows.
+    pub menu: Option<ListMenu>,
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
     /// The state of the saved filter.
@@ -528,6 +491,8 @@ pub struct SearchListScopeView {
 /// The view of the scope "All": the first five rows of each group in the sort.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SearchListAllView {
+    /// The sort menu, when a group has two or more rows.
+    pub menu: Option<ListMenu>,
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
     /// The state of the saved filter.
@@ -548,6 +513,7 @@ pub struct SearchListAllView {
 impl SearchListAllView {
     fn from_core(view: api::SearchAllView, language: Language) -> Self {
         Self {
+            menu: view.menu.map(Into::into),
             explicit_unknown: view.explicit_unknown,
             filter: FilterState::from_core(view.filter, language),
             releases: view.releases.into_iter().map(Into::into).collect(),
@@ -576,7 +542,7 @@ pub struct SearchListView {
     /// The scope "All".
     pub all: SearchListAllView,
     /// The sort of the rows.
-    pub sort: SearchListSort,
+    pub sort: ListSort,
 }
 
 impl SearchListView {
@@ -588,6 +554,7 @@ impl SearchListView {
                 .scopes
                 .into_iter()
                 .map(|scope| SearchListScopeView {
+                    menu: scope.menu.map(Into::into),
                     explicit_unknown: scope.explicit_unknown,
                     filter: FilterState::from_core(scope.filter, language),
                     scope: scope.scope.into(),

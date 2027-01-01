@@ -5,7 +5,7 @@ use musicindex_language::Language;
 
 use crate::{
     api::SinglesPage,
-    library::{LibraryTrack, ListSort},
+    library::{LibraryList, LibraryTrack, ListSort},
 };
 
 /// A phone list with its own saved selection
@@ -161,62 +161,144 @@ pub struct ListRowFacts {
     pub date: Option<i64>,
 }
 
-/// A sort entry in the menu
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
-pub struct SortEntry {
-    pub sort: ListSort,
-    pub label: String,
-    pub checked: bool,
-}
-
-/// A layout entry in the menu
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
-pub struct LayoutEntry {
-    pub layout: ListLayout,
-    pub label: String,
-    pub checked: bool,
-}
-
-/// The groups and trigger text of a list menu
+/// The groups and accessible name of a list menu
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct ListMenu {
-    pub sort_title: String,
-    pub sorts: Vec<SortEntry>,
-    pub view_title: String,
-    pub layouts: Vec<LayoutEntry>,
-    pub sort_name: String,
-    pub layout: ListLayout,
+    pub groups: Vec<ListMenuGroup>,
+    pub filter_active: bool,
     pub accessible_name: String,
 }
 
 impl From<api::ListMenu> for ListMenu {
     fn from(menu: api::ListMenu) -> Self {
         Self {
-            sort_title: menu.sort_title,
-            sorts: menu
-                .sorts
-                .into_iter()
-                .map(|entry| SortEntry {
-                    sort: entry.sort.into(),
-                    label: entry.label,
-                    checked: entry.checked,
-                })
-                .collect(),
-            view_title: menu.view_title,
-            layouts: menu
-                .layouts
-                .into_iter()
-                .map(|entry| LayoutEntry {
-                    layout: entry.layout.into(),
-                    label: entry.label,
-                    checked: entry.checked,
-                })
-                .collect(),
-            sort_name: menu.sort_name,
-            layout: menu.layout.into(),
+            groups: menu.groups.into_iter().map(Into::into).collect(),
+            filter_active: menu.filter_active,
             accessible_name: menu.accessible_name,
         }
     }
+}
+
+/// One group of a list menu
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ListMenuGroup {
+    pub title: Option<String>,
+    pub entries: Vec<ListMenuEntry>,
+}
+
+impl From<api::ListMenuGroup> for ListMenuGroup {
+    fn from(group: api::ListMenuGroup) -> Self {
+        Self {
+            title: group.title,
+            entries: group.entries.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// One entry of a list menu
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ListMenuEntry {
+    pub choice: ListMenuChoice,
+    pub label: String,
+    pub checked: bool,
+}
+
+impl From<api::ListMenuEntry> for ListMenuEntry {
+    fn from(entry: api::ListMenuEntry) -> Self {
+        Self {
+            choice: entry.choice.into(),
+            label: entry.label,
+            checked: entry.checked,
+        }
+    }
+}
+
+/// A choice in a list menu
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ListMenuChoice {
+    Sort { sort: ListSort },
+    Show { show: ListShow },
+    View { layout: ListLayout },
+    Shuffle,
+    Clear,
+    Select,
+}
+
+impl From<api::ListMenuChoice> for ListMenuChoice {
+    fn from(choice: api::ListMenuChoice) -> Self {
+        match choice {
+            api::ListMenuChoice::Sort { sort } => Self::Sort { sort: sort.into() },
+            api::ListMenuChoice::Show { show } => Self::Show { show: show.into() },
+            api::ListMenuChoice::View { layout } => Self::View {
+                layout: layout.into(),
+            },
+            api::ListMenuChoice::Shuffle => Self::Shuffle,
+            api::ListMenuChoice::Clear => Self::Clear,
+            api::ListMenuChoice::Select => Self::Select,
+        }
+    }
+}
+
+/// The filter of a list
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ListShow {
+    AllReleases,
+    DownloadedOnly,
+    PrivateFeedsOnly,
+}
+
+impl From<api::ListShow> for ListShow {
+    fn from(show: api::ListShow) -> Self {
+        match show {
+            api::ListShow::AllReleases => Self::AllReleases,
+            api::ListShow::DownloadedOnly => Self::DownloadedOnly,
+            api::ListShow::PrivateFeedsOnly => Self::PrivateFeedsOnly,
+        }
+    }
+}
+
+impl From<ListShow> for api::ListShow {
+    fn from(show: ListShow) -> Self {
+        match show {
+            ListShow::AllReleases => Self::AllReleases,
+            ListShow::DownloadedOnly => Self::DownloadedOnly,
+            ListShow::PrivateFeedsOnly => Self::PrivateFeedsOnly,
+        }
+    }
+}
+
+/// The state of a Library list menu
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct LibraryMenuState {
+    pub sort: ListSort,
+    pub show: ListShow,
+    pub layout: ListLayout,
+    pub row_count: u32,
+    pub selectable_count: u32,
+    pub selecting: bool,
+}
+
+/// Gives the Library list menu from the shown rows and the current selections
+#[uniffi::export]
+#[must_use]
+pub fn library_list_menu(
+    list: LibraryList,
+    state: LibraryMenuState,
+    language: &str,
+) -> Option<ListMenu> {
+    api::library_list_menu(
+        list.into(),
+        &api::LibraryMenuState {
+            sort: state.sort.into(),
+            show: state.show.into(),
+            layout: state.layout.into(),
+            row_count: state.row_count,
+            selectable_count: state.selectable_count,
+            selecting: state.selecting,
+        },
+        Language::from_tag(language),
+    )
+    .map(Into::into)
 }
 
 /// The display sequence and controls of a list

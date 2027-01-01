@@ -360,8 +360,10 @@ for subject in ["queue","queue-select","end-action","on-demand","log","launch-so
                 default:result=queueResult(queue.update(event:queueEvent(ev)))
                 }
                 if let view = step["view"] { check(queueView(queue.view()), view, at+" view") }
-                if let expected = step["can_shuffle_up_next"] {
-                    check(queue.canShuffleUpNext(), expected, at+" can shuffle Up Next")
+                if let expected = step["list_menu"] {
+                    let menu = queue.listMenu(selecting: step["selecting"] as? Bool ?? false,
+                        language: step["language"] as? String ?? "en")
+                    check(listMenuJSON(menu), expected, at+" menu")
                 }
                 if let expected = step["feed_guids"] {
                     check(queue.feedGuids(), expected, at+" feed GUIDs")

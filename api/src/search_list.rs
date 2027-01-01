@@ -9,13 +9,15 @@
 //! at `ad915ba`. The module has no I/O.
 
 use crate::is_private_key;
+use crate::library::ListSort;
+use crate::phone_list::list_menu;
 use crate::row_lines::{
     RowItem, RowItemKind, RowLine, RowLineDot, RowList, RowListeningLook, row_lines,
     row_listening_look,
 };
+use crate::{ListLayout, ListMenu};
 use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
-use std::cmp::Ordering;
 use std::collections::HashSet;
 
 use musicindex_publisher::kind::{PublisherRow, is_backstage, publisher_scope_roles};
@@ -26,7 +28,6 @@ use musicindex_publisher::row_text::{
     track_credit_line,
 };
 use musicindex_search::field_list::Library;
-use musicindex_search::name_order::order_key;
 use musicindex_search::note::{SearchNote, scope_note, search_note_with};
 use musicindex_search::plan::{IndexEntity, IndexSearchPlan, IndexSearchRequest, PlanOptions};
 use musicindex_search::query::SearchQuery;
@@ -146,72 +147,18 @@ impl SearchScope {
 /// The number of rows of each group of the scope "All" (`BrowserSearch.allRowLimit`).
 pub const ALL_ROW_LIMIT: usize = 5;
 
-/// The sort of the rows of each scope (`BrowserSearch.Sort` of Rainbrook).
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
-pub enum SearchSort {
-    /// The sequence of the node.
-    #[default]
-    Relevance,
-    /// The title from A to Z, by [`order_key`].
-    AToZ,
-    /// The title from Z to A, by [`order_key`].
-    ZToA,
-    /// The newest `pub_date` first. A row with no date is last.
-    Newest,
-    /// The oldest `pub_date` first. A row with no date is last.
-    Oldest,
-}
+const SORTS: [ListSort; 5] = [
+    ListSort::Relevance,
+    ListSort::AToZ,
+    ListSort::ZToA,
+    ListSort::Newest,
+    ListSort::Oldest,
+];
 
-impl SearchSort {
-    /// The sorts in the sequence of the sort menu.
-    pub const ALL: [SearchSort; 5] = [
-        Self::Relevance,
-        Self::AToZ,
-        Self::ZToA,
-        Self::Newest,
-        Self::Oldest,
-    ];
-
-    /// Gives `rows` in this sort. Rows that are equal in the sort keep their
-    /// sequence.
-    fn sorted(self, rows: Vec<SearchListRow>) -> Vec<SearchListRow> {
-        self.sorted_by(rows, |row| &row.title, |row| row.pub_date)
-    }
-
-    pub(crate) fn sorted_by<T>(
-        self,
-        mut rows: Vec<T>,
-        name: impl Fn(&T) -> &str,
-        date: impl Fn(&T) -> Option<i64>,
-    ) -> Vec<T> {
-        match self {
-            Self::Relevance => {}
-            Self::AToZ | Self::ZToA => {
-                let mut keyed: Vec<_> = rows
-                    .into_iter()
-                    .map(|row| (order_key(name(&row)), row))
-                    .collect();
-                keyed.sort_by(|left, right| {
-                    if self == Self::AToZ {
-                        left.0.cmp(&right.0)
-                    } else {
-                        right.0.cmp(&left.0)
-                    }
-                });
-                rows = keyed.into_iter().map(|(_, row)| row).collect();
-            }
-            Self::Newest | Self::Oldest => {
-                rows.sort_by(|left, right| match (date(left), date(right)) {
-                    (Some(left), Some(right)) if self == Self::Newest => right.cmp(&left),
-                    (Some(left), Some(right)) => left.cmp(&right),
-                    (Some(_), None) => Ordering::Less,
-                    (None, Some(_)) => Ordering::Greater,
-                    (None, None) => Ordering::Equal,
-                });
-            }
-        }
-        rows
-    }
+fn search_menu(has_choice: bool, sort: ListSort, language: Language) -> Option<ListMenu> {
+    has_choice
+        .then(|| list_menu(&SORTS, &[], sort, ListLayout::Rows, language))
+        .flatten()
 }
 
 /// An event that the app gives to [`SearchList::update`]. Each time is the
@@ -248,7 +195,7 @@ pub enum SearchListEvent {
     AppResumed { now_ms: u64 },
     /// The person selects `sort` in the sort menu. The sort stays for each
     /// subsequent search of the list.
-    Sort { sort: SearchSort },
+    Sort { sort: ListSort },
 }
 
 /// The screen that a row opens.
@@ -352,6 +299,8 @@ pub struct SearchListRow {
 /// The view of one scope.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SearchScopeView {
+    /// The sort menu, when the scope has two or more rows.
+    pub menu: Option<ListMenu>,
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
     /// The state of the saved filter.
@@ -375,6 +324,8 @@ pub struct SearchScopeView {
 /// the list (`BrowserSearch.shown(.all)` of Rainbrook).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SearchAllView {
+    /// The sort menu, when a group has two or more rows.
+    pub menu: Option<ListMenu>,
     /// A row that shows has an unknown explicit flag.
     pub explicit_unknown: bool,
     /// The state of the saved filter.
@@ -412,7 +363,7 @@ pub struct SearchListView {
     /// The scope "All".
     pub all: SearchAllView,
     /// The sort of the rows.
-    pub sort: SearchSort,
+    pub sort: ListSort,
 }
 
 #[derive(Debug)]
@@ -524,7 +475,7 @@ pub struct SearchList {
     options: SearchListOptions,
     search: Option<OpenSearch>,
     requests: Requests,
-    sort: SearchSort,
+    sort: ListSort,
     /// `true` after a `404` answer to the podcast request: the node has no
     /// group `podcast` (musicindex ADR 0149 R-PODSEARCH-2 item 1).
     no_podcasts: bool,
@@ -541,7 +492,7 @@ impl SearchList {
             options,
             search: None,
             requests: Requests::default(),
-            sort: SearchSort::Relevance,
+            sort: ListSort::Relevance,
             no_podcasts: false,
         }
     }
@@ -620,7 +571,9 @@ impl SearchList {
                     .resume(now_ms, self.has_waiting(), &mut effects);
             }
             SearchListEvent::Sort { sort } => {
-                self.sort = sort;
+                if SORTS.contains(&sort) {
+                    self.sort = sort;
+                }
                 return effects;
             }
         }
@@ -685,11 +638,20 @@ impl SearchList {
             |view: &&SearchScopeView| view.scope != SearchScope::Podcasts || self.shows_podcasts();
         let releases = scope_rows(SearchScope::Releases);
         let tracks = scope_rows(SearchScope::Tracks);
-        let publishers = first(&self.sort.sorted(publishers.to_vec()));
+        let publishers = first(&self.sort.sorted(
+            publishers.to_vec(),
+            |row| &row.title,
+            |row| row.pub_date,
+        ));
         let podcasts = self
             .shows_podcasts()
             .then(|| scope_rows(SearchScope::Podcasts));
+        let has_choice = [&releases, &tracks, &publishers]
+            .into_iter()
+            .chain(podcasts.iter())
+            .any(|rows| rows.len() >= 2);
         SearchAllView {
+            menu: search_menu(has_choice, self.sort, language),
             explicit_unknown: self.unknown_rows(0, &releases)
                 || self.unknown_rows(1, &tracks)
                 || self.unknown_rows(2, &publishers)
@@ -912,7 +874,7 @@ impl SearchList {
             })
             .map(|(_, row)| row)
             .collect();
-        self.sort.sorted_by(
+        self.sort.sorted(
             rows,
             |row| row.title.as_deref().unwrap_or_default(),
             |row| row.pub_date,
@@ -927,6 +889,7 @@ impl SearchList {
     ) -> SearchScopeView {
         if scope == SearchScope::Podcasts && self.no_podcasts {
             return SearchScopeView {
+                menu: None,
                 explicit_unknown: false,
                 filter: FilterState::unrequested(self.filter.as_ref()),
                 scope,
@@ -942,6 +905,7 @@ impl SearchList {
         }
         let Some((search, query)) = self.search.as_ref().zip(query) else {
             return SearchScopeView {
+                menu: None,
                 explicit_unknown: false,
                 filter: FilterState::unrequested(self.filter.as_ref()),
                 scope,
@@ -955,7 +919,7 @@ impl SearchList {
         let entity =
             &search.entities[scope.entity_index(self.options.search_agreed_role_other_than)];
         let mut unknown = false;
-        let rows = self
+        let rows: Vec<_> = self
             .scope_rows(scope, entity)
             .into_iter()
             .filter_map(|item| {
@@ -993,6 +957,7 @@ impl SearchList {
                 .flatten()
         });
         SearchScopeView {
+            menu: search_menu(rows.len() >= 2, self.sort, language),
             explicit_unknown: !shows_explicit(self.filter.as_ref()) && unknown,
             filter: entity.filter.clone(),
             scope,

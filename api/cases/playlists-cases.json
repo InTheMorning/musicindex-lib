@@ -382,6 +382,14 @@
       ]
     },
     {
+      "name": "Ignore Relevance for personal playlists",
+      "owner": "musicindex ADR 0181",
+      "source": "Phone Lists task 004",
+      "kind": "sort",
+      "sort": "Relevance",
+      "expect": ["c", "a", "b"]
+    },
+    {
       "name": "Personal playlist keeps the explicit mark",
       "owner": "musicindex ADR 0164 R-EXPLICIT-5",
       "source": "Explicit task 002",

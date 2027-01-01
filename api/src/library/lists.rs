@@ -4,7 +4,7 @@ use super::{
     LibraryArtistRow, LibraryContents, LibraryModel, LibraryRelease, LibraryTrack, LibraryView,
     NewView,
 };
-use crate::{MediumGroup, NAME_ROW_LIMIT, SearchSort};
+use crate::{MediumGroup, NAME_ROW_LIMIT};
 use musicindex_language::Language;
 use musicindex_search::{
     library_match::{LibraryItem, library_match},
@@ -12,7 +12,7 @@ use musicindex_search::{
     query::SearchQuery,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::{cmp::Ordering, collections::HashSet};
 use unicode_normalization::UnicodeNormalization;
 
 pub(super) fn name_key(name: &str) -> String {
@@ -56,6 +56,8 @@ pub enum ListSort {
     PageOrder,
     /// The reverse of the source sequence.
     PageOrderReversed,
+    /// The sequence of the search results from the node.
+    Relevance,
 }
 impl ListSort {
     pub(crate) fn by_name(self) -> bool {
@@ -68,19 +70,38 @@ impl ListSort {
 
     pub(crate) fn sorted<T>(
         self,
-        rows: Vec<T>,
+        mut rows: Vec<T>,
         name: impl Fn(&T) -> &str,
         date: impl Fn(&T) -> Option<i64>,
     ) -> Vec<T> {
-        let sort = match self {
-            Self::Newest => SearchSort::Newest,
-            Self::Oldest => SearchSort::Oldest,
-            Self::AToZ => SearchSort::AToZ,
-            Self::ZToA => SearchSort::ZToA,
-            Self::PageOrder => return rows,
-            Self::PageOrderReversed => return rows.into_iter().rev().collect(),
-        };
-        sort.sorted_by(rows, name, date)
+        match self {
+            Self::Relevance | Self::PageOrder => {}
+            Self::PageOrderReversed => rows.reverse(),
+            Self::AToZ | Self::ZToA => {
+                let mut keyed: Vec<_> = rows
+                    .into_iter()
+                    .map(|row| (order_key(name(&row)), row))
+                    .collect();
+                keyed.sort_by(|left, right| {
+                    if self == Self::AToZ {
+                        left.0.cmp(&right.0)
+                    } else {
+                        right.0.cmp(&left.0)
+                    }
+                });
+                rows = keyed.into_iter().map(|(_, row)| row).collect();
+            }
+            Self::Newest | Self::Oldest => {
+                rows.sort_by(|left, right| match (date(left), date(right)) {
+                    (Some(left), Some(right)) if self == Self::Newest => right.cmp(&left),
+                    (Some(left), Some(right)) => left.cmp(&right),
+                    (Some(_), None) => Ordering::Less,
+                    (None, Some(_)) => Ordering::Greater,
+                    (None, None) => Ordering::Equal,
+                });
+            }
+        }
+        rows
     }
 }
 

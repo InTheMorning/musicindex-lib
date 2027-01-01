@@ -12,11 +12,6 @@ let phoneLists: [String: PhoneList] = [
     "BrowseReleases": .browseReleases, "BrowsePodcasts": .browsePodcasts,
     "BrowseArtists": .browseArtists, "BrowseBackstage": .browseBackstage,
 ]
-let phoneSorts: [String: ListSort] = [
-    "Newest": .newest, "Oldest": .oldest, "AToZ": .aToZ, "ZToA": .zToA,
-    "PageOrder": .pageOrder, "PageOrderReversed": .pageOrderReversed,
-]
-let phoneLayouts: [String: ListLayout] = ["Rows": .rows, "Tiles": .tiles]
 let pageButtonActions: [String: PageButtonAction] = [
     "add_to_library": .addToLibrary, "not_available": .notAvailable,
     "remove_from_library": .removeFromLibrary, "remove_downloads": .removeDownloads,
@@ -94,8 +89,8 @@ let scopes: [(String, SearchListScope)] = [
 ]
 func scope(_ name: String) -> SearchListScope { scopes.first { $0.0 == name }!.1 }
 
-let sorts: [(String, SearchListSort)] = [
-    ("relevance", .relevance), ("a_to_z", .aToZ), ("z_to_a", .zToA), ("newest", .newest), ("oldest", .oldest),
+let sorts: [(String, ListSort)] = [
+    ("relevance", .relevance), ("a_to_z", .aToZ), ("z_to_a", .zToA), ("newest", .newest), ("oldest", .oldest), ("page_order", .pageOrder),
 ]
 func event(_ value: Object) -> SearchListEvent {
     checkKeys(value, ["type", "text", "scope", "request", "status", "retry_after",
@@ -238,7 +233,7 @@ let cases = file["cases"] as! [Object]
 precondition(!cases.isEmpty, "The case list is empty")
 var stepCount = 0
 for c in cases {
-    checkKeys(c, ["name", "owner", "source", "base_url", "options", "steps", "expected_rows"])
+    checkKeys(c, ["name", "owner", "source", "base_url", "options", "steps", "expected_rows", "language"])
     for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
     let label = "\(text(c, "owner")): \(text(c, "name"))"
     let given = (c["options"] as? Object) ?? [:]
@@ -258,7 +253,7 @@ for c in cases {
     var rowsSeen = Set<String>()
     let list = SearchList(baseUrl: (c["base_url"] as? String) ?? baseUrl, options: options)
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
-        checkKeys(step, ["event", "effects", "view", "needs", "publishers", "all", "sort"])
+        checkKeys(step, ["event", "effects", "view", "needs", "publishers", "all", "sort", "menus"])
         stepCount += 1
         let effects = list.update(event: event(step["event"] as! Object)).map(effect)
         if !equal(effects, step["effects"]!) {
@@ -271,7 +266,12 @@ for c in cases {
                                         rows: UInt32(number(check, "rows")))
             precondition(actual == (check["expected"] as! Bool), "\(label) step \(index): needs \(check)")
         }
-        let view = list.view(language: "en")
+        let view = list.view(language: c["language"] as? String ?? "en")
+        if let menus = step["menus"] as? Object {
+            let releases = view.scopes.first { $0.scope == .releases }!
+            precondition(equal(listMenuJSON(releases.menu), menus["releases"]!), "\(label) step \(index): Releases menu")
+            precondition(equal(listMenuJSON(view.all.menu), menus["all"]!), "\(label) step \(index): All menu")
+        }
         let actual = actualView(view)
         let expected = expectedView(step, podcasts: options.podcasts)
         if !equal(actual, expected) {
@@ -570,7 +570,7 @@ func recentView(_ view: RecentFeedsView, expected: Object?) -> Object {
     }
     if expected?["filter_no_row"] != nil { result["filter_no_row"] = view.filter == .noRow }
     if expected?["layout"] != nil { result["layout"] = phoneLayouts.first { $0.value == view.layout }!.key }
-    if expected?["menu"] != nil { result["menu"] = nullable(view.menu.map(listMenuJSON)) }
+    if expected?["menu"] != nil { result["menu"] = listMenuJSON(view.menu) }
     if expected?["items"] != nil { result["items"] = view.items.map(recentItem) }
     if expected?["release_filters"] != nil {
         result["release_filters"] = view.releaseFilters.map {
@@ -711,7 +711,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                     actual["row_ids"] = view.rows.map(\.id)
                 }
                 if expectedView?["layout"] != nil { actual["layout"] = phoneLayouts.first { $0.value == view.layout }!.key }
-                if expectedView?["menu"] != nil { actual["menu"] = nullable(view.menu.map(listMenuJSON)) }
+                if expectedView?["menu"] != nil { actual["menu"] = listMenuJSON(view.menu) }
                 if expectedView?["explicit_unknown"] != nil { actual["explicit_unknown"] = view.explicitUnknown }
                 if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
             } else if path.contains("recent-tracks") {
@@ -1659,7 +1659,7 @@ func runPlaylists028(_ path: String) throws {
             try check028(playlistsSectionTitle(section:.yours, language: "en") == "Your playlists")
         case "sort":
             for (id,name,ms): (String,String,UInt64) in [("a","Song 10",2000),("b","Song 2",1000),("c","Z",3000)] { _ = try model.update(event:.create(id:id,name:name,entries:[],nowMs:ms)) }
-            let sort: ListSort = switch text(c,"sort") { case "AToZ": .aToZ;case "ZToA": .zToA;case "Newest": .newest;default: .oldest }
+            let sort = phoneSorts[text(c, "sort")]!
             try check028(playlistsSections(playlists:model.snapshot(),library:LibraryModel().view(language: "en"),sort:sort).personal.map(\.id) == c["expect"] as! [String])
         default: fatalError("unknown playlist case")
         }
@@ -2297,25 +2297,14 @@ func runInformation(_ path: String) throws {
     print("Swift binding: \(cases.count) information cases pass.")
 }
 
-func listMenuJSON(_ menu: ListMenu) -> Object {
-    ["sort_title": menu.sortTitle, "view_title": menu.viewTitle, "sort_name": menu.sortName,
-     "layout": phoneLayouts.first { $0.value == menu.layout }!.key, "accessible_name": menu.accessibleName,
-     "sorts": menu.sorts.map { entry in [
-        "sort": phoneSorts.first { $0.value == entry.sort }!.key, "label": entry.label, "checked": entry.checked
-     ] as Object },
-     "layouts": menu.layouts.map { entry in [
-        "layout": phoneLayouts.first { $0.value == entry.layout }!.key, "label": entry.label, "checked": entry.checked
-     ] as Object }]
-}
-
 func sectionControls(_ section: ReleaseSection) -> Object {
     ["order": section.rows.map(Int64.init), "layout": phoneLayouts.first { $0.value == section.layout }!.key,
-     "menu": nullable(section.menu.map(listMenuJSON))]
+     "menu": listMenuJSON(section.menu)]
 }
 
 func arrangementJSON(_ value: ListArrangement) -> Object {
     ["order": value.order.map(Int64.init), "layout": phoneLayouts.first { $0.value == value.layout }!.key,
-     "menu": nullable(value.menu.map(listMenuJSON))]
+     "menu": listMenuJSON(value.menu)]
 }
 
 func listSelections(_ value: Object) -> ListSelections {
@@ -2353,6 +2342,24 @@ func runPhoneLists(_ path: String) throws {
             complete: c["complete"] as? Bool ?? true, pageOrder: flag(c, "page_order"),
             selections: restored, language: c["language"] as? String ?? "en")
         precondition(equal(arrangementJSON(result), c["expected"]!), text(c, "name"))
+    }
+    let libraryLists: [String: LibraryList] = ["Artists": .artists, "Releases": .releases,
+        "Tracks": .tracks, "Playlists": .playlists]
+    for c in file["library_cases"] as! [Object] {
+        let state = LibraryMenuState(sort: phoneSorts[text(c, "sort")]!, show: listShows[text(c, "show")]!,
+            layout: phoneLayouts[text(c, "layout")]!, rowCount: UInt32(number(c, "row_count")),
+            selectableCount: UInt32(number(c, "selectable_count")), selecting: flag(c, "selecting"))
+        let list = libraryLists[text(c, "list")]!
+        let menu = libraryListMenu(list: list, state: state, language: c["language"] as? String ?? "en")
+        precondition(equal(listMenuJSON(menu), c["expected"]!), text(c, "name"))
+        if let sort = c["ignored_sort"] as? String {
+            let model = LibraryModel()
+            _ = try model.update(event: .sort(list: list, sort: state.sort))
+            let before = model.view(language: "en").lists.sorts
+            let effects = try model.update(event: .sort(list: list, sort: phoneSorts[sort]!))
+            precondition(effects.isEmpty)
+            precondition(model.view(language: "en").lists.sorts == before)
+        }
     }
     let defaults = readListSelections(json: nil, browseLayout: .tiles).write()
     precondition(readListSelections(json: defaults, browseLayout: .rows).layout(list: .browseReleases) == .rows)

@@ -90,8 +90,10 @@ A read that gets no answer goes out one more time, and again when the app resume
 It reads the node options, and a failed read is different from a node with no capability (musicindex ADR 0125 R-API-4).
 Browse Releases gives the choice of a release kind, the groups of singles and the group page. An artist page gives a
 section for the albums and EPs and a section for the singles (musicindex ADR 0169).
-Each phone list gives its sorts, its layouts and the menu for them, and the app stores the selections. The node sorts the
+Each phone list gives its sorts and its layouts, and the app stores the selections. The node sorts the
 Browse lists, and the client sorts the complete lists that it holds (musicindex ADR 0180 R-CLIENT-6 and R-CLIENT-7).
+Each phone list has one list menu, also in the Library, in Queue and in the search results. The crate gives its groups,
+the state of its filter mark and its accessible name (musicindex ADR 0181).
 **Reverse order** starts at two tracks, and a personal playlist has it also (musicindex ADR 0180 R-CLIENT-6).
 Each row gets its text lines as typed parts, and the lines depend on the list of the row (musicindex ADR 0180).
 An episode row has fields for its listening state, and each episode is not started because no store of plays exists

@@ -6,7 +6,7 @@ use library_revision::RevisionChecks;
 mod phone_lists;
 use musicindex_api::{ListLayout, ListRowFacts, ListSelections, list_arrangement};
 use musicindex_language::Language;
-use phone_lists::arrangement_json;
+use phone_lists::{arrangement_json, menu_json};
 use serde_json::{Value, from_value, json};
 
 #[test]
@@ -109,4 +109,51 @@ fn library_list_keeps_its_sort_when_it_cannot_use_page_order() {
         assert_eq!(model.view(Language::En).lists.sorts, before);
     }
     revisions.report();
+}
+
+#[test]
+fn library_menu_cases() {
+    use musicindex_api::library::{LibraryEvent, LibraryModel};
+    use musicindex_api::{LibraryMenuState, ListShow, library_list_menu};
+
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/phone-lists-cases.json")).unwrap();
+    for case in file["library_cases"].as_array().unwrap() {
+        let list = from_value(case["list"].clone()).unwrap();
+        let state = LibraryMenuState {
+            sort: from_value(case["sort"].clone()).unwrap(),
+            show: match case["show"].as_str().unwrap() {
+                "AllReleases" => ListShow::AllReleases,
+                "DownloadedOnly" => ListShow::DownloadedOnly,
+                "PrivateFeedsOnly" => ListShow::PrivateFeedsOnly,
+                other => panic!("Unknown Show choice {other}"),
+            },
+            layout: from_value(case["layout"].clone()).unwrap(),
+            row_count: from_value(case["row_count"].clone()).unwrap(),
+            selectable_count: from_value(case["selectable_count"].clone()).unwrap(),
+            selecting: from_value(case["selecting"].clone()).unwrap(),
+        };
+        let language = Language::from_tag(case["language"].as_str().unwrap_or("en"));
+        let menu = library_list_menu(list, &state, language);
+        assert_eq!(
+            json!(menu.as_ref().map(menu_json)),
+            case["expected"],
+            "{}",
+            case["name"]
+        );
+        if let Some(sort) = case.get("ignored_sort") {
+            let mut model = LibraryModel::new();
+            model.update(LibraryEvent::Sort {
+                list,
+                sort: state.sort,
+            });
+            let before = model.view(language).lists.sorts;
+            let effects = model.update(LibraryEvent::Sort {
+                list,
+                sort: from_value(sort.clone()).unwrap(),
+            });
+            assert_eq!(effects, []);
+            assert_eq!(model.view(language).lists.sorts, before);
+        }
+    }
 }

@@ -18,7 +18,7 @@ mod url;
 
 pub use search_list::{
     ALL_ROW_LIMIT, RowTarget, SearchAllView, SearchList, SearchListEvent, SearchListOptions,
-    SearchListRow, SearchListView, SearchScope, SearchScopeView, SearchSort,
+    SearchListRow, SearchListView, SearchScope, SearchScopeView,
 };
 
 mod request;
@@ -57,8 +57,9 @@ pub use node_options::{
     node_options, node_options_url,
 };
 pub use phone_list::{
-    LayoutEntry, ListArrangement, ListLayout, ListMenu, ListRowFacts, ListSelections, PhoneList,
-    SortEntry, library_episodes_list, list_arrangement,
+    LibraryMenuState, ListArrangement, ListLayout, ListMenu, ListMenuChoice, ListMenuEntry,
+    ListMenuGroup, ListRowFacts, ListSelections, ListShow, PhoneList, library_episodes_list,
+    library_list_menu, list_arrangement,
 };
 pub use play_feed::{PlayFeed, PlayFeedArtist, play_feed_url, read_play_feed};
 pub use recent_feeds::{

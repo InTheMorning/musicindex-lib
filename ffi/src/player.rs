@@ -2,6 +2,7 @@
 use crate::api::{PlayFeed, SearchListRowTarget, UpNextPlace};
 use crate::boost::EpisodeSongRange;
 use crate::download::LibraryItemState;
+use crate::phone_list::ListMenu;
 use crate::relay::RelayValuePayload;
 use crate::station::{MediumGroup, StationKind};
 use crate::stream::{HlsPlayback, HlsVariant};
@@ -1300,10 +1301,12 @@ impl PlaybackQueue {
     pub fn feed_guids(&self) -> Vec<String> {
         crate::lock(&self.model).feed_guids()
     }
-    /// Tells if Up Next has two or more items
+    /// Gives the Queue menu when Select mode is off
     #[must_use]
-    pub fn can_shuffle_up_next(&self) -> bool {
-        crate::lock(&self.model).can_shuffle_up_next()
+    pub fn list_menu(&self, selecting: bool, language: &str) -> Option<ListMenu> {
+        crate::lock(&self.model)
+            .list_menu(selecting, Language::from_tag(language))
+            .map(Into::into)
     }
     /// Gives the selectable queue rows in the sequence of the screen
     #[must_use]

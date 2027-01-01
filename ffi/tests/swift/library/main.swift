@@ -312,10 +312,10 @@ func list(_ s: String) -> LibraryList {
     switch s { case "Artists": return .artists; case "Releases": return .releases; case "Tracks": return .tracks; case "Playlists": return .playlists; default: fatalError(s) }
 }
 func sort(_ s: String) -> ListSort {
-    switch s { case "Newest": return .newest; case "Oldest": return .oldest; case "AToZ": return .aToZ; case "ZToA": return .zToA; case "PageOrder": return .pageOrder; case "PageOrderReversed": return .pageOrderReversed; default: fatalError(s) }
+    switch s { case "Newest": return .newest; case "Oldest": return .oldest; case "AToZ": return .aToZ; case "ZToA": return .zToA; case "PageOrder": return .pageOrder; case "PageOrderReversed": return .pageOrderReversed; case "Relevance": return .relevance; default: fatalError(s) }
 }
 func sortText(_ s: ListSort) -> String {
-    switch s { case .newest: return "Newest"; case .oldest: return "Oldest"; case .aToZ: return "AToZ"; case .zToA: return "ZToA"; case .pageOrder: return "PageOrder"; case .pageOrderReversed: return "PageOrderReversed" }
+    switch s { case .newest: return "Newest"; case .oldest: return "Oldest"; case .aToZ: return "AToZ"; case .zToA: return "ZToA"; case .pageOrder: return "PageOrder"; case .pageOrderReversed: return "PageOrderReversed"; case .relevance: return "Relevance" }
 }
 func object(_ r: LibraryArtistRow) -> Object {
     let kind: String

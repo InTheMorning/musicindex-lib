@@ -46,6 +46,9 @@ swiftc -swift-version 6 -O -parse-as-library -emit-module -emit-object \
 for subject in value search publisher relay stream nwc feed node language api library player boost download push push_registration moodbar; do
     {
         printf 'import MusicindexFFIBindings\n'
+        case "$subject" in
+            api|player) cat ffi/tests/swift/ListMenuJSON.swift ;;
+        esac
         cat "ffi/tests/swift/$subject/main.swift"
         case "$subject" in
             api|library) cat ffi/tests/swift/RowLineJSON.swift ;;

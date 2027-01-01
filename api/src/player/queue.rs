@@ -1,9 +1,11 @@
 //! The playback queue (Rainbrook ADRs 0034 and 0035, and musicindex ADR 0170).
 
 use super::{PlaybackState, QueueEndAction};
+use crate::phone_list::queue_list_menu;
 use crate::shuffle::{ShuffleKey, shuffle_after};
-use crate::{FeedPageItem, MediumGroup, RowTarget, UpNextPlace};
+use crate::{FeedPageItem, ListMenu, MediumGroup, RowTarget, UpNextPlace};
 use musicindex_feed::MediaCandidate;
+use musicindex_language::Language;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::BTreeSet;
 
@@ -531,9 +533,19 @@ impl PlaybackQueue {
             resume_seconds: self.resume_seconds,
         }
     }
-    /// Tells if Up Next has two or more items
+    /// Gives the Queue menu when Select mode is off
     #[must_use]
-    pub fn can_shuffle_up_next(&self) -> bool {
+    pub fn list_menu(&self, selecting: bool, language: Language) -> Option<ListMenu> {
+        if selecting {
+            return None;
+        }
+        let rows = self.rows();
+        let clear = rows.iter().any(|row| row.section == QueueSection::UpNext);
+        let select = clear || rows.iter().any(|row| row.section == QueueSection::Context);
+        queue_list_menu(self.can_shuffle_up_next(), clear, select, language)
+    }
+
+    fn can_shuffle_up_next(&self) -> bool {
         self.up_next.len() >= 2
     }
     /// Applies an app event and gives the next app operation

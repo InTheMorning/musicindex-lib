@@ -1,6 +1,6 @@
 //! Personal playlists (Rainbrook ADR 0044 items 38 to 43).
 use super::stored::{APPLE_EPOCH_OFFSET, stored_date, unix_date};
-use super::{FollowKind, LibraryFollowRow, LibraryTrack, LibraryView, ListSort};
+use super::{FollowKind, LibraryFollowRow, LibraryList, LibraryTrack, LibraryView, ListSort};
 use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 use serde_json::Number;
@@ -295,6 +295,11 @@ pub fn playlists_sections(
     library: &LibraryView,
     sort: ListSort,
 ) -> PlaylistsSectionsView {
+    let sort = if sort == ListSort::Relevance {
+        LibraryList::Playlists.sorts()[0]
+    } else {
+        sort
+    };
     let personal = sort.sorted(
         playlists.playlists.clone(),
         |p| &p.name,

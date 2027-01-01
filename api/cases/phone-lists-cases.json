@@ -1,6 +1,6 @@
 {
-  "owner": "musicindex ADR 0180 R-CLIENT-6 and R-CLIENT-7",
-  "source": "Phone Lists task 001",
+  "owner": "musicindex ADR 0180 R-CLIENT-6 and musicindex ADR 0181",
+  "source": "Phone Lists tasks 001 and 004",
   "rows": [
     {
       "name": "Étude 15",
@@ -46,23 +46,7 @@
           1
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": true},
-            {"layout": "Tiles", "label": "Tiles", "checked": false}
-          ],
-          "sort_name": "Newest",
-          "layout": "Rows",
-          "accessible_name": "Sort and View, now Newest, Rows"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
       }
     },
     {
@@ -89,25 +73,7 @@
           1
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false},
-            {"sort": "PageOrder", "label": "Page Order", "checked": false},
-            {"sort": "PageOrderReversed", "label": "Page Order, Reversed", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": true},
-            {"layout": "Tiles", "label": "Tiles", "checked": false}
-          ],
-          "sort_name": "Newest",
-          "layout": "Rows",
-          "accessible_name": "Sort and View, now Newest, Rows"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrder"}, "label": "Page Order", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrderReversed"}, "label": "Page Order, Reversed", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
       }
     },
     {
@@ -132,23 +98,7 @@
           1
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": true},
-            {"layout": "Tiles", "label": "Tiles", "checked": false}
-          ],
-          "sort_name": "Newest",
-          "layout": "Rows",
-          "accessible_name": "Sort and View, now Newest, Rows"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
       }
     },
     {
@@ -173,18 +123,7 @@
           1
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [],
-          "sort_name": "Newest",
-          "layout": "Rows",
-          "accessible_name": "Sort, now Newest"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest"}
       }
     },
     {
@@ -209,23 +148,7 @@
           1
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": false},
-            {"layout": "Tiles", "label": "Tiles", "checked": true}
-          ],
-          "sort_name": "Newest",
-          "layout": "Tiles",
-          "accessible_name": "Sort and View, now Newest, Tiles"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": true}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Tiles"}
       }
     },
     {
@@ -250,23 +173,7 @@
           1
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": false},
-            {"layout": "Tiles", "label": "Tiles", "checked": true}
-          ],
-          "sort_name": "Newest",
-          "layout": "Tiles",
-          "accessible_name": "Sort and View, now Newest, Tiles"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": true}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Tiles"}
       }
     },
     {
@@ -291,23 +198,7 @@
           0
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "AToZ", "label": "A to Z", "checked": true},
-            {"sort": "ZToA", "label": "Z to A", "checked": false},
-            {"sort": "Newest", "label": "Newest", "checked": false},
-            {"sort": "Oldest", "label": "Oldest", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": true},
-            {"layout": "Tiles", "label": "Tiles", "checked": false}
-          ],
-          "sort_name": "A to Z",
-          "layout": "Rows",
-          "accessible_name": "Sort and View, now A to Z, Rows"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": true}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}, {"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now A to Z, Rows"}
       }
     },
     {
@@ -332,23 +223,7 @@
           0
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "AToZ", "label": "A to Z", "checked": true},
-            {"sort": "ZToA", "label": "Z to A", "checked": false},
-            {"sort": "Newest", "label": "Newest", "checked": false},
-            {"sort": "Oldest", "label": "Oldest", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": true},
-            {"layout": "Tiles", "label": "Tiles", "checked": false}
-          ],
-          "sort_name": "A to Z",
-          "layout": "Rows",
-          "accessible_name": "Sort and View, now A to Z, Rows"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": true}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}, {"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now A to Z, Rows"}
       }
     },
     {
@@ -382,25 +257,7 @@
           1
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Trier",
-          "sorts": [
-            {"sort": "Newest", "label": "Plus récents", "checked": true},
-            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
-            {"sort": "AToZ", "label": "De A à Z", "checked": false},
-            {"sort": "ZToA", "label": "De Z à A", "checked": false},
-            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
-            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
-          ],
-          "view_title": "Affichage",
-          "layouts": [
-            {"layout": "Rows", "label": "Lignes", "checked": false},
-            {"layout": "Tiles", "label": "Vignettes", "checked": true}
-          ],
-          "sort_name": "Plus récents",
-          "layout": "Tiles",
-          "accessible_name": "Trier et afficher, actuellement Plus récents, Vignettes"
-        }
+        "menu": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrder"}, "label": "Ordre de la page", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrderReversed"}, "label": "Ordre de la page, Inversé", "checked": false}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement Plus récents, Vignettes"}
       }
     },
     {
@@ -434,25 +291,7 @@
           1
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Trier",
-          "sorts": [
-            {"sort": "Newest", "label": "Plus récents", "checked": false},
-            {"sort": "Oldest", "label": "Plus anciens", "checked": true},
-            {"sort": "AToZ", "label": "De A à Z", "checked": false},
-            {"sort": "ZToA", "label": "De Z à A", "checked": false},
-            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
-            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
-          ],
-          "view_title": "Affichage",
-          "layouts": [
-            {"layout": "Rows", "label": "Lignes", "checked": false},
-            {"layout": "Tiles", "label": "Vignettes", "checked": true}
-          ],
-          "sort_name": "Plus anciens",
-          "layout": "Tiles",
-          "accessible_name": "Trier et afficher, actuellement Plus anciens, Vignettes"
-        }
+        "menu": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": true}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrder"}, "label": "Ordre de la page", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrderReversed"}, "label": "Ordre de la page, Inversé", "checked": false}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement Plus anciens, Vignettes"}
       }
     },
     {
@@ -486,25 +325,7 @@
           3
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Trier",
-          "sorts": [
-            {"sort": "Newest", "label": "Plus récents", "checked": false},
-            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
-            {"sort": "AToZ", "label": "De A à Z", "checked": true},
-            {"sort": "ZToA", "label": "De Z à A", "checked": false},
-            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
-            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
-          ],
-          "view_title": "Affichage",
-          "layouts": [
-            {"layout": "Rows", "label": "Lignes", "checked": false},
-            {"layout": "Tiles", "label": "Vignettes", "checked": true}
-          ],
-          "sort_name": "De A à Z",
-          "layout": "Tiles",
-          "accessible_name": "Trier et afficher, actuellement De A à Z, Vignettes"
-        }
+        "menu": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": true}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrder"}, "label": "Ordre de la page", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrderReversed"}, "label": "Ordre de la page, Inversé", "checked": false}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement De A à Z, Vignettes"}
       }
     },
     {
@@ -538,25 +359,7 @@
           4
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Trier",
-          "sorts": [
-            {"sort": "Newest", "label": "Plus récents", "checked": false},
-            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
-            {"sort": "AToZ", "label": "De A à Z", "checked": false},
-            {"sort": "ZToA", "label": "De Z à A", "checked": true},
-            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
-            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
-          ],
-          "view_title": "Affichage",
-          "layouts": [
-            {"layout": "Rows", "label": "Lignes", "checked": false},
-            {"layout": "Tiles", "label": "Vignettes", "checked": true}
-          ],
-          "sort_name": "De Z à A",
-          "layout": "Tiles",
-          "accessible_name": "Trier et afficher, actuellement De Z à A, Vignettes"
-        }
+        "menu": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": true}, {"choice": {"type": "sort", "sort": "PageOrder"}, "label": "Ordre de la page", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrderReversed"}, "label": "Ordre de la page, Inversé", "checked": false}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement De Z à A, Vignettes"}
       }
     },
     {
@@ -590,25 +393,7 @@
           4
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Trier",
-          "sorts": [
-            {"sort": "Newest", "label": "Plus récents", "checked": false},
-            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
-            {"sort": "AToZ", "label": "De A à Z", "checked": false},
-            {"sort": "ZToA", "label": "De Z à A", "checked": false},
-            {"sort": "PageOrder", "label": "Ordre de la page", "checked": true},
-            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": false}
-          ],
-          "view_title": "Affichage",
-          "layouts": [
-            {"layout": "Rows", "label": "Lignes", "checked": false},
-            {"layout": "Tiles", "label": "Vignettes", "checked": true}
-          ],
-          "sort_name": "Ordre de la page",
-          "layout": "Tiles",
-          "accessible_name": "Trier et afficher, actuellement Ordre de la page, Vignettes"
-        }
+        "menu": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrder"}, "label": "Ordre de la page", "checked": true}, {"choice": {"type": "sort", "sort": "PageOrderReversed"}, "label": "Ordre de la page, Inversé", "checked": false}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement Ordre de la page, Vignettes"}
       }
     },
     {
@@ -642,25 +427,7 @@
           0
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Trier",
-          "sorts": [
-            {"sort": "Newest", "label": "Plus récents", "checked": false},
-            {"sort": "Oldest", "label": "Plus anciens", "checked": false},
-            {"sort": "AToZ", "label": "De A à Z", "checked": false},
-            {"sort": "ZToA", "label": "De Z à A", "checked": false},
-            {"sort": "PageOrder", "label": "Ordre de la page", "checked": false},
-            {"sort": "PageOrderReversed", "label": "Ordre de la page, Inversé", "checked": true}
-          ],
-          "view_title": "Affichage",
-          "layouts": [
-            {"layout": "Rows", "label": "Lignes", "checked": false},
-            {"layout": "Tiles", "label": "Vignettes", "checked": true}
-          ],
-          "sort_name": "Ordre de la page, Inversé",
-          "layout": "Tiles",
-          "accessible_name": "Trier et afficher, actuellement Ordre de la page, Inversé, Vignettes"
-        }
+        "menu": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrder"}, "label": "Ordre de la page", "checked": false}, {"choice": {"type": "sort", "sort": "PageOrderReversed"}, "label": "Ordre de la page, Inversé", "checked": true}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement Ordre de la page, Inversé, Vignettes"}
       }
     },
     {
@@ -687,23 +454,7 @@
           1
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": true},
-            {"layout": "Tiles", "label": "Tiles", "checked": false}
-          ],
-          "sort_name": "Newest",
-          "layout": "Rows",
-          "accessible_name": "Sort and View, now Newest, Rows"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
       }
     },
     {
@@ -727,18 +478,7 @@
           4
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Trier",
-          "sorts": [],
-          "view_title": "Affichage",
-          "layouts": [
-            {"layout": "Rows", "label": "Lignes", "checked": false},
-            {"layout": "Tiles", "label": "Vignettes", "checked": true}
-          ],
-          "sort_name": "Plus récents",
-          "layout": "Tiles",
-          "accessible_name": "Affichage, actuellement Vignettes"
-        }
+        "menu": {"groups": [{"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement Vignettes"}
       }
     },
     {
@@ -778,18 +518,7 @@
           1
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Trier",
-          "sorts": [
-            {"sort": "Newest", "label": "Plus récents", "checked": false},
-            {"sort": "Oldest", "label": "Plus anciens", "checked": true}
-          ],
-          "view_title": "Affichage",
-          "layouts": [],
-          "sort_name": "Plus anciens",
-          "layout": "Rows",
-          "accessible_name": "Trier, actuellement Plus anciens"
-        }
+        "menu": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": true}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement Plus anciens"}
       }
     },
     {
@@ -806,23 +535,7 @@
           1
         ],
         "layout": "Rows",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": true},
-            {"layout": "Tiles", "label": "Tiles", "checked": false}
-          ],
-          "sort_name": "Newest",
-          "layout": "Rows",
-          "accessible_name": "Sort and View, now Newest, Rows"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
       }
     },
     {
@@ -849,23 +562,7 @@
           1
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": false},
-            {"layout": "Tiles", "label": "Tiles", "checked": true}
-          ],
-          "sort_name": "Newest",
-          "layout": "Tiles",
-          "accessible_name": "Sort and View, now Newest, Tiles"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": true}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Tiles"}
       }
     },
     {
@@ -893,24 +590,464 @@
           1
         ],
         "layout": "Tiles",
-        "menu": {
-          "sort_title": "Sort",
-          "sorts": [
-            {"sort": "Newest", "label": "Newest", "checked": true},
-            {"sort": "Oldest", "label": "Oldest", "checked": false},
-            {"sort": "AToZ", "label": "A to Z", "checked": false},
-            {"sort": "ZToA", "label": "Z to A", "checked": false}
-          ],
-          "view_title": "View",
-          "layouts": [
-            {"layout": "Rows", "label": "Rows", "checked": false},
-            {"layout": "Tiles", "label": "Tiles", "checked": true}
-          ],
-          "sort_name": "Newest",
-          "layout": "Tiles",
-          "accessible_name": "Sort and View, now Newest, Tiles"
-        }
+        "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": true}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Tiles"}
       }
+    },
+    {"name": "AlbumsAndEps, 0 rows", "list": "AlbumsAndEps", "count": 0, "expected": {"order": [], "layout": "Rows", "menu": null}},
+    {"name": "Singles, 0 rows", "list": "Singles", "count": 0, "expected": {"order": [], "layout": "Rows", "menu": null}},
+    {"name": "SinglesGroup, 0 rows", "list": "SinglesGroup", "count": 0, "expected": {"order": [], "layout": "Rows", "menu": null}},
+    {"name": "Episodes, 0 rows", "list": "Episodes", "count": 0, "expected": {"order": [], "layout": "Rows", "menu": null}},
+    {"name": "BrowseReleases, 0 rows", "list": "BrowseReleases", "count": 0, "expected": {"order": [], "layout": "Tiles", "menu": null}},
+    {"name": "BrowsePodcasts, 0 rows", "list": "BrowsePodcasts", "count": 0, "expected": {"order": [], "layout": "Tiles", "menu": null}},
+    {"name": "BrowseArtists, 0 rows", "list": "BrowseArtists", "count": 0, "expected": {"order": [], "layout": "Rows", "menu": null}},
+    {"name": "BrowseBackstage, 0 rows", "list": "BrowseBackstage", "count": 0, "expected": {"order": [], "layout": "Rows", "menu": null}},
+    {"name": "Ignore saved Relevance", "list": "Episodes", "count": 2, "saved_json": "{\"Episodes\":{\"sort\":\"Relevance\"}}", "state": {"Episodes": {"sort": "Newest", "layout": "Rows"}}, "expected": {"order": [0, 1], "layout": "Rows", "menu": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest"}}}
+  ],
+  "library_cases": [
+    {
+      "name": "Artists, 0 rows, AllReleases, AToZ, Rows, Select mode False, en",
+      "list": "Artists",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "AToZ",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Artists, 0 rows, AllReleases, AToZ, Rows, Select mode True, en",
+      "list": "Artists",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "AToZ",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Artists, 1 rows, AllReleases, AToZ, Rows, Select mode False, en",
+      "list": "Artists",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "AToZ",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}
+    },
+    {
+      "name": "Artists, 1 rows, AllReleases, AToZ, Rows, Select mode True, en",
+      "list": "Artists",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "AToZ",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Artists, 2 rows, AllReleases, AToZ, Rows, Select mode False, en",
+      "list": "Artists",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "AToZ",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": true}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}, {"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now A to Z, Rows"}
+    },
+    {
+      "name": "Artists, 2 rows, AllReleases, AToZ, Rows, Select mode True, en",
+      "list": "Artists",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "AToZ",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": true}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}, {"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now A to Z, Rows"}
+    },
+    {
+      "name": "Releases, 0 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Releases",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Releases, 0 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Releases",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Releases, 1 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Releases",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": true}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}
+    },
+    {
+      "name": "Releases, 1 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Releases",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": true}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}
+    },
+    {
+      "name": "Releases, 2 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Releases",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": true}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
+    },
+    {
+      "name": "Releases, 2 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Releases",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": true}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
+    },
+    {
+      "name": "Tracks, 0 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Tracks",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Tracks, 0 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Tracks",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Tracks, 1 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Tracks",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}
+    },
+    {
+      "name": "Tracks, 1 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Tracks",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Tracks, 2 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Tracks",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
+    },
+    {
+      "name": "Tracks, 2 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Tracks",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
+    },
+    {
+      "name": "Playlists, 0 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Playlists",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Playlists, 0 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Playlists",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Playlists, 1 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Playlists",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Playlists, 1 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Playlists",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Playlists, 2 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Playlists",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
+    },
+    {
+      "name": "Playlists, 2 rows, AllReleases, Newest, Rows, Select mode True, en",
+      "list": "Playlists",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": true,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
+    },
+    {
+      "name": "Releases, 0 rows, DownloadedOnly, Oldest, Tiles, Select mode False, en",
+      "list": "Releases",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "DownloadedOnly",
+      "language": "en",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": false}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": true}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": false}]}], "filter_active": true, "accessible_name": "List Options, now Downloaded only"}
+    },
+    {
+      "name": "Releases, 2 rows, DownloadedOnly, Oldest, Tiles, Select mode False, en",
+      "list": "Releases",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "DownloadedOnly",
+      "language": "en",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": true}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": false}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": true}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": true}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": true, "accessible_name": "List Options, now Oldest, Downloaded only, Tiles"}
+    },
+    {
+      "name": "Releases, 0 rows, PrivateFeedsOnly, Oldest, Tiles, Select mode False, en",
+      "list": "Releases",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "PrivateFeedsOnly",
+      "language": "en",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": false}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": true}]}], "filter_active": true, "accessible_name": "List Options, now Private feeds only"}
+    },
+    {
+      "name": "Releases, 2 rows, PrivateFeedsOnly, Oldest, Tiles, Select mode False, en",
+      "list": "Releases",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "PrivateFeedsOnly",
+      "language": "en",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": true}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": false}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": true}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": true}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": true, "accessible_name": "List Options, now Oldest, Private feeds only, Tiles"}
+    },
+    {
+      "name": "Releases, 0 rows, DownloadedOnly, Oldest, Tiles, Select mode False, fr",
+      "list": "Releases",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "DownloadedOnly",
+      "language": "fr",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Afficher", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "Toutes les sorties", "checked": false}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Téléchargées uniquement", "checked": true}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Flux privés uniquement", "checked": false}]}], "filter_active": true, "accessible_name": "Options de la liste, actuellement Téléchargées uniquement"}
+    },
+    {
+      "name": "Releases, 2 rows, DownloadedOnly, Oldest, Tiles, Select mode False, fr",
+      "list": "Releases",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "DownloadedOnly",
+      "language": "fr",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": true}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": false}]}, {"title": "Afficher", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "Toutes les sorties", "checked": false}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Téléchargées uniquement", "checked": true}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Flux privés uniquement", "checked": false}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Sélectionner", "checked": false}]}], "filter_active": true, "accessible_name": "Options de la liste, actuellement Plus anciens, Téléchargées uniquement, Vignettes"}
+    },
+    {
+      "name": "Releases, 0 rows, PrivateFeedsOnly, Oldest, Tiles, Select mode False, fr",
+      "list": "Releases",
+      "row_count": 0,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "PrivateFeedsOnly",
+      "language": "fr",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Afficher", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "Toutes les sorties", "checked": false}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Téléchargées uniquement", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Flux privés uniquement", "checked": true}]}], "filter_active": true, "accessible_name": "Options de la liste, actuellement Flux privés uniquement"}
+    },
+    {
+      "name": "Releases, 2 rows, PrivateFeedsOnly, Oldest, Tiles, Select mode False, fr",
+      "list": "Releases",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "PrivateFeedsOnly",
+      "language": "fr",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": true}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": false}]}, {"title": "Afficher", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "Toutes les sorties", "checked": false}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Téléchargées uniquement", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Flux privés uniquement", "checked": true}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": true}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Sélectionner", "checked": false}]}], "filter_active": true, "accessible_name": "Options de la liste, actuellement Plus anciens, Flux privés uniquement, Vignettes"}
+    },
+    {
+      "name": "Releases, 2 rows, AllReleases, Oldest, Tiles, Select mode False, en",
+      "list": "Releases",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Oldest",
+      "layout": "Tiles",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": false}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": true}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "Show", "entries": [{"choice": {"type": "show", "show": "AllReleases"}, "label": "All releases", "checked": true}, {"choice": {"type": "show", "show": "DownloadedOnly"}, "label": "Downloaded only", "checked": false}, {"choice": {"type": "show", "show": "PrivateFeedsOnly"}, "label": "Private feeds only", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": false}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": true}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Oldest, Tiles"},
+      "ignored_sort": "Relevance"
+    },
+    {
+      "name": "Tracks, 2 rows, DownloadedOnly, Newest, Rows, Select mode False, en",
+      "list": "Tracks",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "DownloadedOnly",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Sort", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Newest", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Oldest", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "A to Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "Z to A", "checked": false}]}, {"title": "View", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Rows", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Tiles", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options, now Newest, Rows"}
+    },
+    {
+      "name": "Tracks, 1 rows, AllReleases, Newest, Rows, Select mode False, en",
+      "list": "Tracks",
+      "row_count": 1,
+      "selectable_count": 0,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "en",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": null
+    },
+    {
+      "name": "Artists, 1 rows, AllReleases, AToZ, Rows, Select mode False, fr",
+      "list": "Artists",
+      "row_count": 1,
+      "selectable_count": 1,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "fr",
+      "sort": "AToZ",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": null, "entries": [{"choice": {"type": "select"}, "label": "Sélectionner", "checked": false}]}], "filter_active": false, "accessible_name": "Options de la liste"}
+    },
+    {
+      "name": "Tracks, 2 rows, AllReleases, Newest, Rows, Select mode False, fr",
+      "list": "Tracks",
+      "row_count": 2,
+      "selectable_count": 2,
+      "selecting": false,
+      "show": "AllReleases",
+      "language": "fr",
+      "sort": "Newest",
+      "layout": "Rows",
+      "expected": {"groups": [{"title": "Trier", "entries": [{"choice": {"type": "sort", "sort": "Newest"}, "label": "Plus récents", "checked": true}, {"choice": {"type": "sort", "sort": "Oldest"}, "label": "Plus anciens", "checked": false}, {"choice": {"type": "sort", "sort": "AToZ"}, "label": "De A à Z", "checked": false}, {"choice": {"type": "sort", "sort": "ZToA"}, "label": "De Z à A", "checked": false}]}, {"title": "Affichage", "entries": [{"choice": {"type": "view", "layout": "Rows"}, "label": "Lignes", "checked": true}, {"choice": {"type": "view", "layout": "Tiles"}, "label": "Vignettes", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Sélectionner", "checked": false}]}], "filter_active": false, "accessible_name": "Options de la liste, actuellement Plus récents, Lignes"}
     }
   ]
 }

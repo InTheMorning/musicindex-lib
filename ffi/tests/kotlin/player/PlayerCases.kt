@@ -2,6 +2,7 @@
 package musicindex.ffi.kotlin.player
 
 import java.io.File
+import musicindex.ffi.kotlin.menus.listMenuJSON
 import musicindex.ffi.kotlin.library.queueToolReasonKey
 import org.json.JSONArray
 import org.json.JSONObject
@@ -315,8 +316,9 @@ fun main(args: Array<String>) {
                         else -> result = queueResult(queue.update(queueEvent(ev)))
                     }
                     if (step.has("view")) check(queueView(queue.view()), step.get("view"), "$at view")
-                    if (step.has("can_shuffle_up_next")) {
-                        check(queue.canShuffleUpNext(), step.get("can_shuffle_up_next"), "$at can shuffle Up Next")
+                    if (step.has("list_menu")) {
+                        val menu = queue.listMenu(step.optBoolean("selecting"), step.optString("language", "en"))
+                        check(menu?.let(::listMenuJSON), step.get("list_menu"), "$at menu")
                     }
                     if (step.has("feed_guids")) {
                         check(queue.feedGuids(), step.get("feed_guids"), "$at feed GUIDs")

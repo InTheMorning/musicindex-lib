@@ -297,10 +297,12 @@ private fun libraryList(s: String): LibraryList = when(s) {
     "Artists" -> LibraryList.ARTISTS; "Releases" -> LibraryList.RELEASES; "Tracks" -> LibraryList.TRACKS; "Playlists" -> LibraryList.PLAYLISTS; else -> error(s)
 }
 private fun sort(s: String): ListSort = when(s) {
+    "Relevance" -> ListSort.RELEVANCE
     "Newest" -> ListSort.NEWEST; "Oldest" -> ListSort.OLDEST; "AToZ" -> ListSort.A_TO_Z; "ZToA" -> ListSort.Z_TO_A; "PageOrder" -> ListSort.PAGE_ORDER; "PageOrderReversed" -> ListSort.PAGE_ORDER_REVERSED; else -> error(s)
 }
 private fun sortText(s: ListSort): String = when(s) {
     ListSort.NEWEST -> "Newest"; ListSort.OLDEST -> "Oldest"; ListSort.A_TO_Z -> "AToZ"; ListSort.Z_TO_A -> "ZToA"
+    ListSort.RELEVANCE -> "Relevance"
     ListSort.PAGE_ORDER -> "PageOrder"; ListSort.PAGE_ORDER_REVERSED -> "PageOrderReversed"
 }
 private fun obj(r: LibraryArtistRow): JSONObject = JSONObject().apply {

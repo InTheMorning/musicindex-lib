@@ -23,6 +23,10 @@ The station list has no resume event, so it gives only the repeat. See musicinde
 `NodeOptionsRead` reads the options of the node with the same rule. Its state `Failed` is different from a node with no
 capability, so the app shows an unavailable feature only in the state `Known`. A failed refresh keeps the known options.
 
+Search results give a Sort menu when the scope has two or more rows.
+All gives the menu when one group has two or more rows.
+Send a `ListSort` in `SearchListEvent::Sort`. Relevance keeps the node sequence and is the default.
+
 For an artist artwork mosaic in browse or search, the app must first get cover URLs for the row.
 On an artist page, the app supplies the tracks of each listed release for the download menu.
 Supply each track's `state` and `play_block` in a `PageTrackDownload`.
@@ -83,21 +87,29 @@ The store of plays has no design (R-LISTEN-4 item 7). Until it exists, each epis
 
 ## Phone list controls
 
-musicindex ADR 0180 R-CLIENT-6 and R-CLIENT-7 own the list controls.
+musicindex ADR 0180 R-CLIENT-6 and ADR 0181 own the list controls.
 Each list type keeps its own sort and layout. Browse Releases and Podcasts get their default layout from the app.
 
 1. Read the stored bytes with `ListSelections::read` or the binding function `read_list_selections`.
    Supply the default Browse layout.
 2. Send the selections in `FeedPageEvent::Lists`, `RecentFeedsEvent::Lists` or `ArtistBrowseEvent::Lists`.
    `ArtistBrowseEvent::Lists` replaces `ArtistBrowseEvent::Sort`. The models keep the selections after `Closed`.
-3. Show the available Sort and View groups. Use the labels, check marks and accessible name from `ListMenu`.
-   The menu also gives the current sort name and layout for its trigger.
+3. Show one symbol when the model gives a `ListMenu`. Use its `accessible_name`.
+   Show the filter mark when `filter_active` is `true`.
+   Show the groups in the given sequence, with a separator between groups.
+   Show each heading, label and check mark that the menu gives.
 4. Apply a selection with `select_sort` or `select_layout`. In the bindings, use the returned selections.
 5. Keep the bytes from `write` and send the selections to the models again.
 
-A complete list with fewer than two rows has no menu. A group shows only with two or more entries.
-The app can show a Sort group for part of a Browse list because the node sorts the full list.
+Sort and View require two or more entries. On a list that the app sorts, they also require two or more rows.
+A Browse menu can give Sort for part of a list because the node sorts the full list.
 An unavailable sort uses the default and keeps the saved selection.
+A saved Relevance selection has no effect on a `PhoneList`.
+
+Call `library_list_menu` with the current sort, filter and layout of the Library list.
+Supply the number of shown rows and the number of selectable rows. Set `selecting` in Select mode.
+Releases gives Show with a shown row or a filter other than All releases. Select requires a selectable row.
+The menu omits Select in Select mode and on Playlists.
 
 Browse Releases and Podcasts use `feeds/recent` for Newest and Oldest, and `feeds/by-name` for A to Z and Z to A.
 When the kind row shows, Browse Releases offers name sorts if `feeds/by-name` accepts its filters.
@@ -161,6 +173,9 @@ musicindex ADR 0019 item 4 owns the row, and Stophammer ADR 0136 §6 owns the fi
 ## Player and boosts
 
 `shuffle` spreads tracks of the same artist and release apart (musicindex ADR 0166).
+`PlaybackQueue::list_menu` gives the available Shuffle, Clear and Select entries (musicindex ADR 0181).
+Shuffle requires at least two items in Up Next. Clear requires at least one item in Up Next.
+Select requires at least one row in Up Next or Next from. The queue gives no menu in Select mode.
 `ShuffleUpNext` shuffles the items in Up Next one time (Rainbrook ADR 0034).
 Play Next and Add to Queue on the Play button can start Up Next when the player is idle (Rainbrook ADR 0034).
 Random Album gives an album or EP that the queue does not have, or a cause (Rainbrook ADR 0034).

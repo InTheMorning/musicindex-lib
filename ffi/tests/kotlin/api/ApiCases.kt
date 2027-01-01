@@ -6,6 +6,7 @@
 package musicindex.ffi.kotlin.api
 
 import java.io.File
+import musicindex.ffi.kotlin.menus.*
 import kotlin.system.exitProcess
 import org.json.JSONArray
 import org.json.JSONObject
@@ -77,8 +78,8 @@ private val scopes = listOf(
 private fun scope(name: String) = scopes.first { it.first == name }.second
 
 private val sorts = listOf(
-    "relevance" to SearchListSort.RELEVANCE, "a_to_z" to SearchListSort.A_TO_Z, "z_to_a" to SearchListSort.Z_TO_A,
-    "newest" to SearchListSort.NEWEST, "oldest" to SearchListSort.OLDEST,
+    "relevance" to ListSort.RELEVANCE, "a_to_z" to ListSort.A_TO_Z, "z_to_a" to ListSort.Z_TO_A,
+    "newest" to ListSort.NEWEST, "oldest" to ListSort.OLDEST, "page_order" to ListSort.PAGE_ORDER,
 )
 private fun event(value: JSONObject): SearchListEvent = when (value.checkKeys(
     "type", "text", "scope", "request", "status", "retry_after", "body", "body_text", "now_ms", "sort", "capabilities",
@@ -215,7 +216,7 @@ fun main(args: Array<String>) {
     val differences = mutableListOf<String>()
     var stepCount = 0
     for (c in cases) {
-        c.checkKeys("name", "owner", "source", "base_url", "options", "steps", "expected_rows")
+        c.checkKeys("name", "owner", "source", "base_url", "options", "steps", "expected_rows", "language")
         for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
         val label = "${c.text("owner")}: ${c.text("name")}"
         val given = (c.optJSONObject("options") ?: JSONObject()).checkKeys(
@@ -234,7 +235,7 @@ fun main(args: Array<String>) {
         val rowsSeen = mutableSetOf<String>()
         val list = SearchList(if (c.has("base_url")) c.text("base_url") else baseUrl, options)
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
-            step.checkKeys("event", "effects", "view", "needs", "publishers", "all", "sort")
+            step.checkKeys("event", "effects", "view", "needs", "publishers", "all", "sort", "menus")
             stepCount += 1
             val effects = JSONArray(list.update(event(step.getJSONObject("event"))).map { effect(it) })
             if (json(effects) != json(step.getJSONArray("effects"))) {
@@ -247,7 +248,12 @@ fun main(args: Array<String>) {
                     check.getLong("rows").toUInt())
                 check(actual == check.getBoolean("expected")) { "$label step $index: needs $check" }
             }
-            val view = list.view(language = "en")
+            val view = list.view(language = c.optString("language", "en"))
+            step.optJSONObject("menus")?.let { menus ->
+                val releases = view.scopes.first { it.scope == SearchListScope.RELEASES }
+                check(json(releases.menu?.let(::listMenuJSON)) == json(menus.get("releases"))) { "$label step $index: Releases menu" }
+                check(json(view.all.menu?.let(::listMenuJSON)) == json(menus.get("all"))) { "$label step $index: All menu" }
+            }
             val actual = actualView(view)
             val expected = expectedView(step, options.podcasts)
             if (json(actual) != json(expected)) {
@@ -1514,7 +1520,7 @@ private fun runPlaylists028(path: String) {
             }
             "sort" -> {
                 for((id,name,ms) in listOf(Triple("a","Song 10",2000uL),Triple("b","Song 2",1000uL),Triple("c","Z",3000uL))) model.update(PlaylistsEvent.Create(id,name,emptyList(),ms))
-                val sort=when(c.getString("sort")) { "AToZ"->ListSort.A_TO_Z;"ZToA"->ListSort.Z_TO_A;"Newest"->ListSort.NEWEST;else->ListSort.OLDEST }
+                val sort = phoneSorts.getValue(c.text("sort"))
                 check(playlistsSections(model.snapshot(),LibraryModel().view(language = "en"),sort).personal.map { it.id }==c.getJSONArray("expect").strings())
             }
             else -> error("unknown playlist case")
@@ -2125,26 +2131,6 @@ private val phoneLists = mapOf(
     "BrowseReleases" to PhoneList.BROWSE_RELEASES, "BrowsePodcasts" to PhoneList.BROWSE_PODCASTS,
     "BrowseArtists" to PhoneList.BROWSE_ARTISTS, "BrowseBackstage" to PhoneList.BROWSE_BACKSTAGE,
 )
-private val phoneSorts = mapOf(
-    "Newest" to ListSort.NEWEST, "Oldest" to ListSort.OLDEST, "AToZ" to ListSort.A_TO_Z, "ZToA" to ListSort.Z_TO_A,
-    "PageOrder" to ListSort.PAGE_ORDER, "PageOrderReversed" to ListSort.PAGE_ORDER_REVERSED,
-)
-private val phoneLayouts = mapOf("Rows" to ListLayout.ROWS, "Tiles" to ListLayout.TILES)
-
-private fun listMenuJSON(menu: ListMenu) = obj(
-    "sort_title" to menu.sortTitle, "view_title" to menu.viewTitle, "sort_name" to menu.sortName,
-    "layout" to phoneLayouts.entries.first { it.value == menu.layout }.key,
-    "accessible_name" to menu.accessibleName,
-    "sorts" to JSONArray(menu.sorts.map { entry -> obj(
-        "sort" to phoneSorts.entries.first { it.value == entry.sort }.key,
-        "label" to entry.label, "checked" to entry.checked,
-    ) }),
-    "layouts" to JSONArray(menu.layouts.map { entry -> obj(
-        "layout" to phoneLayouts.entries.first { it.value == entry.layout }.key,
-        "label" to entry.label, "checked" to entry.checked,
-    ) }),
-)
-
 private fun sectionControls(section: ReleaseSection) = obj(
     "order" to JSONArray(section.rows.map { it.toLong() }),
     "layout" to phoneLayouts.entries.first { it.value == section.layout }.key,
@@ -2193,6 +2179,23 @@ private fun runPhoneLists(path: String) {
         val result = listArrangement(phoneLists.getValue(c.text("list")), rows.take(c.getInt("count")),
             c.optBoolean("complete", true), c.flag("page_order"), restored, c.optString("language", "en"))
         check(json(arrangementJSON(result)) == json(c.getJSONObject("expected"))) { c.text("name") }
+    }
+    val libraryLists = mapOf("Artists" to LibraryList.ARTISTS, "Releases" to LibraryList.RELEASES,
+        "Tracks" to LibraryList.TRACKS, "Playlists" to LibraryList.PLAYLISTS)
+    for (c in file.getJSONArray("library_cases").objects()) {
+        val state = LibraryMenuState(phoneSorts.getValue(c.text("sort")), listShows.getValue(c.text("show")),
+            phoneLayouts.getValue(c.text("layout")), c.getLong("row_count").toUInt(),
+            c.getLong("selectable_count").toUInt(), c.flag("selecting"))
+        val list = libraryLists.getValue(c.text("list"))
+        val menu = libraryListMenu(list, state, c.optString("language", "en"))
+        check(json(menu?.let(::listMenuJSON)) == json(c.get("expected"))) { c.text("name") }
+        if (c.has("ignored_sort")) {
+            val model = LibraryModel()
+            model.update(LibraryEvent.Sort(list, state.sort))
+            val before = model.view("en").lists.sorts
+            check(model.update(LibraryEvent.Sort(list, phoneSorts.getValue(c.text("ignored_sort")))).isEmpty())
+            check(model.view("en").lists.sorts == before)
+        }
     }
     val defaults = readListSelections(null, ListLayout.TILES).write()
     check(readListSelections(defaults, ListLayout.ROWS).layout(PhoneList.BROWSE_RELEASES) == ListLayout.ROWS)

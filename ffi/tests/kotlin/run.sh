@@ -86,7 +86,7 @@ cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen --
     ffi/tests/kotlin/stream/StreamCases.kt ffi/tests/kotlin/nwc/NwcCases.kt \
     ffi/tests/kotlin/feed/FeedCases.kt ffi/tests/kotlin/node/NodeCases.kt \
     ffi/tests/kotlin/language/LanguageCases.kt \
-    ffi/tests/kotlin/api/ApiCases.kt \
+    ffi/tests/kotlin/ListMenuJSON.kt ffi/tests/kotlin/api/ApiCases.kt \
     ffi/tests/kotlin/library/LibraryCases.kt ffi/tests/kotlin/player/PlayerCases.kt \
     ffi/tests/kotlin/boost/BoostCases.kt ffi/tests/kotlin/download/DownloadCases.kt \
     ffi/tests/kotlin/push/PushCases.kt \

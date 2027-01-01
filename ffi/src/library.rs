@@ -1228,6 +1228,8 @@ pub enum ListSort {
     PageOrder,
     /// The reverse of the source sequence.
     PageOrderReversed,
+    /// The sequence of the search results from the node.
+    Relevance,
 }
 impl From<ListSort> for core::ListSort {
     fn from(value: ListSort) -> Self {
@@ -1238,6 +1240,7 @@ impl From<ListSort> for core::ListSort {
             ListSort::ZToA => Self::ZToA,
             ListSort::PageOrder => Self::PageOrder,
             ListSort::PageOrderReversed => Self::PageOrderReversed,
+            ListSort::Relevance => Self::Relevance,
         }
     }
 }
@@ -1250,6 +1253,7 @@ impl From<core::ListSort> for ListSort {
             core::ListSort::ZToA => Self::ZToA,
             core::ListSort::PageOrder => Self::PageOrder,
             core::ListSort::PageOrderReversed => Self::PageOrderReversed,
+            core::ListSort::Relevance => Self::Relevance,
         }
     }
 }

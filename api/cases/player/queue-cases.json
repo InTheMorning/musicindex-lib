@@ -49518,12 +49518,12 @@
             ]
           },
           "result": {"type": "none"},
-          "can_shuffle_up_next": true
+          "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "shuffle"}, "label": "Shuffle", "checked": false}, {"choice": {"type": "clear"}, "label": "Clear", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}
         },
         {
           "event": {"type": "shuffle_up_next", "seed": 42},
           "result": {"type": "none"},
-          "can_shuffle_up_next": true,
+          "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "shuffle"}, "label": "Shuffle", "checked": false}, {"choice": {"type": "clear"}, "label": "Clear", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"},
           "view": {
             "context": [
               {
@@ -49662,7 +49662,7 @@
         {
           "event": {"type": "shuffle_up_next", "seed": 42},
           "result": {"type": "none"},
-          "can_shuffle_up_next": false,
+          "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "clear"}, "label": "Clear", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"},
           "view": {
             "context": [],
             "context_position": null,
@@ -49708,7 +49708,7 @@
         {
           "event": {"type": "shuffle_up_next", "seed": 42},
           "result": {"type": "none"},
-          "can_shuffle_up_next": true,
+          "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "shuffle"}, "label": "Shuffle", "checked": false}, {"choice": {"type": "clear"}, "label": "Clear", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"},
           "view": {
             "context": [],
             "context_position": null,
@@ -49785,7 +49785,7 @@
         {
           "event": {"type": "shuffle_up_next", "seed": 42},
           "result": {"type": "none"},
-          "can_shuffle_up_next": false,
+          "list_menu": null,
           "view": {
             "context": [],
             "context_position": null,
@@ -52908,6 +52908,61 @@
           "event": {"type": "play_row", "section": "context", "index": 1},
           "result": {"type": "not_playable", "reason": "explicit_setting"}
         }
+      ]
+    },
+    {
+      "name": "Queue menu with 0 in Up Next and 0 in Next from",
+      "owner": "musicindex ADR 0181 R-PHONEMENU-4 and R-PHONEMENU-5",
+      "source": "Phone Lists task 004",
+      "steps": [
+        {"event": {"type": "read", "body": {"context": [], "contextID": 1, "upNext": [], "historyEntries": [], "resumeSeconds": 0}}, "result": {"type": "none"}, "list_menu": null},
+        {"event": {"type": "roundtrip"}, "result": {"type": "none"}, "selecting": true, "list_menu": null}
+      ]
+    },
+    {
+      "name": "Queue menu with 0 in Up Next and 1 in Next from",
+      "owner": "musicindex ADR 0181 R-PHONEMENU-4 and R-PHONEMENU-5",
+      "source": "Phone Lists task 004",
+      "steps": [
+        {"event": {"type": "read", "body": {"context": [{"id": "now", "feedGuid": "r", "trackGuid": "now", "title": "now", "audioURL": "https://example.com/now.mp3"}, {"id": "next", "feedGuid": "r", "trackGuid": "next", "title": "next", "audioURL": "https://example.com/next.mp3"}], "contextID": 1, "upNext": [], "historyEntries": [], "resumeSeconds": 0, "contextPosition": 0, "current": {"id": "now", "feedGuid": "r", "trackGuid": "now", "title": "now", "audioURL": "https://example.com/now.mp3"}, "currentOrigin": "context"}}, "result": {"type": "none"}, "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}},
+        {"event": {"type": "roundtrip"}, "result": {"type": "none"}, "selecting": true, "list_menu": null}
+      ]
+    },
+    {
+      "name": "Queue menu with 1 in Up Next and 0 in Next from",
+      "owner": "musicindex ADR 0181 R-PHONEMENU-4 and R-PHONEMENU-5",
+      "source": "Phone Lists task 004",
+      "steps": [
+        {"event": {"type": "read", "body": {"context": [], "contextID": 1, "upNext": [{"id": "q0", "feedGuid": "r", "trackGuid": "q0", "title": "q0", "audioURL": "https://example.com/q0.mp3"}], "historyEntries": [], "resumeSeconds": 0}}, "result": {"type": "none"}, "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "clear"}, "label": "Clear", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}},
+        {"event": {"type": "roundtrip"}, "result": {"type": "none"}, "selecting": true, "list_menu": null}
+      ]
+    },
+    {
+      "name": "Queue menu with 1 in Up Next and 1 in Next from",
+      "owner": "musicindex ADR 0181 R-PHONEMENU-4 and R-PHONEMENU-5",
+      "source": "Phone Lists task 004",
+      "steps": [
+        {"event": {"type": "read", "body": {"context": [{"id": "now", "feedGuid": "r", "trackGuid": "now", "title": "now", "audioURL": "https://example.com/now.mp3"}, {"id": "next", "feedGuid": "r", "trackGuid": "next", "title": "next", "audioURL": "https://example.com/next.mp3"}], "contextID": 1, "upNext": [{"id": "q0", "feedGuid": "r", "trackGuid": "q0", "title": "q0", "audioURL": "https://example.com/q0.mp3"}], "historyEntries": [], "resumeSeconds": 0, "contextPosition": 0, "current": {"id": "now", "feedGuid": "r", "trackGuid": "now", "title": "now", "audioURL": "https://example.com/now.mp3"}, "currentOrigin": "context"}}, "result": {"type": "none"}, "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "clear"}, "label": "Clear", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}},
+        {"event": {"type": "roundtrip"}, "result": {"type": "none"}, "selecting": true, "list_menu": null}
+      ]
+    },
+    {
+      "name": "Queue menu with 2 in Up Next and 0 in Next from",
+      "owner": "musicindex ADR 0181 R-PHONEMENU-4 and R-PHONEMENU-5",
+      "source": "Phone Lists task 004",
+      "steps": [
+        {"event": {"type": "read", "body": {"context": [], "contextID": 1, "upNext": [{"id": "q0", "feedGuid": "r", "trackGuid": "q0", "title": "q0", "audioURL": "https://example.com/q0.mp3"}, {"id": "q1", "feedGuid": "r", "trackGuid": "q1", "title": "q1", "audioURL": "https://example.com/q1.mp3"}], "historyEntries": [], "resumeSeconds": 0}}, "result": {"type": "none"}, "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "shuffle"}, "label": "Shuffle", "checked": false}, {"choice": {"type": "clear"}, "label": "Clear", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}},
+        {"event": {"type": "roundtrip"}, "result": {"type": "none"}, "selecting": true, "list_menu": null}
+      ]
+    },
+    {
+      "name": "Queue menu with 2 in Up Next and 1 in Next from",
+      "owner": "musicindex ADR 0181 R-PHONEMENU-4 and R-PHONEMENU-5",
+      "source": "Phone Lists task 004",
+      "steps": [
+        {"event": {"type": "read", "body": {"context": [{"id": "now", "feedGuid": "r", "trackGuid": "now", "title": "now", "audioURL": "https://example.com/now.mp3"}, {"id": "next", "feedGuid": "r", "trackGuid": "next", "title": "next", "audioURL": "https://example.com/next.mp3"}], "contextID": 1, "upNext": [{"id": "q0", "feedGuid": "r", "trackGuid": "q0", "title": "q0", "audioURL": "https://example.com/q0.mp3"}, {"id": "q1", "feedGuid": "r", "trackGuid": "q1", "title": "q1", "audioURL": "https://example.com/q1.mp3"}], "historyEntries": [], "resumeSeconds": 0, "contextPosition": 0, "current": {"id": "now", "feedGuid": "r", "trackGuid": "now", "title": "now", "audioURL": "https://example.com/now.mp3"}, "currentOrigin": "context"}}, "result": {"type": "none"}, "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "shuffle"}, "label": "Shuffle", "checked": false}, {"choice": {"type": "clear"}, "label": "Clear", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Select", "checked": false}]}], "filter_active": false, "accessible_name": "List Options"}},
+        {"event": {"type": "roundtrip"}, "result": {"type": "none"}, "selecting": true, "list_menu": null},
+        {"event": {"type": "roundtrip"}, "result": {"type": "none"}, "language": "fr", "list_menu": {"groups": [{"title": null, "entries": [{"choice": {"type": "shuffle"}, "label": "Aléatoire", "checked": false}, {"choice": {"type": "clear"}, "label": "Effacer", "checked": false}]}, {"title": null, "entries": [{"choice": {"type": "select"}, "label": "Sélectionner", "checked": false}]}], "filter_active": false, "accessible_name": "Options de la liste"}}
       ]
     }
   ]

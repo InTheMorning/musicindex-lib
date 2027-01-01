@@ -1,5 +1,10 @@
 //! Runs the player cases against complete results and views.
 
+#[expect(dead_code, reason = "This runner uses only the menu serializer.")]
+#[path = "common/phone_lists.rs"]
+mod phone_lists;
+use phone_lists::menu_json;
+
 #[path = "common/queue_tool.rs"]
 mod queue_tool;
 
@@ -84,11 +89,14 @@ fn run_queue_cases(subject: &str) {
                 normalize(step["result"].clone()),
                 "{label}: result"
             );
-            if let Some(expected) = step["can_shuffle_up_next"].as_bool() {
+            if let Some(expected) = step.get("list_menu") {
+                let selecting = step["selecting"].as_bool().unwrap_or_default();
+                let language = Language::from_tag(step["language"].as_str().unwrap_or("en"));
+                let menu = model.list_menu(selecting, language);
                 assert_eq!(
-                    model.can_shuffle_up_next(),
-                    expected,
-                    "{label}: can shuffle Up Next"
+                    json!(menu.as_ref().map(menu_json)),
+                    *expected,
+                    "{label}: menu"
                 );
             }
             if let Some(expected) = step.get("feed_guids") {

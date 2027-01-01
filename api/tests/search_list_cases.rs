@@ -3,6 +3,12 @@
 //! same file. A difference is a defect: correct the crate, or change the case
 //! with the record that its "owner" names.
 
+#[expect(dead_code, reason = "This runner uses only the menu serializer.")]
+#[path = "common/phone_lists.rs"]
+mod phone_lists;
+use musicindex_api::library::ListSort;
+use phone_lists::menu_json;
+
 #[path = "common/row_lines.rs"]
 mod row_lines;
 
@@ -13,7 +19,7 @@ use musicindex_language::Language;
 
 use musicindex_api::{
     EntityArtwork, ListFilter, RowTarget, SearchList, SearchListEvent, SearchListOptions,
-    SearchListRow, SearchListView, SearchScope, SearchSort, entity_artwork,
+    SearchListRow, SearchListView, SearchScope, entity_artwork,
 };
 use musicindex_publisher::row_text::SearchEntity;
 use musicindex_search::{
@@ -58,15 +64,16 @@ fn scope(name: &str) -> SearchScope {
         .map_or_else(|| panic!("unknown scope {name}"), |(_, scope)| *scope)
 }
 
-const SORTS: [(&str, SearchSort); 5] = [
-    ("relevance", SearchSort::Relevance),
-    ("a_to_z", SearchSort::AToZ),
-    ("z_to_a", SearchSort::ZToA),
-    ("newest", SearchSort::Newest),
-    ("oldest", SearchSort::Oldest),
+const SORTS: [(&str, ListSort); 6] = [
+    ("relevance", ListSort::Relevance),
+    ("a_to_z", ListSort::AToZ),
+    ("z_to_a", ListSort::ZToA),
+    ("newest", ListSort::Newest),
+    ("oldest", ListSort::Oldest),
+    ("page_order", ListSort::PageOrder),
 ];
 
-fn sort_name(sort: SearchSort) -> &'static str {
+fn sort_key(sort: ListSort) -> &'static str {
     SORTS
         .iter()
         .find(|(_, value)| *value == sort)
@@ -208,7 +215,7 @@ fn actual_view(view: &SearchListView) -> Value {
             "podcasts": view.all.podcasts.as_deref().map(ids),
             "note": all_note,
         },
-        "sort": sort_name(view.sort),
+        "sort": sort_key(view.sort),
     })
 }
 
@@ -276,6 +283,26 @@ fn expected_search_row(expected: &Value, row: &SearchListRow) -> Value {
     expected_row
 }
 
+fn check_menus(view: &SearchListView, step: &Value, label: &str, index: usize) {
+    if let Some(menus) = step.get("menus") {
+        let releases = view
+            .scopes
+            .iter()
+            .find(|scope| scope.scope == SearchScope::Releases)
+            .unwrap();
+        assert_eq!(
+            json!(releases.menu.as_ref().map(menu_json)),
+            menus["releases"],
+            "{label} step {index}: Releases menu"
+        );
+        assert_eq!(
+            json!(view.all.menu.as_ref().map(menu_json)),
+            menus["all"],
+            "{label} step {index}: All menu"
+        );
+    }
+}
+
 #[test]
 fn search_list_cases() {
     let document = common::document("search-list");
@@ -308,6 +335,7 @@ fn search_list_cases() {
         let case_base = case
             .get("base_url")
             .map_or(base_url, |value| value.as_str().expect("base_url"));
+        let language = Language::from_tag(case["language"].as_str().unwrap_or("en"));
         let mut list = SearchList::new(case_base, options);
         for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
             let effects: Vec<Value> = list
@@ -322,7 +350,8 @@ fn search_list_cases() {
                     step["effects"]
                 ));
             }
-            let view = list.view(Language::En);
+            let view = list.view(language);
+            check_menus(&view, step, &label, index);
             for check in step["needs"].as_array().into_iter().flatten() {
                 let row = check["row"].as_str();
                 assert_eq!(check["edge"], "end");

@@ -1,4 +1,4 @@
-//! List controls and saved selections for the phone apps (musicindex ADR 0180 R-CLIENT-6)
+//! List controls and saved selections for the phone apps (musicindex ADR 0180 R-CLIENT-6 and ADR 0181)
 //!
 //! The app stores the bytes from [`ListSelections::write`] and draws the groups in [`ListMenu`].
 //! [`list_arrangement`] gives the display sequence as indexes into the source rows.
@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use musicindex_language::{Language, Message, Value};
 use serde::{Deserialize, Serialize};
 
-use crate::library::{LibraryTrack, ListSort};
+use crate::library::{LibraryList, LibraryTrack, ListSort};
 
 /// A phone list with its own saved selection
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize, Deserialize)]
@@ -84,6 +84,7 @@ impl ListLayout {
 impl ListSort {
     fn message(self) -> Message {
         match self {
+            Self::Relevance => Message::ListRelevance,
             Self::Newest => Message::ListNewest,
             Self::Oldest => Message::ListOldest,
             Self::AToZ => Message::ListAToZ,
@@ -210,45 +211,141 @@ impl ListSelections {
     }
 }
 
-/// A sort entry in the menu
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct SortEntry {
-    /// The sort to select.
-    pub sort: ListSort,
-    /// The text of the entry.
-    pub label: String,
-    /// The entry has a check mark.
-    pub checked: bool,
-}
-
-/// A layout entry in the menu
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct LayoutEntry {
-    /// The layout to select.
-    pub layout: ListLayout,
-    /// The text of the entry.
-    pub label: String,
-    /// The entry has a check mark.
-    pub checked: bool,
-}
-
-/// The groups and trigger text of a list menu
+/// The groups and accessible name of a list menu
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ListMenu {
-    /// The title of the Sort group.
-    pub sort_title: String,
-    /// The sort entries in menu sequence.
-    pub sorts: Vec<SortEntry>,
-    /// The title of the View group.
-    pub view_title: String,
-    /// The layout entries in menu sequence.
-    pub layouts: Vec<LayoutEntry>,
-    /// The name of the current sort.
-    pub sort_name: String,
-    /// The current layout.
-    pub layout: ListLayout,
+    /// The groups in display sequence, with a separator between two groups.
+    pub groups: Vec<ListMenuGroup>,
+    /// An entry of Show that is not the default is active.
+    pub filter_active: bool,
     /// The accessible name of the menu trigger.
     pub accessible_name: String,
+}
+
+/// One group of a list menu
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ListMenuGroup {
+    /// The heading. A group with no heading shows no check mark.
+    pub title: Option<String>,
+    /// The entries in display sequence.
+    pub entries: Vec<ListMenuEntry>,
+}
+
+/// One entry of a list menu
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ListMenuEntry {
+    /// The choice to apply.
+    pub choice: ListMenuChoice,
+    /// The text of the entry.
+    pub label: String,
+    /// The entry has a check mark.
+    pub checked: bool,
+}
+
+/// A choice in a list menu
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ListMenuChoice {
+    /// Change the sort.
+    Sort {
+        /// The sort to apply.
+        sort: ListSort,
+    },
+    /// Change the filter.
+    Show {
+        /// The filter to apply.
+        show: ListShow,
+    },
+    /// Change the layout.
+    View {
+        /// The layout to apply.
+        layout: ListLayout,
+    },
+    /// Shuffle Up Next.
+    Shuffle,
+    /// Clear Up Next.
+    Clear,
+    /// Start Select mode.
+    Select,
+}
+
+/// The filter of a list. The first entry is the default.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ListShow {
+    /// Show all releases.
+    #[default]
+    AllReleases,
+    /// Show only downloaded releases.
+    DownloadedOnly,
+    /// Show only private feeds.
+    PrivateFeedsOnly,
+}
+
+impl ListMenuChoice {
+    fn message(self) -> Message {
+        match self {
+            Self::Sort { sort } => sort.message(),
+            Self::Show {
+                show: ListShow::AllReleases,
+            } => Message::ListAllReleases,
+            Self::Show {
+                show: ListShow::DownloadedOnly,
+            } => Message::ListDownloadedOnly,
+            Self::Show {
+                show: ListShow::PrivateFeedsOnly,
+            } => Message::ListPrivateFeedsOnly,
+            Self::View { layout } => layout.message(),
+            Self::Shuffle => Message::ListShuffle,
+            Self::Clear => Message::ListClear,
+            Self::Select => Message::ListSelect,
+        }
+    }
+}
+
+/// The state of a Library list menu
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct LibraryMenuState {
+    /// The current sort.
+    pub sort: ListSort,
+    /// The current filter.
+    pub show: ListShow,
+    /// The current layout.
+    pub layout: ListLayout,
+    /// The number of rows that the list shows.
+    pub row_count: u32,
+    /// The number of shown rows that a person can select.
+    pub selectable_count: u32,
+    /// Select mode is active.
+    pub selecting: bool,
+}
+
+/// Gives the Library list menu from the shown rows and the current selections
+#[must_use]
+pub fn library_list_menu(
+    list: LibraryList,
+    state: &LibraryMenuState,
+    language: Language,
+) -> Option<ListMenu> {
+    let sorts = list.sorts();
+    let sort = if sorts.contains(&state.sort) {
+        state.sort
+    } else {
+        sorts[0]
+    };
+    let multiple_rows = state.row_count >= 2;
+    let show = list == LibraryList::Releases
+        && (state.row_count >= 1 || state.show != ListShow::AllReleases);
+    build_menu(
+        &MenuGroups {
+            sort: multiple_rows.then_some((sorts.as_slice(), sort)),
+            show: show.then_some(state.show),
+            view: multiple_rows.then_some((&[ListLayout::Rows, ListLayout::Tiles], state.layout)),
+            select: state.selectable_count > 0
+                && !state.selecting
+                && list != LibraryList::Playlists,
+            ..MenuGroups::default()
+        },
+        language,
+    )
 }
 
 /// The facts that a row gives to a sort
@@ -340,39 +437,140 @@ pub(crate) fn list_menu(
     layout: ListLayout,
     language: Language,
 ) -> Option<ListMenu> {
-    let sort_name = language.text(sort.message(), &[]);
-    let layout_name = language.text(layout.message(), &[]);
-    let sort_text = ("sort", Value::Text(&sort_name));
-    let layout_text = ("layout", Value::Text(&layout_name));
-    let accessible_name = match (sorts.len() >= 2, layouts.len() >= 2) {
-        (true, true) => language.text(Message::ListSortViewNow, &[sort_text, layout_text]),
-        (true, false) => language.text(Message::ListSortNow, &[sort_text]),
-        (false, true) => language.text(Message::ListViewNow, &[layout_text]),
-        (false, false) => return None,
+    build_menu(
+        &MenuGroups {
+            sort: Some((sorts, sort)),
+            view: Some((layouts, layout)),
+            ..MenuGroups::default()
+        },
+        language,
+    )
+}
+
+pub(crate) fn queue_list_menu(
+    shuffle: bool,
+    clear: bool,
+    select: bool,
+    language: Language,
+) -> Option<ListMenu> {
+    build_menu(
+        &MenuGroups {
+            shuffle,
+            clear,
+            select,
+            ..MenuGroups::default()
+        },
+        language,
+    )
+}
+
+#[derive(Default)]
+struct MenuGroups<'a> {
+    sort: Option<(&'a [ListSort], ListSort)>,
+    show: Option<ListShow>,
+    view: Option<(&'a [ListLayout], ListLayout)>,
+    shuffle: bool,
+    clear: bool,
+    select: bool,
+}
+
+fn build_menu(available: &MenuGroups<'_>, language: Language) -> Option<ListMenu> {
+    use ListMenuChoice::{Clear, Select, Show, Shuffle, Sort, View};
+
+    let mut groups = Vec::new();
+    let mut active_labels = Vec::new();
+    let filter_active = available
+        .show
+        .is_some_and(|show| show != ListShow::AllReleases);
+    let mut add_group =
+        |title: Option<Message>, choices: Vec<ListMenuChoice>, current, announce| {
+            if choices.is_empty() {
+                return;
+            }
+            let entries = choices
+                .into_iter()
+                .map(|choice| {
+                    let label = language.text(choice.message(), &[]);
+                    let checked = current == Some(choice);
+                    if checked && announce {
+                        active_labels.push(label.clone());
+                    }
+                    ListMenuEntry {
+                        choice,
+                        label,
+                        checked,
+                    }
+                })
+                .collect();
+            groups.push(ListMenuGroup {
+                title: title.map(|message| language.text(message, &[])),
+                entries,
+            });
+        };
+
+    if let Some((sorts, sort)) = available.sort.filter(|(sorts, _)| sorts.len() >= 2) {
+        add_group(
+            Some(Message::ListSort),
+            sorts.iter().map(|&sort| Sort { sort }).collect(),
+            Some(Sort { sort }),
+            true,
+        );
+    }
+    if let Some(show) = available.show {
+        add_group(
+            Some(Message::ListShow),
+            [
+                ListShow::AllReleases,
+                ListShow::DownloadedOnly,
+                ListShow::PrivateFeedsOnly,
+            ]
+            .map(|show| Show { show })
+            .to_vec(),
+            Some(Show { show }),
+            filter_active,
+        );
+    }
+    if let Some((layouts, layout)) = available.view.filter(|(layouts, _)| layouts.len() >= 2) {
+        add_group(
+            Some(Message::ListView),
+            layouts.iter().map(|&layout| View { layout }).collect(),
+            Some(View { layout }),
+            true,
+        );
+    }
+    add_group(
+        None,
+        [
+            available.shuffle.then_some(Shuffle),
+            available.clear.then_some(Clear),
+        ]
+        .into_iter()
+        .flatten()
+        .collect(),
+        None,
+        false,
+    );
+    add_group(
+        None,
+        available.select.then_some(Select).into_iter().collect(),
+        None,
+        false,
+    );
+
+    if groups.is_empty() {
+        return None;
+    }
+    let accessible_name = if active_labels.is_empty() {
+        language.text(Message::ListOptions, &[])
+    } else {
+        language.text(
+            Message::ListOptionsNow,
+            &[("state", Value::Text(&active_labels.join(", ")))],
+        )
     };
     Some(ListMenu {
-        sort_title: language.text(Message::ListSort, &[]),
-        sorts: sorts
-            .iter()
-            .filter(|_| sorts.len() >= 2)
-            .map(|&entry| SortEntry {
-                sort: entry,
-                label: language.text(entry.message(), &[]),
-                checked: entry == sort,
-            })
-            .collect(),
-        view_title: language.text(Message::ListView, &[]),
-        layouts: layouts
-            .iter()
-            .filter(|_| layouts.len() >= 2)
-            .map(|&entry| LayoutEntry {
-                layout: entry,
-                label: language.text(entry.message(), &[]),
-                checked: entry == layout,
-            })
-            .collect(),
-        sort_name,
-        layout,
+        groups,
+        filter_active,
         accessible_name,
     })
 }
@@ -403,4 +601,60 @@ pub fn library_episodes_list(
         selections,
         language,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accessible_name_includes_each_active_group_in_order() {
+        let expected = [
+            ("", ""),
+            ("Newest", "Plus récents"),
+            ("Downloaded only", "Téléchargées uniquement"),
+            (
+                "Newest, Downloaded only",
+                "Plus récents, Téléchargées uniquement",
+            ),
+            ("Rows", "Lignes"),
+            ("Newest, Rows", "Plus récents, Lignes"),
+            ("Downloaded only, Rows", "Téléchargées uniquement, Lignes"),
+            (
+                "Newest, Downloaded only, Rows",
+                "Plus récents, Téléchargées uniquement, Lignes",
+            ),
+        ];
+        for (bits, (en, fr)) in expected.into_iter().enumerate() {
+            for (language, base, prefix, state) in [
+                (Language::En, "List Options", "List Options, now ", en),
+                (
+                    Language::Fr,
+                    "Options de la liste",
+                    "Options de la liste, actuellement ",
+                    fr,
+                ),
+            ] {
+                let menu = build_menu(
+                    &MenuGroups {
+                        sort: (bits & 1 != 0)
+                            .then_some((&[ListSort::Newest, ListSort::Oldest], ListSort::Newest)),
+                        show: (bits & 2 != 0).then_some(ListShow::DownloadedOnly),
+                        view: (bits & 4 != 0)
+                            .then_some((&[ListLayout::Rows, ListLayout::Tiles], ListLayout::Rows)),
+                        select: true,
+                        ..MenuGroups::default()
+                    },
+                    language,
+                )
+                .unwrap();
+                let name = if state.is_empty() {
+                    base.to_owned()
+                } else {
+                    format!("{prefix}{state}")
+                };
+                assert_eq!(menu.accessible_name, name);
+            }
+        }
+    }
 }
