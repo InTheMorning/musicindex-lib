@@ -578,17 +578,13 @@ impl LibraryModel {
             self.remote.public_rows().unwrap_or_default(),
             language,
         );
-        let unix_secs = self.followed.unix_secs;
-        let day_start = self
-            .day_start_secs
-            .unwrap_or_else(|| unix_secs.saturating_sub(unix_secs.rem_euclid(86_400)));
         LibraryListsView {
             segments: LibrarySegment::ALL.to_vec(),
             new: self.follows.new_items.view(
                 &self.contents,
                 &view.follows,
                 &public_rows,
-                day_start,
+                self.new_day_start(),
                 language,
             ),
             podcasts: self.podcasts(view),

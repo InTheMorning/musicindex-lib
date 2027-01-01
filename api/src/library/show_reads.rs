@@ -277,6 +277,7 @@ impl ShowReads {
         library: &mut LibraryContents,
         follows: &mut FollowList,
         show_explicit: bool,
+        contents_revision: &mut u64,
         effects: &mut Vec<LibraryEffect>,
     ) {
         if !self.reader.is_finished() {
@@ -358,6 +359,7 @@ impl ShowReads {
                     .copied()
                     .unwrap_or(usize::MAX)
             });
+            *contents_revision = contents_revision.wrapping_add(1);
             effects.push(LibraryEffect::SaveLibrary {
                 json: library.write(),
             });

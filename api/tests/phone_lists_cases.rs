@@ -1,4 +1,7 @@
 //! Runs the phone list cases through the Rust API
+#[path = "common/library_revision.rs"]
+mod library_revision;
+use library_revision::RevisionChecks;
 #[path = "common/phone_lists.rs"]
 mod phone_lists;
 use musicindex_api::{ListLayout, ListRowFacts, ListSelections, list_arrangement};
@@ -77,17 +80,33 @@ fn library_list_keeps_its_sort_when_it_cannot_use_page_order() {
     use musicindex_api::library::{LibraryEvent, LibraryList, LibraryModel, ListSort};
 
     let mut model = LibraryModel::new();
-    model.update(LibraryEvent::Sort {
-        list: LibraryList::Releases,
-        sort: ListSort::Oldest,
-    });
-    let before = model.view(Language::En).lists.sorts;
-    for sort in [ListSort::PageOrder, ListSort::PageOrderReversed] {
-        let effects = model.update(LibraryEvent::Sort {
+    let mut revisions = RevisionChecks::default();
+    let case = "Unsupported Library sorts";
+    revisions.update(
+        &mut model,
+        case,
+        0,
+        LibraryEvent::Sort {
             list: LibraryList::Releases,
-            sort,
-        });
+            sort: ListSort::Oldest,
+        },
+    );
+    let before = model.view(Language::En).lists.sorts;
+    for (index, sort) in [ListSort::PageOrder, ListSort::PageOrderReversed]
+        .into_iter()
+        .enumerate()
+    {
+        let effects = revisions.update(
+            &mut model,
+            case,
+            index + 1,
+            LibraryEvent::Sort {
+                list: LibraryList::Releases,
+                sort,
+            },
+        );
         assert_eq!(effects, []);
         assert_eq!(model.view(Language::En).lists.sorts, before);
     }
+    revisions.report();
 }

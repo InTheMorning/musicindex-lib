@@ -241,6 +241,11 @@ For a personal playlist, the app supplies identifiers and time and keeps the sta
 For a private feed, the app makes the HTTP request and returns the response.
 The Library keeps the explicit marks from the feed and its items.
 
+`LibraryModel::view_revision` tells if an update changed the view. Keep the revision and the language of the last view.
+Call `view` only when the revision or the language is different (musicindex ADR 0117 R-CORE-1).
+Call `view_revision` after each `update`, because a `Clock` event can also change the view at a new local day.
+A new revision can sometimes give an equal view, for example after `Load` or a change of the search text.
+
 For Add to Library, read the release with `ExplicitItems { show: true }`.
 A page with hidden tracks gives `HiddenTracks` when the app tries to add the release.
 Play Next and Add to Queue can use the same read, because the queue removes the blocked tracks.

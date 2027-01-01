@@ -19,14 +19,14 @@ impl Page for PlaylistPublisherResponse {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(super) struct ArtistData {
     pub publishers: Vec<FeedResponse>,
     pub playlist_links: bool,
 }
 pub(super) const FILTERED_PLAYLISTS_SOURCE: u8 = 5;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(super) struct SavedRows {
     pub curators: Vec<PlaylistPublisherRow>,
     pub playlists: Vec<FeedResponse>,
@@ -41,6 +41,15 @@ enum PublicPlaylists {
         rows: Vec<FeedResponse>,
         filter: FilterState,
     },
+}
+
+impl PublicPlaylists {
+    fn rows(&self) -> Option<&[FeedResponse]> {
+        match self {
+            Self::Ready { rows, .. } => Some(rows),
+            Self::Hidden | Self::Reading | Self::TransportFailed => None,
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -85,6 +94,9 @@ pub(super) struct Remote {
     filtered: RecentFeedsList,
     now_ms: u64,
     unix_secs: i64,
+    facts_revision: u64,
+    saved_rows_revision: u64,
+    public_rows_revision: u64,
 }
 impl Default for Remote {
     fn default() -> Self {
@@ -123,6 +135,9 @@ impl Remote {
             filtered: RecentFeedsList::automatic(base),
             now_ms: 0,
             unix_secs: 0,
+            facts_revision: 0,
+            saved_rows_revision: 0,
+            public_rows_revision: 0,
         }
     }
     pub fn requests_mut(&mut self) -> [&mut Requests; 3] {
@@ -133,23 +148,51 @@ impl Remote {
         ]
     }
     pub fn facts_state(&self, language: Language) -> ListState {
+        self.facts_request_state().view(language)
+    }
+    pub(super) fn facts_request_state(&self) -> RequestState {
         self.facts_read.as_ref().map_or_else(
             || {
-                self.facts_failure.map_or(ListState::Idle, |failure| {
-                    RequestState::Failed { failure }.view(language)
-                })
+                self.facts_failure
+                    .map_or(RequestState::Idle, |failure| RequestState::Failed {
+                        failure,
+                    })
             },
-            |r| self.requests.state(&r.page).view(language),
+            |r| self.requests.state(&r.page),
         )
     }
     pub fn public_rows(&self) -> Option<&[FeedResponse]> {
-        match &self.public {
-            PublicPlaylists::Ready { rows, .. } => Some(rows),
-            PublicPlaylists::Hidden
-            | PublicPlaylists::Reading
-            | PublicPlaylists::TransportFailed => None,
-        }
+        self.public.rows()
     }
+    pub(super) fn revisions(&self) -> [u64; 3] {
+        [
+            self.facts_revision,
+            self.saved_rows_revision,
+            self.public_rows_revision,
+        ]
+    }
+
+    fn set_facts(&mut self, facts: Option<ArtistData>) {
+        if self.facts != facts {
+            self.facts_revision = self.facts_revision.wrapping_add(1);
+        }
+        self.facts = facts;
+    }
+
+    fn set_saved_rows(&mut self, rows: Option<SavedRows>) {
+        if self.saved_rows != rows {
+            self.saved_rows_revision = self.saved_rows_revision.wrapping_add(1);
+        }
+        self.saved_rows = rows;
+    }
+
+    fn set_public(&mut self, public: PublicPlaylists) {
+        if self.public_rows() != public.rows() {
+            self.public_rows_revision = self.public_rows_revision.wrapping_add(1);
+        }
+        self.public = public;
+    }
+
     pub fn public_filter(&self) -> FilterState {
         match &self.public {
             PublicPlaylists::Ready { filter, .. } => filter.clone(),
@@ -182,13 +225,13 @@ impl Remote {
             self.public,
             PublicPlaylists::Reading | PublicPlaylists::TransportFailed
         ) {
-            self.public = PublicPlaylists::Hidden;
+            self.set_public(PublicPlaylists::Hidden);
         }
     }
     fn start_public(&mut self, effects: &mut Vec<ListEffect>) {
         self.stop_public_reads();
-        self.saved_rows = None;
-        self.public = PublicPlaylists::Hidden;
+        self.set_saved_rows(None);
+        self.set_public(PublicPlaylists::Hidden);
         self.public_open = self.options.list.playlist_links;
         if self.public_open {
             self.curator_read = Some(Read::new(
@@ -215,7 +258,7 @@ impl Remote {
             .filter
             .as_ref()
             .filter(|filter| self.public_filter_on && !filter.saved.is_empty());
-        self.public = match filter {
+        let public = match filter {
             Some(filter) if self.public_open => {
                 self.filtered.update(RecentFeedsEvent::Clock {
                     now_ms: self.now_ms,
@@ -240,6 +283,7 @@ impl Remote {
                 }
             }
         };
+        self.set_public(public);
     }
     fn finish_recent(&mut self, effects: &mut Vec<ListEffect>, filtered: &mut Vec<ListEffect>) {
         if self.curators.is_none() {
@@ -258,10 +302,11 @@ impl Remote {
                 effects.extend(self.recent.update(RecentFeedsEvent::LoadMore));
             }
             RequestState::Idle => {
-                self.saved_rows = self.curators.take().map(|curators| SavedRows {
+                let rows = self.curators.take().map(|curators| SavedRows {
                     curators,
                     playlists: self.recent.take_rows().0,
                 });
+                self.set_saved_rows(rows);
                 self.recent.update(RecentFeedsEvent::Closed);
                 self.restart_playlists(filtered);
             }
@@ -275,7 +320,7 @@ impl Remote {
         let Some((state, can_load_more)) = self.filtered.read() else {
             return;
         };
-        self.public = match state {
+        let public = match state {
             RequestState::Failed {
                 failure: ListFailure::Transport,
             } => PublicPlaylists::TransportFailed,
@@ -290,6 +335,7 @@ impl Remote {
             }
             _ => return,
         };
+        self.set_public(public);
         self.filtered.update(RecentFeedsEvent::Closed);
     }
     pub fn event(
@@ -487,7 +533,7 @@ impl Remote {
             LibraryEvent::NodeOptions { options } => {
                 self.options.clone_from(options);
                 if !options.link_facts {
-                    self.facts = None;
+                    self.set_facts(None);
                     self.facts_at = None;
                     self.facts_at_ms = None;
                     self.facts_read = None;
@@ -495,8 +541,8 @@ impl Remote {
                 }
                 if !options.list.playlist_links {
                     self.stop_public_reads();
-                    self.saved_rows = None;
-                    self.public = PublicPlaylists::Hidden;
+                    self.set_saved_rows(None);
+                    self.set_public(PublicPlaylists::Hidden);
                 }
                 if filter_changed && let Some(filter) = &mut self.filter {
                     filter.fields.clone_from(&options.filter_fields);
@@ -529,7 +575,7 @@ impl Remote {
                         self.start_facts();
                         self.requests.wake(true, effects);
                     } else {
-                        self.facts = None;
+                        self.set_facts(None);
                         self.facts_at = Some(*unix_secs);
                         self.facts_at_ms = Some(*now_ms);
                     }
@@ -565,10 +611,10 @@ impl Remote {
                         Ok(read) => {
                             self.facts_at = Some(read.start);
                             self.facts_at_ms = Some(read.start_ms);
-                            self.facts = Some(ArtistData {
+                            self.set_facts(Some(ArtistData {
                                 publishers: read.rows,
                                 playlist_links: self.options.list.playlist_links,
-                            });
+                            }));
                         }
                         Err(read) => self.fail_facts(&read, ListFailure::Unavailable),
                     }
@@ -611,7 +657,7 @@ impl Remote {
     fn fail_facts(&mut self, read: &Read<FeedResponse>, failure: ListFailure) {
         self.facts_at = Some(read.start);
         self.facts_at_ms = Some(read.start_ms);
-        self.facts = None;
+        self.set_facts(None);
         self.facts_failure = Some(failure);
     }
 }

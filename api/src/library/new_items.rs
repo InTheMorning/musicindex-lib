@@ -145,12 +145,14 @@ impl KnownGuids {
     }
 }
 
-#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(super) struct NewItems {
     tracks: Vec<NewTrack>,
     releases: Vec<NewRelease>,
     curators: Vec<CuratorItem>,
+    #[serde(skip)]
+    revision: u64,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -233,7 +235,30 @@ pub(super) struct FollowRead {
     pub(super) skipped_tracks: bool,
 }
 
+impl PartialEq for NewItems {
+    fn eq(&self, other: &Self) -> bool {
+        self.tracks == other.tracks
+            && self.releases == other.releases
+            && self.curators == other.curators
+    }
+}
+
+impl Eq for NewItems {}
+
 impl NewItems {
+    pub(super) fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    /// Continues the revision of the items that a load replaces
+    pub(super) fn replace_revision(&mut self, old: &Self) {
+        self.revision = old.revision.wrapping_add(1);
+    }
+
+    fn record_change(&mut self, changed: bool) {
+        self.revision = self.revision.wrapping_add(u64::from(changed));
+    }
+
     pub(super) fn is_empty(&self) -> bool {
         self.tracks.is_empty() && self.releases.is_empty() && self.curators.is_empty()
     }
@@ -247,6 +272,7 @@ impl NewItems {
     ) -> KnownGuids {
         let mut known = previous.cloned().unwrap_or_default();
         if let Some(previous) = previous {
+            let mut changed = false;
             let artist = matches!(
                 follow.kind,
                 FollowKind::ArtistName | FollowKind::ArtistPublisher
@@ -256,7 +282,7 @@ impl NewItems {
                 if known.tracks.insert(track.track_guid.clone()) {
                     let release_is_new = artist && !previous.feeds.contains(&track.feed_guid);
                     affected.insert(track.feed_guid.as_str());
-                    self.add_track(follow, track, found_at, release_is_new);
+                    changed |= self.add_track(follow, track, found_at, release_is_new);
                 }
             }
             for guid in affected {
@@ -272,13 +298,17 @@ impl NewItems {
                         release.track_count = i64::try_from(count).ok();
                     }
                     if let Some(old) = self.releases.iter_mut().find(|r| r.feed_guid == guid) {
+                        changed |= *old != release;
                         *old = release;
                     } else {
                         self.releases.push(release);
+                        changed = true;
                     }
                 }
             }
+            changed |= !read.curators.is_empty();
             self.curators.extend(read.curators);
+            self.record_change(changed);
         } else {
             known
                 .tracks
@@ -298,7 +328,7 @@ impl NewItems {
         track: &ReadTrack,
         found_at: i64,
         release_is_new: bool,
-    ) {
+    ) -> bool {
         let source = Source {
             kind: follow.kind,
             key: follow.key.clone(),
@@ -308,7 +338,9 @@ impl NewItems {
             .iter_mut()
             .find(|item| item.track.track_guid == track.track_guid)
         {
+            let mut changed = release_is_new && !item.release_is_new;
             if source.is_release_source() {
+                changed |= item.track != *track;
                 item.track.clone_from(track);
             }
             item.release_is_new |= release_is_new;
@@ -318,7 +350,9 @@ impl NewItems {
                 .any(|other| other.matches(follow.kind, &follow.key))
             {
                 item.sources.push(source);
+                changed = true;
             }
+            changed
         } else {
             self.tracks.push(NewTrack {
                 track: track.clone(),
@@ -328,22 +362,30 @@ impl NewItems {
                 release_is_new,
                 added: false,
             });
+            true
         }
     }
 
     pub(super) fn unfollow(&mut self, kind: FollowKind, key: &str) {
+        let mut changed = false;
         self.tracks.retain_mut(|track| {
+            let count = track.sources.len();
             track.sources.retain(|source| !source.matches(kind, key));
+            changed |= track.sources.len() != count || track.sources.is_empty();
             !track.sources.is_empty()
         });
-        self.prune_releases();
+        changed |= self.prune_releases();
         if kind == FollowKind::Curator {
+            let count = self.curators.len();
             self.curators
                 .retain(|item| !same_key(&item.curator_key, key));
+            changed |= self.curators.len() != count;
         }
+        self.record_change(changed);
     }
 
-    fn prune_releases(&mut self) {
+    fn prune_releases(&mut self) -> bool {
+        let count = self.releases.len();
         let release_feeds: HashSet<_> = self
             .tracks
             .iter()
@@ -352,6 +394,7 @@ impl NewItems {
             .collect();
         self.releases
             .retain(|release| release_feeds.contains(&release.feed_guid));
+        self.releases.len() != count
     }
 }
 
@@ -432,7 +475,10 @@ impl NewTrack {
         self.played_ms >= duration.min(30_000)
     }
 
-    fn merge(&mut self, restored: Self) {
+    fn merge(&mut self, restored: Self) -> bool {
+        let mut changed = (restored.release_is_new && !self.release_is_new)
+            || (restored.added && !self.added)
+            || restored.found_at < self.found_at;
         self.played_ms = self.played_ms.max(restored.played_ms);
         self.release_is_new |= restored.release_is_new;
         self.added |= restored.added;
@@ -440,13 +486,16 @@ impl NewTrack {
         if !self.sources.iter().any(Source::is_release_source)
             && restored.sources.iter().any(Source::is_release_source)
         {
+            changed |= self.track != restored.track;
             self.track = restored.track;
         }
         for source in restored.sources {
             if !self.sources.contains(&source) {
                 self.sources.push(source);
+                changed = true;
             }
         }
+        changed
     }
 }
 
@@ -700,6 +749,7 @@ impl NewItems {
         self.curators
             .retain(|item| !item.track_guids.contains(guid));
         self.prune_releases();
+        self.record_change(true);
         true
     }
 
@@ -707,7 +757,9 @@ impl NewItems {
         let before = self.curators.len();
         self.curators
             .retain(|item| !same_key(&item.playlist_guid, key));
-        before != self.curators.len()
+        let changed = before != self.curators.len();
+        self.record_change(changed);
+        changed
     }
 
     pub(super) fn mark_heard(
@@ -721,6 +773,7 @@ impl NewItems {
             .into_iter()
             .find(|(row, _)| row.id == row_id)?;
         let mut removed = Self::default();
+        let mut pruned = false;
         if row.kind == NewRowKind::Curator {
             let guid = row_id.strip_prefix("curator:")?;
             removed.curators.extend(
@@ -752,12 +805,14 @@ impl NewItems {
                     })
                     .cloned(),
             );
-            self.prune_releases();
+            pruned = self.prune_releases();
         }
+        self.record_change(pruned || !removed.tracks.is_empty() || !removed.curators.is_empty());
         Some(removed)
     }
 
     pub(super) fn restore(&mut self, removed: Self) {
+        let mut changed = false;
         let mut heard = HashSet::new();
         for track in removed.tracks {
             if let Some(index) = self
@@ -766,39 +821,51 @@ impl NewItems {
                 .position(|t| t.track.track_guid == track.track.track_guid)
             {
                 let current = &mut self.tracks[index];
-                current.merge(track);
+                changed |= current.merge(track);
                 if current.is_heard(None) {
                     heard.insert(self.tracks.remove(index).track.track_guid);
+                    changed = true;
                 }
             } else if track.is_heard(None) {
                 heard.insert(track.track.track_guid);
             } else {
                 self.tracks.push(track);
+                changed = true;
             }
+        }
+        if !heard.is_empty() {
+            changed |= self.prune_releases();
         }
         for release in removed.releases {
             if !self
                 .releases
                 .iter()
                 .any(|r| r.feed_guid == release.feed_guid)
+                && (heard.is_empty()
+                    || self
+                        .tracks
+                        .iter()
+                        .any(|t| t.has_release_source(&release.feed_guid)))
             {
                 self.releases.push(release);
+                changed = true;
             }
-        }
-        if !heard.is_empty() {
-            self.prune_releases();
         }
         let still_new =
             |item: &CuratorItem| item.track_guids.iter().all(|guid| !heard.contains(guid));
+        let count = self.curators.len();
         self.curators.retain(still_new);
+        changed |= self.curators.len() != count;
         for item in removed.curators.into_iter().filter(still_new) {
             if !self.curators.iter().any(|existing| {
                 existing.playlist_guid == item.playlist_guid
                     && existing.curator_key == item.curator_key
             }) {
                 self.curators.push(item);
+                changed = true;
             }
         }
+        self.record_change(changed);
     }
 
     pub(super) fn next_add(
@@ -841,11 +908,17 @@ impl NewItems {
     }
 
     fn added(&mut self, guids: &HashSet<String>, feed_guid: &str) {
+        let mut changed = false;
         for item in &mut self.tracks {
-            if item.has_release_source(feed_guid) && guids.contains(&item.track.track_guid) {
+            if !item.added
+                && item.has_release_source(feed_guid)
+                && guids.contains(&item.track.track_guid)
+            {
                 item.added = true;
+                changed = true;
             }
         }
+        self.record_change(changed);
     }
 }
 

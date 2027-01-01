@@ -1,4 +1,7 @@
 //! Runs the Library New cases of musicindex ADR 0155.
+#[path = "common/library_revision.rs"]
+mod library_revision;
+use library_revision::RevisionChecks;
 
 use musicindex_api::library::{
     Follow, FollowKind, FollowList, LibraryEffect, LibraryEvent, LibraryModel, LibrarySegment,
@@ -123,6 +126,7 @@ fn follows_without_push(mut value: Value) -> Value {
     reason = "The runner applies the case steps in one loop."
 )]
 fn cases() {
+    let mut revisions = RevisionChecks::default();
     let document: Value =
         serde_json::from_str(include_str!("../cases/new-items-cases.json")).unwrap();
     let cases: Vec<Case> = serde_json::from_value(document["cases"].clone()).unwrap();
@@ -137,13 +141,18 @@ fn cases() {
         let mut stored_without_push = follows_without_push(stored.clone());
         let mut library_saves = 0;
         if case.library.is_some() || initial.is_some() {
-            let load_effects = model.update(LibraryEvent::Load {
-                library: case
-                    .library
-                    .as_ref()
-                    .map(|library| serde_json::to_vec(library).unwrap()),
-                follows: initial,
-            });
+            let load_effects = revisions.update(
+                &mut model,
+                &case.name,
+                0,
+                LibraryEvent::Load {
+                    library: case
+                        .library
+                        .as_ref()
+                        .map(|library| serde_json::to_vec(library).unwrap()),
+                    follows: initial,
+                },
+            );
             assert_eq!(load_effects, [], "{}", case.name);
         }
         let mut requests = HashMap::new();
@@ -249,7 +258,7 @@ fn cases() {
                     continue;
                 }
             };
-            for effect in model.update(event) {
+            for effect in revisions.update(&mut model, &case.name, index + 1, event) {
                 match effect {
                     LibraryEffect::Send { request, url } => {
                         assert!(
@@ -306,6 +315,7 @@ fn cases() {
             assert_eq!(view.followed_feeds, feeds, "{}", case.name);
         }
     }
+    revisions.report();
 }
 
 #[test]

@@ -3,13 +3,13 @@
 // `cargo run -p musicindex-api-codegen` (musicindex ADR 0125 R-API-3).
 
 ///`AdmissionUpdateResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct AdmissionUpdateResponse {
     pub added: ::std::vec::Vec<::std::string::String>,
     pub removed: ::std::vec::Vec<::std::string::String>,
 }
 ///`AmbiguousTrackGuidBody`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct AmbiguousTrackGuidBody {
     pub candidates: ::std::vec::Vec<AmbiguousTrackGuidCandidate>,
     pub code: ::std::string::String,
@@ -17,13 +17,13 @@ pub struct AmbiguousTrackGuidBody {
     pub track_guid: ::std::string::String,
 }
 ///`AmbiguousTrackGuidCandidate`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct AmbiguousTrackGuidCandidate {
     pub feed_guid: ::std::string::String,
     pub href: ::std::string::String,
 }
 ///One row of `GET /v1/artist-names` (ADR 0070 §3).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ArtistNameRow {
     /**With `include=link_facts`, the ADR 0068 §5 value for a `publisher`
 row. Absent on a `name` row. ADR 0071 §2.*/
@@ -119,14 +119,14 @@ Absent on a `name` row. ADR 0071 §2.*/
     pub two_way_playlist_link_count: ::std::option::Option<i64>,
 }
 ///`ArtistNamesPage`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ArtistNamesPage {
     pub data: ::std::vec::Vec<ArtistNameRow>,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///`ArtistTrackItem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ArtistTrackItem {
     pub created_at: i64,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -166,12 +166,12 @@ pub struct ArtistTrackItem {
 }
 /**Response body for a `409 Conflict` from `POST /v1/blocks`: the
 `block_id` of the row that already blocks this pair.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct BlockConflictBody {
     pub block_id: ::std::string::String,
 }
 ///`CapabilitiesResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct CapabilitiesResponse {
     pub api_version: ::std::string::String,
     pub capabilities: ::std::vec::Vec<::std::string::String>,
@@ -202,7 +202,7 @@ pub struct CapabilitiesResponse {
 }
 /**One entry of `co_credited_feeds` (ADR 0069 §4): a publisher feed that
 shares one or more confirmed albums with the feed that the client reads.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct CoCreditedFeedResponse {
     ///The number of shared confirmed albums.
     pub album_count: i64,
@@ -216,7 +216,7 @@ for it.*/
     pub title: ::std::option::Option<::std::string::String>,
 }
 ///`ConfirmedPublisher`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ConfirmedPublisher {
     ///The effective flag of the publisher feed, or null if unavailable.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -231,7 +231,7 @@ pub struct ConfirmedPublisher {
 }
 /**One item of `GET /v1/copies` (ADR 0058 Section 3): a record with at
 least one open copy, or with a `copies_over_limit` counter above zero.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct CopyRecordResponse {
     ///Local to the primary. `0` on a community node.
     pub copies_over_limit: i64,
@@ -253,7 +253,7 @@ solely for a `copies_over_limit` above zero.*/
 }
 /**One channel-level `podcast:remoteItem` entry of a copy, in the sequence
 of the copy body. ADR 0058 §1d and §3.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct CopyRemoteItemResponse {
     /**The raw `feedGuid` of the entry. A host can write its own ID here, so
 it does not always identify a feed.*/
@@ -290,7 +290,7 @@ or null when it does not resolve. ADR 0049 §3.*/
     pub resolved_feed_guid: ::std::option::Option<::std::string::String>,
 }
 ///`CreditLinkResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct CreditLinkResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub entity_feed_guid: ::std::option::Option<::std::string::String>,
@@ -316,7 +316,7 @@ pub struct CreditLinkResponse {
     pub work_feed_guid: ::std::string::String,
 }
 ///One web source of an enclosure (ADR 0132 section 3).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct EnclosureSourceResponse {
     ///The source content type, or null (ADR 0132 section 3).
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -325,7 +325,7 @@ pub struct EnclosureSourceResponse {
     pub uri: ::std::string::String,
 }
 ///`ErrorBody`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ErrorBody {
     pub error: ::std::string::String,
 }
@@ -334,7 +334,7 @@ pub struct ErrorBody {
 ADR 0053 Section 1. The primary makes `block_id` as a UUID and carries it
 in the `FeedBlocked` event, so every node holds the same row under the
 same identity.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedBlock {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub allowed_group: ::std::option::Option<::std::string::String>,
@@ -406,7 +406,7 @@ impl ::std::convert::TryFrom<::std::string::String> for FeedBlockKind {
 beyond the shared [`QueryResponse`] envelope: `copies_over_limit`, the
 ADR 0058 Section 1a counter of this GUID. Local to the primary; `0` on a
 community node.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedCopiesResponse {
     pub copies_over_limit: i64,
     pub data: ::std::vec::Vec<FeedCopyResponse>,
@@ -416,7 +416,7 @@ pub struct FeedCopiesResponse {
 /**The resolution of one `feed_copies` row (ADR 0058 Section 4). `current`
 is true while the resolution's digest still matches the row's own
 digest; a changed summary makes the copy open again with `current: false`.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedCopyResolutionResponse {
     pub current: bool,
     pub decision: ::std::string::String,
@@ -424,7 +424,7 @@ pub struct FeedCopyResolutionResponse {
     pub resolved_at: i64,
 }
 ///One row of `GET /v1/feeds/{guid}/copies` (ADR 0058 sections 1 to 4).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedCopyResponse {
     /**The channel `itunes:author` of the copy. Null when the copy states
 none, or for a row from before ADR 0058 §1e. ADR 0058 §1e, task 008.*/
@@ -484,7 +484,7 @@ Null for a row from before ADR 0058 §1e. ADR 0058 §1e, task 008.*/
     pub url: ::std::string::String,
 }
 ///`FeedDetailPage`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedDetailPage {
     pub data: FeedResponse,
     pub meta: ResponseMeta,
@@ -492,7 +492,7 @@ pub struct FeedDetailPage {
 }
 /**One entry of the channel podroll, with the summary of the named feed
 (ADR 0107 §4, ADR 0059 §1).*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedPodrollItemResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub medium: ::std::option::Option<::std::string::String>,
@@ -508,7 +508,7 @@ pub struct FeedPodrollItemResponse {
     pub remote_release_artist: ::std::option::Option<::std::string::String>,
 }
 ///`FeedProblemResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedProblemResponse {
     pub feed_guid: ::std::string::String,
     pub feed_title: ::std::string::String,
@@ -525,7 +525,7 @@ pub struct FeedProblemResponse {
     pub warning: ::std::option::Option<WarningProblem>,
 }
 ///`FeedRemoteItemResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedRemoteItemResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub group_name: ::std::option::Option<::std::string::String>,
@@ -590,7 +590,7 @@ null when `remote_track_guid` is null. ADR 0059 §5.*/
     pub source: ::std::string::String,
 }
 ///`FeedResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedResponse {
     /**The role tokens of the confirmed rows that both sides state, with
 `role_agreement` `both`, sorted. Present only where
@@ -818,14 +818,14 @@ is a publisher feed. ADR 0061 §1.*/
     pub value_blocks: ::std::option::Option<::std::vec::Vec<ValueBlockResponse>>,
 }
 ///Body of a `404` for a GUID that changed in place (ADR 0106 §3).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedSupersededBody {
     pub error: ::std::string::String,
     ///The GUID that replaced the one named in the path.
     pub superseded_by: ::std::string::String,
 }
 ///The item of `GET /v1/feeds/by-url` (ADR 0088 §3).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct FeedUrlMatch {
     pub feed_guid: ::std::string::String,
     ///The path of the feed read.
@@ -895,12 +895,12 @@ impl ::std::convert::TryFrom<::std::string::String> for FeedUrlMatchKind {
     }
 }
 ///`GuidChangeDecisionResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct GuidChangeDecisionResponse {
     pub event_id: ::std::string::String,
 }
 ///One row shape retained by `GET /v1/guid-changes` (ADR 0106 §4).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct GuidChangeResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub decision: ::std::option::Option<::std::string::String>,
@@ -913,14 +913,14 @@ pub struct GuidChangeResponse {
     pub source_url: ::std::string::String,
 }
 ///`HostListResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct HostListResponse {
     pub data: ::std::vec::Vec<HostRow>,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///One row of `GET /v1/hosts` (ADR 0123 §2).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct HostRow {
     ///The number of feeds with this host that a search of the group reads.
     pub feed_count: i64,
@@ -928,7 +928,7 @@ pub struct HostRow {
     pub host: ::std::string::String,
 }
 ///Response returned to the crawler after a `POST /ingest/feed` attempt.
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct IngestResponse {
     ///`true` when the submission was accepted and written to the database.
     pub accepted: bool,
@@ -950,13 +950,13 @@ pub struct IngestResponse {
     pub warnings: ::std::vec::Vec<::std::string::String>,
 }
 ///Response body for `GET /v1/blocks`.
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ListBlocksResponse {
     pub blocks: ::std::vec::Vec<FeedBlock>,
 }
 /**One `podcast:alternateEnclosure` of a live item row (ADR 0120 section 2).
 The same shape as an alternate enclosure of a track ingest.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct LiveItemAlternateEnclosureResponse {
     ///Bits each second, or null (ADR 0132 section 3).
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -992,7 +992,7 @@ stored URL is not a web URL.*/
 }
 /**One row of `GET /v1/live-items`: the same shape as a `live_items` row of
 `GET /v1/feeds/{guid}`, plus `feed_guid` (ADR 0064 section 6).*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct LiveItemListResponse {
     /**The same rule as `LiveItemResponse.alternate_enclosures` (ADR 0120
 section 2).*/
@@ -1049,7 +1049,7 @@ read (ADR 0064 section 6). Computed with `live::in_upcoming_view`.*/
     pub title: ::std::string::String,
 }
 ///One row of `FeedResponse.live_items` (ADR 0064 section 6).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct LiveItemResponse {
     /**Each `podcast:alternateEnclosure` of the live item, in feed order
 (ADR 0120 section 2).*/
@@ -1102,14 +1102,14 @@ identifier, with no scheme, is given as it is.*/
     pub title: ::std::string::String,
 }
 ///`LiveItemsPage`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct LiveItemsPage {
     pub data: ::std::vec::Vec<LiveItemListResponse>,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///One readable live value (ADR 0125 section 4)
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct LiveValueResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub protocol: ::std::option::Option<::std::string::String>,
@@ -1117,7 +1117,7 @@ pub struct LiveValueResponse {
 }
 /**A local-form value time split (ADR 0073 §4). Each recipient has the
 fields of a payment route, in source order.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct LocalVtsResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub block_index: ::std::option::Option<i64>,
@@ -1134,7 +1134,7 @@ pub struct LocalVtsResponse {
 /**One entry of `named_feeds` (ADR 0071 §3): a feed that a release names
 inside `<podcast:publisher>`. Each value is the value of the
 `music_to_publisher` row of the `publisher` view for the same link.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct NamedFeedEntry {
     /**The rank of the item among the publisher items of the release. ADR
 0069 §3a.*/
@@ -1157,7 +1157,7 @@ ADR 0049, ADR 0076 §1.*/
     pub two_way_validated: bool,
 }
 ///`NodeInfoResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct NodeInfoResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub built_at: ::std::option::Option<::std::string::String>,
@@ -1178,14 +1178,14 @@ earlier release sends no `version`, so the field is optional here.*/
     pub version: ::std::option::Option<::std::string::String>,
 }
 ///`Pagination`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct Pagination {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub cursor: ::std::option::Option<::std::string::String>,
     pub has_more: bool,
 }
 ///Entry in the `GET /sync/peers` response.
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PeerEntry {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub last_push_at: ::std::option::Option<i64>,
@@ -1193,7 +1193,7 @@ pub struct PeerEntry {
     pub node_url: ::std::string::String,
 }
 ///`PeerResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PeerResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub last_push_at: ::std::option::Option<i64>,
@@ -1201,12 +1201,12 @@ pub struct PeerResponse {
     pub node_url: ::std::string::String,
 }
 ///Response from `GET /sync/peers` on the primary.
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PeersResponse {
     pub nodes: ::std::vec::Vec<PeerEntry>,
 }
 ///The retained `pending_guid_change` field is always null (ADR 0106 §4).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PendingGuidChangeResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub decision: ::std::option::Option<::std::string::String>,
@@ -1217,14 +1217,14 @@ pub struct PendingGuidChangeResponse {
     pub new_guid: ::std::string::String,
 }
 ///`PlaylistPublisherResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PlaylistPublisherResponse {
     pub data: ::std::vec::Vec<PlaylistPublisherRow>,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///A publisher feed with confirmed playlists, as ADR 0102 §6 defines it.
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PlaylistPublisherRow {
     /**The role tokens of the confirmed rows that both sides state, with
 `role_agreement` `both`, sorted. Present only where
@@ -1454,7 +1454,7 @@ is a publisher feed. ADR 0061 §1.*/
     pub value_blocks: ::std::option::Option<::std::vec::Vec<ValueBlockResponse>>,
 }
 ///`PodcastPlayItem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PodcastPlayItem {
     pub entry_count: i64,
     pub feed_guid: ::std::string::String,
@@ -1468,7 +1468,7 @@ pub struct PodcastPlayItem {
     pub track_guid: ::std::string::String,
 }
 ///`PodcastPlaysResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PodcastPlaysResponse {
     pub data: ::std::vec::Vec<PodcastPlayItem>,
     pub meta: ResponseMeta,
@@ -1477,21 +1477,21 @@ pub struct PodcastPlaysResponse {
     pub podcast_play_count: i64,
 }
 ///`PublisherDetailResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PublisherDetailResponse {
     pub feeds: ::std::vec::Vec<PublisherFeedSummary>,
     pub publisher_text: ::std::string::String,
     pub tracks: ::std::vec::Vec<PublisherTrackSummary>,
 }
 ///`PublisherFeedSourceResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PublisherFeedSourceResponse {
     pub feed_guid: ::std::string::String,
     pub feed_url: ::std::string::String,
     pub updated_at: i64,
 }
 ///`PublisherFeedSummary`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PublisherFeedSummary {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub episode_count: ::std::option::Option<i64>,
@@ -1505,7 +1505,7 @@ pub struct PublisherFeedSummary {
 }
 /**The counts `GET /v1/publisher-links/stats` gives (ADR 0049 §8, plan
 decision 9). `listed_links` is the sum of the other three fields.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PublisherLinkStatsResponse {
     pub listed_links: i64,
     pub resolved_by_feed_url: i64,
@@ -1513,7 +1513,7 @@ pub struct PublisherLinkStatsResponse {
     pub unresolved: i64,
 }
 ///`PublisherResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PublisherResponse {
     /**How the album names this publisher feed: `"publisher"` or null. ADR
 0069 §1a and §3. On a `music_to_publisher` row, the value comes from
@@ -1613,14 +1613,14 @@ or `"conflict"`. ADR 0049 §6.*/
     pub two_way_validated: bool,
 }
 ///`PublisherSearchItem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PublisherSearchItem {
     pub feed_count: i64,
     pub publisher_text: ::std::string::String,
     pub track_count: i64,
 }
 ///`PublisherTrackSummary`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct PublisherTrackSummary {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub duration_secs: ::std::option::Option<i64>,
@@ -1637,33 +1637,33 @@ pub struct PublisherTrackSummary {
     pub track_number: ::std::option::Option<i64>,
 }
 ///`RecentFeedsPage`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct RecentFeedsPage {
     pub data: ::std::vec::Vec<FeedResponse>,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///`RecentTracksPage`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct RecentTracksPage {
     pub data: ::std::vec::Vec<ArtistTrackItem>,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///Response from `POST /sync/register` on the primary.
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct RegisterResponse {
     pub ok: bool,
 }
 /**Response body for a resolved copy: the IDs of every event the resolution
 signed, in the order they were signed. `relocate` signs a `FeedUpserted`
 and a `FeedCopyResolved`; `keep_source` signs only the latter.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ResolveCopyResponse {
     pub event_ids: ::std::vec::Vec<::std::string::String>,
 }
 ///`ResponseMeta`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ResponseMeta {
     pub api_version: ::std::string::String,
     pub node_pubkey: ::std::string::String,
@@ -1673,7 +1673,7 @@ pub struct ResponseMeta {
 Written only when the recipient set of `subject` differs from the last
 set recorded for it. `track_guid` is `None` for the feed itself.
 `old_recipients` is `None` for the first set recorded for that subject.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct RouteHistoryEntry {
     pub changed_at: i64,
     pub event_id: ::std::string::String,
@@ -1748,7 +1748,7 @@ these to decide whether a payment change occurred. A keysend route to a
 shared node names the account in `custom_key` and `custom_value`, so a
 change of either one sends the payment to a different recipient. The set
 excludes the name, the route type and `fee`.*/
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct RouteRecipient {
     pub address: ::std::string::String,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1758,7 +1758,7 @@ pub struct RouteRecipient {
     pub split: i64,
 }
 ///`RouteResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct RouteResponse {
     pub address: ::std::string::String,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1772,7 +1772,7 @@ pub struct RouteResponse {
     pub split: i64,
 }
 ///The `400` body of `GET /v1/search` for a filter (ADR 0080 §4).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SearchFilterErrorBody {
     /**`unsupported_filter`, `invalid_filter`, `missing_positive_term`,
 `unsupported_sort`, `relevance_needs_word` or `relevance_cannot_reverse`
@@ -1784,14 +1784,14 @@ pub struct SearchFilterErrorBody {
     pub filter: ::std::option::Option<::std::string::String>,
 }
 ///`SearchPage`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SearchPage {
     pub data: ::std::vec::Vec<SearchResponseItem>,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///`SearchResponseItem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SearchResponseItem {
     /**The role tokens that the two sides of a confirmed row agree on. The
 field is only on the row with `two_way_link_count`. ADR 0076 §3.*/
@@ -1892,7 +1892,7 @@ Present only with `include=link_facts` (ADR 0130 section 5).*/
     pub websites: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 ///`SourceAnswerProblem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourceAnswerProblem {
     pub last_seen_at: i64,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1900,7 +1900,7 @@ pub struct SourceAnswerProblem {
     pub status: i64,
 }
 ///`SourceContributorClaimResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourceContributorClaimResponse {
     pub entity_id: ::std::string::String,
     pub entity_type: ::std::string::String,
@@ -1943,7 +1943,7 @@ pub struct SourceContributorClaimResponse {
     pub target_resolution: ::std::option::Option<::std::string::String>,
 }
 ///`SourceEntityIdResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourceEntityIdResponse {
     pub entity_id: ::std::string::String,
     pub entity_type: ::std::string::String,
@@ -1955,7 +1955,7 @@ pub struct SourceEntityIdResponse {
     pub value: ::std::string::String,
 }
 ///`SourceEntityLinkResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourceEntityLinkResponse {
     pub entity_id: ::std::string::String,
     pub entity_type: ::std::string::String,
@@ -1980,7 +1980,7 @@ section 4a). Always false for a `link_type` other than `website` or
     pub url_scheme_added: bool,
 }
 ///`SourceItemEnclosureResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourceItemEnclosureResponse {
     ///Bits each second, or null (ADR 0132 section 3).
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -2021,7 +2021,7 @@ pub struct SourceItemEnclosureResponse {
     pub url: ::std::option::Option<::std::string::String>,
 }
 ///`SourceItemTranscriptResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourceItemTranscriptResponse {
     pub entity_id: ::std::string::String,
     pub entity_type: ::std::string::String,
@@ -2041,7 +2041,7 @@ pub struct SourceItemTranscriptResponse {
     pub url: ::std::option::Option<::std::string::String>,
 }
 ///The source URL and the build values of the running node (ADR 0131 §1).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourceOffer {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub git_revision: ::std::option::Option<::std::string::String>,
@@ -2050,7 +2050,7 @@ pub struct SourceOffer {
     pub version: ::std::string::String,
 }
 ///`SourcePlatformClaimResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourcePlatformClaimResponse {
     pub extraction_path: ::std::string::String,
     pub observed_at: i64,
@@ -2064,7 +2064,7 @@ pub struct SourcePlatformClaimResponse {
     pub url: ::std::option::Option<::std::string::String>,
 }
 ///`SourceReleaseClaimResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct SourceReleaseClaimResponse {
     pub claim_type: ::std::string::String,
     pub claim_value: ::std::string::String,
@@ -2076,25 +2076,25 @@ pub struct SourceReleaseClaimResponse {
     pub source: ::std::string::String,
 }
 ///`TrackBatchPage`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct TrackBatchPage {
     pub data: ::std::vec::Vec<TrackBatchResult>,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///`TrackBatchPair`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct TrackBatchPair {
     pub feed_guid: ::std::string::String,
     pub track_guid: ::std::string::String,
 }
 ///`TrackBatchRequest`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct TrackBatchRequest {
     pub tracks: ::std::vec::Vec<TrackBatchPair>,
 }
 ///`TrackBatchResult`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct TrackBatchResult {
     pub feed_guid: ::std::string::String,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
@@ -2104,14 +2104,14 @@ pub struct TrackBatchResult {
     pub track_guid: ::std::string::String,
 }
 ///`TrackDetailPage`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct TrackDetailPage {
     pub data: TrackResponse,
     pub meta: ResponseMeta,
     pub pagination: Pagination,
 }
 ///`TrackRemoteItemResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct TrackRemoteItemResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub medium: ::std::option::Option<::std::string::String>,
@@ -2146,7 +2146,7 @@ holds no feed for this entry. ADR 0059 §1.*/
     pub source: ::std::string::String,
 }
 ///`TrackResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct TrackResponse {
     pub created_at: i64,
     ///The explicit value stored for this row.
@@ -2235,7 +2235,7 @@ pub struct TrackResponse {
     pub value_time_splits: ::std::option::Option<::std::vec::Vec<VtsResponse>>,
 }
 ///`TrackSummary`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct TrackSummary {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub duration_secs: ::std::option::Option<i64>,
@@ -2262,7 +2262,7 @@ pub struct TrackSummary {
     pub track_number: ::std::option::Option<i64>,
 }
 ///`UnconfirmedPublisher`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct UnconfirmedPublisher {
     ///The effective flag of the publisher feed, or null if unavailable.
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -2272,7 +2272,7 @@ pub struct UnconfirmedPublisher {
     pub title: ::std::option::Option<::std::string::String>,
 }
 ///`UnlistedAdmissionFeed`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct UnlistedAdmissionFeed {
     pub feed_guid: ::std::string::String,
     pub source_url: ::std::string::String,
@@ -2280,7 +2280,7 @@ pub struct UnlistedAdmissionFeed {
     pub updated_at: i64,
 }
 ///One `podcast:value` block of a feed or of a track (ADR 0098 §4).
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct ValueBlockResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub block_index: ::std::option::Option<i64>,
@@ -2291,7 +2291,7 @@ pub struct ValueBlockResponse {
     pub value_type: ::std::option::Option<::std::string::String>,
 }
 ///`VtsResponse`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct VtsResponse {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub block_index: ::std::option::Option<i64>,
@@ -2363,7 +2363,7 @@ ADR 0059 §7.*/
     pub value_type: ::std::option::Option<::std::string::String>,
 }
 ///The other feed of a waiting link
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct WaitingLinkProblem {
     ///Known values: `music_to_publisher`, `publisher_to_music`, `publisher_to_playlist`. An open set.
     pub direction: ::std::string::String,
@@ -2379,7 +2379,7 @@ pub struct WaitingLinkProblem {
     pub track_guid: ::std::option::Option<::std::string::String>,
 }
 ///`WarningProblem`
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, PartialEq)]
 pub struct WarningProblem {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub field: ::std::option::Option<::std::string::String>,

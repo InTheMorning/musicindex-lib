@@ -1,4 +1,7 @@
 //! Shared cases for playlists and private feeds (api task 028).
+#[path = "common/library_revision.rs"]
+mod library_revision;
+use library_revision::RevisionChecks;
 use musicindex_api::library::*;
 use musicindex_language::Language;
 use serde_json::{Value, json};
@@ -237,6 +240,7 @@ fn response(c: &Value) -> PrivateFeedResponse {
 }
 #[test]
 fn private_feed_cases() {
+    let mut revisions = RevisionChecks::default();
     let file: Value =
         serde_json::from_str(include_str!("../cases/private-feed-cases.json")).unwrap();
     for c in file["cases"].as_array().unwrap() {
@@ -256,7 +260,7 @@ fn private_feed_cases() {
                     expected
                 );
             }
-            "library" => library_case(c),
+            "library" => library_case(&mut revisions, c),
             "artist_rows" => {
                 let feed = musicindex_feed::parse_private_feed(
                     c["xml"].as_str().unwrap(),
@@ -272,12 +276,17 @@ fn private_feed_cases() {
                 };
                 let mut model = LibraryModel::new();
                 let expected = c["tracks"].as_array().unwrap();
-                model.update(LibraryEvent::AddPrivateFeed {
-                    feed,
-                    source,
-                    release_id: "r".into(),
-                    track_ids: (0..expected.len()).map(|i| i.to_string()).collect(),
-                });
+                revisions.update(
+                    &mut model,
+                    c["name"].as_str().unwrap(),
+                    0,
+                    LibraryEvent::AddPrivateFeed {
+                        feed,
+                        source,
+                        release_id: "r".into(),
+                        track_ids: (0..expected.len()).map(|i| i.to_string()).collect(),
+                    },
+                );
                 let view = model.view(Language::En);
                 let release = &view.releases[0];
                 assert_eq!(
@@ -315,6 +324,7 @@ fn private_feed_cases() {
             _ => panic!("unknown case"),
         }
     }
+    revisions.report();
 }
 fn fetch_case(c: &Value) {
     let step = if c["adding"] == true {
@@ -357,7 +367,8 @@ fn fetch_case(c: &Value) {
         assert_eq!(json!(outcome.source.etag), *etag);
     }
 }
-fn library_case(c: &Value) {
+fn library_case(revisions: &mut RevisionChecks, c: &Value) {
+    let name = c["name"].as_str().unwrap();
     let feed = musicindex_feed::parse_private_feed(
         c["xml"].as_str().unwrap(),
         "https://example.org/private.xml",
@@ -372,22 +383,32 @@ fn library_case(c: &Value) {
     };
     let mut model = LibraryModel::new();
     assert_eq!(
-        model.update(LibraryEvent::AddPrivateFeed {
-            feed: feed.clone(),
-            source: source.clone(),
-            release_id: "r".into(),
-            track_ids: vec![]
-        }),
-        [] as [musicindex_api::LibraryEffect; 0]
-    );
-    assert_eq!(
-        model
-            .update(LibraryEvent::AddPrivateFeed {
+        revisions.update(
+            &mut model,
+            name,
+            0,
+            LibraryEvent::AddPrivateFeed {
                 feed: feed.clone(),
                 source: source.clone(),
                 release_id: "r".into(),
-                track_ids: vec!["one".into()]
-            })
+                track_ids: vec![]
+            }
+        ),
+        [] as [musicindex_api::LibraryEffect; 0]
+    );
+    assert_eq!(
+        revisions
+            .update(
+                &mut model,
+                name,
+                1,
+                LibraryEvent::AddPrivateFeed {
+                    feed: feed.clone(),
+                    source: source.clone(),
+                    release_id: "r".into(),
+                    track_ids: vec!["one".into()]
+                }
+            )
             .len(),
         1
     );
@@ -401,10 +422,15 @@ fn library_case(c: &Value) {
     downloaded.r#match = Some("downloaded".into());
     old.tracks.extend([removed.clone(), downloaded]);
     let bytes = json!({"releases":[old],"singleTracks":old.tracks});
-    model.update(LibraryEvent::Load {
-        library: Some(serde_json::to_vec(&bytes).unwrap()),
-        follows: None,
-    });
+    revisions.update(
+        &mut model,
+        name,
+        2,
+        LibraryEvent::Load {
+            library: Some(serde_json::to_vec(&bytes).unwrap()),
+            follows: None,
+        },
+    );
     let outcome = PrivateFeedOutcome {
         source,
         feed: Some(
@@ -415,40 +441,51 @@ fn library_case(c: &Value) {
         skipped: false,
     };
     assert_eq!(
-        model
-            .update(LibraryEvent::ApplyPrivateFeed {
-                feed_guid: "private:r".into(),
-                outcome: outcome.clone(),
-                downloaded_track_keys: vec!["downloaded".into()],
-                track_ids: vec!["unused".into(), "new".into()]
-            })
+        revisions
+            .update(
+                &mut model,
+                name,
+                3,
+                LibraryEvent::ApplyPrivateFeed {
+                    feed_guid: "private:r".into(),
+                    outcome: outcome.clone(),
+                    downloaded_track_keys: vec!["downloaded".into()],
+                    track_ids: vec!["unused".into(), "new".into()]
+                }
+            )
             .len(),
         1
     );
     let v = model.view(Language::En);
-    assert_eq!(
-        v.releases[0]
-            .tracks
-            .iter()
-            .map(|t| t.track_guid.as_str())
-            .collect::<Vec<_>>(),
-        vec!["private:one", "private:new", "downloaded"]
-    );
+    let tracks = &v.releases[0].tracks;
+    let guids: Vec<_> = tracks.iter().map(|t| t.track_guid.as_str()).collect();
+    assert_eq!(guids, ["private:one", "private:new", "downloaded"]);
     assert_eq!(
         v.single_tracks,
         [] as [musicindex_api::library::LibraryTrack; 0]
     );
     assert_eq!(v.private_feeds.len(), 1);
-    library_outcomes(&mut model, &outcome, &v);
+    library_outcomes(revisions, name, &mut model, &outcome, &v);
 }
-fn library_outcomes(model: &mut LibraryModel, outcome: &PrivateFeedOutcome, v: &LibraryView) {
+fn library_outcomes(
+    revisions: &mut RevisionChecks,
+    name: &str,
+    model: &mut LibraryModel,
+    outcome: &PrivateFeedOutcome,
+    v: &LibraryView,
+) {
     assert_eq!(
-        model.update(LibraryEvent::ApplyPrivateFeed {
-            feed_guid: "private:r".into(),
-            outcome: outcome.clone(),
-            downloaded_track_keys: vec![],
-            track_ids: vec![]
-        }),
+        revisions.update(
+            model,
+            name,
+            4,
+            LibraryEvent::ApplyPrivateFeed {
+                feed_guid: "private:r".into(),
+                outcome: outcome.clone(),
+                downloaded_track_keys: vec![],
+                track_ids: vec![]
+            }
+        ),
         [] as [musicindex_api::LibraryEffect; 0]
     );
     assert_eq!(&model.view(Language::En), v);
@@ -456,12 +493,17 @@ fn library_outcomes(model: &mut LibraryModel, outcome: &PrivateFeedOutcome, v: &
     skipped.skipped = true;
     skipped.source.etag = Some("ignored".into());
     assert_eq!(
-        model.update(LibraryEvent::ApplyPrivateFeed {
-            feed_guid: "private:r".into(),
-            outcome: skipped,
-            downloaded_track_keys: vec![],
-            track_ids: vec![]
-        }),
+        revisions.update(
+            model,
+            name,
+            5,
+            LibraryEvent::ApplyPrivateFeed {
+                feed_guid: "private:r".into(),
+                outcome: skipped,
+                downloaded_track_keys: vec![],
+                track_ids: vec![]
+            }
+        ),
         [] as [musicindex_api::LibraryEffect; 0]
     );
     let mut failed = outcome.clone();
@@ -469,13 +511,18 @@ fn library_outcomes(model: &mut LibraryModel, outcome: &PrivateFeedOutcome, v: &
     failed.error = Some(PrivateFeedFetchError::Network);
     failed.source.last_result = Some(PrivateFeedFetchResult::Failed);
     assert_eq!(
-        model
-            .update(LibraryEvent::ApplyPrivateFeed {
-                feed_guid: "private:r".into(),
-                outcome: failed,
-                downloaded_track_keys: vec![],
-                track_ids: vec![]
-            })
+        revisions
+            .update(
+                model,
+                name,
+                6,
+                LibraryEvent::ApplyPrivateFeed {
+                    feed_guid: "private:r".into(),
+                    outcome: failed,
+                    downloaded_track_keys: vec![],
+                    track_ids: vec![]
+                }
+            )
             .len(),
         1
     );
@@ -497,12 +544,17 @@ fn library_outcomes(model: &mut LibraryModel, outcome: &PrivateFeedOutcome, v: &
     );
 
     assert_eq!(
-        model.update(LibraryEvent::ApplyPrivateFeed {
-            feed_guid: "missing".into(),
-            outcome: outcome.clone(),
-            downloaded_track_keys: vec![],
-            track_ids: vec![]
-        }),
+        revisions.update(
+            model,
+            name,
+            7,
+            LibraryEvent::ApplyPrivateFeed {
+                feed_guid: "missing".into(),
+                outcome: outcome.clone(),
+                downloaded_track_keys: vec![],
+                track_ids: vec![]
+            }
+        ),
         [] as [musicindex_api::LibraryEffect; 0]
     );
 }

@@ -381,22 +381,22 @@ impl LibraryModel {
         }
     }
 
-    pub(super) fn add_track(&mut self, track: LibraryTrack<Number>) {
+    pub(super) fn add_track(&mut self, track: LibraryTrack<Number>) -> bool {
+        let mut changed = false;
         if let Some(show) = self.contents.saved_show_mut(&track.feed_guid) {
             let identity = track.episode_identity();
-            show.clear_removed_episode(identity);
+            changed = show.clear_removed_episode(identity);
             self.record_episode_add(&track.feed_guid, identity);
         }
         if !self.contents.contains_track(&track.track_guid) {
-            self.contents.add_track(track);
-            return;
+            return self.contents.add_track(track) || changed;
         }
         let singles = &self.contents.single_tracks;
         if singles
             .iter()
             .any(|single| single.track_guid == track.track_guid)
         {
-            return;
+            return changed;
         }
         let releases: HashMap<_, _> = self
             .contents
@@ -419,7 +419,7 @@ impl LibraryModel {
             .keys()
             .any(|feed| !replaced_tracks.iter().any(|(guid, _)| guid == feed))
         {
-            return;
+            return changed;
         }
         for (_, replaced) in &mut replaced_tracks {
             if !replaced
@@ -444,6 +444,7 @@ impl LibraryModel {
                 *added_again = true;
             }
         }
+        changed
     }
 
     /// Gives the number of releases and individual tracks that the batch added

@@ -579,6 +579,13 @@ private fun removeDownload(guid: String) {
 }
 
 fun main(args: Array<String>) {
+    LibraryModel().use { model ->
+        val revision = model.viewRevision()
+        model.update(LibraryEvent.Sort(LibraryList.RELEASES, ListSort.NEWEST))
+        check(model.viewRevision() == revision)
+        model.update(LibraryEvent.Sort(LibraryList.RELEASES, ListSort.OLDEST))
+        check(model.viewRevision() != revision)
+    }
     check(libraryListSorts(LibraryList.ARTISTS).map(::sortText) == listOf("AToZ", "ZToA", "Newest", "Oldest"))
     for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
     val file = File(args[0])

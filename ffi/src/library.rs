@@ -952,6 +952,14 @@ impl LibraryModel {
         crate::lock(&self.model).first_segment().map(Into::into)
     }
 
+    /// Gives the revision of the Library view
+    ///
+    /// Keep the revision and language of the last view.
+    /// Make a new view when the revision or language changes.
+    pub fn view_revision(&self) -> u64 {
+        crate::lock(&self.model).view_revision()
+    }
+
     /// Gives all Library rows
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]

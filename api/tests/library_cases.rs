@@ -1,4 +1,7 @@
 //! Runs the Library cases of Rainbrook ADR 0044 through the step function.
+#[path = "common/library_revision.rs"]
+mod library_revision;
+use library_revision::RevisionChecks;
 
 #[path = "common/queue_tool.rs"]
 mod queue_tool;
@@ -244,6 +247,7 @@ fn live_tab_row(row: &Value) -> LiveTabRow {
 
 #[test]
 fn library_live_row_cases() {
+    let mut revisions = RevisionChecks::default();
     let file: Value =
         serde_json::from_str(include_str!("../cases/library/live-row-cases.json")).unwrap();
     let rows = |key| {
@@ -257,8 +261,13 @@ fn library_live_row_cases() {
     let mut model = LibraryModel::with_base_url("https://node.example");
     for case in file["cases"].as_array().unwrap() {
         if let Some(events) = case["events"].as_array() {
-            for input in events {
-                model.update(event(input));
+            for (index, input) in events.iter().enumerate() {
+                revisions.update(
+                    &mut model,
+                    case["name"].as_str().unwrap(),
+                    index,
+                    event(input),
+                );
             }
         }
         let follow = &case["follow"];
@@ -268,10 +277,12 @@ fn library_live_row_cases() {
         let ids: Vec<_> = actual.iter().map(|row| &row.id).collect();
         assert_eq!(json!(ids), case["expected"], "{}", case["name"]);
     }
+    revisions.report();
 }
 
 #[test]
 fn library_name_cases() {
+    let mut revisions = RevisionChecks::default();
     let file: Value =
         serde_json::from_str(include_str!("../cases/library-name-cases.json")).unwrap();
     for case in file["cases"].as_array().unwrap() {
@@ -279,10 +290,15 @@ fn library_name_cases() {
             assert_ne!(case[key].as_str().unwrap(), "");
         }
         let mut model = LibraryModel::default();
-        model.update(LibraryEvent::Load {
-            library: Some(serde_json::to_vec(&case["library"]).unwrap()),
-            follows: None,
-        });
+        revisions.update(
+            &mut model,
+            case["name"].as_str().unwrap(),
+            0,
+            LibraryEvent::Load {
+                library: Some(serde_json::to_vec(&case["library"]).unwrap()),
+                follows: None,
+            },
+        );
         for query in case["queries"].as_array().unwrap() {
             let field: LibraryNameField = serde_json::from_value(query["field"].clone()).unwrap();
             let prefix = query["prefix"].as_str().unwrap();
@@ -294,6 +310,7 @@ fn library_name_cases() {
             );
         }
     }
+    revisions.report();
 }
 
 fn remove_download(guid: &str) {
@@ -321,6 +338,7 @@ fn remove_download(guid: &str) {
     reason = "This test runs the shared Library cases."
 )]
 fn library_cases() {
+    let mut revisions = RevisionChecks::default();
     let stored: Value = serde_json::from_str(include_str!("../cases/library-cases.json")).unwrap();
     let lists: Value =
         serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
@@ -348,8 +366,13 @@ fn library_cases() {
             if let Some(guid) = step["remove_download"].as_str() {
                 remove_download(guid);
             }
-            let effects: Vec<_> = model
-                .update(event(&step["event"]))
+            let effects: Vec<_> = revisions
+                .update(
+                    &mut model,
+                    case["name"].as_str().unwrap(),
+                    index,
+                    event(&step["event"]),
+                )
                 .into_iter()
                 .map(|effect| {
                     let (kind, bytes) = match effect {
@@ -502,6 +525,7 @@ fn library_cases() {
             assert!(!view.is_followed(FollowKind::Curator, "absent-guid"));
         }
     }
+    revisions.report();
 }
 
 fn saved_release(guid: &str, artist: &str) -> Value {
@@ -610,20 +634,26 @@ fn saved_artist_names_join_rows_and_cover_public_music() {
     reason = "The runner checks queue state and both menu items."
 )]
 fn queue_more_cases() {
+    let mut revisions = RevisionChecks::default();
     let data: Value =
         serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
     let fixture = &data["queue_more"];
     let releases = fixture["releases"].as_array().unwrap();
-    let load = |saved: &[Value]| {
+    let load = |revisions: &mut RevisionChecks, name: &str, saved: &[Value]| {
         let releases: Vec<_> = releases
             .iter()
             .filter(|release| saved.contains(&release["feedGuid"]))
             .collect();
         let mut model = LibraryModel::new();
-        model.update(event(&json!({
-            "type": "load",
-            "library": {"releases": releases, "singleTracks": []}
-        })));
+        revisions.update(
+            &mut model,
+            name,
+            0,
+            event(&json!({
+                "type": "load",
+                "library": {"releases": releases, "singleTracks": []}
+            })),
+        );
         model
     };
     for case in fixture["cases"].as_array().unwrap() {
@@ -631,12 +661,15 @@ fn queue_more_cases() {
         let mut model = if case["load"] == false {
             LibraryModel::new()
         } else {
-            load(case["saved"].as_array().unwrap())
+            load(&mut revisions, name, case["saved"].as_array().unwrap())
         };
         let show = case["show_explicit"].as_bool().unwrap_or_default();
-        model.update(event(
-            &json!({"type":"filter","filter":{"text":"","show_explicit":show}}),
-        ));
+        revisions.update(
+            &mut model,
+            name,
+            1,
+            event(&json!({"type":"filter","filter":{"text":"","show_explicit":show}})),
+        );
         let mut queue = PlaybackQueue::new();
         queue.update(QueueEvent::ExplicitItems {
             show,
@@ -702,7 +735,7 @@ fn queue_more_cases() {
                 );
             }
             let release = if case["read_album"] == true {
-                load(&[json!(album.feed_guid)])
+                load(&mut revisions, name, &[json!(album.feed_guid)])
                     .view(Language::from_tag("en"))
                     .releases
                     .pop()
@@ -739,6 +772,7 @@ fn queue_more_cases() {
             "{name}"
         );
     }
+    revisions.report();
 }
 
 #[test]
@@ -854,6 +888,8 @@ fn the_next_tap_gives_the_next_artist_release() {
 fn random_album_cases() {
     use std::collections::BTreeSet;
 
+    let mut revisions = RevisionChecks::default();
+
     let data: Value =
         serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
     let cases = &data["random_album"];
@@ -868,19 +904,30 @@ fn random_album_cases() {
             .collect();
         let mut model = LibraryModel::new();
         if case["load"] != false {
-            model.update(LibraryEvent::Load {
-                library: Some(
-                    serde_json::to_vec(&json!({"releases": releases, "singleTracks": []})).unwrap(),
-                ),
-                follows: None,
-            });
+            revisions.update(
+                &mut model,
+                name,
+                0,
+                LibraryEvent::Load {
+                    library: Some(
+                        serde_json::to_vec(&json!({"releases": releases, "singleTracks": []}))
+                            .unwrap(),
+                    ),
+                    follows: None,
+                },
+            );
         }
         let queued: Vec<String> = serde_json::from_value(case["queued"].clone()).unwrap();
         let show_explicit = case["show_explicit"].as_bool().unwrap_or_default();
-        model.update(event(&json!({
-            "type": "filter",
-            "filter": {"text": "", "show_explicit": show_explicit}
-        })));
+        revisions.update(
+            &mut model,
+            name,
+            1,
+            event(&json!({
+                "type": "filter",
+                "filter": {"text": "", "show_explicit": show_explicit}
+            })),
+        );
         let selected = model.random_album(&queued, 0);
         assert_eq!(selected, model.random_album(&queued, 0), "{name}");
         let eligible: BTreeSet<String> = serde_json::from_value(case["eligible"].clone()).unwrap();
@@ -938,16 +985,23 @@ fn random_album_cases() {
             .collect();
         assert_eq!(found, eligible, "{name}");
     }
+    revisions.report();
 }
 
 #[test]
 fn library_batch_cases() {
+    let mut revisions = RevisionChecks::default();
     let data: Value =
         serde_json::from_str(include_str!("../cases/library-batch-cases.json")).unwrap();
     for case in data["cases"].as_array().unwrap() {
         let mut model = LibraryModel::new();
-        for step in case["steps"].as_array().unwrap() {
-            let effects = model.update(event(&step["event"]));
+        for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
+            let effects = revisions.update(
+                &mut model,
+                case["name"].as_str().unwrap(),
+                index,
+                event(&step["event"]),
+            );
             let view = model.view(Language::En);
             let actual = [
                 (
@@ -1033,6 +1087,7 @@ fn library_batch_cases() {
             }
         }
     }
+    revisions.report();
 }
 
 fn assert_cover_mosaic(row: &musicindex_api::library::LibraryArtistRow) {

@@ -319,6 +319,27 @@ pub enum RandomAlbum {
     NotAvailable { reason: QueueToolReason },
 }
 
+#[derive(Debug, PartialEq)]
+struct ViewInputs {
+    sorts: [ListSort; 4],
+    podcast_view: PodcastView,
+    search_text: String,
+    message_ids: Option<HashSet<String>>,
+    follows: Vec<Follow>,
+    followed_feeds: Vec<LibraryFollowFeeds>,
+    artist_push_feeds: (Vec<LibraryPushFeed>, bool),
+    followed_state: crate::request::RequestState,
+    followed_read_at: Option<i64>,
+    followed_due: bool,
+    facts_state: crate::request::RequestState,
+    facts_at: Option<i64>,
+    public_filter: crate::FilterState,
+    day_start: i64,
+    contents_revision: u64,
+    new_items_revision: u64,
+    remote_revisions: [u64; 3],
+}
+
 /// The Library contents and follows, with no file access
 #[derive(Debug)]
 pub struct LibraryModel {
@@ -330,6 +351,9 @@ pub struct LibraryModel {
     routes: Vec<(u64, u8, u64)>,
     next_request: u64,
     contents: LibraryContents,
+    contents_revision: u64,
+    view_revision: u64,
+    last_view_inputs: Option<ViewInputs>,
     library_read: bool,
     first_segment: Option<LibrarySegment>,
     batches: BTreeMap<u64, batch::Batch>,
@@ -346,7 +370,7 @@ pub struct LibraryModel {
 impl Default for LibraryModel {
     fn default() -> Self {
         let follows = FollowList::default();
-        Self {
+        let mut model = Self {
             followed: followed::Followed::default(),
             new_add: new_items::NewAdd::new(""),
             show_reads: show_reads::ShowReads::new(""),
@@ -355,6 +379,9 @@ impl Default for LibraryModel {
             routes: Vec::new(),
             next_request: 1,
             contents: LibraryContents::default(),
+            contents_revision: 0,
+            view_revision: 0,
+            last_view_inputs: None,
             library_read: false,
             first_segment: None,
             batches: BTreeMap::new(),
@@ -371,7 +398,9 @@ impl Default for LibraryModel {
             podcast_view: PodcastView::Shows,
             search_text: String::new(),
             message_ids: None,
-        }
+        };
+        model.last_view_inputs = Some(model.view_inputs());
+        model
     }
 }
 
@@ -393,15 +422,17 @@ impl LibraryModel {
         model
     }
 
-    fn add(&mut self, items: LibraryAddItems) {
+    fn add(&mut self, items: LibraryAddItems) -> bool {
         match items {
             LibraryAddItems::Release { release } => {
-                self.contents.add_release(release.map_date(stored_date));
+                self.contents.add_release(release.map_date(stored_date))
             }
             LibraryAddItems::Tracks { tracks } => {
+                let mut changed = false;
                 for track in tracks {
-                    self.add_track(track.map_date(stored_date));
+                    changed |= self.add_track(track.map_date(stored_date));
                 }
+                changed
             }
         }
     }
@@ -617,6 +648,7 @@ impl LibraryModel {
     /// Applies one event and gives the effects for the app
     pub fn update(&mut self, event: LibraryEvent) -> Vec<LibraryEffect> {
         let paused = matches!(event, LibraryEvent::AppPaused);
+        let load = matches!(event, LibraryEvent::Load { .. });
         self.share_pause();
         let mut effects = self.apply(event);
         self.share_pause();
@@ -632,7 +664,49 @@ impl LibraryModel {
                 effects.push(LibraryEffect::SaveFollows { json });
             }
         }
+        let inputs = self.view_inputs();
+        if load || self.last_view_inputs.as_ref() != Some(&inputs) {
+            self.view_revision = self.view_revision.wrapping_add(1);
+            self.last_view_inputs = Some(inputs);
+        }
         effects
+    }
+
+    /// Gives the revision of the Library view
+    ///
+    /// Keep the revision and language of the last view.
+    /// Make a new view when the revision or language changes.
+    #[must_use]
+    pub fn view_revision(&self) -> u64 {
+        self.view_revision
+    }
+
+    fn view_inputs(&self) -> ViewInputs {
+        ViewInputs {
+            sorts: self.sorts,
+            podcast_view: self.podcast_view,
+            search_text: self.search_text.clone(),
+            message_ids: self.message_ids.clone(),
+            follows: self.follows.follows.clone(),
+            followed_feeds: self.followed.feeds_by_follow(&self.follows.follows),
+            artist_push_feeds: self.follows.artist_push_feeds(),
+            followed_state: self.followed.state(),
+            followed_read_at: self.followed.read_at,
+            followed_due: self.followed.due(),
+            facts_state: self.remote.facts_request_state(),
+            facts_at: self.remote.facts_at,
+            public_filter: self.remote.public_filter(),
+            day_start: self.new_day_start(),
+            contents_revision: self.contents_revision,
+            new_items_revision: self.follows.new_items.revision(),
+            remote_revisions: self.remote.revisions(),
+        }
+    }
+
+    fn new_day_start(&self) -> i64 {
+        let unix_secs = self.followed.unix_secs;
+        self.day_start_secs
+            .unwrap_or_else(|| unix_secs.saturating_sub(unix_secs.rem_euclid(86_400)))
     }
 
     fn share_pause(&mut self) {
@@ -754,7 +828,9 @@ impl LibraryModel {
                     &track_ids,
                 );
             }
-            LibraryEvent::Add { items } => self.add(items),
+            LibraryEvent::Add { items } => {
+                self.add(items);
+            }
             LibraryEvent::AddBatch { undo, items } => self.add_batch(undo, items),
             LibraryEvent::UndoAddBatch {
                 undo,
@@ -846,6 +922,7 @@ impl LibraryModel {
         self.followed.retain(&self.follows.follows);
         let mut effects = Vec::new();
         if before != self.contents {
+            self.contents_revision = self.contents_revision.wrapping_add(1);
             effects.push(LibraryEffect::SaveLibrary {
                 json: self.contents.write(),
             });
@@ -874,13 +951,20 @@ impl LibraryModel {
         self.show_reads.reset();
         self.routes
             .retain(|route| !matches!(route.1, new_items::ADD_SOURCE | show_reads::SHOW_SOURCE));
-        self.contents = LibraryContents::read(library);
+        let old_contents = std::mem::replace(&mut self.contents, LibraryContents::read(library));
         self.library_read = true;
-        self.follows = FollowList::read(follows);
+        let mut loaded_follows = FollowList::read(follows);
+        loaded_follows
+            .new_items
+            .replace_revision(&self.follows.new_items);
+        self.follows = loaded_follows;
         self.saved_follows = self.follows.write();
         self.followed.retain(&self.follows.follows);
         let before = self.contents.clone();
         self.contents.with_type_words_again();
+        if old_contents != self.contents {
+            self.contents_revision = self.contents_revision.wrapping_add(1);
+        }
         let mut effects = Vec::new();
         if before != self.contents {
             effects.push(LibraryEffect::SaveLibrary {
@@ -901,7 +985,9 @@ impl LibraryModel {
 
     fn drive_library_reads(&mut self, effects: &mut Vec<LibraryEffect>) {
         if let Some(items) = self.new_add.finish(&mut self.follows.new_items) {
-            self.add(items);
+            if self.add(items) {
+                self.contents_revision = self.contents_revision.wrapping_add(1);
+            }
             effects.push(LibraryEffect::SaveLibrary {
                 json: self.contents.write(),
             });
@@ -923,6 +1009,7 @@ impl LibraryModel {
             &mut self.contents,
             &mut self.follows,
             self.remote.shows_explicit(),
+            &mut self.contents_revision,
             effects,
         );
         if self.followed.is_active() || self.show_reads.is_active() {
@@ -1302,23 +1389,28 @@ impl LibraryContents {
             .retain(|track| !restored.contains(&track.track_guid));
     }
 
-    fn add_release(&mut self, release: LibraryRelease<Number>) {
+    fn add_release(&mut self, release: LibraryRelease<Number>) -> bool {
         let guids: HashSet<_> = release
             .tracks
             .iter()
             .map(|track| track.track_guid.clone())
             .collect();
-        if let Some(index) = self
+        let release_changed = if let Some(index) = self
             .releases
             .iter()
             .position(|row| row.feed_guid == release.feed_guid)
         {
+            let changed = self.releases[index] != release;
             self.releases[index] = release;
+            changed
         } else {
             self.releases.push(release);
-        }
+            true
+        };
+        let count = self.single_tracks.len();
         self.single_tracks
             .retain(|track| !guids.contains(&track.track_guid));
+        release_changed || self.single_tracks.len() != count
     }
 
     fn remove_track(&mut self, guid: &str) {

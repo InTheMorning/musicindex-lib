@@ -76,7 +76,11 @@ pub fn generate(document: &str) -> Result<String, String> {
     let root: schemars::schema::RootSchema =
         serde_json::from_value(serde_json::json!({ "definitions": definitions }))
             .map_err(|error| format!("the schemas are not JSON Schema: {error}"))?;
-    let settings = typify::TypeSpaceSettings::default();
+    let mut settings = typify::TypeSpaceSettings::default();
+    // The Library compares complete answers to find a change of its view.
+    settings.map_typespace_settings(|settings| {
+        settings.with_required_trait(typify::typespace::TypespaceTrait::PartialEq)
+    });
     let mut space = typify::TypeSpace::new(&settings);
     space
         .add_root_schema(root)

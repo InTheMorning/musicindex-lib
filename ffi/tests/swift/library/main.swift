@@ -550,6 +550,14 @@ func runLiveRowCases(_ root: URL) throws {
     }
 }
 
+do {
+    let model = LibraryModel()
+    let revision = model.viewRevision()
+    _ = try model.update(event: .sort(list: .releases, sort: .newest))
+    precondition(model.viewRevision() == revision)
+    _ = try model.update(event: .sort(list: .releases, sort: .oldest))
+    precondition(model.viewRevision() != revision)
+}
 precondition(libraryListSorts(list: .artists).map(sortText) == ["AToZ", "ZToA", "Newest", "Oldest"])
 precondition(libraryListSorts(list: .releases).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
 precondition(libraryListSorts(list: .tracks).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])

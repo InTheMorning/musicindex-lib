@@ -293,9 +293,11 @@ impl<D> LibraryRelease<D> {
             .any(|removed| same_key(removed, identity))
     }
 
-    pub(super) fn clear_removed_episode(&mut self, identity: &str) {
+    pub(super) fn clear_removed_episode(&mut self, identity: &str) -> bool {
+        let count = self.removed_episodes.len();
         self.removed_episodes
             .retain(|removed| !same_key(removed, identity));
+        self.removed_episodes.len() != count
     }
 
     pub(super) fn remove_episode(&mut self, track_guid: &str) {
