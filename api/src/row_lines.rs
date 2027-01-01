@@ -478,7 +478,7 @@ fn third_line(list: RowList, item: &RowItem, language: Language) -> Option<RowLi
         return episode_date_line(item, language);
     }
     let part = match list {
-        RowList::SearchLibrary if item.kind == RowItemKind::Release => {
+        RowList::SearchLibrary if matches!(item.kind, RowItemKind::Release | RowItemKind::Show) => {
             row_text(item.item_title.as_deref()).map(|text| RowPart::ItemTitle { text })
         }
         RowList::LiveItems => item.live.map(|live| match live {
