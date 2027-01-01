@@ -7,8 +7,8 @@ use super::{
 };
 use crate::download::{TrackRowAction, TrackRowItem};
 use crate::{
-    FeedPage, FeedPageEvent, FeedPageKind, ListEffect, ListState, MediumGroup,
-    request::RequestState,
+    FeedPage, FeedPageEvent, FeedPageKind, ListEffect, ListState, MediumGroup, RowCountKind,
+    RowLine, RowPart, request::RequestState,
 };
 use musicindex_language::{Language, Message, Value};
 use musicindex_publisher::row_text::{playlist_word, release_type_word, unknown_artist};
@@ -94,6 +94,9 @@ pub struct NewRow {
     ///
     /// For a track, call `track_row_actions` with `TrackRowPlace::New` and the track's download status.
     pub menu: Vec<TrackRowItem>,
+    /// The line below the title
+    #[serde(skip)]
+    pub lines: Vec<RowLine>,
 }
 
 fn serialize_page_open<S: serde::Serializer>(
@@ -403,7 +406,7 @@ impl NewRow {
         kind: NewRowKind,
         page: (&str, Option<&str>),
         title: String,
-        subtitle: String,
+        line: RowLine,
         artwork: (Option<String>, bool),
         count: usize,
         found_at: i64,
@@ -415,6 +418,18 @@ impl NewRow {
             NewRowKind::Playlist => "playlist",
             NewRowKind::Curator => "curator",
         };
+        let subtitle = line
+            .parts
+            .iter()
+            .map(|part| match part {
+                RowPart::Type { word } => word.as_str(),
+                RowPart::Credit { text, .. }
+                | RowPart::Count { text, .. }
+                | RowPart::NewItem { text } => text.as_str(),
+                _ => unreachable!("A New row has only type, credit, count and new item parts."),
+            })
+            .collect::<Vec<_>>()
+            .join(" · ");
         Self {
             id: format!("{prefix}:{}", track_guid.unwrap_or(feed_guid)),
             kind,
@@ -435,23 +450,28 @@ impl NewRow {
                 group: MediumGroup::Music,
             },
             menu: Vec::new(),
+            lines: vec![line],
         }
     }
 }
 
-fn track_count(count: usize, all_new: bool, language: Language) -> String {
+fn track_count_part(count: usize, all_new: bool, language: Language) -> RowPart {
     let message = if all_new {
         Message::CountTrack
     } else {
         Message::LibraryNewTrackCount
     };
-    language.text(
-        message,
-        &[(
-            "count",
-            Value::Count(i64::try_from(count).unwrap_or(i64::MAX)),
-        )],
-    )
+    RowPart::Count {
+        kind: RowCountKind::Track,
+        value: u64::try_from(count).unwrap_or(u64::MAX),
+        text: language.text(
+            message,
+            &[(
+                "count",
+                Value::Count(i64::try_from(count).unwrap_or(i64::MAX)),
+            )],
+        ),
+    }
 }
 
 impl NewTrack {
@@ -512,10 +532,14 @@ impl NewRelease {
             return None;
         }
         // musicindex ADR 0180 R-CLIENT-3 item 2.
-        let artist = if self.artist.is_empty() {
-            unknown_artist(language)
-        } else {
-            self.artist.clone()
+        let fallback = self.artist.is_empty();
+        let credit = RowPart::Credit {
+            text: if fallback {
+                unknown_artist(language)
+            } else {
+                self.artist.clone()
+            },
+            fallback,
         };
         let new_release = tracks.iter().any(|track| track.release_is_new);
         if new_release || count > 1 {
@@ -537,10 +561,14 @@ impl NewRelease {
                 NewRowKind::Release,
                 (&self.feed_guid, None),
                 self.title.clone(),
-                format!(
-                    "{artist} · {word} · {}",
-                    track_count(count, all_new, language)
-                ),
+                RowLine {
+                    dot: None,
+                    parts: vec![
+                        credit,
+                        RowPart::Type { word },
+                        track_count_part(count, all_new, language),
+                    ],
+                },
                 (
                     self.image_url.clone(),
                     self.is_explicit
@@ -563,13 +591,18 @@ impl NewRelease {
                 NewRowKind::Track,
                 (&self.feed_guid, Some(&track.track_guid)),
                 track.title.clone(),
-                format!(
-                    "{artist} · {}",
-                    language.text(
-                        Message::LibraryNewTrackIn,
-                        &[("release", Value::Text(&self.title))]
-                    )
-                ),
+                RowLine {
+                    dot: None,
+                    parts: vec![
+                        credit,
+                        RowPart::NewItem {
+                            text: language.text(
+                                Message::LibraryNewTrackIn,
+                                &[("release", Value::Text(&self.title))],
+                            ),
+                        },
+                    ],
+                },
                 (
                     saved.artwork_url.clone().or_else(|| self.image_url.clone()),
                     saved.is_explicit || track.is_explicit,
@@ -623,11 +656,15 @@ impl NewItems {
                         NewRowKind::Playlist,
                         (&follow.key, None),
                         follow.name.clone(),
-                        format!(
-                            "{} · {}",
-                            playlist_word(language),
-                            track_count(tracks.len(), false, language)
-                        ),
+                        RowLine {
+                            dot: None,
+                            parts: vec![
+                                RowPart::Type {
+                                    word: playlist_word(language),
+                                },
+                                track_count_part(tracks.len(), false, language),
+                            ],
+                        },
                         (
                             source.and_then(|row| row.artwork_url.clone()),
                             source.is_some_and(|row| row.is_explicit),
@@ -653,10 +690,15 @@ impl NewItems {
                             NewRowKind::Curator,
                             (&item.playlist_guid, None),
                             item.title.clone(),
-                            language.text(
-                                Message::LibraryNewPlaylistFrom,
-                                &[("curator", Value::Text(&item.curator_name))],
-                            ),
+                            RowLine {
+                                dot: None,
+                                parts: vec![RowPart::NewItem {
+                                    text: language.text(
+                                        Message::LibraryNewPlaylistFrom,
+                                        &[("curator", Value::Text(&item.curator_name))],
+                                    ),
+                                }],
+                            },
                             (
                                 item.image_url.clone(),
                                 public_rows

@@ -1,7 +1,7 @@
 #[path = "common/row_lines.rs"]
 mod row_line_json;
 
-use musicindex_api::library::{LibraryEvent, LibraryModel};
+use musicindex_api::library::{LibraryEvent, LibraryModel, NewRowKind};
 use musicindex_api::{
     ArtistBrowseEvent, ArtistBrowseList, FeedPage, FeedPageEvent, FeedPageKind, ListEffect,
     LiveTabEvent, LiveTabList, MediumGroup, RecentFeedItem, RecentFeedsEvent, RecentFeedsList,
@@ -158,16 +158,20 @@ fn row_lines_cases() {
 
 const BASE: &str = "https://node.example";
 
-fn fixture(document: &str, name: &str) -> Vec<Value> {
+fn fixture_case(document: &str, name: &str) -> Value {
     let path = format!("{}/cases/{document}-cases.json", env!("CARGO_MANIFEST_DIR"));
     let document: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-    let case = document["cases"]
+    document["cases"]
         .as_array()
         .unwrap()
         .iter()
         .find(|case| case["name"] == name)
-        .unwrap();
-    case["steps"]
+        .unwrap()
+        .clone()
+}
+
+fn fixture(document: &str, name: &str) -> Vec<Value> {
+    fixture_case(document, name)["steps"]
         .as_array()
         .unwrap()
         .iter()
@@ -412,6 +416,77 @@ fn library_artist_row_lines() {
             {"dot":null,"parts":[{"type":"count","kind":"release","value":1,"text":"1 release"}]}
         ])
     );
+}
+
+#[test]
+fn new_release_row_marks_the_unknown_artist_in_english_and_french() {
+    let case = fixture_case(
+        "new-items",
+        "a release row with no artist shows Unknown artist and leaves after play",
+    );
+    let mut model = LibraryModel::new();
+    model.update(LibraryEvent::Load {
+        library: Some(bytes(&case["library"])),
+        follows: Some(bytes(&case["follows"])),
+    });
+    for (language, artist, count) in [
+        (Language::En, "Unknown artist", "2 new tracks"),
+        (Language::Fr, "Artiste inconnu", "2 nouvelles pistes"),
+    ] {
+        let view = model.view(language);
+        let row = &view.lists.new.sections[0].rows[0];
+        assert_eq!(row.kind, NewRowKind::Release);
+        assert_eq!(
+            lines_json(&row.lines),
+            json!([
+                {"dot":null,"parts":[
+                    {"type":"credit","text":artist,"fallback":true},
+                    {"type":"type","word":"Album"},
+                    {"type":"count","kind":"track","value":2,"text":count}
+                ]}
+            ])
+        );
+    }
+}
+
+#[test]
+fn new_track_row_marks_the_unknown_artist_in_english_and_french() {
+    let case = fixture_case(
+        "new-items",
+        "a release row with no artist shows Unknown artist and leaves after play",
+    );
+    let mut follows = case["follows"].clone();
+    let tracks = follows["newItems"]["tracks"].as_array_mut().unwrap();
+    tracks.truncate(1);
+    tracks[0]["releaseIsNew"] = json!(false);
+    let mut library = case["library"].clone();
+    library["releases"][0]["tracks"][0]["artist"] = json!("");
+    let mut model = LibraryModel::new();
+    model.update(LibraryEvent::Load {
+        library: Some(bytes(&library)),
+        follows: Some(bytes(&follows)),
+    });
+    for (language, artist, sentence) in [
+        (Language::En, "Unknown artist", "New track in Low Tide"),
+        (
+            Language::Fr,
+            "Artiste inconnu",
+            "Nouvelle piste dans Low Tide",
+        ),
+    ] {
+        let view = model.view(language);
+        let row = &view.lists.new.sections[0].rows[0];
+        assert_eq!(row.kind, NewRowKind::Track);
+        assert_eq!(
+            lines_json(&row.lines),
+            json!([
+                {"dot":null,"parts":[
+                    {"type":"credit","text":artist,"fallback":true},
+                    {"type":"new_item","text":sentence}
+                ]}
+            ])
+        );
+    }
 }
 
 #[test]

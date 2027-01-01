@@ -1,0 +1,122 @@
+# Row Text Task 005: The Rows Of New Get Lines, And The Old Row Text Fields Go
+
+The two phone apps draw `lines` at the pin `fba6f1e`. This packet sorts the remaining fields of the row text. It gives
+the crate change, the app steps and the subsequent deletion. The owner is musicindex ADR 0180 R-ROWTEXT-1, R-ROWTEXT-4 and
+R-CLIENT-2 (`../musicindex/docs/adr/0180-*.md`). ADR 0155 R-NEW-4 owns the texts of **New**.
+
+The sort comes from a name search in Android `ffcf0a7` and Rainbrook `c4b4e01`. It is not a compile result.
+
+## The sort
+
+### Group a: the field stays
+
+| Field | Reason |
+| --- | --- |
+| `LibraryRelease.type_word`, `LibraryTrack.type_word` | A stored fact. It is the input of `row_lines` and of the release header. |
+| `FeedPageHeader.subtitle`, `FeedPageHeader.type_word`, the player `subtitle` | The text of a header and of the player, not of a row. |
+| `SearchListRow.dot`, `ArtistBrowseRow.dot` | The entity color of the logo shape when the art is missing (ADR 0180 R-CLIENT-5). A line can have no dot, so it cannot replace this field. |
+| `LibraryCuratorData.role` | The same color, for a curator row. |
+| `LiveTabRow.feed_title`, `LiveTabRow.shows_live_dot` | Playback, media metadata, the bell and the spoken names. |
+| `privateTrackRow`, `privateReleaseRow` | The private mark and the title of a feed with no title (ADR 0124 R-PRIVATE-4). |
+
+`QueueItem` gets no feed title. The show name in Queue for an episode with no author is a recommendation in ADR 0180
+R-ROWTEXT-4, open for the operator.
+
+### Group b: the crate gives a new API first
+
+Only `NewRow.subtitle`. The new API is `NewRow.lines`.
+
+### Group c: no main code of the apps reads the field
+
+| Record | Fields |
+| --- | --- |
+| `SearchListRow` | `type_word`, `hollow`, `subtitle`, `subtitle_is_fallback`, `feed_title`, `pub_date`, `duration_secs` |
+| `ArtistBrowseRow` | `hollow`, `subtitle` |
+| `RecentFeedRow` | `type_word`, `subtitle`, `subtitle_is_fallback` |
+| `RecentTrackRow` | `subtitle`, `subtitle_is_fallback`, `duration_secs` |
+| `LibraryArtistRow` | `type_word`, `hollow` |
+| `LibraryCuratorData` | `label`, `count`, `count_text`, `newest_playlist_at` |
+| `PrivateFeedRow` | `second_line` |
+| `FeedPageRow` | `artist_is_fallback`, `duration_secs`. The apps write these fields and do not read them. |
+
+## Crate work, first commit
+
+1. `RowPart` in `api/src/row_lines.rs` and `ffi/src/row_lines.rs` gets the variant `NewItem { text: String }`. It is the
+   sentence of a row of **New** that tells what is new. Add it to each `From` and to the JSON helper of each test runner.
+2. The core `NewRow` gets `lines: Vec<RowLine>` with `#[serde(skip)]`. The binding gets `lines` with
+   `#[uniffi(default = [])]`, as `LibraryArtistRow` has. Each row has one line with `dot: None`:
+
+   | Row | Parts |
+   | --- | --- |
+   | Release | `Credit`, `Type`, `Count` (kind `Track`, the number of new tracks, the count text that `subtitle` has) |
+   | Track | `Credit`, `NewItem` ("New track in Low Tide") |
+   | Playlist | `Type`, `Count` |
+   | Curator | `NewItem` ("New playlist from Mara") |
+
+   `Credit.fallback` is `true` only for the localized **Unknown artist**. A release row and a track row show it
+   when the release has an empty artist.
+3. `NewRow::new` takes the line and not the subtitle. It makes `subtitle` from the texts of the parts with " · " between
+   them. The values of `subtitle` and `accessibility_label` do not change.
+4. Each expected row in `api/cases/new-items-cases.json` gets `lines`. Work out each value from the table above. The
+   Rust, Kotlin and Swift runners compare it. Use the JSON helpers of a line that the runners have. Do not make a copy of the Kotlin
+   helper in a second Kotlin file.
+5. `api/tests/row_lines_cases.rs` gets one test for a release with an empty artist and one for a
+   track of it, in English and in French.
+6. Delete no field in this commit.
+
+## App steps, at the next pin
+
+1. Add the case `NewItem` (Swift `newItem`) to the function that writes a `RowPart`, and to the test helpers. It writes
+   `text` in the color of the other parts.
+   Android: `ui/RowLines.kt` and the test file `RowLineJson.kt`. Rainbrook: `Core/RowLineText.swift`.
+2. Draw the rows of **New** from `row.lines`, with the component of the other rows. Android: `ui/LibraryRoot.kt`, near line
+   696. Rainbrook: `LibraryNewView.swift`, near line 114. Delete each read of `NewRow.subtitle`.
+3. Delete each read of a group c field in the tests, and compare `lines`.
+   Android: `SearchModelTest.kt`, `ListRunnerTest.kt`, `LibraryCasesTest.kt`, `PrivateReleaseTypeWordTest.kt`,
+   `PageScreenStateTest.kt`. Rainbrook: `SearchListRunnerTests.swift`, `UITestLaunchDataTests.swift` (`NewRow.subtitle`).
+4. Keep the constructor arguments of the group c fields at this pin. They go at the pin of the second commit, also in
+   `page/PageScreenState.kt` and `Core/LibraryPlatform.swift`.
+5. Tell the orchestrator session the commit of the pin.
+
+## Crate work, second commit
+
+Start it only after the two apps have the pin and no code reads the fields. Search the two apps again. Delete
+`NewRow.subtitle` and the group c fields in `api/`, `ffi/` and the case files.
+
+The core uses two of the fields itself. `SearchListRow.pub_date` sorts the publisher rows, and `FeedPageRow.duration_secs`
+gives the total time of the page. Keep them in `api/` as crate fields, and delete them from `ffi/`.
+
+## Base components
+
+| Component | Status | Location | Reason |
+| --- | --- | --- | --- |
+| Row lines | extend | api/src/row_lines.rs | It has the parts, and no part has the sentence of **New**. |
+| Rows of New | extend | api/src/library/new_items.rs | It makes the texts now. |
+| New cases | extend | api/cases/new-items-cases.json | Three runners read it. |
+
+## Acceptance criteria (mechanical)
+
+- Each row of `new-items-cases.json` has its `lines` in the Rust, Kotlin and Swift runners.
+- Each `subtitle` and `accessibility_label` of the case file stays the same.
+- An empty artist gives `Credit` with `fallback: true`, in English and in French.
+- The gate of `AGENTS.md` passes.
+
+## Acceptance criteria (visual)
+
+- In the two apps, the rows of **New** show the same text as before the pin.
+- **Unknown artist** in a row of **New** has the muted color of the other rows.
+
+## Open for the operator
+
+- A row of **New** has no type dot, as now. ADR 0180 gives only its texts.
+
+## Defects that this packet does not correct
+
+The review of the first commit found two defects of an earlier date in the credit of a row of **New**. A correction
+changes the text that the apps show, so each one needs its own task.
+
+1. A track row shows the release artist. ADR 0180 R-CLIENT-3 item 1 gives it the track artist.
+   Location: `NewRelease::row` in `api/src/library/new_items.rs`.
+2. A release with no artist in the response of the node gets the name of the follow. A placeholder artist gets no
+   fallback mark. ADR 0180 R-CLIENT-3 items 2 and 3 give **Unknown artist** with its mark. Location:
+   `api/src/library/followed.rs`, near line 196.

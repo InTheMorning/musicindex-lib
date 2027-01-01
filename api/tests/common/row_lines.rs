@@ -41,6 +41,7 @@ pub fn row_line_json(line: &RowLine) -> Value {
             }
             RowPart::LiveNow { word } => json!({"type":"live_now","word":word}),
             RowPart::StartTime { unix_secs } => json!({"type":"start_time","unix_secs":unix_secs}),
+            RowPart::NewItem { text } => json!({"type":"new_item","text":text}),
         })
         .collect();
     json!({"dot":dot,"parts":parts})

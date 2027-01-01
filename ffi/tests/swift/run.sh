@@ -44,7 +44,13 @@ swiftc -swift-version 6 -O -parse-as-library -emit-module -emit-object \
     "$out/gen/musicindex_ffi.swift" -o "$out/bindings.o"
 
 for subject in value search publisher relay stream nwc feed node language api library player boost download push push_registration moodbar; do
-    { printf 'import MusicindexFFIBindings\n'; cat "ffi/tests/swift/$subject/main.swift"; } > "$out/$subject.swift"
+    {
+        printf 'import MusicindexFFIBindings\n'
+        cat "ffi/tests/swift/$subject/main.swift"
+        case "$subject" in
+            api|library) cat ffi/tests/swift/RowLineJSON.swift ;;
+        esac
+    } > "$out/$subject.swift"
     swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" -I "$out" \
         "$out/$subject.swift" "$out/bindings.o" \
         target/release/libmusicindex_ffi.a -lm -ldl -lpthread \

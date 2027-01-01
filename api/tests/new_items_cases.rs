@@ -1,7 +1,10 @@
 //! Runs the Library New cases of musicindex ADR 0155.
 #[path = "common/library_revision.rs"]
 mod library_revision;
+#[path = "common/row_lines.rs"]
+mod row_lines;
 use library_revision::RevisionChecks;
+use row_lines::row_line_json;
 
 use musicindex_api::library::{
     Follow, FollowKind, FollowList, LibraryEffect, LibraryEvent, LibraryModel, LibrarySegment,
@@ -94,10 +97,19 @@ enum Step {
 
 fn check_view(model: &LibraryModel, view: &NewView, expected: &Value, name: &str) {
     let mut actual = serde_json::to_value(view).unwrap();
-    for section in actual["sections"].as_array_mut().unwrap() {
-        for row in section["rows"].as_array_mut().unwrap() {
-            row["menu"] = Value::Array(
-                row["menu"]
+    for (section, actual_section) in view
+        .sections
+        .iter()
+        .zip(actual["sections"].as_array_mut().unwrap())
+    {
+        for (row, actual_row) in section
+            .rows
+            .iter()
+            .zip(actual_section["rows"].as_array_mut().unwrap())
+        {
+            actual_row["lines"] = Value::Array(row.lines.iter().map(row_line_json).collect());
+            actual_row["menu"] = Value::Array(
+                actual_row["menu"]
                     .as_array()
                     .unwrap()
                     .iter()

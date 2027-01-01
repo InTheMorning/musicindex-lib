@@ -110,6 +110,11 @@ pub enum RowPart {
         /// The start time in Unix seconds.
         unix_secs: i64,
     },
+    /// The sentence that tells what is new
+    NewItem {
+        /// The sentence in the language of the labels
+        text: String,
+    },
 }
 
 impl From<api::RowPart> for RowPart {
@@ -135,6 +140,7 @@ impl From<api::RowPart> for RowPart {
             api::RowPart::DateRange { oldest, newest } => Self::DateRange { oldest, newest },
             api::RowPart::LiveNow { word } => Self::LiveNow { word },
             api::RowPart::StartTime { unix_secs } => Self::StartTime { unix_secs },
+            api::RowPart::NewItem { text } => Self::NewItem { text },
         }
     }
 }
@@ -162,6 +168,7 @@ impl From<RowPart> for api::RowPart {
             RowPart::DateRange { oldest, newest } => Self::DateRange { oldest, newest },
             RowPart::LiveNow { word } => Self::LiveNow { word },
             RowPart::StartTime { unix_secs } => Self::StartTime { unix_secs },
+            RowPart::NewItem { text } => Self::NewItem { text },
         }
     }
 }

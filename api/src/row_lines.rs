@@ -113,6 +113,11 @@ pub enum RowPart {
         /// The start time in Unix seconds.
         unix_secs: i64,
     },
+    /// The sentence that tells what is new
+    NewItem {
+        /// The sentence in the language of the labels
+        text: String,
+    },
 }
 
 /// The part of a date to show

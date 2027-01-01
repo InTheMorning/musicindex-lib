@@ -2,6 +2,7 @@
 package musicindex.ffi.kotlin.library
 
 import java.io.File
+import musicindex.ffi.kotlin.api.rowLineJSON
 import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.musicindex_ffi.*
@@ -803,6 +804,7 @@ private fun newRow(row: NewRow): JSONObject {
     val open = row.pageOpen as FeedPageEvent.Open
     return JSONObject().put("id", row.id).put("kind", row.kind.name.lowercase())
         .put("title", row.title).put("subtitle", row.subtitle).put("image_url", row.imageUrl ?: JSONObject.NULL)
+        .put("lines", JSONArray(row.lines.map(::rowLineJSON)))
         .put("new_count", row.newCount.toLong()).put("found_at", row.foundAt)
         .put("is_explicit", row.isExplicit)
         .put("accessibility_label", row.accessibilityLabel)

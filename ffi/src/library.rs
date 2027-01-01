@@ -1554,6 +1554,9 @@ pub struct NewRow {
     pub accessibility_label: String,
     pub page_open: crate::api::FeedPageEvent,
     pub menu: Vec<crate::download::TrackRowItem>,
+    /// The line below the title
+    #[uniffi(default = [])]
+    pub lines: Vec<RowLine>,
 }
 
 impl From<core::NewRow> for NewRow {
@@ -1571,6 +1574,7 @@ impl From<core::NewRow> for NewRow {
             page_open: crate::api::open_event(value.page_open)
                 .expect("Each New row opens a feed page"),
             menu: value.menu.into_iter().map(Into::into).collect(),
+            lines: value.lines.into_iter().map(Into::into).collect(),
         }
     }
 }

@@ -411,7 +411,9 @@ pub struct SearchListRow {
     pub title: String,
     /// The type word, or `None` for a row with no type word.
     pub type_word: Option<String>,
-    /// The entity color of the dot.
+    /// The entity color of the row
+    ///
+    /// The app uses this color for the logo shape when the artwork is missing.
     pub dot: RowDotColor,
     /// `true` when the dot is a ring.
     pub hollow: bool,
@@ -1508,7 +1510,9 @@ pub struct ArtistBrowseRow {
     pub name: String,
     /// The image URL of the publisher feed, or `None`.
     pub image_url: Option<String>,
-    /// The entity color of the dot.
+    /// The entity color of the row
+    ///
+    /// The app uses this color for the logo shape when the artwork is missing.
     pub dot: RowDotColor,
     /// `true` when the dot is a ring. A row with the link state `Name` has no
     /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).

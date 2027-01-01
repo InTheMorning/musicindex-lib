@@ -859,6 +859,7 @@ func newRow(_ row: NewRow) -> Object {
     }
     return [
         "id": row.id, "kind": snakeCase(row.kind), "title": row.title, "subtitle": row.subtitle,
+        "lines": row.lines.map(rowLineJSON),
         "is_explicit": row.isExplicit,
         "image_url": row.imageUrl as Any? ?? NSNull(), "new_count": row.newCount, "found_at": row.foundAt,
         "accessibility_label": row.accessibilityLabel, "menu": row.menu.map { snakeCase($0.action) },

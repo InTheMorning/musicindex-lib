@@ -1028,7 +1028,7 @@ private fun feedKindText(kind: FeedPageKind): String = when (kind) {
     FeedPageKind.ARTIST_PUBLISHER -> "artist"
     else -> kind.name.lowercase()
 }
-private fun rowLineJSON(line: RowLine): JSONObject = obj(
+internal fun rowLineJSON(line: RowLine): JSONObject = obj(
     "dot" to line.dot?.let { obj("color" to it.color.name.lowercase(), "hollow" to it.hollow) },
     "parts" to JSONArray(line.parts.map { part ->
         when (part) {
@@ -1046,6 +1046,7 @@ private fun rowLineJSON(line: RowLine): JSONObject = obj(
             is RowPart.DateRange -> obj("type" to "date_range", "oldest" to part.oldest, "newest" to part.newest)
             is RowPart.LiveNow -> obj("type" to "live_now", "word" to part.word)
             is RowPart.StartTime -> obj("type" to "start_time", "unix_secs" to part.unixSecs)
+            is RowPart.NewItem -> obj("type" to "new_item", "text" to part.text)
         }
     }),
 )

@@ -115,7 +115,9 @@ pub struct ArtistBrowseRow {
     pub image_url: Option<String>,
     /// The cover image URLs of the releases of this row.
     pub cover_image_urls: Vec<String>,
-    /// The entity color of the dot.
+    /// The entity color of the row
+    ///
+    /// The app uses this color for the logo shape when the artwork is missing.
     pub dot: RowDot,
     /// `true` when the dot is a ring. A row with the link state `Name` has no
     /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).

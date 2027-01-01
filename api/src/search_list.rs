@@ -336,7 +336,9 @@ pub struct SearchListRow {
     pub title: String,
     /// The type word, or `None` for a row with no type word (R-CLIENT-4).
     pub type_word: Option<String>,
-    /// The entity color of the dot.
+    /// The entity color of the row
+    ///
+    /// The app uses this color for the logo shape when the artwork is missing.
     pub dot: RowDot,
     /// `true` when the dot is a ring.
     pub hollow: bool,
