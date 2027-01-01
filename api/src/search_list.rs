@@ -22,8 +22,8 @@ use musicindex_publisher::kind::{PublisherRow, is_backstage, publisher_scope_rol
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
-    RowDot, SearchEntity, SearchRow, TypeWord, item_type_word, release_credit_line,
-    release_type_word, search_row_type_word, track_credit_line,
+    RowDot, SearchEntity, SearchRow, TypeWord, release_credit_line, search_row_type_word,
+    track_credit_line,
 };
 use musicindex_search::field_list::Library;
 use musicindex_search::name_order::order_key;
@@ -330,35 +330,21 @@ pub struct SearchListRow {
     pub entity_id: String,
     /// The `feed_guid` of the row.
     pub feed_guid: Option<String>,
-    /// The `feed_title` of the row.
-    pub feed_title: Option<String>,
     /// The title of the row.
     pub title: String,
-    /// The type word, or `None` for a row with no type word (R-CLIENT-4).
-    pub type_word: Option<String>,
     /// The entity color of the row
     ///
     /// The app uses this color for the logo shape when the artwork is missing.
     pub dot: RowDot,
-    /// `true` when the dot is a ring.
-    pub hollow: bool,
-    /// The link state of a publisher row (musicindex ADR 0143). `None` on each
-    /// other row. With a state, `type_word` is the row text of R-LINKSTATE-2
-    /// item 2. A claim has the word "Claim" (R-LINKSTATE-4 item 2).
+    /// The `LinkState` of a publisher row (musicindex ADR 0143 R-LINKSTATE-2).
+    /// Each other row has `None`.
     pub link_state: Option<LinkState>,
-    /// The credit line, else the release artist.
-    pub subtitle: Option<String>,
-    /// `true` when the subtitle is the fallback "Unknown artist" (R-CLIENT-3
-    /// item 3).
-    pub subtitle_is_fallback: bool,
     /// The track image, else the feed image.
     pub image_url: Option<String>,
     /// The cover image URLs of the publisher's releases.
     pub cover_image_urls: Vec<String>,
     /// The `pub_date` of the row, in Unix seconds.
-    pub pub_date: Option<i64>,
-    /// The duration of a track row, in seconds.
-    pub duration_secs: Option<i64>,
+    pub(crate) pub_date: Option<i64>,
     /// The screen that the row opens.
     pub target: RowTarget,
 }
@@ -1204,14 +1190,9 @@ fn list_row(
         entity,
         entity_id: item.entity_id.clone(),
         feed_guid: item.feed_guid.clone(),
-        feed_title: item.feed_title.clone(),
         title,
-        type_word: word.word,
         dot: word.dot,
-        hollow: word.hollow,
         link_state: word.state,
-        subtitle: credit.as_ref().map(|line| line.text.clone()),
-        subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
         image_url: item
             .track_image_url
             .clone()
@@ -1222,7 +1203,6 @@ fn list_row(
             Vec::new()
         },
         pub_date: item.pub_date,
-        duration_secs: item.duration_secs.filter(|_| is_track),
         target,
     })
 }
@@ -1255,15 +1235,14 @@ pub(crate) fn publisher_target(dot: RowDot, feed_guid: String, name: String) -> 
 /// The row of `item` of the podcast request: a show or an episode (musicindex
 /// ADR 0149 R-PODSEARCH-1 items 5 and 6). It is `None` for a row with no title,
 /// a row that is not a feed or a track, or an episode with no feed. The rows use
-/// the words "Show" and "Episode" and the author line of a podcast (musicindex
-/// ADR 0124 R-PRIVATE-4).
+/// the words "Show" and "Episode". A show gives its author, and an episode gives
+/// its show (musicindex ADR 0180 R-ROWTEXT-4).
 fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchListRow> {
     let title = item.title.clone()?;
     let medium = Some(item.medium.as_deref().unwrap_or("podcast"));
-    let (entity, word, dot, target, credit) = match item.entity_type.as_str() {
+    let (entity, dot, target, credit) = match item.entity_type.as_str() {
         "feed" => (
             SearchEntity::Feed,
-            release_type_word(medium, None, None, language),
             RowDot::Feed,
             RowTarget::Show {
                 feed_guid: item.entity_id.clone(),
@@ -1278,7 +1257,6 @@ fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchLi
         ),
         "track" => (
             SearchEntity::Track,
-            Some(item_type_word(medium, language)),
             RowDot::Track,
             RowTarget::Episode {
                 feed_guid: item.feed_guid.clone()?,
@@ -1312,21 +1290,15 @@ fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchLi
         entity,
         entity_id: item.entity_id.clone(),
         feed_guid: item.feed_guid.clone(),
-        feed_title: item.feed_title.clone(),
         title,
-        type_word: word,
         dot,
-        hollow: false,
         link_state: None,
-        subtitle: credit.as_ref().map(|line| line.text.clone()),
-        subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
         image_url: item
             .track_image_url
             .clone()
             .or_else(|| item.feed_image_url.clone()),
         cover_image_urls: Vec::new(),
         pub_date: item.pub_date,
-        duration_secs: item.duration_secs.filter(|_| is_track),
         target,
     })
 }

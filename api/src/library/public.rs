@@ -21,7 +21,7 @@ pub struct LibraryFollowRoute {
     /// The saved route title.
     pub name: String,
 }
-/// The curator details, with the date for the app to format
+/// The curator identity and roles
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LibraryCuratorData {
     /// The known roles in their display sequence.
@@ -30,18 +30,10 @@ pub struct LibraryCuratorData {
     pub feed_guid: String,
     /// The curator title.
     pub title: String,
-    /// The role label.
-    pub label: String,
     /// The color token of the dot: the first known role, or `neutral` for a
     /// label with only other roles (musicindex ADR 0158 R-AGREED-2). `None`
     /// gives the feed ring.
     pub role: Option<String>,
-    /// The playlist count.
-    pub count: Option<i64>,
-    /// The playlist count words.
-    pub count_text: Option<String>,
-    /// The newest playlist date in Unix seconds.
-    pub newest_playlist_at: Option<i64>,
 }
 /// A followed curator, followed playlist or public playlist
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -293,11 +285,7 @@ impl From<musicindex_publisher::curators::CuratorRow> for LibraryCuratorData {
             roles: row.roles.iter().map(|r| r.word().to_owned()).collect(),
             feed_guid: row.feed_guid,
             title: row.title,
-            label: row.label.text,
             role: (row.label.dot != RowDot::Feed).then(|| row.label.dot.token().to_owned()),
-            count: row.count,
-            count_text: row.count_text,
-            newest_playlist_at: row.newest_playlist_at,
         }
     }
 }
@@ -320,7 +308,6 @@ mod tests {
             Language::En,
         );
         let curator = LibraryCuratorData::from(rows.into_iter().next().unwrap());
-        assert_eq!(curator.label, "Studio");
         assert_eq!(curator.role.as_deref(), Some("neutral"));
     }
 }

@@ -419,6 +419,57 @@ fn library_artist_row_lines() {
 }
 
 #[test]
+fn library_artist_row_dots() {
+    let steps = fixture(
+        "library-public",
+        "Swift artist facts preserve inferred and stated dots",
+    );
+    let library = json!({"releases": [steps[1]["release"]], "singleTracks": []});
+    let mut model = LibraryModel::with_base_url(BASE);
+    model.update(LibraryEvent::NodeOptions {
+        options: node_options(200, &bytes(&steps[0]["body"])),
+    });
+    model.update(LibraryEvent::Load {
+        library: Some(bytes(&library)),
+        follows: None,
+    });
+    model.update(LibraryEvent::ReadArtistFacts {
+        now_ms: 0,
+        unix_secs: 0,
+        refresh: false,
+    });
+    model.update(LibraryEvent::Response {
+        request: steps[3]["request"].as_u64().unwrap(),
+        status: 200,
+        retry_after: None,
+        body: bytes(&steps[3]["body"]),
+        now_ms: 0,
+    });
+    let view = model.view(Language::En);
+    let rows: Vec<_> = view
+        .lists
+        .artists
+        .iter()
+        .map(|row| (row.title.as_str(), lines_json(&row.lines)))
+        .collect();
+    let count = json!({"type":"count","kind":"release","value":1,"text":"1 release"});
+    let state = json!({"type":"state","word":"role from the release"});
+    assert_eq!(
+        rows,
+        [
+            (
+                "Inferred",
+                json!([{"dot":{"color":"artist","hollow":true},"parts":[count, state]}])
+            ),
+            (
+                "Stated",
+                json!([{"dot":{"color":"artist","hollow":false},"parts":[count]}])
+            ),
+        ]
+    );
+}
+
+#[test]
 fn new_release_row_marks_the_unknown_artist_in_english_and_french() {
     let case = fixture_case(
         "new-items",

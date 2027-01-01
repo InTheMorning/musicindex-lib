@@ -1,4 +1,9 @@
 //! Runs the Library cases of Rainbrook ADR 0044 through the step function.
+
+#[path = "common/row_lines.rs"]
+mod row_lines;
+
+use row_lines::row_line_json;
 #[path = "common/library_revision.rs"]
 mod library_revision;
 use library_revision::RevisionChecks;
@@ -476,6 +481,19 @@ fn library_cases() {
                 lists.remove("segments");
                 lists.remove("new");
                 lists.remove("podcasts");
+                add_row_lines(
+                    lists.get_mut("artists").unwrap(),
+                    &expected["lists"]["artists"],
+                    view.lists.artists.iter().map(|row| row.lines.as_slice()),
+                );
+                add_row_lines(
+                    lists.get_mut("public_rows").unwrap(),
+                    &expected["lists"]["public_rows"],
+                    view.lists
+                        .public_rows
+                        .iter()
+                        .map(|row| row.lines.as_slice()),
+                );
                 for row in lists
                     .get_mut("public_rows")
                     .unwrap()
@@ -1105,6 +1123,20 @@ fn assert_cover_mosaic(row: &musicindex_api::library::LibraryArtistRow) {
             entity_artwork(None, &covers),
             EntityArtwork::Mosaic { .. }
         ));
+    }
+}
+
+fn add_row_lines<'a>(
+    actual: &mut Value,
+    expected: &Value,
+    lines: impl Iterator<Item = &'a [musicindex_api::RowLine]>,
+) {
+    let actual = actual.as_array_mut().unwrap();
+    let expected = expected.as_array().unwrap();
+    for ((row, expected), lines) in actual.iter_mut().zip(expected).zip(lines) {
+        if expected.get("lines").is_some() {
+            row["lines"] = Value::Array(lines.iter().map(row_line_json).collect());
+        }
     }
 }
 

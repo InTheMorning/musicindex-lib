@@ -4,7 +4,8 @@ The two phone apps draw `lines` at the pin `fba6f1e`. This packet sorts the rema
 the crate change, the app steps and the subsequent deletion. The owner is musicindex ADR 0180 R-ROWTEXT-1, R-ROWTEXT-4 and
 R-CLIENT-2 (`../musicindex/docs/adr/0180-*.md`). ADR 0155 R-NEW-4 owns the texts of **New**.
 
-The sort comes from a name search in Android `ffcf0a7` and Rainbrook `c4b4e01`. It is not a compile result.
+The sort comes from a name search in Android `ffcf0a7` and Rainbrook `c4b4e01`. Compiled copies of Android `22f0a63` and
+Rainbrook `07042e2` confirm group c and `NewRow.subtitle`.
 
 ## The sort
 
@@ -95,11 +96,100 @@ Each app examines these two texts in its tests and on the screen. An app test th
 
 ## Crate work, second commit
 
-Start it only after the two apps have the pin and no code reads the fields. Search the two apps again. Delete
-`NewRow.subtitle` and the group c fields in `api/`, `ffi/` and the case files.
+The two apps have the pin `dba9b96` and do not read the fields. Delete `NewRow.subtitle` and the group c fields in `api/`,
+`ffi/`, the test runners and the case files. Change no shown text, no `lines` and no `accessibility_label`.
 
-The core uses two of the fields itself. `SearchListRow.pub_date` sorts the publisher rows, and `FeedPageRow.duration_secs`
-gives the total time of the page. Keep them in `api/` as crate fields, and delete them from `ffi/`.
+1. Two fields stay in `api/` because the core uses them. `SearchListRow.pub_date` sorts the rows and becomes `pub(crate)`.
+   `FeedPageRow.duration_secs` gives the total time of the page and stays `pub`. Delete the two fields from `ffi/`. The
+   binding gives `None` for the duration when it makes a core row.
+2. `NewRow.accessibility_label` uses the text that `subtitle` has now. Make that text from `lines` in a private function.
+3. `LibraryArtistRow` keeps its dot in `lines`. Take `hollow` from the type word of the kind, and do not store it in the
+   row.
+4. Delete each function, parameter, import and doc text that has no more use. Correct each doc comment that names a
+   deleted field.
+5. In the case files, delete only the keys of the deleted fields from the expected rows, in the format of each file. Keep
+   the same keys on inputs, headers, releases, tracks, singles groups and live rows. Also delete the keys `pub_date` of a
+   search row and `duration_secs` of a page row, because no binding has them.
+6. A test of a deleted field that has the same fact in `lines` compares `lines`. Delete a test only when it has no other
+   subject. Report each deleted test and each case row that has no comparison of `lines`.
+7. Do not change a record that is not in the table. Examples are `LibraryRelease`, `LibraryTrack`, `RowItem`, `CuratorRow`
+   of `publisher/`, `SinglesGroup` and `LiveTabRow`.
+8. An expected row in a case file can have the optional key `lines`, in the JSON form of `row-lines-cases.json`. The Rust,
+   Kotlin and Swift runners compare `lines` when the expected row has the key. Use the JSON helpers of a line that the
+   runners have. These rows get the key:
+
+   | Case file | Rows |
+   | --- | --- |
+   | `search-list-cases.json` | One release, one track, one show, one episode, and the playlist with a placeholder artist |
+   | `artist-browse-cases.json` | The rows of the case for the three artist kinds |
+   | `recent-feeds-cases.json` | The rows of the podcast word case and of the credit case, and one playlist |
+   | `recent-tracks-cases.json` | The four rows of the credit case |
+   | `feed-page-cases.json` | The track that is not indexed and has a duration, and one track with an artist fallback |
+   | `library-list-cases.json` | Three artist rows with a count, and one public row with no text |
+
+   Get each value from the deleted keys of the same row in `git show dba9b96:<case file>`. The type word, the credit, the
+   fallback mark, the count, the duration and the hollow dot agree with them. When a list does not show one of these
+   facts, ADR 0180 is the reason. Report each such row.
+9. The Kotlin and Swift runners call `privateReleaseRow` and `privateTrackRow`. They compare `isPrivate` and the title for a
+   private item and for a public item. The private track cases also compare the release title of the track.
+
+## App steps, at the pin of the second commit
+
+Delete these constructor arguments. The line numbers are those of Android `22f0a63` and Rainbrook `07042e2`. Each other
+argument keeps its value and its order.
+
+The list comes from compiled copies of the two apps with the new binding. The Android main code, unit tests and device tests
+compile after the change. The Rainbrook app for iOS and its tests on Linux also compile. `UITests/` makes none of these
+records.
+
+| Record | Arguments to delete |
+| --- | --- |
+| `FeedPageRow` | `artistIsFallback`, `durationSecs` |
+| `NewRow` | `subtitle`. With no names: the fifth argument |
+| `SearchListRow` | `feedTitle`, `typeWord`, `hollow`, `subtitle`, `subtitleIsFallback`, `pubDate`, `durationSecs`. With no names: the arguments 6, 8, 10, 12, 13, 15 and 16 |
+| `ArtistBrowseRow` | `hollow`, `subtitle`. With no names: the arguments 6 and 8 |
+| `RecentFeedRow` | `subtitle`, `subtitleIsFallback`, `typeWord` |
+| `RecentTrackRow` | `subtitle`, `subtitleIsFallback`, `durationSecs`. With no names: the arguments 6, 7 and 9 |
+| `LibraryArtistRow` | `typeWord`, `hollow` |
+| `LibraryCuratorData` | `label`, `count`, `countText`, `newestPlaylistAt` |
+
+Android, main code: `page/PageScreenState.kt` 61 (`FeedPageRow`). Android, tests:
+
+| File | Lines and record |
+| --- | --- |
+| `androidTest`: `ui/AccessibilityAuditTest.kt` | 279, 285 `NewRow`, no names |
+| `cover/CoverLoaderTest.kt` | 362 `FeedPageRow` |
+| `library/LibraryContentTest.kt` | 595 `FeedPageRow` |
+| `library/LibraryCuratorDotTest.kt` | 30 `LibraryCuratorData` |
+| `library/LibraryItemTest.kt` | 14 `SearchListRow`, no names |
+| `library/LibraryRowModelTest.kt` | 490, 492 `SearchListRow`, no names |
+| `page/PageQueueTest.kt` | 15 `FeedPageRow` |
+| `page/PageScreenStateTest.kt` | 10, 24, 55 `FeedPageRow` |
+| `search/BrowseItemsTest.kt` | 9 `ArtistBrowseRow`, no names |
+| `search/SearchSectionsTest.kt` | 9 `SearchListRow` |
+| `ui/BrowsePagingTest.kt` | 49 `RecentFeedRow` |
+| `ui/InformationSheetTest.kt` | 128 `NewRow` |
+| `ui/LibraryPodcastsUiTest.kt` | 570, 589 `FeedPageRow` |
+| `ui/LibraryStatusIconTest.kt` | 90 `SearchListRow` |
+| `ui/PageSelectionUiTest.kt` | 265, 268, 310, 973 `FeedPageRow` |
+| `ui/ReportContentTest.kt` | 129 `NewRow` |
+| `ui/RowLinesUiTest.kt` | 59 `RecentTrackRow`, no names |
+| `ui/SearchPodcastUiTest.kt` | 171 `SearchListRow` |
+| `ui/TypeDotTest.kt` | 98 `LibraryArtistRow` |
+
+Rainbrook, main code: `Rainbrook/Core/LibraryPlatform.swift` 246 (`FeedPageRow`). Rainbrook, `Tests/RainbrookCoreTests/`:
+
+| File | Lines and record |
+| --- | --- |
+| `ContentReportTests.swift` | 53 `NewRow` |
+| `FeedPageTests.swift` | 70, 78, 97 `FeedPageRow` |
+| `ItemRowTests.swift` | 271 `NewRow` |
+| `LibraryAddTargetTests.swift` | 31, 53 `FeedPageRow`, 272 `SearchListRow` |
+| `LibraryPresentationTests.swift` | 47 `LibraryCuratorData` |
+| `SearchBrowseTests.swift` | 65 `ArtistBrowseRow` |
+
+Each app copies the new case files of `api/cases/` at the pin. Run the unit tests of the app after the change. This
+repository compiled the copies and did not run their tests.
 
 ## Base components
 

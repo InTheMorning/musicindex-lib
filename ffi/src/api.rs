@@ -405,33 +405,18 @@ pub struct SearchListRow {
     pub entity_id: String,
     /// The `feed_guid` of the row.
     pub feed_guid: Option<String>,
-    /// The `feed_title` of the row.
-    pub feed_title: Option<String>,
     /// The title of the row.
     pub title: String,
-    /// The type word, or `None` for a row with no type word.
-    pub type_word: Option<String>,
     /// The entity color of the row
     ///
     /// The app uses this color for the logo shape when the artwork is missing.
     pub dot: RowDotColor,
-    /// `true` when the dot is a ring.
-    pub hollow: bool,
-    /// The link state of a publisher row (musicindex ADR 0143). `None` on each
-    /// other row. With a state, `type_word` is the row text of R-LINKSTATE-2
-    /// item 2. A claim has the word "Claim" (R-LINKSTATE-4 item 2).
+    /// The `LinkState` of a publisher row (musicindex ADR 0143 R-LINKSTATE-2).
+    /// Each other row has `None`.
     #[uniffi(default = None)]
     pub link_state: Option<crate::publisher::LinkState>,
-    /// The credit line, else the release artist.
-    pub subtitle: Option<String>,
-    /// `true` when the subtitle is the fallback "Unknown artist".
-    pub subtitle_is_fallback: bool,
     /// The track image, else the feed image.
     pub image_url: Option<String>,
-    /// The `pub_date` of the row, in Unix seconds.
-    pub pub_date: Option<i64>,
-    /// The duration of a track row, in seconds.
-    pub duration_secs: Option<i64>,
     /// The screen that the row opens.
     pub target: SearchListRowTarget,
     /// The cover image URLs of the releases of this row.
@@ -455,18 +440,11 @@ impl From<api::SearchListRow> for SearchListRow {
             entity: row.entity.into(),
             entity_id: row.entity_id,
             feed_guid: row.feed_guid,
-            feed_title: row.feed_title,
             title: row.title,
-            type_word: row.type_word,
             dot: row.dot.into(),
-            hollow: row.hollow,
             link_state: row.link_state.map(Into::into),
-            subtitle: row.subtitle,
-            subtitle_is_fallback: row.subtitle_is_fallback,
             image_url: row.image_url,
             cover_image_urls: row.cover_image_urls,
-            pub_date: row.pub_date,
-            duration_secs: row.duration_secs,
             target: row.target.into(),
         }
     }
@@ -824,17 +802,10 @@ pub struct RecentFeedRow {
     pub image_url: Option<String>,
     /// The release date in Unix seconds.
     pub release_date: Option<i64>,
-    /// The credit line, or `None` when the row has no credit line.
-    pub subtitle: Option<String>,
-    /// The credit line is a fallback.
-    pub subtitle_is_fallback: bool,
     /// The publisher feed that confirms the link of this feed, or `None`.
     pub confirmed_publisher: Option<PublisherLink>,
     /// The publisher feed that this feed names with no confirmation, or `None`.
     pub unconfirmed_publisher: Option<PublisherLink>,
-    /// The type word of the release, for example "Album", or `None` (musicindex ADR 0180 R-CLIENT-2).
-    #[uniffi(default = None)]
-    pub type_word: Option<String>,
     /// The time of the newest item from the node, in Unix seconds.
     #[uniffi(default = None)]
     pub newest_item_at: Option<i64>,
@@ -881,11 +852,8 @@ impl From<api::RecentFeedRow> for RecentFeedRow {
             title: value.title,
             image_url: value.image_url,
             release_date: value.release_date,
-            subtitle: value.subtitle,
-            subtitle_is_fallback: value.subtitle_is_fallback,
             confirmed_publisher: value.confirmed_publisher.map(PublisherLink::from),
             unconfirmed_publisher: value.unconfirmed_publisher.map(PublisherLink::from),
-            type_word: value.type_word,
             newest_item_at: value.newest_item_at,
             kind: value.kind.map(Into::into),
         }
@@ -1514,14 +1482,9 @@ pub struct ArtistBrowseRow {
     ///
     /// The app uses this color for the logo shape when the artwork is missing.
     pub dot: RowDotColor,
-    /// `true` when the dot is a ring. A row with the link state `Name` has no
-    /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
-    pub hollow: bool,
     /// The link state of the row (musicindex ADR 0143).
     /// A Backstage row can have no link state, as in publisher search.
     pub link_state: Option<crate::publisher::LinkState>,
-    /// The second line: the type word and the number of releases.
-    pub subtitle: String,
     /// The heading letter, `A` to `Z` or `#`. A date sort gives `None`.
     pub heading: Option<String>,
     /// The screen that the row opens.
@@ -1543,9 +1506,7 @@ impl From<api::ArtistBrowseRow> for ArtistBrowseRow {
             image_url: value.image_url,
             cover_image_urls: value.cover_image_urls,
             dot: value.dot.into(),
-            hollow: value.hollow,
             link_state: value.link_state.map(Into::into),
-            subtitle: value.subtitle,
             heading: value.heading,
             target: value.target.into(),
         }
@@ -1801,14 +1762,8 @@ pub struct RecentTrackRow {
     pub track_guid: String,
     /// The title of the track.
     pub title: String,
-    /// The second line: the type word and the credit line.
-    pub subtitle: String,
-    /// `true` when the credit line is the fallback "Unknown artist".
-    pub subtitle_is_fallback: bool,
     /// The track image, else the feed image.
     pub image_url: Option<String>,
-    /// The duration in seconds, or `None`.
-    pub duration_secs: Option<i64>,
     /// The screen that the row opens: the release of the track.
     pub target: SearchListRowTarget,
     /// The lines below the title.
@@ -1824,10 +1779,7 @@ impl From<api::RecentTrackRow> for RecentTrackRow {
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
             title: value.title,
-            subtitle: value.subtitle,
-            subtitle_is_fallback: value.subtitle_is_fallback,
             image_url: value.image_url,
-            duration_secs: value.duration_secs,
             target: value.target.into(),
         }
     }
@@ -3435,10 +3387,6 @@ pub fn feed_page_library_track(
 
 /// The binding type for `musicindex_api::FeedPageRow`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "The app reads each flag separately"
-)]
 pub struct FeedPageRow {
     /// The reason that the row cannot play or download.
     pub play_block: Option<PlayBlock>,
@@ -3456,10 +3404,6 @@ pub struct FeedPageRow {
     pub title_is_fallback: bool,
     /// The resolved track credit line.
     pub artist: Option<String>,
-    /// `true` when the artist is a fallback.
-    pub artist_is_fallback: bool,
-    /// The duration in seconds.
-    pub duration_secs: Option<i64>,
     /// The track or entry image URL.
     pub image_url: Option<String>,
     /// `true` until the track request is done.
@@ -3487,8 +3431,6 @@ impl From<api::FeedPageRow> for FeedPageRow {
             title: value.title,
             title_is_fallback: value.title_is_fallback,
             artist: value.artist,
-            artist_is_fallback: value.artist_is_fallback,
-            duration_secs: value.duration_secs,
             image_url: value.image_url,
             pending: value.pending,
             item: value.item.map(Into::into),
@@ -3509,8 +3451,7 @@ impl From<FeedPageRow> for api::FeedPageRow {
             title: value.title,
             title_is_fallback: value.title_is_fallback,
             artist: value.artist,
-            artist_is_fallback: value.artist_is_fallback,
-            duration_secs: value.duration_secs,
+            duration_secs: None,
             image_url: value.image_url,
             pending: value.pending,
             item: value.item.map(Into::into),

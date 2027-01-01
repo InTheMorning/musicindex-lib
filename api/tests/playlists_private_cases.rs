@@ -3,6 +3,7 @@
 mod library_revision;
 use library_revision::RevisionChecks;
 use musicindex_api::library::*;
+use musicindex_api::{RowItem, RowItemKind, RowLine, RowList, RowPart, row_lines};
 use musicindex_language::Language;
 use serde_json::{Value, json};
 fn fixture(name: &str) -> Vec<u8> {
@@ -296,25 +297,10 @@ fn private_feed_cases() {
                 let tracks = &release.tracks;
                 assert_eq!(tracks.len(), expected.len(), "{}", c["name"]);
                 for (track, expected) in tracks.iter().zip(expected) {
-                    assert_eq!(
-                        track.is_explicit,
-                        expected["explicit"].as_bool().unwrap_or_default()
-                    );
-                    assert_eq!(
-                        track.artist,
-                        expected["artist"].as_str().unwrap(),
-                        "{}",
-                        c["name"]
-                    );
-                    assert_eq!(
-                        private_track_row(track, Language::En).second_line,
-                        expected["second_line"].as_str().unwrap(),
-                        "{}",
-                        c["name"]
-                    );
+                    check_private_artist_row(track, expected, &c["name"]);
                 }
             }
-            "value_rows" => value_rows(),
+            "value_rows" => value_rows(c),
             "private_key" => assert_eq!(
                 musicindex_api::is_private_key(c["key"].as_str().unwrap()),
                 c["expect"].as_bool().unwrap(),
@@ -559,15 +545,82 @@ fn library_outcomes(
     );
 }
 
-fn value_rows() {
-    let contents = LibraryContents::read(Some(&fixture("iphone-library-private.json")));
-    let release = contents.releases[0].clone();
-    let mut track = contents.all_tracks()[0].clone();
-    let release=serde_json::from_value::<LibraryRelease>(json!({"feedGuid":release.feed_guid,"title":release.title,"artist":release.artist,"typeWord":release.type_word,"source":release.source,"medium":release.medium,"tracks":[]})).unwrap();
-    assert_eq!(private_release_row(&release, Language::En).second_line, "");
+fn check_private_artist_row(track: &LibraryTrack, expected: &Value, name: &Value) {
     assert_eq!(
-        private_track_row(&track, Language::En).second_line,
-        "Example show"
+        track.is_explicit,
+        expected["explicit"].as_bool().unwrap_or_default()
+    );
+    assert_eq!(track.artist, expected["artist"].as_str().unwrap(), "{name}");
+    assert_eq!(track.release_title, expected["release_title"], "{name}");
+    let lines = row_lines(
+        RowList::LibraryTracks,
+        &RowItem {
+            credit: Some(track.artist.clone()),
+            ..RowItem::new(RowItemKind::Track)
+        },
+        Language::En,
+    );
+    let artist = expected["artist"].as_str().unwrap();
+    let fallback = artist.is_empty();
+    let text = if fallback { "Unknown artist" } else { artist };
+    assert_eq!(
+        lines[0].parts,
+        [RowPart::Credit {
+            text: text.into(),
+            fallback
+        }],
+        "{name}"
+    );
+}
+
+fn value_rows(case: &Value) {
+    for key in ["private", "public"] {
+        let expected = &case["rows"][key];
+        let mut model = LibraryModel::new();
+        model.update(LibraryEvent::Load {
+            library: Some(fixture(expected["fixture"].as_str().unwrap())),
+            follows: None,
+        });
+        let view = model.view(Language::En);
+        let release = &view.releases[0];
+        let track = &release.tracks[0];
+        let release_row = private_release_row(release, Language::En);
+        let track_row = private_track_row(track, Language::En);
+        assert_eq!(
+            json!(release_row.is_private),
+            expected["is_private"],
+            "{key} release mark"
+        );
+        assert_eq!(
+            json!(track_row.is_private),
+            expected["is_private"],
+            "{key} track mark"
+        );
+        assert_eq!(
+            release_row.title, expected["release_title"],
+            "{key} release title"
+        );
+        assert_eq!(
+            track_row.title, expected["track_title"],
+            "{key} track title"
+        );
+        assert_eq!(
+            track.release_title, expected["release_title"],
+            "{key} track release title"
+        );
+    }
+    let contents = LibraryContents::read(Some(&fixture("iphone-library-private.json")));
+    assert_eq!(release_lines(&contents.releases[0]), []);
+    let mut track = contents.all_tracks()[0].clone();
+    let episode = RowItem {
+        feed_title: Some(track.release_title.clone()),
+        ..RowItem::new(RowItemKind::Episode)
+    };
+    assert_eq!(
+        row_lines(RowList::LibraryEpisodes, &episode, Language::En)[0].parts,
+        [RowPart::FeedName {
+            text: "Example show".into()
+        }]
     );
     let play = private_value_play(&track, "play").unwrap();
     assert_eq!(play.destinations.len(), 1);
@@ -583,12 +636,28 @@ fn value_rows() {
     assert!(!private_track_row(&track, Language::En).is_private);
 }
 
-/// The second line of a release row gives no type word, because the app shows
-/// the type word from its own field (operator choice of 2026-12-19: a row
-/// shows no redundant text).
+fn release_lines<D>(release: &LibraryRelease<D>) -> Vec<RowLine> {
+    let is_show = release.group == musicindex_api::MediumGroup::Podcast
+        || (release.is_private() && release.type_word == "Show");
+    let (list, kind) = if is_show {
+        (RowList::LibraryShows, RowItemKind::Show)
+    } else {
+        (RowList::LibraryReleases, RowItemKind::Release)
+    };
+    row_lines(
+        list,
+        &RowItem {
+            type_word: Some(stored_type_word_text(&release.type_word, Language::En)),
+            credit: Some(release.artist.clone()),
+            ..RowItem::new(kind)
+        },
+        Language::En,
+    )
+}
+
 #[test]
-fn release_row_second_line_has_no_type_word() {
-    for (medium, artist, type_word, source, second_line) in [
+fn release_lines_have_no_repeated_type_word() {
+    for (medium, artist, type_word, source, credit) in [
         ("music", "HeyCitizen", "Album", Value::Null, "HeyCitizen"),
         ("music", "", "EP", Value::Null, "Unknown artist"),
         (
@@ -614,16 +683,18 @@ fn release_row_second_line_has_no_type_word() {
         ),
     ] {
         let release = serde_json::from_value::<LibraryRelease>(json!({"feedGuid":"f","title":"The Heycitizen Experience","artist":artist,"typeWord":type_word,"source":source,"medium":medium,"tracks":[]})).unwrap();
-        let row = private_release_row(&release, Language::En);
-        assert!(
-            !row.second_line.contains(type_word),
-            "{medium} {type_word}: the second line {:?} repeats the type word. Remove type_word from the parts of private_release_row.",
-            row.second_line
-        );
-        assert_eq!(
-            row.second_line, second_line,
-            "{medium} {artist:?} {type_word}"
-        );
+        let lines = release_lines(&release);
+        let mut parts = Vec::new();
+        if medium == "music" {
+            parts.push(RowPart::Type {
+                word: type_word.into(),
+            });
+        }
+        parts.push(RowPart::Credit {
+            text: credit.into(),
+            fallback: artist.is_empty(),
+        });
+        assert_eq!(lines[0].parts, parts, "{medium} {artist:?} {type_word}");
     }
 }
 
@@ -638,5 +709,5 @@ fn a_podcast_release_with_no_author_has_no_credit() {
         "tracks": []
     }))
     .unwrap();
-    assert_eq!(private_release_row(&release, Language::En).second_line, "");
+    assert_eq!(release_lines(&release), []);
 }

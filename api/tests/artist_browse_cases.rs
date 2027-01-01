@@ -1,4 +1,9 @@
 //! Runs the artist browse cases of musicindex ADR 0138 R-ARTIST-3 through the Rust API.
+
+#[path = "common/row_lines.rs"]
+mod row_lines;
+
+use row_lines::row_line_json;
 mod common;
 #[path = "common/phone_lists.rs"]
 #[expect(dead_code, reason = "This runner uses only the menu serializer.")]
@@ -90,11 +95,23 @@ fn row(row: &ArtistBrowseRow) -> Value {
     json!({
         "id": row.id, "name": row.name, "image_url": row.image_url, "dot": row.dot.token(),
         "cover_image_urls": row.cover_image_urls,
-        "hollow": row.hollow, "link_state": row.link_state.map(state_key), "subtitle": row.subtitle, "heading": row.heading, "target": target,
+        "link_state": row.link_state.map(state_key), "heading": row.heading, "target": target,
     })
 }
 
-fn view(view: &ArtistBrowseView) -> Value {
+fn view(view: &ArtistBrowseView, expected: &Value) -> Value {
+    let rows: Vec<_> = view
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(index, item)| {
+            let mut actual = row(item);
+            if expected["rows"][index].get("lines").is_some() {
+                actual["lines"] = Value::Array(item.lines.iter().map(row_line_json).collect());
+            }
+            actual
+        })
+        .collect();
     let filter = match view.filter {
         FilterState::Off => "off",
         FilterState::Full => "full",
@@ -103,7 +120,7 @@ fn view(view: &ArtistBrowseView) -> Value {
     json!({
         "filter": filter,
         "sort": sort(view.sort),
-        "rows": view.rows.iter().map(row).collect::<Vec<_>>(),
+        "rows": rows,
         "state": state(&view.state),
         "has_more": view.has_more,
         "can_load_more": view.can_load_more,
@@ -184,7 +201,7 @@ fn cases() {
                 }
                 assert_cover_mosaic(row);
             }
-            let mut actual_view = view(&actual);
+            let mut actual_view = view(&actual, &expected);
             if expected.get("row_ids").is_some() {
                 actual_view.as_object_mut().unwrap().remove("rows");
                 actual_view["row_ids"] =

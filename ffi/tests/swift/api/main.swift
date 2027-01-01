@@ -158,11 +158,9 @@ func row(_ row: SearchListRow) -> Object {
     case .search: fatalError("unexpected search target")
     }
     return ["entity": "\(row.entity)", "entity_id": row.entityId, "feed_guid": nullable(row.feedGuid),
-            "feed_title": nullable(row.feedTitle), "title": row.title, "type_word": nullable(row.typeWord),
-            "dot": "\(row.dot)", "hollow": row.hollow, "subtitle": nullable(row.subtitle),
-            "subtitle_is_fallback": row.subtitleIsFallback, "image_url": nullable(row.imageUrl),
+            "title": row.title, "dot": "\(row.dot)", "image_url": nullable(row.imageUrl),
             "cover_image_urls": row.coverImageUrls,
-            "pub_date": nullable(row.pubDate), "duration_secs": nullable(row.durationSecs), "target": target,
+            "target": target,
             "link_state": row.linkState.map(linkStateText) ?? null]
 }
 func actualView(_ view: SearchListView) -> Object {
@@ -284,8 +282,10 @@ for c in cases {
             guard var expectedRow = expectedRows[shown.id] as? Object else { continue }
             expectedRow["cover_image_urls"] = expectedRow["cover_image_urls"] ?? [String]()
             rowsSeen.insert(shown.id)
-            if !equal(row(shown), expectedRow) {
-                differences.append("\(label) step \(index): row \(row(shown)) differs from \(expectedRow)")
+            var actualRow = row(shown)
+            if expectedRow["lines"] != nil { actualRow["lines"] = shown.lines.map(rowLineJSON) }
+            if !equal(actualRow, expectedRow) {
+                differences.append("\(label) step \(index): row \(actualRow) differs from \(expectedRow)")
             }
         }
     }
@@ -460,12 +460,19 @@ func tracksEvent(_ value: Object) -> RecentTracksEvent {
     default: fatalError("unknown event")
     }
 }
+func addRowLines(_ actual: inout Object, _ expected: Object?, _ lines: [[RowLine]]) {
+    guard let expectedRows = expected?["rows"] as? [Object] else { return }
+    var actualRows = actual["rows"] as! [Object]
+    for (index, pair) in zip(expectedRows, lines).enumerated() where index < actualRows.count {
+        if pair.0["lines"] != nil { actualRows[index]["lines"] = pair.1.map(rowLineJSON) }
+    }
+    actual["rows"] = actualRows
+}
 func tracksView(_ view: RecentTracksView) -> Object {
     ["filter": filterState(view.filter), "rows": view.rows.map { row -> Object in
         guard case .release(let feedGuid, let title) = row.target else { fatalError("unexpected track target") }
         return ["id": row.id, "feed_guid": row.feedGuid, "track_guid": row.trackGuid, "title": row.title,
-            "subtitle": row.subtitle, "subtitle_is_fallback": row.subtitleIsFallback,
-            "image_url": nullable(row.imageUrl), "duration_secs": nullable(row.durationSecs),
+            "image_url": nullable(row.imageUrl),
             "target": ["kind": "release", "feed_guid": feedGuid, "title": title] as Object]
     }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore]
 }
@@ -481,8 +488,8 @@ func browseView(_ view: ArtistBrowseView) -> Object {
     ["filter": filterState(view.filter), "sort": browseSorts.first { $0.1 == view.sort }!.0,
      "rows": view.rows.map { row in [
         "id": row.id, "name": row.name, "image_url": nullable(row.imageUrl),
-        "cover_image_urls": row.coverImageUrls, "dot": "\(row.dot)", "hollow": row.hollow,
-        "subtitle": row.subtitle, "heading": nullable(row.heading), "target": browseTarget(row.target),
+        "cover_image_urls": row.coverImageUrls, "dot": "\(row.dot)",
+        "heading": nullable(row.heading), "target": browseTarget(row.target),
         "link_state": row.linkState.map(linkStateText) ?? null,
      ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore,
      "earlier_state": state(view.earlierState), "has_earlier": view.hasEarlier, "can_load_earlier": view.canLoadEarlier,
@@ -548,9 +555,7 @@ func recentView(_ view: RecentFeedsView, expected: Object?) -> Object {
         var result: Object = [
             "id": row.id, "feed_guid": row.feedGuid, "title": row.title,
             "image_url": nullable(row.imageUrl), "release_date": nullable(row.releaseDate),
-            "subtitle": nullable(row.subtitle), "subtitle_is_fallback": row.subtitleIsFallback,
             "confirmed_publisher": link(row.confirmedPublisher), "unconfirmed_publisher": link(row.unconfirmedPublisher),
-            "type_word": nullable(row.typeWord),
         ]
         if index < expectedRows.count {
             if expectedRows[index]["newest_item_at"] != nil { result["newest_item_at"] = nullable(row.newestItemAt) }
@@ -665,6 +670,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                         "feed page button: \(expected)")
                 }
                 var result = feedView(page)
+                addRowLines(&result, step["expect"] as? Object ?? expectedView, page.rows.map(\.lines))
                 if step["expect"] != nil || expectedView?["has_live_item"] != nil {
                     result["has_live_item"] = page.hasLiveItem
                 }
@@ -697,7 +703,9 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 checkKeys(step, ["event", "effects", "view", "needs"])
                 effects = browse.update(event: browseEvent(event)).map(effect)
                 let view = browse.view(language: "en")
-                actual = browseView(view)
+                var result = browseView(view)
+                addRowLines(&result, expectedView, view.rows.map(\.lines))
+                actual = result
                 if expectedView?["row_ids"] != nil {
                     actual.removeValue(forKey: "rows")
                     actual["row_ids"] = view.rows.map(\.id)
@@ -708,13 +716,18 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
             } else if path.contains("recent-tracks") {
                 effects = tracks.update(event: tracksEvent(event)).map(effect)
-                actual = tracksView(tracks.view(language: "en"))
+                let view = tracks.view(language: "en")
+                var result = tracksView(view)
+                addRowLines(&result, expectedView, view.rows.map(\.lines))
+                actual = result
             } else if path.contains("recent-feeds") {
                 effects = recent.update(event: recentEvent(event)).map(effect)
                 let language = step["language"] as? String ?? "en"
                 let view = recent.view(language: language)
                 checkSingles(step, recent, view, language, &keptSinglesPage)
-                actual = recentView(view, expected: expectedView)
+                var result = recentView(view, expected: expectedView)
+                addRowLines(&result, expectedView, view.rows.map(\.lines))
+                actual = result
                 if expectedView?["section_lists"] != nil { actual["section_lists"] = view.sections.map(sectionControls) }
                 if expectedView?["marks"] != nil { actual["marks"] = view.rows.map(\.isExplicit) }
                 if expectedView?["explicit_unknown"] != nil { actual["explicit_unknown"] = view.explicitUnknown }
@@ -1172,8 +1185,8 @@ func feedView(_ view: FeedPageView) -> Object {
         "actions":actionsJSON(h.actions), "metadata_line":nullable(h.metadataLine.map(lineJSON)), "description":nullable(h.description),
     ] } ?? null
     let rows: [Object] = view.rows.map { r in [
-        "id":Int64(r.id), "title":r.title, "title_is_fallback":r.titleIsFallback, "artist":nullable(r.artist), "artist_is_fallback":r.artistIsFallback,
-        "duration_secs":nullable(r.durationSecs), "image_url":nullable(r.imageUrl), "pending":r.pending,
+        "id":Int64(r.id), "title":r.title, "title_is_fallback":r.titleIsFallback, "artist":nullable(r.artist),
+        "image_url":nullable(r.imageUrl), "pending":r.pending,
         "queue_index":nullable(r.queueIndex.map(Int64.init)), "item":r.item.map { i -> Object in [
             "feed_guid":i.feedGuid, "track_guid":i.trackGuid, "title":i.title, "artist":nullable(i.artist),
             "duration_secs":nullable(i.durationSecs), "image_url":nullable(i.imageUrl), "audio_url":i.audioUrl, "candidates":i.candidates.map(candidateJSON),
@@ -1707,16 +1720,37 @@ func runPrivate028(_ path: String) throws {
             try check028(tracks.count == expected.count, text(c,"name"))
             for (track, row) in zip(tracks, expected) {
                 try check028(track.isExplicit == (row["explicit"] as? Bool ?? false), text(c,"name"))
-                try check028(track.artist == text(row,"artist"), text(c,"name"))
-                try check028(try privateTrackRow(track:track, language: "en").secondLine == text(row,"second_line"), text(c,"name"))
+                let artist = text(row,"artist")
+                try check028(track.artist == artist, text(c,"name"))
+                try check028(track.releaseTitle == text(row, "release_title"), text(c, "name"))
+                let lines = rowLines(list: .libraryTracks, item: RowItem(kind: .track, credit: track.artist), language: "en")
+                let credit = RowPart.credit(text: artist.isEmpty ? "Unknown artist" : artist, fallback: artist.isEmpty)
+                try check028(lines.flatMap(\.parts) == [credit], text(c,"name"))
             }
         case "private_key":
             try check028(isPrivateKey(key:text(c,"key")) == flag(c,"expect"))
         case "value_rows":
             let view = try library028("iphone-library-private.json").view(language: "en")
             var track = view.allTracks[0]
-            try check028(try privateReleaseRow(release:view.releases[0], language: "en").secondLine == "")
-            try check028(try privateTrackRow(track:track, language: "en").secondLine == "Example show")
+            let release = view.releases[0]
+            let rows = c["rows"] as! Object
+            for key in ["private", "public"] {
+                let expected = rows[key] as! Object
+                let items = try library028(text(expected, "fixture")).view(language: "en")
+                let releaseItem = items.releases[0]
+                let trackItem = releaseItem.tracks[0]
+                let releaseRow = try privateReleaseRow(release: releaseItem, language: "en")
+                let trackRow = try privateTrackRow(track: trackItem, language: "en")
+                try check028(releaseRow.isPrivate == flag(expected, "is_private"), "\(key) release mark")
+                try check028(trackRow.isPrivate == flag(expected, "is_private"), "\(key) track mark")
+                try check028(releaseRow.title == text(expected, "release_title"), "\(key) release title")
+                try check028(trackRow.title == text(expected, "track_title"), "\(key) track title")
+                try check028(trackItem.releaseTitle == text(expected, "release_title"), "\(key) track release title")
+            }
+            let show = RowItem(kind: .show, credit: release.artist)
+            try check028(rowLines(list: .libraryShows, item: show, language: "en").isEmpty)
+            let episode = RowItem(kind: .episode, feedTitle: track.releaseTitle)
+            try check028(rowLines(list: .libraryEpisodes, item: episode, language: "en").flatMap(\.parts) == [.feedName(text: "Example show")])
             let play = try privateValuePlay(track:track,playId:"play")!
             try check028(play.destinations.count == 1 && play.feedGuid == "" && play.itemGuid == "example-item")
             let payload = try privateValuePayload(track:track,playId:"play")!
@@ -1824,7 +1858,7 @@ func runPageHeader(_ path: String) throws {
                     let block: PlayBlock? = row["play_block"] as? String == "explicit_setting" ? .explicitSetting : nil
                     return FeedPageRow(playBlock: block, isExplicit: false, id: number(row, "id"),
                         feedGuid: item?.feedGuid, trackGuid: item?.trackGuid, title: "", titleIsFallback: false,
-                        artist: nil, artistIsFallback: false, durationSecs: nil, imageUrl: nil,
+                        artist: nil, imageUrl: nil,
                         pending: false, item: item, queueIndex: (row["queue_index"] as? NSNumber)?.uint64Value)
                 }
                 actual = nullable(pageQueue(rows: rows, rowId: (c["row_id"] as? NSNumber)?.uint64Value).map { queue in

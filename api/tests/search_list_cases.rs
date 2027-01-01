@@ -3,6 +3,10 @@
 //! same file. A difference is a defect: correct the crate, or change the case
 //! with the record that its "owner" names.
 
+#[path = "common/row_lines.rs"]
+mod row_lines;
+
+use row_lines::row_line_json;
 mod common;
 use common::{body, effect, state};
 use musicindex_language::Language;
@@ -157,18 +161,11 @@ fn row(row: &SearchListRow) -> Value {
         "entity": entity,
         "entity_id": row.entity_id,
         "feed_guid": row.feed_guid,
-        "feed_title": row.feed_title,
         "title": row.title,
-        "type_word": row.type_word,
         "dot": row.dot.token(),
-        "hollow": row.hollow,
         "link_state": row.link_state.map(state_key),
-        "subtitle": row.subtitle,
-        "subtitle_is_fallback": row.subtitle_is_fallback,
         "image_url": row.image_url,
         "cover_image_urls": row.cover_image_urls,
-        "pub_date": row.pub_date,
-        "duration_secs": row.duration_secs,
         "target": target,
     })
 }
@@ -360,11 +357,15 @@ fn search_list_cases() {
                 if let Some(expected_row) = expected_rows.and_then(|rows| rows.get(&shown_row.id)) {
                     rows_seen.push(shown_row.id.clone());
                     let expected_row = expected_search_row(expected_row, shown_row);
-                    if row(shown_row) != expected_row {
+                    let mut actual = row(shown_row);
+                    if expected_row.get("lines").is_some() {
+                        actual["lines"] =
+                            Value::Array(shown_row.lines.iter().map(row_line_json).collect());
+                    }
+                    if actual != expected_row {
                         differences.push(format!(
                             "{label} step {index}: row {} {} != {expected_row}",
-                            shown_row.id,
-                            row(shown_row)
+                            shown_row.id, actual
                         ));
                     }
                 }

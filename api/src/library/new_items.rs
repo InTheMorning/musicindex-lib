@@ -85,7 +85,6 @@ pub struct NewRow {
     pub id: String,
     pub kind: NewRowKind,
     pub title: String,
-    pub subtitle: String,
     pub image_url: Option<String>,
     pub new_count: u32,
     pub found_at: i64,
@@ -420,24 +419,11 @@ impl NewRow {
             NewRowKind::Playlist => "playlist",
             NewRowKind::Curator => "curator",
         };
-        let subtitle = line
-            .parts
-            .iter()
-            .map(|part| match part {
-                RowPart::Type { word } => word.as_str(),
-                RowPart::Credit { text, .. }
-                | RowPart::Count { text, .. }
-                | RowPart::NewItem { text } => text.as_str(),
-                _ => unreachable!("A New row has only type, credit, count and new item parts."),
-            })
-            .collect::<Vec<_>>()
-            .join(" · ");
         Self {
             id: format!("{prefix}:{}", track_guid.unwrap_or(feed_guid)),
             kind,
             accessibility_label: String::new(),
             title,
-            subtitle,
             image_url: artwork.0,
             is_explicit: artwork.1,
             new_count: u32::try_from(count).unwrap_or(u32::MAX),
@@ -455,6 +441,21 @@ impl NewRow {
             lines: vec![line],
         }
     }
+}
+
+fn row_text(lines: &[RowLine]) -> String {
+    lines
+        .iter()
+        .flat_map(|line| &line.parts)
+        .map(|part| match part {
+            RowPart::Type { word } => word.as_str(),
+            RowPart::Credit { text, .. }
+            | RowPart::Count { text, .. }
+            | RowPart::NewItem { text } => text.as_str(),
+            _ => unreachable!("A New row has only type, credit, count and new item parts."),
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
 }
 
 fn track_count_part(count: usize, all_new: bool, language: Language) -> RowPart {
@@ -738,7 +739,7 @@ impl NewItems {
                 Message::LibraryNewAccessibility,
                 &[
                     ("title", Value::Text(&row.title)),
-                    ("subtitle", Value::Text(&row.subtitle)),
+                    ("subtitle", Value::Text(&row_text(&row.lines))),
                 ],
             );
             if row.kind != NewRowKind::Track {

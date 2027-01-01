@@ -24,7 +24,6 @@ use crate::row_lines::{RowItem, RowItemKind, RowLine, RowList, row_lines};
 use musicindex_language::Language;
 use std::collections::HashSet;
 
-use musicindex_publisher::row_text::track_row_line;
 use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{ArtistTrackItem, RecentTracksPage};
@@ -57,14 +56,8 @@ pub struct RecentTrackRow {
     pub track_guid: String,
     /// The title of the track.
     pub title: String,
-    /// The second line: the type word and the credit line.
-    pub subtitle: String,
-    /// `true` when the credit line is the fallback "Unknown artist".
-    pub subtitle_is_fallback: bool,
     /// The track image, else the feed image.
     pub image_url: Option<String>,
-    /// The duration in seconds, or `None`.
-    pub duration_secs: Option<i64>,
     /// The screen that the row opens: the release of the track.
     pub target: RowTarget,
 }
@@ -187,7 +180,6 @@ impl OpenTracks {
 }
 
 fn track_row(item: ArtistTrackItem, language: Language) -> RecentTrackRow {
-    let line = track_row_line(item.track_artist.as_deref(), language);
     // The node gives an empty text for a feed with no title. The search row of
     // the same track then uses the title of the track.
     let feed_title = if item.feed_title.is_empty() {
@@ -211,10 +203,7 @@ fn track_row(item: ArtistTrackItem, language: Language) -> RecentTrackRow {
         feed_guid: item.feed_guid,
         track_guid: item.track_guid,
         title: item.title,
-        subtitle: line.text,
-        subtitle_is_fallback: line.fallback,
         image_url: item.track_image_url.or(item.feed_image_url),
-        duration_secs: item.duration_secs,
     }
 }
 

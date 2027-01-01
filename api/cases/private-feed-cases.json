@@ -474,8 +474,8 @@
       "kind": "artist_rows",
       "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><channel><title>Example album</title><itunes:author>Channel Artist</itunes:author><podcast:medium>music</podcast:medium><item><guid>one</guid><title>First track</title><itunes:author>Item Artist</itunes:author><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>two</guid><title>Second track</title><enclosure url=\"https://example.org/two.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
       "tracks": [
-        {"artist": "Item Artist", "second_line": "Item Artist · Example album"},
-        {"artist": "Channel Artist", "second_line": "Channel Artist · Example album"}
+        {"artist": "Item Artist", "release_title": "Example album"},
+        {"artist": "Channel Artist", "release_title": "Example album"}
       ]
     },
     {
@@ -485,14 +485,28 @@
       "kind": "artist_rows",
       "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example album</title><podcast:medium>music</podcast:medium><item><guid>one</guid><title>First track</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
       "tracks": [
-        {"artist": "", "second_line": "Unknown artist · Example album"}
+        {"artist": "", "release_title": "Example album"}
       ]
     },
     {
       "name": "private rows and value",
       "owner": "Rainbrook ADR 0045",
       "source": "PrivateFeedLibrary.swift:70-99; PrivateFeedText.swift:22-38",
-      "kind": "value_rows"
+      "kind": "value_rows",
+      "rows": {
+        "private": {
+          "fixture": "iphone-library-private.json",
+          "is_private": true,
+          "release_title": "Example show",
+          "track_title": "Example episode"
+        },
+        "public": {
+          "fixture": "iphone-library-current.json",
+          "is_private": false,
+          "release_title": "Example Album",
+          "track_title": "Track fixture-1"
+        }
+      }
     },
     {
       "name": "is_private_key: private key",
@@ -533,8 +547,8 @@
       "kind": "artist_rows",
       "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><channel><title>Example album</title><itunes:author>Channel Artist</itunes:author><podcast:medium>music</podcast:medium><item><itunes:explicit>yes</itunes:explicit><guid>one</guid><title>First track</title><itunes:author>Item Artist</itunes:author><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>two</guid><title>Second track</title><enclosure url=\"https://example.org/two.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
       "tracks": [
-        {"artist": "Item Artist", "second_line": "Item Artist · Example album", "explicit": true},
-        {"artist": "Channel Artist", "second_line": "Channel Artist · Example album", "explicit": false}
+        {"artist": "Item Artist", "release_title": "Example album", "explicit": true},
+        {"artist": "Channel Artist", "release_title": "Example album", "explicit": false}
       ],
       "release_explicit": false
     },
@@ -545,8 +559,8 @@
       "kind": "artist_rows",
       "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><channel><itunes:explicit>yes</itunes:explicit><title>Example album</title><itunes:author>Channel Artist</itunes:author><podcast:medium>music</podcast:medium><item><guid>one</guid><title>First track</title><itunes:author>Item Artist</itunes:author><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>two</guid><title>Second track</title><enclosure url=\"https://example.org/two.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
       "tracks": [
-        {"artist": "Item Artist", "second_line": "Item Artist · Example album", "explicit": true},
-        {"artist": "Channel Artist", "second_line": "Channel Artist · Example album", "explicit": true}
+        {"artist": "Item Artist", "release_title": "Example album", "explicit": true},
+        {"artist": "Channel Artist", "release_title": "Example album", "explicit": true}
       ],
       "release_explicit": true
     }

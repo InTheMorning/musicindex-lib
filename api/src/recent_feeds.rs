@@ -178,18 +178,10 @@ pub struct RecentFeedRow {
     pub newest_item_at: Option<i64>,
     /// The release type.
     pub kind: Option<ReleaseKind>,
-    /// The credit line, or `None` when the row has no credit line.
-    pub subtitle: Option<String>,
-    /// The credit line is a fallback.
-    pub subtitle_is_fallback: bool,
     /// The publisher feed that confirms the link of this feed, or `None`.
     pub confirmed_publisher: Option<PublisherLink>,
     /// The publisher feed that this feed names with no confirmation, or `None`.
     pub unconfirmed_publisher: Option<PublisherLink>,
-    /// The type word of the release, for example "Album", or `None` (musicindex ADR 0180 R-CLIENT-2 and ADR 0080
-    /// R-WORD-1). A playlist row and a publisher row are not release rows, so they get `None`. Each other row of the
-    /// group podcast gets the word of a show (ADR 0124 R-PRIVATE-4 item 3).
-    pub type_word: Option<String>,
 }
 
 /// A link from a feed to a publisher feed (musicindex ADR 0125 R-API-2)
@@ -647,7 +639,8 @@ fn feed_row(
         FeedRowKind::of(item.raw_medium.as_deref()),
         FeedRowKind::Playlist | FeedRowKind::Publisher
     );
-    // Each release row on the podcast path uses the show word.
+    // Each release row on the podcast path has the medium of a show, and its list
+    // can omit the word.
     let medium = match group {
         MediumGroup::Music => item.raw_medium.as_deref(),
         MediumGroup::Podcast => Some(MediumGroup::Podcast.medium()),
@@ -677,11 +670,8 @@ fn feed_row(
         )
     };
     let facts = RowItem {
-        type_word: type_word.clone(),
-        credit: credit
-            .as_ref()
-            .filter(|line| !line.fallback)
-            .map(|line| line.text.clone()),
+        type_word,
+        credit: credit.filter(|line| !line.fallback).map(|line| line.text),
         date: item.newest_item_at,
         ..RowItem::new(match FeedRowKind::of(item.raw_medium.as_deref()) {
             FeedRowKind::Playlist => RowItemKind::Playlist,
@@ -701,8 +691,6 @@ fn feed_row(
         release_date: item.release_date,
         newest_item_at: item.newest_item_at,
         kind,
-        subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
-        subtitle: credit.map(|line| line.text),
         confirmed_publisher: item
             .confirmed_publisher
             .map(PublisherLink::from)
@@ -711,7 +699,6 @@ fn feed_row(
             .unconfirmed_publisher
             .map(PublisherLink::from)
             .filter(|link| show_explicit || !link.is_explicit),
-        type_word,
     }
 }
 

@@ -327,7 +327,7 @@ func object(_ r: LibraryArtistRow) -> Object {
         case .publisher(let guid, let name): route = ["Publisher": ["feed_guid": guid, "name": name]]
         }
     }
-    return ["id": r.id, "is_explicit": r.isExplicit, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "cover_image_urls": r.coverImageUrls, "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds, "type_word": r.typeWord.map { $0 as Any } ?? NSNull(), "hollow": r.hollow, "link_state": r.linkState.map { linkStateText($0) as Any } ?? NSNull()]
+    return ["id": r.id, "is_explicit": r.isExplicit, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "cover_image_urls": r.coverImageUrls, "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds, "link_state": r.linkState.map { linkStateText($0) as Any } ?? NSNull()]
 }
 func linkStateText(_ state: LinkState) -> String {
     switch state { case .confirmed: return "confirmed"; case .roleFromRelease: return "role_from_release"; case .claim: return "claim"; case .name: return "name" }
@@ -338,9 +338,20 @@ func object(_ r: LibrarySearchRow) -> Object {
     case .track(let id, let track): return ["kind": "track", "id": id, "track": object(track)]
     }
 }
-func object(_ v: LibraryListsView) -> Object {
-    ["sorts": v.sorts.map(sortText), "releases": v.releases.map(object), "tracks": v.tracks.map(object),
-     "artists": v.artists.map(object), "public_rows": v.publicRows.map(object), "sections": v.sections.map { $0.map { ["letter": $0.letter, "ids": $0.ids] as Object } },
+func object(_ v: LibraryListsView, expected: Object) -> Object {
+    func withLines(_ rows: [Object], _ key: String, _ lines: [[RowLine]]) -> [Object] {
+        let expectedRows = expected[key] as! [Object]
+        return zip(rows, lines).enumerated().map { index, pair in
+            var row = pair.0
+            if index < expectedRows.count && expectedRows[index]["lines"] != nil {
+                row["lines"] = pair.1.map(rowLineJSON)
+            }
+            return row
+        }
+    }
+    return ["sorts": v.sorts.map(sortText), "releases": v.releases.map(object), "tracks": v.tracks.map(object),
+     "artists": withLines(v.artists.map(object), "artists", v.artists.map(\.lines)),
+     "public_rows": withLines(v.publicRows.map(object), "public_rows", v.publicRows.map(\.lines)), "sections": v.sections.map { $0.map { ["letter": $0.letter, "ids": $0.ids] as Object } },
      "search": v.search.map(object),
      "needs_facts": v.needsFacts, "missing_feed_guids": v.missingFeedGuids]
 }
@@ -683,7 +694,9 @@ for c in cases {
             actual["has_public_data"] = v.hasPublicData
             actual["public_filter"] = filterState(v.publicFilter)
         }
-        if (step["view"] as! Object)["lists"] != nil { actual["lists"] = object(v.lists) }
+        if let expectedLists = (step["view"] as! Object)["lists"] as? Object {
+            actual["lists"] = object(v.lists, expected: expectedLists)
+        }
         if let expectedPodcasts = (step["view"] as! Object)["podcasts"] as? Object {
             var actualPodcasts = podcasts(model, v)
             if let shows = expectedPodcasts["oldest_episode_order"] as? Object {
@@ -827,9 +840,8 @@ for c in extra["add_cases"] as! [Object] {
 print("Library add: \((extra["add_cases"] as! [Object]).count) cases passed")
 
 func object(_ v: LibraryCuratorData) -> Object {
-    ["roles": v.roles, "feed_guid": v.feedGuid, "title": v.title, "label": v.label,
-     "role": v.role.map { $0 as Any } ?? NSNull(), "count": v.count.map { $0 as Any } ?? NSNull(),
-     "count_text": v.countText.map { $0 as Any } ?? NSNull(), "newest_playlist_at": v.newestPlaylistAt.map { $0 as Any } ?? NSNull()]
+    ["roles": v.roles, "feed_guid": v.feedGuid, "title": v.title,
+     "role": v.role.map { $0 as Any } ?? NSNull()]
 }
 func object(_ v: LibraryFollowRow) -> Object {
     ["id": v.id, "follow": object(v.follow), "title": v.title, "sort_name": v.sortName,
@@ -858,7 +870,7 @@ func newRow(_ row: NewRow) -> Object {
         preconditionFailure("Expected a page open event.")
     }
     return [
-        "id": row.id, "kind": snakeCase(row.kind), "title": row.title, "subtitle": row.subtitle,
+        "id": row.id, "kind": snakeCase(row.kind), "title": row.title,
         "lines": row.lines.map(rowLineJSON),
         "is_explicit": row.isExplicit,
         "image_url": row.imageUrl as Any? ?? NSNull(), "new_count": row.newCount, "found_at": row.foundAt,

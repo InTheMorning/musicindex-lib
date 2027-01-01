@@ -55,13 +55,6 @@ pub struct LibraryArtistRow {
     pub cover_image_urls: Vec<String>,
     /// The artist kind.
     pub kind: LibraryArtistKind,
-    /// The type word of the kind: the row text of musicindex ADR 0143
-    /// R-LINKSTATE-2 item 2, as on an artist browse row. `None` on a publisher
-    /// with no artist facts and on a row with no artist.
-    pub type_word: Option<String>,
-    /// `true` when the dot is a ring. A row with the link state `Name` has no
-    /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
-    pub hollow: bool,
     /// The link state of the kind (musicindex ADR 0143 R-LINKSTATE-1).
     #[serde(serialize_with = "state_key")]
     pub link_state: Option<LinkState>,
@@ -103,34 +96,28 @@ impl LibraryArtistInputs {
     }
 }
 impl LibraryArtistRow {
+    /// Sets the link state of the kind and the lines
+    ///
+    /// The dot is that of an artist browse row of the same group (`artist_row_type_word`).
     fn set_lines(&mut self, language: Language) {
-        let facts = RowItem {
-            dot: self.link_state.map(|_| RowLineDot {
-                color: RowDot::Role(KnownRole::Artist),
-                hollow: self.hollow,
-            }),
-            link_state: self.link_state,
-            count: Some(self.feed_guids.len() as u64),
-            ..RowItem::new(RowItemKind::Publisher)
-        };
-        self.lines = row_lines(RowList::LibraryArtists, &facts, language);
-    }
-
-    /// Sets the kind, and the type word, the dot and the link state of the kind.
-    /// The values are those of an artist browse row of the same group
-    /// (`artist_row_type_word`).
-    fn set_kind(&mut self, kind: LibraryArtistKind, language: Language) {
-        let group = match kind {
+        let group = match self.kind {
             LibraryArtistKind::Stated => Some(ArtistGroup::Stated),
             LibraryArtistKind::Inferred => Some(ArtistGroup::Inferred),
             LibraryArtistKind::Names => Some(ArtistGroup::Names),
             LibraryArtistKind::Other | LibraryArtistKind::NoArtist => None,
         };
         let word = group.map(|group| artist_row_type_word(group, language));
-        self.kind = kind;
-        self.hollow = word.as_ref().is_some_and(|word| word.hollow);
         self.link_state = word.as_ref().and_then(|word| word.state);
-        self.type_word = word.and_then(|word| word.word);
+        let facts = RowItem {
+            dot: self.link_state.map(|_| RowLineDot {
+                color: RowDot::Role(KnownRole::Artist),
+                hollow: word.as_ref().is_some_and(|word| word.hollow),
+            }),
+            link_state: self.link_state,
+            count: Some(self.feed_guids.len() as u64),
+            ..RowItem::new(RowItemKind::Publisher)
+        };
+        self.lines = row_lines(RowList::LibraryArtists, &facts, language);
     }
 }
 // The case files write a state as its snake case key.
@@ -152,16 +139,13 @@ fn row(
     title: String,
     kind: LibraryArtistKind,
     route: Option<LibraryArtistRoute>,
-    language: Language,
 ) -> LibraryArtistRow {
-    let mut row = LibraryArtistRow {
+    LibraryArtistRow {
         lines: Vec::new(),
         is_explicit: false,
         id,
         title,
         kind,
-        type_word: None,
-        hollow: false,
         link_state: None,
         route,
         artwork_url: None,
@@ -170,9 +154,7 @@ fn row(
         feed_guids: vec![],
         release_ids: vec![],
         single_track_ids: vec![],
-    };
-    row.set_kind(kind, language);
-    row
+    }
 }
 fn add(
     rows: &mut Vec<LibraryArtistRow>,
@@ -209,7 +191,6 @@ fn publisher_row(
     items: &[ArtistItem<'_>],
     follows: &[&super::Follow],
     data: Option<&super::remote::ArtistData>,
-    language: Language,
 ) -> LibraryArtistRow {
     let fact = data.and_then(|d| d.publishers.iter().find(|p| p.feed_guid == guid));
     let title = fact
@@ -239,7 +220,6 @@ fn publisher_row(
             feed_guid: guid.to_owned(),
             name: title,
         }),
-        language,
     );
     if let Some(fact) = fact {
         use musicindex_publisher::kind::{ArtistGroup, ArtistRowKind, PublisherRow, artist_group};
@@ -265,7 +245,7 @@ fn publisher_row(
             Some(ArtistGroup::Names) => LibraryArtistKind::Names,
             None => LibraryArtistKind::Other,
         };
-        row.set_kind(kind, language);
+        row.kind = kind;
         row.artwork_url.clone_from(&fact.image_url);
         row.cover_image_urls = fact.cover_image_urls.clone().unwrap_or_default();
     }
@@ -307,7 +287,7 @@ pub(super) fn rows(
         .iter()
         .filter(|f| matches!(f.kind, FollowKind::ArtistName | FollowKind::ArtistPublisher))
         .collect();
-    let publisher = |guid: &str| publisher_row(guid, &items, &follows, data, language);
+    let publisher = |guid: &str| publisher_row(guid, &items, &follows, data);
     let mut feeds: Vec<ArtistItem<'_>> = Vec::new();
     let mut missing = Vec::new();
     // Releases come first, so the first item supplies the stored name.
@@ -351,7 +331,6 @@ pub(super) fn rows(
                     text.clone(),
                     LibraryArtistKind::Names,
                     Some(LibraryArtistRoute::Name { key, name: text }),
-                    language,
                 ),
                 Some(guid),
                 date,
@@ -363,7 +342,6 @@ pub(super) fn rows(
                     unknown_artist(language),
                     LibraryArtistKind::NoArtist,
                     None,
-                    language,
                 ),
                 Some(guid),
                 date,
@@ -389,7 +367,6 @@ pub(super) fn rows(
                         key: follow.key.clone(),
                         name: follow.name.clone(),
                     }),
-                    language,
                 ),
                 None,
                 None,
@@ -455,7 +432,7 @@ mod tests {
             let id = format!("name:{key}");
             add(
                 &mut rows,
-                row(id, key.into(), LibraryArtistKind::Names, None, Language::En),
+                row(id, key.into(), LibraryArtistKind::Names, None),
                 Some(feed),
                 None,
             );

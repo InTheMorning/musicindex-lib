@@ -303,10 +303,6 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
 
 /// One feed entry in feed sequence
 #[derive(Clone, Debug, PartialEq)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "The app reads each flag separately"
-)]
 pub struct FeedPageRow {
     /// The lines below the title.
     pub lines: Vec<RowLine>,
@@ -328,8 +324,6 @@ pub struct FeedPageRow {
     pub title_is_fallback: bool,
     /// The resolved track credit line.
     pub artist: Option<String>,
-    /// `true` when the artist is a fallback.
-    pub artist_is_fallback: bool,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
     /// The track or entry image URL.
@@ -1612,7 +1606,6 @@ impl OpenPage {
                     title,
                     title_is_fallback,
                     artist,
-                    artist_is_fallback,
                     duration_secs,
                     image_url,
                     pending,

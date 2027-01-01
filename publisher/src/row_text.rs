@@ -487,8 +487,8 @@ pub fn artist_row_type_word(group: ArtistGroup, language: Language) -> TypeWord 
     }
 }
 
-/// Gives the second line of an artist row: the type word and the number of
-/// releases, for example "Artist · 3 releases" (musicindex ADR 0180 R-CLIENT-2).
+/// Gives the metadata line of an artist page: the type word and the number of
+/// releases, for example "Artist · 3 releases".
 /// With no count above 0, the line has only the type word.
 #[must_use]
 pub fn artist_row_line(type_word: &str, releases: Option<i64>, language: Language) -> String {
@@ -498,19 +498,6 @@ pub fn artist_row_line(type_word: &str, releases: Option<i64>, language: Languag
             format!("{type_word} · {count}")
         }
         _ => type_word.to_owned(),
-    }
-}
-
-/// Gives the second line of a track row of the Tracks browse tab: the type word
-/// and the credit line, for example "Track · Ada" (musicindex ADR 0180 R-CLIENT-2,
-/// Rainbrook ADR 0050 item 16). `fallback` is `true` when the credit is
-/// [`unknown_artist`].
-#[must_use]
-pub fn track_row_line(track_artist: Option<&str>, language: Language) -> CreditLine {
-    let credit = CreditLine::of(track_artist, language);
-    CreditLine {
-        text: format!("{} · {}", track_word(language), credit.text),
-        fallback: credit.fallback,
     }
 }
 

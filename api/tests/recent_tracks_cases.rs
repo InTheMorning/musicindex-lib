@@ -1,4 +1,9 @@
 //! Runs the newest tracks cases of Rainbrook ADR 0050 items 16 to 20 through the Rust API.
+
+#[path = "common/row_lines.rs"]
+mod row_lines;
+
+use row_lines::row_line_json;
 mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
@@ -49,13 +54,24 @@ fn row(row: &RecentTrackRow) -> Value {
     };
     json!({
         "id": row.id, "feed_guid": row.feed_guid, "track_guid": row.track_guid, "title": row.title,
-        "subtitle": row.subtitle, "subtitle_is_fallback": row.subtitle_is_fallback,
-        "image_url": row.image_url, "duration_secs": row.duration_secs,
+        "image_url": row.image_url,
         "target": {"kind": "release", "feed_guid": feed_guid, "title": title},
     })
 }
 
-fn view(view: &RecentTracksView) -> Value {
+fn view(view: &RecentTracksView, expected: &Value) -> Value {
+    let rows: Vec<_> = view
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(index, item)| {
+            let mut actual = row(item);
+            if expected["rows"][index].get("lines").is_some() {
+                actual["lines"] = Value::Array(item.lines.iter().map(row_line_json).collect());
+            }
+            actual
+        })
+        .collect();
     let filter = match view.filter {
         FilterState::Off => "off",
         FilterState::Full => "full",
@@ -65,7 +81,7 @@ fn view(view: &RecentTracksView) -> Value {
     };
     json!({
         "filter": filter,
-        "rows": view.rows.iter().map(row).collect::<Vec<_>>(),
+        "rows": rows,
         "state": state(&view.state),
         "has_more": view.has_more,
         "can_load_more": view.can_load_more,
@@ -86,7 +102,11 @@ fn cases() {
                 .map(effect)
                 .collect();
             assert_eq!(json!(effects), step["effects"], "{label} effects");
-            assert_eq!(view(&list.view(Language::En)), step["view"], "{label} view");
+            assert_eq!(
+                view(&list.view(Language::En), &step["view"]),
+                step["view"],
+                "{label} view"
+            );
             for check in step["needs"].as_array().into_iter().flatten() {
                 let row = check["row"].as_str();
                 assert_eq!(check["edge"], "end");

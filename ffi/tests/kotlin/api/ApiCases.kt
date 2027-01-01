@@ -131,10 +131,7 @@ private fun row(row: SearchListRow): JSONObject {
     }
     return obj(
         "entity" to row.entity.name.lowercase(), "entity_id" to row.entityId, "feed_guid" to row.feedGuid,
-        "feed_title" to row.feedTitle, "title" to row.title, "type_word" to row.typeWord,
-        "dot" to row.dot.name.lowercase(), "hollow" to row.hollow, "subtitle" to row.subtitle,
-        "subtitle_is_fallback" to row.subtitleIsFallback, "image_url" to row.imageUrl, "pub_date" to row.pubDate,
-        "duration_secs" to row.durationSecs, "target" to target,
+        "title" to row.title, "dot" to row.dot.name.lowercase(), "image_url" to row.imageUrl, "target" to target,
         "cover_image_urls" to JSONArray(row.coverImageUrls),
         "link_state" to row.linkState?.name?.lowercase(),
     )
@@ -262,8 +259,10 @@ fun main(args: Array<String>) {
                 rowsSeen += shown.id
                 val expectedRow = expectedRows.getJSONObject(shown.id)
                 if (!expectedRow.has("cover_image_urls")) expectedRow.put("cover_image_urls", JSONArray())
-                if (json(row(shown)) != json(expectedRow)) {
-                    differences += "$label step $index: row ${row(shown)} differs from $expectedRow"
+                val actualRow = row(shown)
+                if (expectedRow.has("lines")) actualRow.put("lines", JSONArray(shown.lines.map(::rowLineJSON)))
+                if (json(actualRow) != json(expectedRow)) {
+                    differences += "$label step $index: row $actualRow differs from $expectedRow"
                 }
             }
         }
@@ -417,13 +416,21 @@ private fun tracksEvent(value: JSONObject): RecentTracksEvent = when (value.text
     "app_resumed" -> RecentTracksEvent.AppResumed(value.getLong("now_ms").toULong())
     else -> error("unknown event")
 }
+private fun addRowLines(actual: JSONObject, expected: JSONObject?, lines: List<List<RowLine>>) {
+    val expectedRows = expected?.optJSONArray("rows") ?: return
+    val actualRows = actual.getJSONArray("rows")
+    for ((index, rowLines) in lines.withIndex()) {
+        if (expectedRows.optJSONObject(index)?.has("lines") == true) {
+            actualRows.getJSONObject(index).put("lines", JSONArray(rowLines.map(::rowLineJSON)))
+        }
+    }
+}
 private fun tracksView(view: RecentTracksView) = obj(
     "filter" to filterState(view.filter), "rows" to JSONArray(view.rows.map { row ->
         val target = row.target as SearchListRowTarget.Release
         obj(
             "id" to row.id, "feed_guid" to row.feedGuid, "track_guid" to row.trackGuid, "title" to row.title,
-            "subtitle" to row.subtitle, "subtitle_is_fallback" to row.subtitleIsFallback,
-            "image_url" to row.imageUrl, "duration_secs" to row.durationSecs,
+            "image_url" to row.imageUrl,
             "target" to obj("kind" to "release", "feed_guid" to target.feedGuid, "title" to target.title),
         )
     }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
@@ -442,7 +449,7 @@ private fun browseView(view: ArtistBrowseView) = obj(
     "rows" to JSONArray(view.rows.map { row -> obj(
         "id" to row.id, "name" to row.name, "image_url" to row.imageUrl, "dot" to row.dot.name.lowercase(),
         "cover_image_urls" to JSONArray(row.coverImageUrls),
-        "hollow" to row.hollow, "subtitle" to row.subtitle, "heading" to row.heading, "target" to browseTarget(row.target),
+        "heading" to row.heading, "target" to browseTarget(row.target),
         "link_state" to row.linkState?.name?.lowercase(),
     ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
     "earlier_state" to state(view.earlierState), "has_earlier" to view.hasEarlier, "can_load_earlier" to view.canLoadEarlier,
@@ -502,9 +509,7 @@ private fun recentView(view: RecentFeedsView, expected: JSONObject?) = obj(
     "rows" to JSONArray(view.rows.mapIndexed { index, row -> obj(
         "id" to row.id, "feed_guid" to row.feedGuid, "title" to row.title,
         "image_url" to row.imageUrl, "release_date" to row.releaseDate,
-        "subtitle" to row.subtitle, "subtitle_is_fallback" to row.subtitleIsFallback,
         "confirmed_publisher" to link(row.confirmedPublisher), "unconfirmed_publisher" to link(row.unconfirmedPublisher),
-        "type_word" to row.typeWord,
     ).apply {
         val expectedRow = expected?.optJSONArray("rows")?.optJSONObject(index)
         if (expectedRow?.has("newest_item_at") == true) put("newest_item_at", row.newestItemAt ?: JSONObject.NULL)
@@ -609,6 +614,7 @@ private fun runListCases(path: String) {
                     }
                 }
                 actual = feedView(page)
+                addRowLines(actual, step.optJSONObject("expect") ?: expectedView, page.rows.map { it.lines })
                 if (step.has("expect") || expectedView?.has("has_live_item") == true) {
                     actual.put("has_live_item", page.hasLiveItem)
                 }
@@ -639,6 +645,7 @@ private fun runListCases(path: String) {
                 effects = JSONArray(browse.update(browseEvent(event)).map { effect(it) })
                 val view = browse.view(language = "en")
                 actual = browseView(view)
+                addRowLines(actual, expectedView, view.rows.map { it.lines })
                 if (expectedView?.has("row_ids") == true) {
                     actual.remove("rows")
                     actual.put("row_ids", JSONArray(view.rows.map { it.id }))
@@ -649,13 +656,16 @@ private fun runListCases(path: String) {
                 if (expectedView?.has("marks") == true) actual.put("marks", JSONArray(view.rows.map { it.isExplicit }))
             } else if (path.contains("recent-tracks")) {
                 effects = JSONArray(tracks.update(tracksEvent(event)).map { effect(it) })
-                actual = tracksView(tracks.view(language = "en"))
+                val view = tracks.view(language = "en")
+                actual = tracksView(view)
+                addRowLines(actual, expectedView, view.rows.map { it.lines })
             } else if (path.contains("recent-feeds")) {
                 effects = JSONArray(recent.update(recentEvent(event)).map { effect(it) })
                 val language = step.optString("language", "en")
                 val view = recent.view(language)
                 keptSinglesPage = checkSingles(step, recent, view, language, keptSinglesPage)
                 actual = recentView(view, expectedView)
+                addRowLines(actual, expectedView, view.rows.map { it.lines })
                 if (expectedView?.has("section_lists") == true) actual.put("section_lists", JSONArray(view.sections.map(::sectionControls)))
                 if (expectedView?.has("marks") == true) actual.put("marks", JSONArray(view.rows.map { it.isExplicit }))
                 if (expectedView?.has("explicit_unknown") == true) actual.put("explicit_unknown", view.explicitUnknown)
@@ -1084,8 +1094,8 @@ private fun feedView(view: FeedPageView): JSONObject = obj(
         "funding_links" to JSONArray(h.fundingLinks.map { obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText) }),
         "actions" to actionsJSON(h.actions), "metadata_line" to h.metadataLine?.let { lineJSON(it) }, "description" to h.description,
     ) }, "rows" to JSONArray(view.rows.map { r -> obj(
-        "id" to r.id.toLong(), "title" to r.title, "title_is_fallback" to r.titleIsFallback, "artist" to r.artist, "artist_is_fallback" to r.artistIsFallback,
-        "duration_secs" to r.durationSecs, "image_url" to r.imageUrl, "pending" to r.pending, "queue_index" to r.queueIndex?.toLong(),
+        "id" to r.id.toLong(), "title" to r.title, "title_is_fallback" to r.titleIsFallback, "artist" to r.artist,
+        "image_url" to r.imageUrl, "pending" to r.pending, "queue_index" to r.queueIndex?.toLong(),
         "item" to r.item?.let { i -> obj(
             "feed_guid" to i.feedGuid, "track_guid" to i.trackGuid, "title" to i.title, "artist" to i.artist,
             "duration_secs" to i.durationSecs, "image_url" to i.imageUrl, "audio_url" to i.audioUrl, "candidates" to candidatesJson(i.candidates),
@@ -1567,14 +1577,35 @@ private fun runPrivate028(path: String) {
                 tracks.forEachIndexed { i, track ->
                     val row=expected.getJSONObject(i)
                     check(track.isExplicit == row.optBoolean("explicit")) { c.getString("name") }
-                    check(track.artist==row.getString("artist")) { c.getString("name") }
-                    check(privateTrackRow(track, language = "en").secondLine==row.getString("second_line")) { c.getString("name") }
+                    val artist = row.getString("artist")
+                    check(track.artist == artist) { c.getString("name") }
+                    check(track.releaseTitle == row.text("release_title")) { c.getString("name") }
+                    val lines = rowLines(RowList.LibraryTracks, RowItem(kind = RowItemKind.TRACK, credit = track.artist), "en")
+                    val credit = RowPart.Credit(artist.ifEmpty { "Unknown artist" }, artist.isEmpty())
+                    check(lines.flatMap { it.parts } == listOf(credit)) { c.getString("name") }
                 }
             }
             "private_key" -> check(isPrivateKey(c.getString("key"))==c.getBoolean("expect")) { c.getString("name") }
             "value_rows" -> {
                 val view=library028("iphone-library-private.json").view(language = "en");var track=view.allTracks[0]
-                check(privateReleaseRow(view.releases[0], language = "en").secondLine=="");check(privateTrackRow(track, language = "en").secondLine=="Example show")
+                val release = view.releases[0]
+                for (key in listOf("private", "public")) {
+                    val expected = c.getJSONObject("rows").getJSONObject(key)
+                    val items = library028(expected.text("fixture")).view(language = "en")
+                    val releaseItem = items.releases[0]
+                    val trackItem = releaseItem.tracks[0]
+                    val releaseRow = privateReleaseRow(releaseItem, "en")
+                    val trackRow = privateTrackRow(trackItem, "en")
+                    check(releaseRow.isPrivate == expected.flag("is_private")) { "$key release mark" }
+                    check(trackRow.isPrivate == expected.flag("is_private")) { "$key track mark" }
+                    check(releaseRow.title == expected.text("release_title")) { "$key release title" }
+                    check(trackRow.title == expected.text("track_title")) { "$key track title" }
+                    check(trackItem.releaseTitle == expected.text("release_title")) { "$key track release title" }
+                }
+                val show = RowItem(kind = RowItemKind.SHOW, credit = release.artist)
+                check(rowLines(RowList.LibraryShows, show, "en").isEmpty())
+                val episode = RowItem(kind = RowItemKind.EPISODE, feedTitle = track.releaseTitle)
+                check(rowLines(RowList.LibraryEpisodes, episode, "en").flatMap { it.parts } == listOf(RowPart.FeedName("Example show")))
                 val play=privateValuePlay(track,"play")!!
                 check(play.destinations.size==1 && play.feedGuid=="" && play.itemGuid=="example-item")
                 val payload=privateValuePayload(track,"play")!!;check(payload.feedGuid==null && payload.itemGuid=="example-item")
@@ -1684,7 +1715,7 @@ private fun runPageHeader(path: String) {
                         val block = row.optString("play_block").takeIf { !row.isNull("play_block") }
                             ?.let { PlayBlock.valueOf(it.uppercase()) }
                         FeedPageRow(block, false, row.getLong("id").toULong(), item?.feedGuid, item?.trackGuid,
-                            "", false, null, false, null,
+                            "", false, null,
                             null, false, item, if (row.isNull("queue_index")) null else row.getLong("queue_index").toULong())
                     }
                     pageQueue(rows, integer("row_id")?.toULong())?.let { queue ->

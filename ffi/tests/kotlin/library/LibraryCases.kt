@@ -315,18 +315,28 @@ private fun obj(r: LibraryArtistRow): JSONObject = JSONObject().apply {
     })
     put("sort_date", r.sortDate ?: JSONObject.NULL)
     put("feed_guids", JSONArray(r.feedGuids)); put("release_ids", JSONArray(r.releaseIds)); put("single_track_ids", JSONArray(r.singleTrackIds))
-    put("type_word", r.typeWord ?: JSONObject.NULL); put("hollow", r.hollow)
     put("link_state", r.linkState?.name?.lowercase() ?: JSONObject.NULL)
 }
 private fun obj(r: LibrarySearchRow): JSONObject = when(r) {
     is LibrarySearchRow.Release -> JSONObject().put("kind", "release").put("id", r.id).put("release", obj(r.release)).put("matched_track", r.matchedTrack ?: JSONObject.NULL)
     is LibrarySearchRow.Track -> JSONObject().put("kind", "track").put("id", r.id).put("track", obj(r.track))
 }
-private fun obj(v: LibraryListsView): JSONObject = JSONObject().apply {
+private fun obj(v: LibraryListsView, expected: JSONObject): JSONObject = JSONObject().apply {
+    fun addLines(key: String, lines: List<List<RowLine>>) {
+        val actualRows = getJSONArray(key)
+        val expectedRows = expected.getJSONArray(key)
+        for ((index, rowLines) in lines.withIndex()) {
+            if (expectedRows.optJSONObject(index)?.has("lines") == true) {
+                actualRows.getJSONObject(index).put("lines", JSONArray(rowLines.map(::rowLineJSON)))
+            }
+        }
+    }
     put("sorts", JSONArray(v.sorts.map(::sortText))); put("releases", JSONArray(v.releases.map(::obj)))
     put("public_rows", JSONArray(v.publicRows.map(::obj)))
     put("tracks", JSONArray(v.tracks.map(::obj))); put("artists", JSONArray(v.artists.map(::obj)))
     put("sections", JSONArray(v.sections.map { rows -> JSONArray(rows.map { JSONObject().put("letter", it.letter).put("ids", JSONArray(it.ids)) }) }))
+    addLines("artists", v.artists.map { it.lines })
+    addLines("public_rows", v.publicRows.map { it.lines })
     put("search", JSONArray(v.search.map(::obj)))
     put("needs_facts", v.needsFacts); put("missing_feed_guids", JSONArray(v.missingFeedGuids))
 }
@@ -657,7 +667,7 @@ fun main(args: Array<String>) {
                         .put("artist_facts_state", state(v.artistFactsState)).put("has_public_data", v.hasPublicData)
                         .put("public_filter", filterState(v.publicFilter))
                 }
-                if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
+                expected.optJSONObject("lists")?.let { actual.put("lists", obj(v.lists, it)) }
                 expected.optJSONObject("podcasts")?.let { expectedPodcasts ->
                     val actualPodcasts = podcasts(model, v)
                     expectedPodcasts.optJSONObject("oldest_episode_order")?.let { shows ->
@@ -782,9 +792,8 @@ private fun runAdds(cases: List<JSONObject>) {
 }
 
 private fun obj(v: LibraryCuratorData): JSONObject = JSONObject().apply {
-    put("roles", JSONArray(v.roles)); put("feed_guid", v.feedGuid); put("title", v.title); put("label", v.label)
-    put("role", v.role ?: JSONObject.NULL); put("count", v.count ?: JSONObject.NULL)
-    put("count_text", v.countText ?: JSONObject.NULL); put("newest_playlist_at", v.newestPlaylistAt ?: JSONObject.NULL)
+    put("roles", JSONArray(v.roles)); put("feed_guid", v.feedGuid); put("title", v.title)
+    put("role", v.role ?: JSONObject.NULL)
 }
 private fun obj(v: LibraryFollowRow): JSONObject = JSONObject().apply {
     put("id", v.id); put("follow", obj(v.follow)); put("title", v.title); put("sort_name", v.sortName)
@@ -803,7 +812,7 @@ private fun filterState(v: FilterState): JSONObject = when(v) {
 private fun newRow(row: NewRow): JSONObject {
     val open = row.pageOpen as FeedPageEvent.Open
     return JSONObject().put("id", row.id).put("kind", row.kind.name.lowercase())
-        .put("title", row.title).put("subtitle", row.subtitle).put("image_url", row.imageUrl ?: JSONObject.NULL)
+        .put("title", row.title).put("image_url", row.imageUrl ?: JSONObject.NULL)
         .put("lines", JSONArray(row.lines.map(::rowLineJSON)))
         .put("new_count", row.newCount.toLong()).put("found_at", row.foundAt)
         .put("is_explicit", row.isExplicit)

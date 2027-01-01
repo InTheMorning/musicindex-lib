@@ -1394,15 +1394,6 @@ pub struct LibraryArtistRow {
     pub artwork_url: Option<String>,
     /// The artist kind.
     pub kind: LibraryArtistKind,
-    /// The type word: the row text of musicindex ADR 0143 R-LINKSTATE-2 item 2,
-    /// as on an artist browse row. `None` on a publisher with no artist facts
-    /// and on a row with no artist.
-    #[uniffi(default = None)]
-    pub type_word: Option<String>,
-    /// `true` when the dot is a ring. A row with the link state `Name` has no
-    /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
-    #[uniffi(default = false)]
-    pub hollow: bool,
     /// The link state of the kind (musicindex ADR 0143 R-LINKSTATE-1).
     #[uniffi(default = None)]
     pub link_state: Option<crate::publisher::LinkState>,
@@ -1433,8 +1424,6 @@ impl From<core::LibraryArtistRow> for LibraryArtistRow {
             artwork_url: value.artwork_url,
             cover_image_urls: value.cover_image_urls,
             kind: value.kind.into(),
-            type_word: value.type_word,
-            hollow: value.hollow,
             link_state: value.link_state.map(Into::into),
             route: value.route.map(Into::into),
             sort_date: value.sort_date,
@@ -1547,7 +1536,6 @@ pub struct NewRow {
     pub id: String,
     pub kind: NewRowKind,
     pub title: String,
-    pub subtitle: String,
     pub image_url: Option<String>,
     pub new_count: u32,
     pub found_at: i64,
@@ -1566,7 +1554,6 @@ impl From<core::NewRow> for NewRow {
             id: value.id,
             kind: value.kind.into(),
             title: value.title,
-            subtitle: value.subtitle,
             image_url: value.image_url,
             new_count: value.new_count,
             found_at: value.found_at,
@@ -2081,18 +2068,10 @@ pub struct LibraryCuratorData {
     pub feed_guid: String,
     /// The curator title.
     pub title: String,
-    /// The role label.
-    pub label: String,
     /// The color token of the dot: the first known role, or `neutral` for a
     /// label with only other roles (musicindex ADR 0158 R-AGREED-2). `None`
     /// gives the feed ring.
     pub role: Option<String>,
-    /// The playlist count.
-    pub count: Option<i64>,
-    /// The playlist count words.
-    pub count_text: Option<String>,
-    /// The newest playlist date in Unix seconds.
-    pub newest_playlist_at: Option<i64>,
 }
 impl From<core::LibraryCuratorData> for LibraryCuratorData {
     fn from(value: core::LibraryCuratorData) -> Self {
@@ -2100,11 +2079,7 @@ impl From<core::LibraryCuratorData> for LibraryCuratorData {
             roles: value.roles,
             feed_guid: value.feed_guid,
             title: value.title,
-            label: value.label,
             role: value.role,
-            count: value.count,
-            count_text: value.count_text,
-            newest_playlist_at: value.newest_playlist_at,
         }
     }
 }
@@ -2342,7 +2317,6 @@ pub struct PrivateFeedRow {
     /// The item has the explicit mark.
     pub is_explicit: bool,
     pub title: String,
-    pub second_line: String,
     pub is_private: bool,
     pub mark: Option<String>,
 }
@@ -2351,7 +2325,6 @@ impl From<core::PrivateFeedRow> for PrivateFeedRow {
         Self {
             is_explicit: v.is_explicit,
             title: v.title,
-            second_line: v.second_line,
             is_private: v.is_private,
             mark: v.mark,
         }
@@ -2362,7 +2335,6 @@ impl From<PrivateFeedRow> for core::PrivateFeedRow {
         Self {
             is_explicit: v.is_explicit,
             title: v.title,
-            second_line: v.second_line,
             is_private: v.is_private,
             mark: v.mark,
         }
@@ -2539,11 +2511,7 @@ impl From<LibraryCuratorData> for core::LibraryCuratorData {
             roles: value.roles,
             feed_guid: value.feed_guid,
             title: value.title,
-            label: value.label,
             role: value.role,
-            count: value.count,
-            count_text: value.count_text,
-            newest_playlist_at: value.newest_playlist_at,
         }
     }
 }

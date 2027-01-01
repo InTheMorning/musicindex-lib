@@ -184,7 +184,7 @@ fn section(value: &musicindex_api::ReleaseSection) -> Value {
     };
     json!({"kind":kind,"title":value.title,"count":value.count,"rows":value.rows})
 }
-fn view(value: &FeedPageView) -> Value {
+fn view(value: &FeedPageView, expected: &Value) -> Value {
     let header = value.header.as_ref().map(|header| json!({
         "kind": kind_text(header.kind), "title":header.title,"type_word":header.type_word,
         "image_url":header.image_url,"subtitle":header.subtitle.as_ref().map(|subtitle| json!({
@@ -210,12 +210,18 @@ fn view(value: &FeedPageView) -> Value {
         "release_artist_source":r.release_artist_source,
         "publishers":r.publishers.iter().map(|p| json!({"feed_guid":p.feed_guid,"remote_feed_title":p.remote_feed_title,"remote_release_artist":p.remote_release_artist,"remote_release_artist_source":p.remote_release_artist_source,"two_way_validated":p.two_way_validated,"role_agreement":p.role_agreement,"publisher_rel":p.publisher_rel,"music_rel":p.music_rel})).collect::<Vec<_>>()
     }));
-    let rows: Vec<_> = value.rows.iter().map(|row| json!({
-        "id":row.id,"title":row.title,"title_is_fallback":row.title_is_fallback,"artist":row.artist,"artist_is_fallback":row.artist_is_fallback,
-        "duration_secs":row.duration_secs,"image_url":row.image_url,"pending":row.pending,"queue_index":row.queue_index,
+    let rows: Vec<_> = value.rows.iter().enumerate().map(|(index, row)| {
+        let mut actual = json!({
+        "id":row.id,"title":row.title,"title_is_fallback":row.title_is_fallback,"artist":row.artist,
+        "image_url":row.image_url,"pending":row.pending,"queue_index":row.queue_index,
         "item":row.item.as_ref().map(|item| json!({"feed_guid":item.feed_guid,"track_guid":item.track_guid,
             "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"candidates":item.candidates,"duration_secs":item.duration_secs}))
-    })).collect();
+        });
+        if expected["rows"][index].get("lines").is_some() {
+                    actual["lines"] = Value::Array(row.lines.iter().map(row_line_json).collect());
+                }
+                actual
+    }).collect();
     json!({"footer":value.footer.as_ref().map(|footer| json!({"date":footer.date,"total":footer.total})),"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play,"can_add_release":value.can_add_release,
         "works":value.works.as_ref().map(|works| json!({"listed":works.listed.iter().map(work).collect::<Vec<_>>(),"claims":works.claims.iter().map(work).collect::<Vec<_>>(),"sections":works.sections.iter().map(section).collect::<Vec<_>>()}))})
 }
@@ -384,11 +390,11 @@ fn feed_page_cases() {
             );
             let page_view = page.view(Language::En);
             check_feed_page_buttons(&page, &step["page_buttons"]);
-            let mut actual = view(&page_view);
+            let expected_view = step.get("expect").unwrap_or(&step["view"]);
+            let mut actual = view(&page_view, expected_view);
             if step.get("expect").is_some() || step["view"].get("has_live_item").is_some() {
                 actual["has_live_item"] = json!(page_view.has_live_item);
             }
-            let expected_view = step.get("expect").unwrap_or(&step["view"]);
             if expected_view.get("live_row").is_some() {
                 actual["live_row"] = json!(page_view.live_row.as_ref().map(|row| {
                     json!({
@@ -1102,7 +1108,6 @@ fn page_queue_json(c: &Value) -> Value {
             title: String::new(),
             title_is_fallback: false,
             artist: None,
-            artist_is_fallback: false,
             duration_secs: None,
             image_url: None,
             pending: false,

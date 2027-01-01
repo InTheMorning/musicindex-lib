@@ -30,7 +30,7 @@ use musicindex_publisher::kind::{
 };
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::row_text::{
-    RowDot, SearchEntity, SearchRow, artist_row_line, artist_row_type_word, search_row_type_word,
+    RowDot, SearchEntity, SearchRow, artist_row_type_word, search_row_type_word,
 };
 use musicindex_search::name_order::{ORDER_KEY_OTHER_GROUP, heading_letter, order_key};
 use musicindex_search::saved_filter::ListRoute;
@@ -119,14 +119,9 @@ pub struct ArtistBrowseRow {
     ///
     /// The app uses this color for the logo shape when the artwork is missing.
     pub dot: RowDot,
-    /// `true` when the dot is a ring. A row with the link state `Name` has no
-    /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
-    pub hollow: bool,
     /// The link state of the row (musicindex ADR 0143).
     /// A Backstage row can have no link state, as in publisher search.
     pub link_state: Option<LinkState>,
-    /// The second line: the type word and the number of releases.
-    pub subtitle: String,
     /// The heading letter, `A` to `Z` or `#`. A date sort gives `None`.
     pub heading: Option<String>,
     /// The screen that the row opens.
@@ -671,9 +666,7 @@ impl BrowseRow {
             image_url: item.image_url.clone(),
             cover_image_urls: item.cover_image_urls.clone().unwrap_or_default(),
             dot: word.dot,
-            hollow: word.hollow,
             link_state: word.state,
-            subtitle: artist_row_line(word.word.as_deref().unwrap_or_default(), releases, language),
             heading: self.heading.clone(),
             target,
         }

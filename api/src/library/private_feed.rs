@@ -4,7 +4,7 @@ use super::{APPLE_EPOCH_OFFSET, LibraryRelease, LibraryTrack};
 use crate::MediumGroup;
 use musicindex_feed::{PrivateFeed, PrivateFeedError, ValueBlock};
 use musicindex_language::{Language, Message};
-use musicindex_publisher::row_text::{release_credit_line, track_credit_line, uses_music_words};
+use musicindex_publisher::row_text::uses_music_words;
 use musicindex_relay_client::live_value::{
     LiveValueDestination, LiveValuePayload, on_demand_payload, payable_destination,
 };
@@ -405,8 +405,6 @@ pub struct PrivateFeedRow {
     pub is_explicit: bool,
     /// The row or play title.
     pub title: String,
-    /// The second line of the row.
-    pub second_line: String,
     /// The row comes from a private feed.
     pub is_private: bool,
     /// The private row mark, when applicable.
@@ -421,44 +419,18 @@ fn shown_title(title: &str, language: Language) -> String {
         title.to_owned()
     }
 }
-fn nonempty(text: &str) -> Option<&str> {
-    (!text.is_empty()).then_some(text)
-}
-fn row(
-    title: &str,
-    parts: &[&str],
-    private: bool,
-    is_explicit: bool,
-    language: Language,
-) -> PrivateFeedRow {
+fn row(title: String, private: bool, is_explicit: bool, language: Language) -> PrivateFeedRow {
     PrivateFeedRow {
         is_explicit,
-        title: title.into(),
-        second_line: parts
-            .iter()
-            .filter(|s| !s.is_empty())
-            .copied()
-            .collect::<Vec<_>>()
-            .join(" · "),
+        title,
         is_private: private,
         mark: private.then(|| private_feed_row_mark(language)),
     }
 }
 #[must_use]
 pub fn private_release_row(release: &LibraryRelease, language: Language) -> PrivateFeedRow {
-    let medium = match release.group {
-        MediumGroup::Podcast => Some("podcast"),
-        MediumGroup::Music => release.medium.as_deref(),
-    };
-    let credit = release_credit_line(medium, nonempty(&release.artist), None, language)
-        .map(|c| c.text)
-        .unwrap_or_default();
-    // The app shows the type word from its own field with the dot, so the
-    // second line does not give it again.
-    let title = shown_title(&release.title, language);
     row(
-        &title,
-        &[&credit],
+        shown_title(&release.title, language),
         release.is_private(),
         release.is_explicit,
         language,
@@ -466,18 +438,8 @@ pub fn private_release_row(release: &LibraryRelease, language: Language) -> Priv
 }
 #[must_use]
 pub fn private_track_row(track: &LibraryTrack, language: Language) -> PrivateFeedRow {
-    // An episode with no author has no credit text. A track shows "Unknown artist"
-    // (musicindex ADR 0180 R-CLIENT-3 item 1).
-    let medium = match track.group {
-        MediumGroup::Podcast => Some("podcast"),
-        MediumGroup::Music => track.medium.as_deref(),
-    };
-    let credit = track_credit_line(medium, nonempty(&track.artist), language)
-        .map(|c| c.text)
-        .unwrap_or_default();
     row(
-        &track.title,
-        &[&credit, &shown_title(&track.release_title, language)],
+        track.title.clone(),
         track.is_private(),
         track.is_explicit,
         language,

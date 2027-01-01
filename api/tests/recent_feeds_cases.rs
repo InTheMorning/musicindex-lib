@@ -1,4 +1,9 @@
 //! Runs the recent-feeds cases through the Rust API.
+
+#[path = "common/row_lines.rs"]
+mod row_lines;
+
+use row_lines::row_line_json;
 mod common;
 #[path = "common/phone_lists.rs"]
 mod phone_lists;
@@ -120,13 +125,15 @@ fn recent_view(view: &RecentFeedsView, expected: &Value) -> Value {
     let rows: Vec<_> = view.rows.iter().enumerate().map(|(index, row)| {
                 let mut actual = json!({
                 "id": row.id, "feed_guid": row.feed_guid, "title": row.title, "image_url": row.image_url,
-                "release_date": row.release_date, "subtitle": row.subtitle, "subtitle_is_fallback": row.subtitle_is_fallback,
+                "release_date": row.release_date,
                 "confirmed_publisher": row.confirmed_publisher.as_ref().map(link),
                 "unconfirmed_publisher": row.unconfirmed_publisher.as_ref().map(link),
-                "type_word": row.type_word,
                 });
                 if expected["rows"][index].get("newest_item_at").is_some() {
                     actual["newest_item_at"] = json!(row.newest_item_at);
+                }
+                if expected["rows"][index].get("lines").is_some() {
+                    actual["lines"] = Value::Array(row.lines.iter().map(row_line_json).collect());
                 }
                 if expected["rows"][index].get("kind").is_some() {
                     actual["kind"] = json!(row.kind.map(|kind| kind.noun().to_ascii_lowercase()));
