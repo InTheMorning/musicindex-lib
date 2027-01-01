@@ -3059,6 +3059,7 @@ pub enum PageMenuItem {
     RemoveFromLibrary,
     Follow,
     Report,
+    DeletePlaylist,
 }
 impl From<api::PageMenuItem> for PageMenuItem {
     fn from(value: api::PageMenuItem) -> Self {
@@ -3078,6 +3079,7 @@ impl From<api::PageMenuItem> for PageMenuItem {
             api::PageMenuItem::RemoveFromLibrary => Self::RemoveFromLibrary,
             api::PageMenuItem::Follow => Self::Follow,
             api::PageMenuItem::Report => Self::Report,
+            api::PageMenuItem::DeletePlaylist => Self::DeletePlaylist,
         }
     }
 }
@@ -3099,6 +3101,7 @@ impl From<PageMenuItem> for api::PageMenuItem {
             PageMenuItem::RemoveFromLibrary => Self::RemoveFromLibrary,
             PageMenuItem::Follow => Self::Follow,
             PageMenuItem::Report => Self::Report,
+            PageMenuItem::DeletePlaylist => Self::DeletePlaylist,
         }
     }
 }

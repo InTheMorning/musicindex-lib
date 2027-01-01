@@ -74,6 +74,8 @@ pub enum PageMenuItem {
     Follow,
     /// Opens a report for the page.
     Report,
+    /// Deletes the personal playlist (Rainbrook ADR 0044 item 45).
+    DeletePlaylist,
 }
 
 /// The action row and menu (ADR 0166 R-PAGEHEADER-3)
@@ -273,6 +275,9 @@ pub fn page_actions(
     }
     if !private_feed && can_report_page(kind) {
         menu.push(PageMenuItem::Report);
+    }
+    if kind == PageKind::PersonalPlaylist {
+        menu.push(PageMenuItem::DeletePlaylist);
     }
     PageActions {
         information: has_information

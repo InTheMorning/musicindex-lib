@@ -994,6 +994,7 @@ func actionsJSON(_ actions: PageActions) -> Object {
         case .share: return "share"
         case .removeFromLibrary: return "remove_from_library"
         case .report: return "report"
+        case .deletePlaylist: return "delete_playlist"
         }
     }
     return [

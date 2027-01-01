@@ -119,6 +119,8 @@ For a Library show, pass the tracks from `LibraryModel::show_episodes` to `libra
 
 Give the page group and `FeedPageView::complete_tracks` to `page_actions`.
 For a personal playlist, give `true` for `complete_tracks`.
+The menu of a personal playlist ends with `PageMenuItem::DeletePlaylist` (Rainbrook ADR 0044 item 45).
+The app gives the text and the red color of this item.
 `PageMenuItem::ReverseOrder` requires two or more entries in a complete release or playlist.
 A show page uses Newest and Oldest when the track reads are complete.
 Use `track_order` for the display sequence. Use `can_move_rows` to control moves in a personal playlist.

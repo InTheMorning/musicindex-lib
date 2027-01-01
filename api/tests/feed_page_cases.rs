@@ -65,6 +65,7 @@ fn actions(value: &PageActions) -> Value {
             PageMenuItem::Share => "share",
             PageMenuItem::RemoveFromLibrary => "remove_from_library",
             PageMenuItem::Report => "report",
+            PageMenuItem::DeletePlaylist => "delete_playlist",
         })
         .collect();
     json!({
