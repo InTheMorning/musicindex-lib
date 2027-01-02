@@ -22,6 +22,7 @@ use crate::{
 use musicindex_language::{Language, Message, Value};
 use musicindex_relay_client::live_value::{
     EpisodePart, LiveValueDestination, LiveValuePayload, on_demand_payload,
+    on_demand_payload_with_episode_part,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
@@ -480,17 +481,19 @@ impl EpisodeSongs {
         };
         match &self.value.splits[split].target {
             EpisodeSplitTarget::Local { destinations } => {
-                let Some(payload) = on_demand_payload(
+                let payload = on_demand_payload_with_episode_part(
                     &self.value.title,
                     &self.value.feed_guid,
                     &self.value.item_guid,
                     self.value.feed_title.as_deref(),
                     play_id,
                     destinations.clone(),
-                ) else {
-                    return self.episode_boost(None);
-                };
-                ready(Some(self.with_episode_part(payload, 100.0)), "", None, None)
+                    Some(EpisodePart {
+                        song_percentage: 100.0,
+                        destinations: self.value.destinations.clone(),
+                    }),
+                );
+                ready(payload, "", None, None)
             }
             EpisodeSplitTarget::Remote { .. } => match self.song_payment(split, play_id) {
                 EpisodeSongPayment::Reading => EpisodeBoost::Reading,

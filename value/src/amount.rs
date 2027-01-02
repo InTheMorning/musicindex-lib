@@ -96,6 +96,15 @@ pub struct SongPartResult {
     pub show_percent: f64,
 }
 
+/// The percents of a time split in input sequence.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+pub struct TimeSplitPercents {
+    /// The percent of each show recipient.
+    pub show: Vec<f64>,
+    /// The percent of each recipient of the time split.
+    pub block: Vec<f64>,
+}
+
 /// The result for a time split with its own recipients.
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct OwnRecipientsResult {
@@ -265,8 +274,47 @@ pub fn song_part_result(
     })
 }
 
+/// Gives the unrounded percents for a song time split.
+///
+/// The shares have the rule of [`percentages`](crate::percentages): one recipient alone gets the full part of its block,
+/// whatever its share. In a longer list, an entry with an invalid share gets 0.
+///
+/// A song with no usable share leaves its part unpaid (musicindex ADR 0114 R-AMOUNT-12). The function does not scale the percents.
+/// The total is then below 100 percent if the song part is positive.
+/// An app divides the full boost by the shares of a live list.
+/// Do not publish a live list with a total below 100 percent.
+///
+/// # Errors
+///
+/// [`AmountError::RemotePercentage`] if `remote_percentage` is below 0, above 100 or not finite.
+pub fn song_merge_percents(
+    show: &[Entry],
+    song: &[Entry],
+    remote_percentage: f64,
+) -> Result<TimeSplitPercents, AmountError> {
+    let payment = time_split_payment(show, song, remote_percentage);
+    let mut parts = split(&payment, 100.0, take_percent)?;
+    Ok(TimeSplitPercents {
+        show: parts.episode,
+        block: parts.songs.pop().unwrap_or_default(),
+    })
+}
+
+/// Gives the unrounded percents for a time split with its own recipients.
+///
+/// The time split uses 100 percent as its `remotePercentage`.
+/// The rules for unpaid parts and live lists in [`song_merge_percents`] apply.
+#[must_use]
+#[expect(
+    clippy::missing_panics_doc,
+    reason = "A split of 100 percent is valid."
+)]
+pub fn own_recipients_percents(show: &[Entry], own: &[Entry]) -> TimeSplitPercents {
+    song_merge_percents(show, own, 100.0).expect("Valid time split of 100 percent")
+}
+
 /// Give the boost percents and minimum boosts for a time split with its own recipients
-/// (musicindex ADR 0114 R-AMOUNT-11).
+/// (musicindex ADR 0114 R-AMOUNT-11 and R-AMOUNT-12).
 ///
 /// Show fees come from the full boost. The recipients of the time split divide the remainder.
 /// The `fee` flag of a time split recipient has no effect. No test of an app covers this flag.
@@ -274,7 +322,8 @@ pub fn song_part_result(
 ///
 /// The result is for payable recipients only. `musicindex_api::boost::track_value::read_track_value` removes a
 /// recipient that is not payable, for example because its address is not valid. The others divide the remainder.
-/// If no recipient of the time split is payable, the boost pays the full show block.
+/// If no recipient of the time split is payable, the boost pays only the show fees.
+/// The remainder stays unpaid.
 /// `episode_songs::EpisodeSongs::boost` and `plan::boost_shares` in `musicindex_api::boost` give the parts that an app pays.
 ///
 /// # Examples
@@ -291,16 +340,15 @@ pub fn song_part_result(
     reason = "A time split of 100 percent with no app cut always passes percent validation."
 )]
 pub fn own_recipients_result(show: &[Entry], own: &[Entry]) -> OwnRecipientsResult {
-    let mut payment = full_time_split(show, own);
-    let mut parts = split(&payment, 100.0, take_percent).expect("Valid time split of 100 percent");
-    let own_percents = parts.songs.pop().expect("One time split");
-    let own_percent = own_percents.iter().sum();
-    let show_percent = parts.episode.iter().sum();
-    let own = recipient_results(&mut payment, own_percents, |parts, index| {
+    let mut payment = time_split_payment(show, own, 100.0);
+    let percents = own_recipients_percents(show, own);
+    let own_percent = percents.block.iter().sum();
+    let show_percent = percents.show.iter().sum();
+    let own = recipient_results(&mut payment, percents.block, |parts, index| {
         parts.songs[0][index]
     })
     .expect("Valid time split of 100 percent");
-    let show_results = recipient_results(&mut payment, parts.episode, |parts, index| {
+    let show_results = recipient_results(&mut payment, percents.show, |parts, index| {
         parts.episode[index]
     })
     .expect("Valid time split of 100 percent");
@@ -315,18 +363,18 @@ pub fn own_recipients_result(show: &[Entry], own: &[Entry]) -> OwnRecipientsResu
 
 pub(crate) fn fees_take_all(show: &[Entry]) -> bool {
     show.iter().any(|entry| entry.fee) && {
-        let payment = full_time_split(show, &[Entry::default()]);
+        let payment = time_split_payment(show, &[Entry::default()], 100.0);
         let parts = split(&payment, 100.0, take_percent).expect("Valid time split of 100 percent");
         parts.songs[0][0] <= PERCENT_TOLERANCE
     }
 }
 
-fn full_time_split(show: &[Entry], own: &[Entry]) -> Payment {
+fn time_split_payment(show: &[Entry], block: &[Entry], remote_percentage: f64) -> Payment {
     Payment {
         episode: show.to_vec(),
         songs: vec![SongBlock {
-            remote_percentage: Some(100.0),
-            entries: own.to_vec(),
+            remote_percentage: Some(remote_percentage),
+            entries: block.to_vec(),
         }],
         ..Payment::default()
     }

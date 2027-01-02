@@ -19,7 +19,15 @@ For a time split with its own recipients, use `amount::own_recipients_result`.
 It gives the percents and minimum boosts for its own recipients and the show recipients.
 The app must prevent a write of these recipients when `fees_take_all` is set.
 The result is for payable recipients only. An app that pays uses `EpisodeSongs::boost` and `boost_shares` of `api/`.
-The cases are in `value/cases/own-recipients.json`. musicindex ADR 0114 R-AMOUNT-11 owns the rule.
+
+If no own recipient is payable, the boost pays only the show fees. The remainder stays unpaid.
+The cases are in `value/cases/own-recipients.json`. musicindex ADR 0114 R-AMOUNT-11 and R-AMOUNT-12 own the rules.
+
+`amount::song_merge_percents` gives the unrounded percents for a song time split.
+`amount::own_recipients_percents` gives the unrounded percents for a time split with its own recipients.
+The cases are in `value/cases/merge-percents.json`.
+An app divides the full boost by the shares of a live list.
+Do not publish a live list when the total of the calculated percents is below 100.
 
 `song_options::song_options` gives the rows that Studio and HitIt use to compare song parts.
 `song_options::song_option` gives one preview for the values the user enters.

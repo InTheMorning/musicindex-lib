@@ -201,7 +201,7 @@
         },
         {
           "event": {"op": "boost", "position": 21},
-          "expected": {"title": "Episode 164", "note": null, "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": null, "note": null}
         },
         {
           "event": {"op": "boost", "position": 30},
@@ -272,6 +272,56 @@
         {
           "event": {"op": "boost", "position": 10, "amount_sats": 1000},
           "expected": {"title": "Episode 164", "note": null, "shares": [["Guest", 63.0, 630000], ["Co-host", 27.0, 270000], ["Host", 0.0, 0], ["Fee", 10.0, 100000]], "parts": [630000, 270000, 100000], "fee": 3, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        }
+      ]
+    },
+    {
+      "name": "A chapter with no payable own recipients pays only the show fee",
+      "owner": "musicindex ADR 0114 R-AMOUNT-12",
+      "source": "Value Task 010",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 90, "fee": false},
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Fee", "split": 10, "fee": true}
+        ],
+        "value_time_splits": [],
+        "local_value_time_splits": [
+          {"start_time": 10, "duration": 5, "recipients": [{"route_type": "node", "address": "bad", "recipient_name": "Guest", "split": 100, "fee": false}]}
+        ]
+      },
+      "steps": [
+        {
+          "event": {"op": "boost", "position": 10, "amount_sats": 1000},
+          "expected": {"title": "Episode 164", "note": null, "shares": [["Host", 0.0, 0], ["Fee", 10.0, 100000]], "parts": [100000], "fee": 1, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        }
+      ]
+    },
+    {
+      "name": "The only payable own recipient gets the full chapter part",
+      "owner": "musicindex ADR 0114 R-AMOUNT-11 and R-AMOUNT-12",
+      "source": "Value Task 010",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 90, "fee": false},
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Fee", "split": 10, "fee": true}
+        ],
+        "value_time_splits": [],
+        "local_value_time_splits": [
+          {"start_time": 10, "duration": 5, "recipients": [{"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Guest", "split": 70, "fee": false}, {"route_type": "node", "address": "bad", "recipient_name": "Co-host", "split": 30, "fee": false}]}
+        ]
+      },
+      "steps": [
+        {
+          "event": {"op": "boost", "position": 10, "amount_sats": 1000},
+          "expected": {"title": "Episode 164", "note": null, "shares": [["Guest", 90.0, 900000], ["Host", 0.0, 0], ["Fee", 10.0, 100000]], "parts": [900000, 100000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
         }
       ]
     },

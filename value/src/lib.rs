@@ -12,6 +12,8 @@
 //!   show recipients. It gives the minimum boosts that pay the song or each show recipient 1 sat.
 //! - `amount::own_recipients_result` gives the boost percents and minimum boosts
 //!   for a time split with its own recipients.
+//! - `amount::song_merge_percents` and `amount::own_recipients_percents` give the
+//!   unrounded percents for a time split. The cases are in `value/cases/merge-percents.json`.
 //! - `short_address` gives the short form of a long address (musicindex ADR
 //!   0076 R-ADDRESS-2).
 //!

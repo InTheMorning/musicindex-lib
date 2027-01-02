@@ -1,0 +1,90 @@
+{
+  "about": "The percents of a time split, with no rounding and no scaling to 100. A case with no remote_percentage has own recipients. Compare with a tolerance of 1e-9.",
+  "cases": [
+    {
+      "name": "The song gets 90 percent after the show fee",
+      "show": [{"share": 95, "fee": false}, {"share": 5, "fee": true}],
+      "block": [{"share": 50, "fee": false}, {"share": 50, "fee": false}],
+      "remote_percentage": 90,
+      "expected_show": [9.5, 5],
+      "expected_block": [42.75, 42.75]
+    },
+    {
+      "name": "The song gets all at 0 percent without a show recipient",
+      "show": [],
+      "block": [{"share": 1, "fee": false}],
+      "remote_percentage": 0,
+      "expected_show": [],
+      "expected_block": [100]
+    },
+    {
+      "name": "The song gets all at 50 percent without a show recipient",
+      "show": [],
+      "block": [{"share": 1, "fee": false}],
+      "remote_percentage": 50,
+      "expected_show": [],
+      "expected_block": [100]
+    },
+    {
+      "name": "The song gets all at 100 percent without a show recipient",
+      "show": [],
+      "block": [{"share": 1, "fee": false}],
+      "remote_percentage": 100,
+      "expected_show": [],
+      "expected_block": [100]
+    },
+    {
+      "name": "One show fee gets all",
+      "show": [{"share": 5, "fee": true}],
+      "block": [{"share": 1, "fee": false}],
+      "remote_percentage": 90,
+      "expected_show": [100],
+      "expected_block": [0]
+    },
+    {
+      "name": "Two show fees divide the full amount",
+      "show": [{"share": 5, "fee": true}, {"share": 15, "fee": true}],
+      "block": [{"share": 1, "fee": false}],
+      "remote_percentage": 90,
+      "expected_show": [25, 75],
+      "expected_block": [0]
+    },
+    {
+      "name": "The song part stays unpaid when its shares total zero",
+      "show": [{"share": 95, "fee": false}, {"share": 5, "fee": true}],
+      "block": [{"share": 0, "fee": false}, {"share": 0, "fee": false}],
+      "remote_percentage": 90,
+      "expected_show": [9.5, 5],
+      "expected_block": [0, 0]
+    },
+    {
+      "name": "A song fee flag has no effect",
+      "show": [{"share": 95, "fee": false}, {"share": 5, "fee": true}],
+      "block": [{"share": 50, "fee": false}, {"share": 50, "fee": true}],
+      "remote_percentage": 90,
+      "expected_show": [9.5, 5],
+      "expected_block": [42.75, 42.75]
+    },
+    {
+      "name": "Own recipients divide the remainder after the show fee",
+      "show": [{"share": 5, "fee": true}, {"share": 95, "fee": false}],
+      "block": [{"share": 1, "fee": false}, {"share": 3, "fee": false}],
+      "expected_show": [5, 0],
+      "expected_block": [23.75, 71.25]
+    },
+    {
+      "name": "Only the show fee gets paid when no own share is valid",
+      "show": [{"share": 5, "fee": true}, {"share": 95, "fee": false}],
+      "block": [{"share": null, "fee": false}, {"share": 0, "fee": false}],
+      "expected_show": [5, 0],
+      "expected_block": [0, 0]
+    },
+    {
+      "name": "One own recipient gets the remainder with no valid share",
+      "show": [{"share": 5, "fee": true}, {"share": 95, "fee": false}],
+      "block": [{"share": null, "fee": false}],
+      "expected_show": [5, 0],
+      "expected_block": [95]
+    }
+  ]
+}

@@ -333,7 +333,33 @@ pub fn on_demand_payload(
     play_id: &str,
     destinations: Vec<LiveValueDestination>,
 ) -> Option<LiveValuePayload> {
-    if destinations.is_empty() {
+    on_demand_payload_with_episode_part(
+        title,
+        feed_guid,
+        item_guid,
+        feed_title,
+        play_id,
+        destinations,
+        None,
+    )
+}
+
+/// Makes a payload that can also pay the fee recipients of an episode.
+#[must_use]
+pub fn on_demand_payload_with_episode_part(
+    title: &str,
+    feed_guid: &str,
+    item_guid: &str,
+    feed_title: Option<&str>,
+    play_id: &str,
+    destinations: Vec<LiveValueDestination>,
+    episode_part: Option<EpisodePart>,
+) -> Option<LiveValuePayload> {
+    if destinations.is_empty()
+        && !episode_part
+            .as_ref()
+            .is_some_and(|part| part.destinations.iter().any(|destination| destination.fee))
+    {
         return None;
     }
     Some(LiveValuePayload {
@@ -347,7 +373,7 @@ pub fn on_demand_payload(
         is_dead_block: title == PLACEHOLDER_TITLE,
         is_payable: title != PLACEHOLDER_TITLE,
         destinations,
-        episode_part: None,
+        episode_part,
         payload_type: None,
         group: None,
     })
