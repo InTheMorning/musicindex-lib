@@ -27,6 +27,12 @@ The app gives the recipient name as the value `name`.
 The rows give exact percents. `musicindex_language::number::percent` gives the text of each percent, and an app does not
 format it.
 
+For each app fact, use the key `song-fact-source-` plus `FactSource::key`.
+Use `musicindex_language::date::short_date` to format the date, then give it as `date` with `Value::Text`.
+For an app cut, use `song-fact-cut-` plus `AppCut::key`.
+Use `musicindex_language::number::cut_percent` to format the cut, then give it as `percent` with `Value::Text`.
+For a note, use `song-fact-note-` plus `AppNote::key`.
+
 ## Copies
 
 Studio keeps a JavaScript copy of the percentage function.

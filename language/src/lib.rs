@@ -1,6 +1,7 @@
 //! Shared client messages and number text (musicindex ADR 0162).
 
 pub mod credit_roles;
+pub mod date;
 pub mod number;
 
 pub use number::Rounding;
@@ -178,6 +179,7 @@ messages! {
     CountRelease => "count-release",
     CountArtist => "count-artist",
     Sentences => "sentences",
+    DateShort => "date-short",
     BoostFailed => "boost-failed",
     BoostNoPayment => "boost-no-payment",
     BoostPaid => "boost-paid",
@@ -716,6 +718,12 @@ messages! {
     SongAppsEpisodeNoSongPayments => "song-apps-episode-no-song-payments",
     SongAppsLiveFeesFirst => "song-apps-live-fees-first",
     SongAppsLiveNoSongPayments => "song-apps-live-no-song-payments",
+    SongFactSourceTest => "song-fact-source-test",
+    SongFactSourceCode => "song-fact-source-code",
+    SongFactSourceOperator => "song-fact-source-operator",
+    SongFactCutKept => "song-fact-cut-kept",
+    SongFactCutAdded => "song-fact-cut-added",
+    SongFactNoteNoOwnValueBlock => "song-fact-note-no-own-value-block",
 }
 
 /// A named value in a client message

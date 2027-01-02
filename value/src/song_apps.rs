@@ -37,6 +37,14 @@ pub struct AppCut {
     pub on_top: bool,
 }
 
+impl AppCut {
+    /// Gives the key for this app cut
+    #[must_use]
+    pub const fn key(&self) -> &'static str {
+        if self.on_top { "added" } else { "kept" }
+    }
+}
+
 /// A condition of an app fact.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]

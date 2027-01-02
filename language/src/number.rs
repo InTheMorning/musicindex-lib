@@ -65,6 +65,20 @@ pub fn percent(value: f64, language: Language) -> String {
     )
 }
 
+/// Formats an app cut as a percentage in the selected language
+///
+/// An integer has no fractional digits. Other numbers have one fractional digit.
+/// The rounding mode is `HalfUp`.
+/// A nonbreaking space comes before the percent sign.
+#[must_use]
+pub fn cut_percent(value: f64, language: Language) -> String {
+    let places = usize::from(value.fract() != 0.0);
+    format!(
+        "{}\u{a0}%",
+        decimal(value, places, places, Rounding::HalfUp, language)
+    )
+}
+
 pub(crate) fn rounded(
     value: f64,
     minimum: usize,
@@ -121,11 +135,24 @@ pub(crate) fn plural(value: &Decimal, language: Language) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::percent;
+    use super::{cut_percent, percent};
     use crate::Language;
 
     #[test]
     fn percent_formats_negative_zero_without_a_sign() {
         assert_eq!(percent(-0.0, Language::En), "0.0\u{a0}%");
+    }
+
+    #[test]
+    fn cut_percent_formats_whole_numbers_and_fractions() {
+        for (value, english, french) in [
+            (5.0, "5\u{a0}%", "5\u{a0}%"),
+            (2.5, "2.5\u{a0}%", "2,5\u{a0}%"),
+            (3.0, "3\u{a0}%", "3\u{a0}%"),
+        ] {
+            assert_eq!(cut_percent(value, Language::En), english);
+            assert_eq!(cut_percent(value, Language::Fr), french);
+            assert_eq!(cut_percent(value, Language::FrCa), french);
+        }
     }
 }

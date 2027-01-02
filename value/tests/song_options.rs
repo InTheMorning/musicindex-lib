@@ -1,4 +1,4 @@
-use musicindex_language::Message;
+use musicindex_language::{Language, Message, Value, date::short_date, number::cut_percent};
 use musicindex_value::amount::{AmountError, Entry};
 use musicindex_value::song_apps::{APP_FACTS, AppNote, FactSource, group_apps};
 use musicindex_value::song_options::{
@@ -335,6 +335,59 @@ fn each_row_and_group_has_a_message() {
             assert!(
                 Message::from_key(&key).is_some(),
                 "ADR 0162: add `{key}` to `messages!` in language/src/lib.rs."
+            );
+        }
+    }
+    for fact in APP_FACTS {
+        let keys = [
+            Some(format!("song-fact-source-{}", fact.source.key())),
+            fact.cut.map(|cut| format!("song-fact-cut-{}", cut.key())),
+            fact.note
+                .map(|note| format!("song-fact-note-{}", note.key())),
+        ];
+        for key in keys.into_iter().flatten() {
+            assert!(
+                Message::from_key(&key).is_some(),
+                "ADR 0162: add `{key}` to `messages!` in language/src/lib.rs."
+            );
+        }
+    }
+}
+
+#[test]
+fn app_facts_have_localized_source_and_cut_text() {
+    for (language, expected_source, expected_kept, expected_added) in [
+        (
+            Language::En,
+            "Tested on Dec\u{a0}4,\u{a0}2026",
+            "The app keeps 5\u{a0}% of the boost.",
+            "The app adds 3\u{a0}% for itself on top of the boost.",
+        ),
+        (
+            Language::Fr,
+            "Testé le 4\u{a0}déc.\u{a0}2026",
+            "L’application garde 5\u{a0}% du boost.",
+            "L’application ajoute 3\u{a0}% pour elle-même en plus du boost.",
+        ),
+    ] {
+        for (app, expected_cut) in [
+            ("Podcast Guru", expected_kept),
+            ("Castamatic", expected_added),
+        ] {
+            let fact = group_apps(Episode, FeesFirst)
+                .find(|fact| fact.app == app)
+                .unwrap();
+            let source =
+                Message::from_key(&format!("song-fact-source-{}", fact.source.key())).unwrap();
+            let cut = fact.cut.unwrap();
+            let cut_message = Message::from_key(&format!("song-fact-cut-{}", cut.key())).unwrap();
+            let date = short_date(fact.date, language).unwrap();
+            let percent = cut_percent(cut.percent, language);
+            let source_text = language.text(source, &[("date", Value::Text(&date))]);
+            let cut_text = language.text(cut_message, &[("percent", Value::Text(&percent))]);
+            assert_eq!(
+                format!("{}\n{source_text}\n{cut_text}", fact.app),
+                format!("{app}\n{expected_source}\n{expected_cut}")
             );
         }
     }

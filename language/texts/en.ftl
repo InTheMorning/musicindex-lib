@@ -15,6 +15,20 @@ count-artist = { PLURAL($count) ->
    *[other] { NUMBER($count) } artists
     }
 sentences = { $first } { $second }
+date-short = { $month ->
+    [jan] Jan
+    [feb] Feb
+    [mar] Mar
+    [apr] Apr
+    [may] May
+    [jun] Jun
+    [jul] Jul
+    [aug] Aug
+    [sep] Sep
+    [oct] Oct
+    [nov] Nov
+   *[dec] Dec
+    } { $day }, { $year }
 boost-failed = The boost failed.
 boost-no-payment = No payment was sent.
 boost-paid = { PLURAL($count) ->
@@ -816,3 +830,9 @@ song-apps-episode-song-part-first = Song part first
 song-apps-episode-no-song-payments = No song payments
 song-apps-live-fees-first = Apps that follow the live song
 song-apps-live-no-song-payments = Apps that do not follow the live song
+song-fact-source-test = Tested on { $date }
+song-fact-source-code = From the code of { $date }
+song-fact-source-operator = Not tested, reported on { $date }
+song-fact-cut-kept = The app keeps { $percent } of the boost.
+song-fact-cut-added = The app adds { $percent } for itself on top of the boost.
+song-fact-note-no-own-value-block = In the test, the live show had no payments of its own.
