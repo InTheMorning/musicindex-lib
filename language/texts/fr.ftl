@@ -149,7 +149,13 @@ boost-send-button = { PLURAL($sats) ->
     [one] Envoyer { NUMBER($sats) } sat
    *[other] Envoyer { NUMBER($sats) } sats
     }
-boost-unknown-episode-song = L’application ne peut pas payer ce morceau. Le boost paie l’émission.
+boost-unknown-episode-song = L’application ne peut pas payer ce morceau. Le boost paie seulement la part de l’émission.
+boost-unpaid-own-recipients = L’application ne peut pas payer les destinataires de ce chapitre. Le boost paie seulement les frais de l’émission.
+boost-nothing-to-pay = L’application ne peut payer aucun destinataire à ce moment de l’épisode.
+boost-unpaid-part = { PLURAL($sats) ->
+    [one] Non payé : { NUMBER($sats) } sat
+   *[other] Non payé : { NUMBER($sats) } sats
+    }
 boost-routing-fee-estimate = Les frais de routage s’ajoutent : environ { NUMBER($fee) } { PLURAL($fee) ->
     [one] sat
    *[other] sats

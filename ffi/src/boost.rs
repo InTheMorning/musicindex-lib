@@ -2695,12 +2695,18 @@ impl From<routes::BoostRoutes> for BoostRoutes {
 pub struct ManualBoostPreview {
     pub shares: Vec<BoostShare>,
     pub routing_fee_sats: i64,
+    pub amount_sats: i64,
+    pub unpaid_sats: i64,
+    pub sent_sats: i64,
 }
 impl From<sheet::ManualBoostPreview> for ManualBoostPreview {
     fn from(v: sheet::ManualBoostPreview) -> Self {
         Self {
             shares: v.shares.into_iter().map(Into::into).collect(),
             routing_fee_sats: v.routing_fee_sats,
+            amount_sats: v.amount_sats,
+            unpaid_sats: v.unpaid_sats,
+            sent_sats: v.sent_sats,
         }
     }
 }
@@ -2709,6 +2715,9 @@ impl From<ManualBoostPreview> for sheet::ManualBoostPreview {
         Self {
             shares: v.shares.into_iter().map(Into::into).collect(),
             routing_fee_sats: v.routing_fee_sats,
+            amount_sats: v.amount_sats,
+            unpaid_sats: v.unpaid_sats,
+            sent_sats: v.sent_sats,
         }
     }
 }
@@ -2751,15 +2760,28 @@ pub fn boost_manual_preview(
     .into()
 }
 
-/// Calls the crate rule `boost_send_button`
+/// Gives the Send button text for `sent_sats`.
+///
+/// The app shows no Send button when there is no target.
 #[uniffi::export]
 #[must_use]
 #[expect(
     clippy::needless_pass_by_value,
     reason = "UniFFI takes owned input values"
 )]
-pub fn boost_send_button(amount_sats: i64, language: String) -> String {
-    sheet::send_button(amount_sats, Language::from_tag(&language))
+pub fn boost_send_button(preview: ManualBoostPreview, language: String) -> String {
+    sheet::send_button(&preview.into(), Language::from_tag(&language))
+}
+
+/// Gives the text for the unpaid sats when `unpaid_sats` is nonzero.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_unpaid_part(preview: ManualBoostPreview, language: String) -> Option<String> {
+    sheet::unpaid_part(&preview.into(), Language::from_tag(&language))
 }
 
 /// Calls the crate rule `boost_routing_fee_estimate`
@@ -2782,10 +2804,14 @@ pub fn boost_routing_fee_estimate(preview: ManualBoostPreview, language: String)
 )]
 pub fn boost_payments_footer(
     target: ManualBoostTarget,
-    amount_sats: i64,
+    preview: ManualBoostPreview,
     language: String,
 ) -> String {
-    sheet::payments_footer(&target.into(), amount_sats, Language::from_tag(&language))
+    sheet::payments_footer(
+        &target.into(),
+        &preview.into(),
+        Language::from_tag(&language),
+    )
 }
 
 /// Calls the crate rule `boost_auto_boost_settings_value`

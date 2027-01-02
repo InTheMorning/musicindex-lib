@@ -474,33 +474,33 @@ impl EpisodeSongs {
     }
 
     /// Gives the manual target, show and note for the position.
+    ///
+    /// When the app cannot pay a song or chapter, a manual boost pays only the show part
+    /// (musicindex ADR 0114 R-AMOUNT-12). The app shows no Send button when there is no target.
     #[must_use]
     pub fn boost(&self, position: f64, play_id: &str, language: Language) -> EpisodeBoost {
         let Some(split) = self.payable_split(position) else {
-            return self.episode_boost(None);
+            return ready(self.value.payload.clone(), "", None, None);
         };
-        match &self.value.splits[split].target {
-            EpisodeSplitTarget::Local { destinations } => {
-                let payload = on_demand_payload_with_episode_part(
-                    &self.value.title,
-                    &self.value.feed_guid,
-                    &self.value.item_guid,
-                    self.value.feed_title.as_deref(),
-                    play_id,
-                    destinations.clone(),
-                    Some(EpisodePart {
-                        song_percentage: 100.0,
-                        destinations: self.value.destinations.clone(),
-                    }),
-                );
-                ready(payload, "", None, None)
-            }
+        let split_value = &self.value.splits[split];
+        match &split_value.target {
+            EpisodeSplitTarget::Local { destinations } => self.manual_split_boost(
+                destinations,
+                100.0,
+                play_id,
+                language,
+                Message::BoostUnpaidOwnRecipients,
+            ),
             EpisodeSplitTarget::Remote { .. } => match self.song_payment(split, play_id) {
                 EpisodeSongPayment::Reading => EpisodeBoost::Reading,
                 EpisodeSongPayment::Failed => EpisodeBoost::Failed,
-                EpisodeSongPayment::Unknown => {
-                    self.episode_boost(Some(language.text(Message::BoostUnknownEpisodeSong, &[])))
-                }
+                EpisodeSongPayment::Unknown => self.manual_split_boost(
+                    &[],
+                    split_value.percentage,
+                    play_id,
+                    language,
+                    Message::BoostUnknownEpisodeSong,
+                ),
                 EpisodeSongPayment::Known { payload, show } => {
                     let artist = self
                         .known_song(split)
@@ -512,8 +512,36 @@ impl EpisodeSongs {
         }
     }
 
-    fn episode_boost(&self, note: Option<String>) -> EpisodeBoost {
-        ready(self.value.payload.clone(), "", None, note)
+    fn manual_split_boost(
+        &self,
+        destinations: &[LiveValueDestination],
+        percentage: f64,
+        play_id: &str,
+        language: Language,
+        unpaid_note: Message,
+    ) -> EpisodeBoost {
+        let payload = on_demand_payload_with_episode_part(
+            &self.value.title,
+            &self.value.feed_guid,
+            &self.value.item_guid,
+            self.value.feed_title.as_deref(),
+            play_id,
+            destinations.to_vec(),
+            Some(EpisodePart {
+                song_percentage: percentage,
+                destinations: self.value.destinations.clone(),
+            }),
+        )
+        .filter(|payload| payload.is_payable);
+        let note = destinations.is_empty().then(|| {
+            let message = if payload.is_some() {
+                unpaid_note
+            } else {
+                Message::BoostNothingToPay
+            };
+            language.text(message, &[])
+        });
+        ready(payload, "", None, note)
     }
 
     fn with_episode_part(

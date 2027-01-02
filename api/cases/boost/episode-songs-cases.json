@@ -91,7 +91,7 @@
         },
         {
           "event": {"op": "boost", "position": 842},
-          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": null, "note": "The app cannot pay any recipient at this time of the episode."}
         },
         {
           "event": {"op": "boost", "position": 855},
@@ -201,11 +201,11 @@
         },
         {
           "event": {"op": "boost", "position": 21},
-          "expected": {"title": null, "note": null}
+          "expected": {"title": null, "note": "The app cannot pay any recipient at this time of the episode."}
         },
         {
           "event": {"op": "boost", "position": 30},
-          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": null, "note": "The app cannot pay any recipient at this time of the episode."}
         },
         {
           "event": {"op": "song_payment", "split": 0},
@@ -296,7 +296,7 @@
       "steps": [
         {
           "event": {"op": "boost", "position": 10, "amount_sats": 1000},
-          "expected": {"title": "Episode 164", "note": null, "shares": [["Host", 0.0, 0], ["Fee", 10.0, 100000]], "parts": [100000], "fee": 1, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": "Episode 164", "note": "The app cannot pay the recipients of this chapter. The boost pays only the fees of the show.", "shares": [["Host", 0.0, 0], ["Fee", 10.0, 100000]], "parts": [100000], "fee": 1, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
         }
       ]
     },
@@ -669,7 +669,7 @@
         },
         {
           "event": {"op": "boost", "position": 12},
-          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": null, "note": "The app cannot pay any recipient at this time of the episode."}
         },
         {
           "event": {"op": "sheet", "position": 20},
@@ -681,7 +681,7 @@
         },
         {
           "event": {"op": "boost", "position": 20, "language": "fr-CA"},
-          "expected": {"title": "Episode 164", "note": "L’application ne peut pas payer ce morceau. Le boost paie le balado.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": null, "note": "L’application ne peut payer aucun destinataire à ce moment de l’épisode."}
         }
       ]
     },
@@ -721,7 +721,7 @@
         },
         {
           "event": {"op": "boost", "position": 1},
-          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": null, "note": "The app cannot pay any recipient at this time of the episode."}
         },
         {
           "event": {"op": "boost", "position": 6},
@@ -929,7 +929,7 @@
       ]
     },
     {
-      "name": "An unknown song in a batch between two known songs pays the episode",
+      "name": "An unknown song at 100 percent has no target without a show fee",
       "owner": "Rainbrook ADR 0035 and ADR 0047",
       "source": "Episode Songs Task 001, Part 1",
       "episode": {
@@ -966,7 +966,7 @@
         },
         {
           "event": {"op": "boost", "position": 15},
-          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": null, "note": "The app cannot pay any recipient at this time of the episode."}
         },
         {
           "event": {"op": "song_payment", "split": 1},
@@ -1167,7 +1167,7 @@
         },
         {
           "event": {"op": "boost", "position": 5},
-          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays the show.", "shares": [["Host", 100.0, 1000000]], "parts": [1000000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+          "expected": {"title": null, "note": "The app cannot pay any recipient at this time of the episode."}
         }
       ]
     },
@@ -1290,6 +1290,196 @@
         {
           "event": {"op": "marks", "duration": 40},
           "expected": [0.0125, 0.25, 0.5]
+        }
+      ]
+    },
+    {
+      "name": "An unknown song at 90 percent pays the host and fee",
+      "owner": "musicindex ADR 0114 R-AMOUNT-12",
+      "source": "Value Task 011",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 95, "fee": false},
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Fee", "split": 5, "fee": true}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "", "start_time": 1, "duration": 10, "remote_percentage": 90}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "song_payment", "split": 0},
+          "expected": "unknown"
+        },
+        {
+          "event": {"op": "boost", "position": 5},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays only the part of the show.", "shares": [["Host", 9.5, 95000], ["Fee", 5.0, 50000]], "parts": [95000, 50000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost_preview", "position": 5, "amount_sats": 1000},
+          "expected": {"amount_sats": 1000, "unpaid_sats": 855, "sent_sats": 145, "unpaid_part": "Not paid: 855 sats", "send_button": "Send 145 sats", "payments_footer": "The split of Episode 164 for 145 sats."}
+        },
+        {
+          "event": {"op": "boost", "position": 5, "language": "fr-CA"},
+          "expected": {"title": "Episode 164", "note": "L’application ne peut pas payer ce morceau. Le boost paie seulement la part de l’émission.", "shares": [["Host", 9.5, 95000], ["Fee", 5.0, 50000]], "parts": [95000, 50000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost_preview", "position": 5, "amount_sats": 1000, "language": "fr-CA"},
+          "expected": {"amount_sats": 1000, "unpaid_sats": 855, "sent_sats": 145, "unpaid_part": "Non payé : 855 sats", "send_button": "Envoyer 145 sats", "payments_footer": "Répartition de 145 sats pour « Episode 164 »."}
+        },
+        {
+          "event": {"op": "boost_preview", "position": 5, "amount_sats": 1},
+          "expected": {"amount_sats": 1, "unpaid_sats": 1, "sent_sats": 0, "unpaid_part": "Not paid: 1 sat", "send_button": "Send 0 sats", "payments_footer": "The split of Episode 164 for 0 sats."}
+        },
+        {
+          "event": {"op": "boost_preview", "position": 5, "amount_sats": 1, "language": "fr-CA"},
+          "expected": {"amount_sats": 1, "unpaid_sats": 1, "sent_sats": 0, "unpaid_part": "Non payé : 1 sat", "send_button": "Envoyer 0 sat", "payments_footer": "Répartition de 0 sat pour « Episode 164 »."}
+        }
+      ]
+    },
+    {
+      "name": "The sent amount includes the millisats that rounding removes",
+      "owner": "musicindex ADR 0114 R-AMOUNT-12",
+      "source": "Value Task 011",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "lnaddress", "address": "host@wallet.host", "recipient_name": "Host", "split": 95, "fee": false},
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Fee", "split": 5, "fee": true}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "", "start_time": 1, "duration": 10, "remote_percentage": 90}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "boost", "position": 5, "amount_sats": 999},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays only the part of the show.", "shares": [["Host", 9.5, 94000], ["Fee", 5.0, 49950]], "parts": [94000, 49950], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost_preview", "position": 5, "amount_sats": 999},
+          "expected": {"amount_sats": 999, "unpaid_sats": 854, "sent_sats": 145, "unpaid_part": "Not paid: 854 sats", "send_button": "Send 145 sats", "payments_footer": "The split of Episode 164 for 145 sats."}
+        }
+      ]
+    },
+    {
+      "name": "The payable show recipients divide the share of an absent fee recipient",
+      "owner": "musicindex ADR 0114 R-AMOUNT-12",
+      "source": "Value Task 011",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 80, "fee": false},
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Fee", "split": 20, "fee": true},
+          {"route_type": "node", "address": "bad", "recipient_name": "Absent fee", "split": 100, "fee": true}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "", "start_time": 1, "duration": 10, "remote_percentage": 90}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "boost", "position": 5},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays only the part of the show.", "shares": [["Host", 8.0, 80000], ["Fee", 20.0, 200000]], "parts": [80000, 200000], "fee": 2, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost_preview", "position": 5, "amount_sats": 1000},
+          "expected": {"amount_sats": 1000, "unpaid_sats": 720, "sent_sats": 280, "unpaid_part": "Not paid: 720 sats", "send_button": "Send 280 sats", "payments_footer": "The split of Episode 164 for 280 sats."}
+        },
+        {
+          "event": {"op": "boost_preview", "position": 0, "amount_sats": 100},
+          "expected": {"amount_sats": 100, "unpaid_sats": 0, "sent_sats": 100, "unpaid_part": null, "send_button": "Send 100 sats", "payments_footer": "The split of Episode 164 for 100 sats."}
+        }
+      ]
+    },
+    {
+      "name": "An unknown song below 100 percent can pay a show with no fee",
+      "owner": "musicindex ADR 0114 R-AMOUNT-12",
+      "source": "Value Task 011",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 100, "fee": false}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "", "start_time": 1, "duration": 10, "remote_percentage": 90}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "boost", "position": 5},
+          "expected": {"title": "Episode 164", "note": "The app cannot pay this song. The boost pays only the part of the show.", "shares": [["Host", 10.0, 100000]], "parts": [100000], "fee": 1, "record": ["Episode 164", "Homegrown Hits", "show", "episode"]}
+        },
+        {
+          "event": {"op": "boost_preview", "position": 5, "amount_sats": 1000},
+          "expected": {"amount_sats": 1000, "unpaid_sats": 900, "sent_sats": 100, "unpaid_part": "Not paid: 900 sats", "send_button": "Send 100 sats", "payments_footer": "The split of Episode 164 for 100 sats."}
+        }
+      ]
+    },
+    {
+      "name": "A half sat of the unpaid part rounds up",
+      "owner": "musicindex ADR 0114 R-AMOUNT-12",
+      "source": "Value Task 011",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Host", "split": 95, "fee": false},
+          {"route_type": "node", "address": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "recipient_name": "Fee", "split": 5, "fee": true}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "", "start_time": 1, "duration": 10, "remote_percentage": 60}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "boost_preview", "position": 5, "amount_sats": 150},
+          "expected": {"amount_sats": 150, "unpaid_sats": 86, "sent_sats": 64, "unpaid_part": "Not paid: 86 sats", "send_button": "Send 64 sats", "payments_footer": "The split of Episode 164 for 64 sats."}
+        }
+      ]
+    },
+    {
+      "name": "An unknown song has no target when no show recipient is payable",
+      "owner": "musicindex ADR 0114 R-AMOUNT-12",
+      "source": "Value Task 011",
+      "episode": {
+        "feed_guid": "show",
+        "track_guid": "episode",
+        "title": "Episode 164",
+        "feed_title": "Homegrown Hits",
+        "payment_routes": [
+          {"route_type": "node", "address": "bad", "recipient_name": "Host", "split": 95, "fee": false},
+          {"route_type": "node", "address": "bad", "recipient_name": "Fee", "split": 5, "fee": true}
+        ],
+        "value_time_splits": [
+          {"remote_feed_guid": "album", "remote_item_guid": "", "start_time": 1, "duration": 10, "remote_percentage": 90}
+        ],
+        "local_value_time_splits": []
+      },
+      "steps": [
+        {
+          "event": {"op": "boost", "position": 5},
+          "expected": {"title": null, "note": "The app cannot pay any recipient at this time of the episode."}
         }
       ]
     }

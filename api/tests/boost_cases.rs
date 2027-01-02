@@ -1087,7 +1087,10 @@ fn sheet_step(e: &Value) -> Value {
                 json!({"shares":p.shares.iter().map(share_json).collect::<Vec<_>>(),"routing_fee_sats":p.routing_fee_sats})
             }
         }
-        "send_button" => json!(sheet::send_button(int(e, "amount_sats"), Language::En)),
+        "send_button" => json!(sheet::send_button(
+            &ManualBoostPreview::new(int(e, "amount_sats"), &[], None),
+            Language::En
+        )),
         "payments_footer" => {
             let target = if e["track"].is_object() {
                 ManualBoostTarget::Station(track(&e["track"]).unwrap())
@@ -1100,7 +1103,7 @@ fn sheet_step(e: &Value) -> Value {
             };
             json!(sheet::payments_footer(
                 &target,
-                int(e, "amount_sats"),
+                &ManualBoostPreview::new(int(e, "amount_sats"), &[], None),
                 Language::En
             ))
         }
@@ -1280,7 +1283,7 @@ fn episode_song_step(
                 json!([song.title, song.artist, song.image_url])
             });
         }
-        "boost" => return episode_boost_case(songs, event),
+        "boost" | "boost_preview" => return episode_boost_case(songs, event),
         "song_payment" => {
             use musicindex_api::boost::episode_songs::EpisodeSongPayment;
             return match songs.song_payment(
@@ -1347,7 +1350,7 @@ fn episode_boost_case(
     songs: &musicindex_api::boost::episode_songs::EpisodeSongs,
     event: &Value,
 ) -> Value {
-    use musicindex_api::boost::{ManualBoostPreview, episode_songs::EpisodeBoost};
+    use musicindex_api::boost::{ManualBoostPreview, episode_songs::EpisodeBoost, sheet};
 
     let language = Language::from_tag(event["language"].as_str().unwrap_or("en"));
     let (target, show, note) = match songs.boost(number(event, "position"), "play", language) {
@@ -1361,6 +1364,17 @@ fn episode_boost_case(
     let amount = event["amount_sats"].as_i64().unwrap_or(1_000);
     let preview =
         ManualBoostPreview::new(amount, &payload.destinations, payload.episode_part.as_ref());
+    if event["op"] == "boost_preview" {
+        assert_eq!(preview.unpaid_sats + preview.sent_sats, preview.amount_sats);
+        return json!({
+            "amount_sats": preview.amount_sats,
+            "unpaid_sats": preview.unpaid_sats,
+            "sent_sats": preview.sent_sats,
+            "unpaid_part": sheet::unpaid_part(&preview, language),
+            "send_button": sheet::send_button(&preview, language),
+            "payments_footer": sheet::payments_footer(target.as_ref().unwrap(), &preview, language),
+        });
+    }
     let shares: Vec<_> = preview
         .shares
         .iter()

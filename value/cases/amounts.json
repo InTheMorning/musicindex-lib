@@ -760,6 +760,49 @@
       }
     },
     {
+      "name": "R-AMOUNT-12 item 2: a song with no valid recipient stays unpaid, and the show gets the same parts.",
+      "amount_msat": 1000000,
+      "app_percents": [],
+      "episode": [
+        {
+          "share": "95",
+          "fee": false
+        },
+        {
+          "share": "5",
+          "fee": true
+        }
+      ],
+      "songs": [
+        {
+          "remote_percentage": 90,
+          "entries": [
+            {
+              "share": "0",
+              "fee": false
+            },
+            {
+              "share": "0",
+              "fee": false
+            }
+          ]
+        }
+      ],
+      "parts_msat": {
+        "app": [],
+        "episode": [
+          95000,
+          50000
+        ],
+        "songs": [
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
       "name": "App percents that total more than 100 give an error.",
       "amount_msat": 1000,
       "app_percents": [

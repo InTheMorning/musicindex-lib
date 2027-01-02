@@ -34,7 +34,6 @@ search-scope-podcast-text = { PLURAL($count) ->
     [one] Retirez le champ pour rechercher des balados.
    *[other] Retirez les champs pour rechercher des balados.
     }
-boost-unknown-episode-song = L’application ne peut pas payer ce morceau. Le boost paie le balado.
 
 ## Credit role and group names (musicindex ADR 0162 R-LANG-10).
 

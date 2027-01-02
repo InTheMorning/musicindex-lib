@@ -477,11 +477,14 @@ func sheetStep(_ e: Object) -> Any {
         let p=boostManualPreview(amountSats:int(e,"amount_sats"),destinations:(e["destinations"] as! [Object]).map(routeDestination))
         if text(e,"op")=="estimate" { return boostRoutingFeeEstimate(preview:p, language:"en") }
         return ["shares":p.shares.map(shareJSON),"routing_fee_sats":p.routingFeeSats] as Object
-    case "send_button":return boostSendButton(amountSats:int(e,"amount_sats"), language:"en")
+    case "send_button":
+        let preview = boostManualPreview(amountSats:int(e,"amount_sats"),destinations:[])
+        return boostSendButton(preview:preview, language:"en")
     case "payments_footer":
         let t:ManualBoostTarget
         if let track=track(e["track"]) { t = .station(track:track) } else { t = .onDemand(title:text(e,"title"),artist:"",payload:payload(e["payload"])!) }
-        return boostPaymentsFooter(target:t,amountSats:int(e,"amount_sats"), language:"en")
+        let preview = boostManualPreview(amountSats:int(e,"amount_sats"),destinations:[])
+        return boostPaymentsFooter(target:t,preview:preview, language:"en")
     case "auto_boost_settings_value":return boostAutoBoostSettingsValue(enabled:bool(e,"enabled"),amountSats:int(e,"amount_sats"), language:"en")
     case "override_title":return boostOverrideTitle(target:target(e["target"] as! Object), language:"en")
     case "override_value":return boostOverrideValue(choice:(e["choice"] as? Object).map(choice), language:"en")
@@ -547,13 +550,21 @@ func episodeSongResponse(_ event: Object) -> Data {
 }
 
 func episodeBoostStep(_ songs: EpisodeSongs, _ event: Object) -> Any {
-    switch songs.boost(position:number(event,"position"),playId:"play",language:event["language"] as? String ?? "en") {
+    let language = event["language"] as? String ?? "en"
+    switch songs.boost(position:number(event,"position"),playId:"play",language:language) {
     case .reading:return "reading"
     case .failed:return "failed"
     case .ready(let target, let show, let note):
         guard case .onDemand(_, _, let payload)? = target else { return ["title":null,"note":nullable(note)] as Object }
         let amount = (event["amount_sats"] as? NSNumber)?.int64Value ?? 1_000
         let preview = boostManualPreview(amountSats:amount,destinations:payload.destinations,episodePart:payload.episodePart)
+        if text(event,"op") == "boost_preview" {
+            precondition(preview.unpaidSats + preview.sentSats == preview.amountSats)
+            return ["amount_sats":preview.amountSats,"unpaid_sats":preview.unpaidSats,"sent_sats":preview.sentSats,
+                    "unpaid_part":nullable(boostUnpaidPart(preview:preview,language:language)),
+                    "send_button":boostSendButton(preview:preview,language:language),
+                    "payments_footer":boostPaymentsFooter(target:target!,preview:preview,language:language)] as Object
+        }
         let shares = boostShares(amountSats:amount,destinations:payload.destinations,episodePart:payload.episodePart)
         precondition(preview.shares == shares)
         guard case .pay(_, let parts) = boostDecideManual(amountSats:amount,target:target,pairing:BoostPairing()) else {
@@ -617,7 +628,7 @@ func episodeSongStep(_ songs: EpisodeSongs, _ event: Object) -> Any {
     case "shown":
         guard let song = songs.shownSong(position:position()) else { return null }
         return [song.title,nullable(song.artist),nullable(song.imageUrl)] as [Any]
-    case "boost":return episodeBoostStep(songs, event)
+    case "boost","boost_preview":return episodeBoostStep(songs, event)
     case "song_payment":
         switch songs.songPayment(split:UInt32(int(event,"split")),playId:"visit") {
         case .reading:return "reading"

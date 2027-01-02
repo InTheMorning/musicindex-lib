@@ -368,10 +368,10 @@ private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
         val p=boostManualPreview(e.getLong("amount_sats"),e.getJSONArray("destinations").objects().map(::routeDestination))
         if(e.getString("op")=="estimate") boostRoutingFeeEstimate(p, "en") else obj("shares" to p.shares.map(::shareJson),"routing_fee_sats" to p.routingFeeSats)
     }
-    "send_button" -> boostSendButton(e.getLong("amount_sats"), "en")
+    "send_button" -> boostSendButton(boostManualPreview(e.getLong("amount_sats"), emptyList()), "en")
     "payments_footer" -> {
         val t=track(e.optJSONObject("track"))?.let { ManualBoostTarget.Station(it) } ?: ManualBoostTarget.OnDemand(e.getString("title"),"",payload(e.getJSONObject("payload"))!!)
-        boostPaymentsFooter(t,e.getLong("amount_sats"), "en")
+        boostPaymentsFooter(t,boostManualPreview(e.getLong("amount_sats"), emptyList()), "en")
     }
     "auto_boost_settings_value" -> boostAutoBoostSettingsValue(e.getBoolean("enabled"),e.getLong("amount_sats"), "en")
     "override_title" -> boostOverrideTitle(target(e.getJSONObject("target")), "en")
@@ -451,6 +451,14 @@ private fun episodeBoostStep(songs: EpisodeSongs, event: JSONObject): Any {
             val payload = target.payload
             val amount = event.optLong("amount_sats", 1_000)
             val preview = boostManualPreview(amount, payload.destinations, payload.episodePart)
+            if (event.getString("op") == "boost_preview") {
+                val language = event.optString("language", "en")
+                check(preview.unpaidSats + preview.sentSats == preview.amountSats)
+                return obj("amount_sats" to preview.amountSats, "unpaid_sats" to preview.unpaidSats,
+                    "sent_sats" to preview.sentSats, "unpaid_part" to boostUnpaidPart(preview, language),
+                    "send_button" to boostSendButton(preview, language),
+                    "payments_footer" to boostPaymentsFooter(target, preview, language))
+            }
             val shares = boostShares(amount, payload.destinations, payload.episodePart)
             check(preview.shares == shares)
             val parts = (boostDecideManual(amount, target, BoostPairing()) as BoostDecision.Pay).parts
@@ -495,7 +503,7 @@ private fun episodeSongStep(songs: EpisodeSongs, event: JSONObject): Any? {
         "current" -> return listOf(songs.currentIndex(position())?.toLong(), songs.buttonText(position(), language))
         "marks" -> return songs.marks(duration)
         "shown" -> return songs.shownSong(position())?.let { listOf(it.title, it.artist, it.imageUrl) }
-        "boost" -> return episodeBoostStep(songs, event)
+        "boost", "boost_preview" -> return episodeBoostStep(songs, event)
         "song_payment" -> return when (val payment = songs.songPayment(event.getLong("split").toUInt(), "visit")) {
             is EpisodeSongPayment.Reading -> "reading"
             is EpisodeSongPayment.Unknown -> "unknown"

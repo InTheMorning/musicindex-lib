@@ -20,11 +20,21 @@ pub fn routing_fee_sats(parts: &[BoostPart]) -> i64 {
     });
     i64::try_from(fee_msat.div_ceil(1000)).unwrap_or(i64::MAX)
 }
-/// The shares and routing fee estimate before Send
+/// The shares, sat totals and routing fee estimate before Send.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ManualBoostPreview {
     pub shares: Vec<BoostShare>,
     pub routing_fee_sats: i64,
+    /// The number of sats that the listener entered.
+    pub amount_sats: i64,
+    /// The number of sats that the app cannot pay, rounded to the nearest sat.
+    ///
+    /// This value excludes the difference from rounding each share to its payment unit.
+    /// Subtracting the paid shares from the number of sats that the listener entered also counts that difference.
+    pub unpaid_sats: i64,
+    /// The number of sats that the listener entered less `unpaid_sats`.
+    /// This value excludes routing fees and includes rounding differences.
+    pub sent_sats: i64,
 }
 impl ManualBoostPreview {
     /// Makes the preview for one amount and its destinations
@@ -43,6 +53,11 @@ impl ManualBoostPreview {
         episode_part: Option<&EpisodePart>,
     ) -> Self {
         let shares = boost_shares(amount_sats, destinations, episode_part);
+        let unpaid_sats = if episode_part.is_some() {
+            unpaid_sats(amount_sats, &shares)
+        } else {
+            0
+        };
         let parts: Vec<_> = shares
             .iter()
             .filter(|s| s.msat > 0)
@@ -54,16 +69,48 @@ impl ManualBoostPreview {
         Self {
             routing_fee_sats: routing_fee_sats(&parts),
             shares,
+            amount_sats,
+            unpaid_sats,
+            sent_sats: amount_sats - unpaid_sats,
         }
     }
 }
-/// Gives the Send button text
+
+#[expect(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    reason = "share percentages use f64 and the unpaid amount is rounded to whole sats"
+)]
+fn unpaid_sats(amount_sats: i64, shares: &[BoostShare]) -> i64 {
+    let percent = 100.0 - shares.iter().map(|share| share.percent).sum::<f64>();
+    if percent <= 1e-6 || amount_sats <= 0 {
+        return 0;
+    }
+    // The first rounding removes the floating-point error, so that a half sat always rounds up.
+    let unpaid_msat = (amount_sats as f64 * 1000.0 * (percent / 100.0)).round();
+    (unpaid_msat / 1000.0).round() as i64
+}
+
+/// Gives the Send button text for `sent_sats`.
+///
+/// The app shows no Send button when there is no target.
 #[must_use]
-pub fn send_button(amount_sats: i64, language: Language) -> String {
+pub fn send_button(preview: &ManualBoostPreview, language: Language) -> String {
     language.text(
         Message::BoostSendButton,
-        &[("sats", Value::Count(amount_sats))],
+        &[("sats", Value::Count(preview.sent_sats))],
     )
+}
+
+/// Gives the text for the unpaid sats when `unpaid_sats` is nonzero.
+#[must_use]
+pub fn unpaid_part(preview: &ManualBoostPreview, language: Language) -> Option<String> {
+    (preview.unpaid_sats != 0).then(|| {
+        language.text(
+            Message::BoostUnpaidPart,
+            &[("sats", Value::Count(preview.unpaid_sats))],
+        )
+    })
 }
 /// Gives the routing fee estimate text
 #[must_use]
@@ -78,9 +125,13 @@ pub fn routing_fee_estimate(preview: &ManualBoostPreview, language: Language) ->
         ],
     )
 }
-/// Gives the payment list footer
+/// Gives the payment list footer for `sent_sats`.
 #[must_use]
-pub fn payments_footer(target: &ManualBoostTarget, amount_sats: i64, language: Language) -> String {
+pub fn payments_footer(
+    target: &ManualBoostTarget,
+    preview: &ManualBoostPreview,
+    language: Language,
+) -> String {
     let name = match target {
         ManualBoostTarget::Station(track) => track
             .album
@@ -93,7 +144,7 @@ pub fn payments_footer(target: &ManualBoostTarget, amount_sats: i64, language: L
         Message::BoostPaymentsFooter,
         &[
             ("name", Value::Text(name)),
-            ("sats", Value::Count(amount_sats)),
+            ("sats", Value::Count(preview.sent_sats)),
         ],
     )
 }

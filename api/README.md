@@ -220,6 +220,13 @@ because the model adds the tolerance before the start of a song. Give `None` for
 The play counter gives a song moment when playback leaves a song (Rainbrook ADR 0047).
 No app uses `boost::overrides::on_demand_permitted` at this time. Rainbrook ADR 0047 owns its rule.
 
+A manual boost during a song that the app cannot pay sends only the show part (musicindex ADR 0114 R-AMOUNT-12).
+If the app cannot pay the recipients of a chapter, the manual boost sends only the show fees.
+Use `sheet::unpaid_part` to show how many sats stay unpaid.
+The Send button and the payment list footer show `sent_sats` from the preview.
+`sent_sats` includes rounding differences and excludes routing fees.
+Show no Send button when there is no target.
+
 The app reads the boost value, waits for the read and pays.
 For boost payments, the app makes each request and wallet call and records the spending.
 The app keeps the boost stores, settings keys, kept show title and feed title.

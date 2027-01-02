@@ -23,6 +23,10 @@ The result is for payable recipients only. An app that pays uses `EpisodeSongs::
 If no own recipient is payable, the boost pays only the show fees. The remainder stays unpaid.
 The cases are in `value/cases/own-recipients.json`. musicindex ADR 0114 R-AMOUNT-11 and R-AMOUNT-12 own the rules.
 
+A manual boost during a song that the app cannot pay sends only the show part.
+The song part stays unpaid (musicindex ADR 0114 R-AMOUNT-12).
+See `value/cases/amounts.json` for an example.
+
 `amount::song_merge_percents` gives the unrounded percents for a song time split.
 `amount::own_recipients_percents` gives the unrounded percents for a time split with its own recipients.
 The cases are in `value/cases/merge-percents.json`.

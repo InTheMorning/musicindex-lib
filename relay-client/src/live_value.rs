@@ -344,7 +344,7 @@ pub fn on_demand_payload(
     )
 }
 
-/// Makes a payload that can also pay the fee recipients of an episode.
+/// Makes a payload that can also pay the show part of an episode.
 #[must_use]
 pub fn on_demand_payload_with_episode_part(
     title: &str,
@@ -356,9 +356,11 @@ pub fn on_demand_payload_with_episode_part(
     episode_part: Option<EpisodePart>,
 ) -> Option<LiveValuePayload> {
     if destinations.is_empty()
-        && !episode_part
-            .as_ref()
-            .is_some_and(|part| part.destinations.iter().any(|destination| destination.fee))
+        && !episode_part.as_ref().is_some_and(|part| {
+            part.destinations
+                .iter()
+                .any(|destination| destination.fee || part.song_percentage < 100.0)
+        })
     {
         return None;
     }
