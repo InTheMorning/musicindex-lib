@@ -13,6 +13,7 @@ Each folder holds one subject:
 - `build-info`: the build values crate.
 - `tags`: the tag crate for audio files.
 - `transcript`: the parser for transcript and lyrics files.
+- `chapters`: the JSON chapter file and the times of the songs of an episode.
 - `fetch`: the remote item read and the enclosure download.
 - `fetch-guard`: the address test and the guarded fetch.
 - `convert`: the WAV to FLAC converter and the MP3 converter.

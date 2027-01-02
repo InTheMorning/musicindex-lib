@@ -1,0 +1,108 @@
+{
+  "examples": {
+    "example.json": {
+      "version": "1.2.0",
+      "chapters": [
+        {"startTime": 0, "title": "Intro"},
+        {"startTime": 410, "title": "Namespace", "img": "https://example.com/images/namepsace_example.jpg", "url": "https://github.com/Podcastindex-org/podcast-namespace"}
+      ]
+    },
+    "exampleComplex.json": {
+      "version": "1.2.0",
+      "author": "John Doe",
+      "title": "Episode 7 - Making Progress",
+      "podcastName": "John's Awesome Podcast",
+      "chapters": [
+        {"startTime": 0, "title": "Intro"},
+        {
+          "startTime": 4200,
+          "title": "Played song by artist",
+          "img": "https://i.discogs.com/-DPFA5hKT8i91jnjn4rLB1zSiuUBFTrGWspu1TpLV30/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI0OTUw/NC0xMzM0NTkyMjEy/LmpwZWc.jpeg",
+          "url": "https://www.discogs.com/master/96559-Rick-Astley-Never-Gonna-Give-You-Up",
+          "value": "<podcast:value type=\"lightning\" method=\"keysend\" suggested=\"0.00000005000\"><podcast:valueRecipient name=\"Performing Artist\" type=\"node\" address=\"03c457fafbc8b91b462ef0b8f61d4fd96577a4b58c18b50e59621fd0f41a8ae1a4\" split=\"100\"/></podcast:value>"
+        },
+        {
+          "startTime": 4826,
+          "img": "https://example.com/images/parisfrance.jpg",
+          "toc": false,
+          "location": {"name": "Eiffel Tower, Paris", "geo": "geo:42.3417649,-70.9661596"}
+        }
+      ]
+    }
+  },
+  "untyped": [
+    {
+      "version": null,
+      "extra": [null, {"nested": [false, 0.12345678901234567]}],
+      "chapters": [
+        {"startTime": 3, "title": null, "img": null, "url": null, "toc": null, "endTime": null},
+        {
+          "startTime": 0,
+          "title": false,
+          "img": {"path": "image"},
+          "url": 2,
+          "toc": "false",
+          "endTime": "4",
+          "extension": [1.0, false, null]
+        }
+      ]
+    },
+    {"version": 12, "chapters": []}
+  ],
+  "normalized": {
+    "input": {
+      "chapters": [
+        {"startTime": "1e1", "endTime": 12.0},
+        {"startTime": "0.25", "endTime": 0.125},
+        {"startTime": -0.0},
+        {"startTime": 18446744073709551616}
+      ]
+    },
+    "output": {
+      "version": "1.2.0",
+      "chapters": [
+        {"startTime": 10, "endTime": 12},
+        {"startTime": 0.25, "endTime": 0.125},
+        {"startTime": 0},
+        {"startTime": 1.8446744073709552e19}
+      ]
+    }
+  },
+  "refused": [
+    {"input": "{", "error": "json"},
+    {"input": "{\"chapters\":[{\"startTime\":0},]}", "error": "json"},
+    {"input": "{\"chapters\":[]} true", "error": "json"},
+    {"input": "\ufeff\ufeff{\"chapters\":[]}", "error": "json"},
+    {"input": " \ufeff{\"chapters\":[]}", "error": "json"},
+    {"input": "[]", "error": "root"},
+    {"input": "null", "error": "root"},
+    {"input": "{}", "error": "chapters"},
+    {"input": "{\"chapters\":{}}", "error": "chapters"},
+    {"input": "{\"chapters\":null}", "error": "chapters"},
+    {"input": "{\"chapters\":[],\"chapters\":[]}", "error": "json", "index": null, "field": "chapters"},
+    {"input": "{\"chapters\":[{\"startTime\":0},{\"startTime\":1,\"title\":\"A\",\"title\":\"B\"}]}", "error": "chapter-json", "index": 1, "field": "title"},
+    {"input": "{\"chapters\":[{\"startTime\":0,\"extra\":1,\"\\u0065xtra\":2}]}", "error": "chapter-json", "index": 0, "field": "extra"},
+    {"input": "{\"chapters\":[{\"startTime\":0},{\"startTime\":1,\"\\uD800\":null}]}", "error": "chapter-json", "index": 1},
+    {"input": "{\"chapters\":[{\"startTime\":0},null]}", "error": "chapter", "index": 1},
+    {"input": "{\"chapters\":[[]]}", "error": "chapter", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":0},{}]}", "error": "start", "index": 1},
+    {"input": "{\"chapters\":[{\"startTime\":null}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":true}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":-1}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":\"-1\"}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":\" 1\"}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":\"1 \"}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":\"1 second\"}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":\"NaN\"}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":\"inf\"}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":\"1e999\"}]}", "error": "start", "index": 0},
+    {"input": "{\"chapters\":[{\"startTime\":0},{\"startTime\":1e999}]}", "error": "start", "index": 1},
+    {"input": "{\"chapters\":[{\"startTime\":0},{\"startTime\":1,\"endTime\":1e999}]}", "error": "chapter-json", "index": 1}
+  ],
+  "entries": [
+    {"start_time": 12.5, "title": "Later", "song": {"ids": {"feed_guid": "feed"}}},
+    {"start_time": -0.0, "title": "First"},
+    {"start_time": 0, "title": "Second", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "feed_url": "https://example.com/feed", "length": 90, "typed_end": 120}},
+    {"start_time": 1, "title": ""}
+  ]
+}

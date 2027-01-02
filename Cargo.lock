@@ -1897,6 +1897,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "musicindex-chapters"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "musicindex-convert"
 version = "0.1.0"
 dependencies = [

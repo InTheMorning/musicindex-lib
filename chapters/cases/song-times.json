@@ -1,0 +1,264 @@
+[
+  {
+    "name": "Unsorted entries and a song with no item GUID",
+    "episode_length": 12,
+    "entries": [
+      {"start_time": 7, "title": "Chapter"},
+      {"start_time": 5, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": null}}},
+      {"start_time": 1, "title": "Chapter"},
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 8}},
+      {"start_time": 2, "title": "Chapter"},
+      {"start_time": 9, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 4}},
+      {"start_time": 13, "title": "Chapter"}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 3, "start_time": 1.0, "duration": 4.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "next-song", "overlap": null, "after_episode": null},
+        {"entry": 1, "start_time": 5.0, "duration": 2.0, "ids": {"feed_guid": "feed", "item_guid": null}, "cause": "next-chapter", "overlap": null, "after_episode": null},
+        {"entry": 5, "start_time": 9.0, "duration": 3.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "episode-end", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Known length ends before the next song",
+    "episode_length": null,
+    "entries": [
+      {"start_time": 2, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 3}},
+      {"start_time": 3, "title": "Chapter"},
+      {"start_time": 6, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}},
+      {"start_time": 6, "title": "Chapter"}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 2.0, "duration": 3.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "song-length", "overlap": null, "after_episode": null},
+        {"entry": 2, "start_time": 6.0, "duration": null, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "not-known", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Rounded times and tie between song length, next song and episode end",
+    "episode_length": 12.6464,
+    "entries": [
+      {"start_time": 12.3456, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 0.30000000000000004}},
+      {"start_time": 12.6461, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 12.346, "duration": 0.3, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "song-length", "overlap": null, "after_episode": null}
+      ],
+      "errors": [
+        {"error": "after-episode-end", "entry": 1}
+      ]
+    }
+  },
+  {
+    "name": "Tie between next song, next chapter and episode end",
+    "episode_length": 8,
+    "entries": [
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}},
+      {"start_time": 8, "title": "Chapter"},
+      {"start_time": 8, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}},
+      {"start_time": 8, "title": "Chapter"}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 1.0, "duration": 7.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "next-song", "overlap": null, "after_episode": null}
+      ],
+      "errors": [
+        {"error": "after-episode-end", "entry": 2}
+      ]
+    }
+  },
+  {
+    "name": "Tie between next chapter and episode end",
+    "episode_length": 8,
+    "entries": [
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}},
+      {"start_time": 8, "title": "Chapter"},
+      {"start_time": 8, "title": "Chapter"}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 1.0, "duration": 7.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "next-chapter", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Nonpositive lengths and a known episode end",
+    "episode_length": 8,
+    "entries": [
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 0}},
+      {"start_time": 2, "title": "Chapter"},
+      {"start_time": 3, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": -4}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 1.0, "duration": 1.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "next-chapter", "overlap": null, "after_episode": null},
+        {"entry": 2, "start_time": 3.0, "duration": 5.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "episode-end", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Nonpositive and submillisecond episode lengths",
+    "episode_length": 0.0004,
+    "entries": [
+      {"start_time": 0, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 0.0004}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 0.0, "duration": null, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "not-known", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Negative episode length",
+    "episode_length": -1,
+    "entries": [
+      {"start_time": 0, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 0.0, "duration": null, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "not-known", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Zero episode length",
+    "episode_length": 0,
+    "entries": [
+      {"start_time": 0, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 0.0, "duration": null, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "not-known", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Typed end reports overlap past both boundaries",
+    "episode_length": 10,
+    "entries": [
+      {"start_time": 9, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "typed_end": 10}},
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 2, "typed_end": 11.2346}},
+      {"start_time": 7, "title": "Chapter"}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 1, "start_time": 1.0, "duration": 10.235, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "typed", "overlap": 2.235, "after_episode": 1.235},
+        {"entry": 0, "start_time": 9.0, "duration": 1.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "typed", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Typed end before inferred end",
+    "episode_length": 12,
+    "entries": [
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 8, "typed_end": 3}},
+      {"start_time": 5, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 2}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 1.0, "duration": 2.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "typed", "overlap": null, "after_episode": null},
+        {"entry": 1, "start_time": 5.0, "duration": 2.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "song-length", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Typed end at the next song",
+    "episode_length": null,
+    "entries": [
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "typed_end": 5}},
+      {"start_time": 5, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 0, "start_time": 1.0, "duration": 4.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "typed", "overlap": null, "after_episode": null},
+        {"entry": 1, "start_time": 5.0, "duration": null, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "not-known", "overlap": null, "after_episode": null}
+      ],
+      "errors": []
+    }
+  },
+  {
+    "name": "Invalid typed end still supplies a start",
+    "episode_length": 15,
+    "entries": [
+      {"start_time": 8, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "typed_end": 7}},
+      {"start_time": 10, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 2}},
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 12}},
+      {"start_time": -1, "title": "Chapter"},
+      {"start_time": 13, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "typed_end": 13.0001}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 2, "start_time": 1.0, "duration": 7.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "next-song", "overlap": null, "after_episode": null},
+        {"entry": 1, "start_time": 10.0, "duration": 2.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "song-length", "overlap": null, "after_episode": null}
+      ],
+      "errors": [
+        {"error": "typed-end", "entry": 0},
+        {"error": "start-time", "entry": 3},
+        {"error": "typed-end", "entry": 4}
+      ]
+    }
+  },
+  {
+    "name": "Three songs share a rounded start and still supply a boundary",
+    "episode_length": 20,
+    "entries": [
+      {"start_time": 10.0004, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}},
+      {"start_time": 1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "length": 15}},
+      {"start_time": 10, "title": "Chapter"},
+      {"start_time": 10, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "typed_end": 9}},
+      {"start_time": 9.9998, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}},
+      {"start_time": 21, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 1, "start_time": 1.0, "duration": 9.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "next-song", "overlap": null, "after_episode": null}
+      ],
+      "errors": [
+        {"error": "typed-end", "entry": 3},
+        {"error": "same-start", "first": 0, "second": 3},
+        {"error": "same-start", "first": 0, "second": 4},
+        {"error": "after-episode-end", "entry": 5}
+      ]
+    }
+  },
+  {
+    "name": "Errors follow input position",
+    "episode_length": 10,
+    "entries": [
+      {"start_time": 12, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "typed_end": -2}},
+      {"start_time": -1, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "typed_end": -2}},
+      {"start_time": 3, "title": "Song", "song": {"ids": {"feed_guid": "feed", "item_guid": "item"}, "typed_end": 4}}
+    ],
+    "expected": {
+      "songs": [
+        {"entry": 2, "start_time": 3.0, "duration": 1.0, "ids": {"feed_guid": "feed", "item_guid": "item"}, "cause": "typed", "overlap": null, "after_episode": null}
+      ],
+      "errors": [
+        {"error": "typed-end", "entry": 0},
+        {"error": "after-episode-end", "entry": 0},
+        {"error": "start-time", "entry": 1},
+        {"error": "typed-end", "entry": 1}
+      ]
+    }
+  },
+  {
+    "name": "Empty episode",
+    "episode_length": null,
+    "entries": [],
+    "expected": {
+      "songs": [],
+      "errors": []
+    }
+  }
+]
