@@ -1,7 +1,7 @@
 //! Song metadata for Studio ADR 0389.
 
 use crate::generated::{FeedResponse, SearchResponseItem, TrackSummary};
-use musicindex_publisher::names::PLACEHOLDER_SOURCE;
+use musicindex_publisher::names::{PLACEHOLDER_SOURCE, is_placeholder_text};
 use serde::Serialize;
 
 /// Identifies a song and gives its available metadata.
@@ -82,11 +82,13 @@ fn artist<'a>(
     first_text(track, release)
 }
 
-/// Returns the first nonblank text with leading and trailing whitespace removed.
+/// Returns the first text that is not a placeholder
+///
+/// The function removes whitespace from the start and end of the result.
 pub fn first_text<'a>(own: Option<&'a str>, other: Option<&'a str>) -> Option<&'a str> {
     [own, other]
         .into_iter()
         .flatten()
         .map(str::trim)
-        .find(|text| !text.is_empty())
+        .find(|text| !is_placeholder_text(text))
 }

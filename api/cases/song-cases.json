@@ -39,6 +39,18 @@
       }
     },
     {
+      "name": "A search row skips placeholder titles and uses the release artist",
+      "source": "docs/tasks/song-task-003.md",
+      "input": {
+        "entity_type": "track", "entity_id": "t1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0,
+        "title": "…", "feed_title": "...", "track_artist": "...", "release_artist": " Release Artist "
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": "Release Artist",
+        "duration_secs": null, "image_url": null, "feed_title": null
+      }
+    },
+    {
       "name": "A placeholder release artist is omitted when a row has no track artist",
       "input": {
         "entity_type": "track", "entity_id": "t1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0,
@@ -171,6 +183,19 @@
         "release_artist": " ", "image_url": " ",
         "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
         "tracks": [{"track_guid": "t1", "title": " ", "feed_image_url": " ", "duration_secs": -1}]
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": null,
+        "duration_secs": null, "image_url": null, "feed_title": null
+      }
+    },
+    {
+      "name": "A feed track skips placeholder titles and release artist text",
+      "source": "docs/tasks/song-task-003.md",
+      "input": {
+        "feed_guid": "f1", "feed_url": "https://feed.example/rss.xml", "title": "...",
+        "release_artist": "...", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{"track_guid": "t1", "title": "…"}]
       },
       "expected": {
         "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": null,

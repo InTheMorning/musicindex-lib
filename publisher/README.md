@@ -11,9 +11,16 @@ HitIt, Studio and the phone apps use the crate. The website keeps its own copy u
 `musicindex-ffi` exports the subject. `musicindex-wasm` does not export it.
 Each client implementation of the role label runs the shared publisher cases.
 
+## Placeholder text
+
+`names::is_placeholder_text` applies the placeholder test from HitIt ADR 0075.
+It treats empty text and text with only whitespace as placeholders.
+The cases in `cases/placeholder-text.json` cover ellipses, selected HTML tags and entities, and text with content.
+The orchestrator session selected this rule for the crate on 2027-01-02.
+
 ## Open choice
 
-A text with only white space is not empty. This choice of the crate is open for the operator.
+Some publisher views treat text with only whitespace as nonempty. The operator has an open decision on this rule.
 
 ## Check
 

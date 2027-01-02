@@ -1,0 +1,33 @@
+{
+  "owner": "HitIt ADR 0075",
+  "source": "docs/tasks/song-task-003.md",
+  "cases": [
+    {"text": "...", "expected": true},
+    {"text": "…", "expected": true},
+    {"text": "...\n...\n...", "expected": true},
+    {"text": " . . . \n … ", "expected": true},
+    {"text": "<p>...</p><p>...</p>", "expected": true},
+    {"text": "&hellip;", "expected": true},
+    {"text": "&#8230;", "expected": true},
+    {"text": "&nbsp;<br />...", "expected": true},
+    {"text": "\u200b...\u200b", "expected": true},
+    {"text": "All music by Emily Whitehurst.", "expected": false},
+    {"text": "... real text", "expected": false},
+    {"text": "<p>Real text ...</p>", "expected": false},
+    {"text": "<3>", "expected": false},
+    {"text": "", "expected": true},
+    {"text": " ", "expected": true},
+    {"text": "..", "expected": false},
+    {"text": ".", "expected": false},
+    {"text": "<p></p>", "expected": true},
+    {"text": "&NBSP;", "expected": true},
+    {"text": "&hellip", "expected": false},
+    {"text": "...And You Will Know Us", "expected": false},
+    {"text": "A...", "expected": false},
+    {"text": "!!!", "expected": false},
+    {"text": "….", "expected": true},
+    {"text": "\u200b", "expected": false},
+    {"text": "<DIV><SPAN>&MLDR;&#X2026;&#160;&#xA0;&#x00a0;<BR><BR/></SPAN></DIV>", "expected": true},
+    {"text": "<…>", "expected": false}
+  ]
+}

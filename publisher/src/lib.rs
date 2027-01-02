@@ -28,6 +28,7 @@ pub mod curators;
 pub mod kind;
 pub mod link_state;
 pub mod names;
+mod placeholder;
 pub mod release_artist;
 pub mod roles;
 pub mod row_text;

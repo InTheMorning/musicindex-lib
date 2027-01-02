@@ -11,6 +11,9 @@ use std::sync::LazyLock;
 use musicindex_search::name_order::fold_marks;
 use regex::Regex;
 
+#[doc(inline)]
+pub use crate::placeholder::is_placeholder_text;
+
 /// A run of characters that are not a letter or a number. It is the same class
 /// as `[^\p{L}\p{N}]+` of the website.
 static NOT_LETTER_OR_NUMBER: LazyLock<Regex> = LazyLock::new(|| {

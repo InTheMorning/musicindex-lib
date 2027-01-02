@@ -15,7 +15,8 @@ Studio ADR 0389 owns the shared song metadata rule.
 The two methods omit the release artist when its source is `placeholder`.
 
 Each method requires a feed GUID and an item GUID. It keeps the text of each GUID.
-`first_text` removes whitespace from the start and end of the first nonblank text.
+`first_text` skips text that `musicindex_publisher::names::is_placeholder_text` identifies as a placeholder.
+It removes whitespace from the start and end of the first text that it keeps.
 The search list uses `first_text` to select the image for each row.
 
 ## Requests and screens
