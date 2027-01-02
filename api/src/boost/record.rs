@@ -222,6 +222,9 @@ fn record_position(payload: &LiveValuePayload, context: &BoostContext) -> Option
 }
 
 /// Gives the JSON text of one keysend boost part.
+///
+/// Give the amount that the listener typed as `total_sats`, also when a part stays unpaid
+/// (musicindex ADR 0114 R-AMOUNT-12 item 13). `value_msat` gives the payment of this part.
 #[must_use]
 pub fn boost_record_json(
     part: &BoostPart,

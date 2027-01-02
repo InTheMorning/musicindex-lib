@@ -225,6 +225,8 @@ If the app cannot pay the recipients of a chapter, the manual boost sends only t
 Use `sheet::unpaid_part` to show how many sats stay unpaid.
 The Send button and the payment list footer show `sent_sats` from the preview.
 `sent_sats` includes rounding differences and excludes routing fees.
+Give the amount that the listener typed as the total of the boost record, and give `sent_sats` to the boost history
+(musicindex ADR 0114 R-AMOUNT-12 item 13).
 Show no Send button when there is no target.
 
 The app reads the boost value, waits for the read and pays.
