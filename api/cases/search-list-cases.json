@@ -149,6 +149,48 @@
       ]
     },
     {
+      "name": "A blank track image uses the feed image",
+      "owner": "Studio ADR 0389 items 30 and 32",
+      "source": "docs/tasks/song-task-001.md",
+      "options": {"podcasts": false},
+      "steps": [
+        {
+          "event": {"type": "open", "text": "rain"},
+          "effects": [
+            {"type": "send", "request": 1, "url": "https://node.example/v1/search?type=feed&q=rain"},
+            {"type": "send", "request": 2, "url": "https://node.example/v1/search?type=track&q=rain"},
+            {"type": "send", "request": 3, "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"}
+          ],
+          "view": {"releases": {"state": "loading"}, "tracks": {"state": "loading"}, "artists": {"state": "loading"}, "backstage": {"state": "loading"}}
+        },
+        {
+          "event": {
+            "type": "response", "request": 2, "status": 200, "now_ms": 0,
+            "body": {
+              "data": [{
+                "entity_type": "track", "entity_id": "t1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0,
+                "title": "Drizzle", "feed_title": "Rain Songs", "duration_secs": 185,
+                "track_image_url": "   ", "feed_image_url": "https://img.example/f1.jpg"
+              }],
+              "pagination": {"has_more": false},
+              "meta": {"api_version": "v1", "node_pubkey": "node-pubkey"}
+            }
+          },
+          "effects": [],
+          "view": {"releases": {"state": "loading"}, "tracks": {"rows": ["track:f1:t1"]}, "artists": {"state": "loading"}, "backstage": {"state": "loading"}},
+          "all": {"tracks": ["track:f1:t1"]}
+        }
+      ],
+      "expected_rows": {
+        "track:f1:t1": {
+          "entity": "track", "entity_id": "t1", "feed_guid": "f1", "title": "Drizzle", "dot": "track",
+          "link_state": null, "image_url": "https://img.example/f1.jpg",
+          "target": {"kind": "release", "feed_guid": "f1", "title": "Rain Songs"},
+          "lines": [{"dot": null, "parts": [{"type": "credit", "text": "Unknown artist", "fallback": true}, {"type": "duration", "secs": 185}]}]
+        }
+      }
+    },
+    {
       "name": "Backstage includes known and other agreed roles",
       "owner": "musicindex ADR 0158 R-AGREED-3",
       "source": "docs/tasks/api-task-075.md",

@@ -14,12 +14,15 @@
 pub mod generated;
 pub mod paging;
 pub mod search_list;
+mod song;
 mod url;
 
 pub use search_list::{
     ALL_ROW_LIMIT, RowTarget, SearchAllView, SearchList, SearchListEvent, SearchListOptions,
     SearchListRow, SearchListView, SearchScope, SearchScopeView,
 };
+#[doc(inline)]
+pub use song::{Song, first_text};
 
 mod request;
 use musicindex_language::{Language, Message};

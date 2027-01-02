@@ -8,6 +8,15 @@ Rainbrook and Rainbrook for Android use the crate through `musicindex-ffi`. HitI
 routes, the time text and the host list types.
 Research: `research_notes/client-apps/api-search-list-brief.md` in `../musicindex-research`.
 
+## Song metadata
+
+Studio ADR 0389 owns the shared song metadata rule.
+`Song::from_search_row` reads a track search row. `Song::from_feed_track` reads a track and its feed response.
+
+Each method requires a feed GUID and an item GUID. It keeps the text of each GUID.
+`first_text` removes whitespace from the start and end of the first nonblank text.
+The search list uses `first_text` to select the image for each row.
+
 ## Requests and screens
 
 The app sends each request, runs each timer and returns each result as an event.

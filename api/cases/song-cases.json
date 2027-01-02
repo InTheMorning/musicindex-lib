@@ -1,0 +1,140 @@
+{
+  "owner": "Studio ADR 0389 items 30 and 32",
+  "source": "docs/tasks/song-task-001.md",
+  "search_rows": [
+    {
+      "name": "A full search row gives each field and keeps the GUID text",
+      "input": {
+        "entity_type": "track", "entity_id": " t1 ", "feed_guid": " f1 ", "quality_score": 0, "rank": 1.0,
+        "title": " Drizzle ", "track_artist": " Track Artist ", "release_artist": "Release Artist",
+        "duration_secs": 185, "track_image_url": " https://img.example/t1.jpg ",
+        "feed_image_url": "https://img.example/f1.jpg", "feed_title": " Rain Songs "
+      },
+      "expected": {
+        "feed_guid": " f1 ", "item_guid": " t1 ", "title": "Drizzle", "artist": "Track Artist",
+        "duration_secs": 185, "image_url": "https://img.example/t1.jpg", "feed_title": "Rain Songs"
+      }
+    },
+    {
+      "name": "Missing track text uses release text and zero seconds gives no play time",
+      "input": {
+        "entity_type": "track", "entity_id": "t1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0,
+        "release_artist": " Release Artist ", "feed_image_url": " https://img.example/f1.jpg ", "duration_secs": 0
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": "Release Artist",
+        "duration_secs": null, "image_url": "https://img.example/f1.jpg", "feed_title": null
+      }
+    },
+    {
+      "name": "Blank track text uses release text and negative seconds give no play time",
+      "input": {
+        "entity_type": "track", "entity_id": "t1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0,
+        "title": " ", "feed_title": "   ", "track_artist": "   ", "release_artist": " Release Artist ",
+        "track_image_url": "   ", "feed_image_url": " https://img.example/f1.jpg ", "duration_secs": -1
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": "Release Artist",
+        "duration_secs": null, "image_url": "https://img.example/f1.jpg", "feed_title": null
+      }
+    },
+    {
+      "name": "A feed search row gives no song",
+      "input": {"entity_type": "feed", "entity_id": "f1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0},
+      "expected": null
+    },
+    {
+      "name": "A search row with no feed GUID gives no song",
+      "input": {"entity_type": "track", "entity_id": "t1", "quality_score": 0, "rank": 1.0},
+      "expected": null
+    },
+    {
+      "name": "A search row with a blank feed GUID gives no song",
+      "input": {"entity_type": "track", "entity_id": "t1", "feed_guid": " ", "quality_score": 0, "rank": 1.0},
+      "expected": null
+    },
+    {
+      "name": "A search row with a blank item GUID gives no song",
+      "input": {"entity_type": "track", "entity_id": " \t ", "feed_guid": "f1", "quality_score": 0, "rank": 1.0},
+      "expected": null
+    }
+  ],
+  "feed_tracks": [
+    {
+      "name": "A full feed track gives each field",
+      "input": {
+        "feed_guid": " f1 ", "feed_url": "https://feed.example/rss.xml", "title": " Rain Songs ",
+        "release_artist": " Release Artist ", "image_url": "https://img.example/feed.jpg",
+        "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{
+          "track_guid": " t1 ", "title": " Drizzle ", "duration_secs": 185,
+          "track_image_url": " https://img.example/t1.jpg ", "feed_image_url": "https://img.example/f1.jpg"
+        }]
+      },
+      "expected": {
+        "feed_guid": " f1 ", "item_guid": " t1 ", "title": "Drizzle", "artist": "Release Artist",
+        "duration_secs": 185, "image_url": "https://img.example/t1.jpg", "feed_title": "Rain Songs"
+      }
+    },
+    {
+      "name": "A blank track image uses the feed image from the track",
+      "input": {
+        "feed_guid": "f1", "feed_url": "https://feed.example/rss.xml", "title": "Rain Songs",
+        "release_artist": "Release Artist", "image_url": "https://img.example/feed.jpg",
+        "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{
+          "track_guid": "t1", "title": "Drizzle", "duration_secs": 185,
+          "track_image_url": "   ", "feed_image_url": " https://img.example/f1.jpg "
+        }]
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": "Drizzle", "artist": "Release Artist",
+        "duration_secs": 185, "image_url": "https://img.example/f1.jpg", "feed_title": "Rain Songs"
+      }
+    },
+    {
+      "name": "A track with no image uses the artist and image from the feed",
+      "input": {
+        "feed_guid": "f1", "feed_url": "https://feed.example/rss.xml", "title": "Rain Songs",
+        "release_artist": "Release Artist", "image_url": " https://img.example/feed.jpg ",
+        "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{"track_guid": "t1", "title": "Drizzle"}]
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": "Drizzle", "artist": "Release Artist",
+        "duration_secs": null, "image_url": "https://img.example/feed.jpg", "feed_title": "Rain Songs"
+      }
+    },
+    {
+      "name": "Blank text gives no metadata and negative seconds give no play time",
+      "input": {
+        "feed_guid": "f1", "feed_url": "https://feed.example/rss.xml", "title": " ",
+        "release_artist": " ", "image_url": " ",
+        "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{"track_guid": "t1", "title": " ", "feed_image_url": " ", "duration_secs": -1}]
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": null,
+        "duration_secs": null, "image_url": null, "feed_title": null
+      }
+    },
+    {
+      "name": "A feed track with a blank item GUID gives no song",
+      "input": {
+        "feed_guid": "f1", "feed_url": "https://feed.example/rss.xml", "title": "Rain Songs",
+        "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{"track_guid": " ", "title": "Drizzle"}]
+      },
+      "expected": null
+    },
+    {
+      "name": "A feed track with a blank feed GUID gives no song",
+      "input": {
+        "feed_guid": " ", "feed_url": "https://feed.example/rss.xml", "title": "Rain Songs",
+        "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{"track_guid": "t1", "title": "Drizzle"}]
+      },
+      "expected": null
+    }
+  ]
+}

@@ -15,7 +15,7 @@ use crate::row_lines::{
     RowItem, RowItemKind, RowLine, RowLineDot, RowList, RowListeningLook, row_lines,
     row_listening_look,
 };
-use crate::{ListLayout, ListMenu};
+use crate::{ListLayout, ListMenu, first_text};
 use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -1158,10 +1158,11 @@ fn list_row(
         title,
         dot: word.dot,
         link_state: word.state,
-        image_url: item
-            .track_image_url
-            .clone()
-            .or_else(|| item.feed_image_url.clone()),
+        image_url: first_text(
+            item.track_image_url.as_deref(),
+            item.feed_image_url.as_deref(),
+        )
+        .map(str::to_owned),
         cover_image_urls: if entity == SearchEntity::Publisher {
             item.cover_image_urls.clone().unwrap_or_default()
         } else {
@@ -1258,10 +1259,11 @@ fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchLi
         title,
         dot,
         link_state: None,
-        image_url: item
-            .track_image_url
-            .clone()
-            .or_else(|| item.feed_image_url.clone()),
+        image_url: first_text(
+            item.track_image_url.as_deref(),
+            item.feed_image_url.as_deref(),
+        )
+        .map(str::to_owned),
         cover_image_urls: Vec::new(),
         pub_date: item.pub_date,
         target,
