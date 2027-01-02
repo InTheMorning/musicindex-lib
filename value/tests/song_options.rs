@@ -325,21 +325,47 @@ fn app_facts_match_the_table() {
 
 #[test]
 fn own_recipients_facts_match_the_table() {
+    let rainbrook = json!(["auto-boost-pays-show", "private-episode-pays-show"]);
+    let none = serde_json::Value::Null;
     let expected = [
         (
             "playback-time",
+            "Rainbrook",
+            "2027-01-02",
+            none.clone(),
+            rainbrook.clone(),
+        ),
+        (
+            "playback-time",
+            "Rainbrook for Android",
+            "2027-01-02",
+            none.clone(),
+            rainbrook,
+        ),
+        (
+            "playback-time",
             "Podcast Guru",
+            "2026-12-04",
             json!({"percent": 5.0, "on_top": false}),
+            json!([]),
         ),
         (
             "listener-selects",
             "Castamatic",
+            "2026-12-04",
             json!({"percent": 3.0, "on_top": true}),
+            json!([]),
         ),
-        ("show-recipients", "Podverse v5", serde_json::Value::Null),
+        (
+            "show-recipients",
+            "Podverse v5",
+            "2026-12-04",
+            none,
+            json!([]),
+        ),
     ];
     assert_eq!(OWN_RECIPIENTS_FACTS.len(), expected.len());
-    for (fact, (group, app, cut)) in OWN_RECIPIENTS_FACTS.iter().zip(expected) {
+    for (fact, (group, app, date, cut, notes)) in OWN_RECIPIENTS_FACTS.iter().zip(expected) {
         assert_eq!(fact.group.key(), group);
         let key = format!("own-recipients-apps-{group}");
         assert!(
@@ -352,8 +378,9 @@ fn own_recipients_facts_match_the_table() {
                 "group": group,
                 "app": app,
                 "source": "test",
-                "date": "2026-12-04",
+                "date": date,
                 "cut": cut,
+                "notes": notes,
             })
         );
     }
@@ -382,19 +409,21 @@ fn each_row_and_group_has_a_message() {
     }
     let facts = APP_FACTS
         .iter()
-        .map(|fact| (fact.source, fact.cut, fact.note))
+        .map(|fact| (fact.source, fact.cut, fact.note.as_slice()))
         .chain(
             OWN_RECIPIENTS_FACTS
                 .iter()
-                .map(|fact| (fact.source, fact.cut, None)),
+                .map(|fact| (fact.source, fact.cut, fact.notes)),
         );
-    for (source, cut, note) in facts {
+    for (source, cut, notes) in facts {
         let keys = [
             Some(format!("song-fact-source-{}", source.key())),
             cut.map(|cut| format!("song-fact-cut-{}", cut.key())),
-            note.map(|note| format!("song-fact-note-{}", note.key())),
         ];
-        for key in keys.into_iter().flatten() {
+        let notes = notes
+            .iter()
+            .map(|note| format!("song-fact-note-{}", note.key()));
+        for key in keys.into_iter().flatten().chain(notes) {
             assert!(
                 Message::from_key(&key).is_some(),
                 "ADR 0162: add `{key}` to `messages!` in language/src/lib.rs."

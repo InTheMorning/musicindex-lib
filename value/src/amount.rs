@@ -272,6 +272,11 @@ pub fn song_part_result(
 /// The `fee` flag of a time split recipient has no effect. No test of an app covers this flag.
 /// If the show block has no valid share, the time split recipients divide the full boost.
 ///
+/// The result is for payable recipients only. `musicindex_api::boost::track_value::read_track_value` removes a
+/// recipient that is not payable, for example because its address is not valid. The others divide the remainder.
+/// If no recipient of the time split is payable, the boost pays the full show block.
+/// `episode_songs::EpisodeSongs::boost` and `plan::boost_shares` in `musicindex_api::boost` give the parts that an app pays.
+///
 /// # Examples
 ///
 /// ```

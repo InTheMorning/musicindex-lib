@@ -837,6 +837,8 @@ song-fact-source-operator = Not tested, reported on { $date }
 song-fact-cut-kept = The app keeps { $percent } of the boost.
 song-fact-cut-added = The app adds { $percent } for itself on top of the boost.
 song-fact-note-no-own-value-block = In the test, the live show had no payments of its own.
+song-fact-note-auto-boost-pays-show = An auto-boost pays the show recipients.
+song-fact-note-private-episode-pays-show = A private episode pays the show recipients.
 
 ## Row And Batch Payment Controls in the musicindex glossary
 song-result-show-gets = Show gets

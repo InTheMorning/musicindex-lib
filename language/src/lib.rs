@@ -734,6 +734,8 @@ messages! {
     SongFactCutKept => "song-fact-cut-kept",
     SongFactCutAdded => "song-fact-cut-added",
     SongFactNoteNoOwnValueBlock => "song-fact-note-no-own-value-block",
+    SongFactNoteAutoBoostPaysShow => "song-fact-note-auto-boost-pays-show",
+    SongFactNotePrivateEpisodePaysShow => "song-fact-note-private-episode-pays-show",
 }
 
 /// A named value in a client message

@@ -18,6 +18,7 @@ For a spoken chapter with no time split, use a song part of 0 and `SongMethod::N
 For a time split with its own recipients, use `amount::own_recipients_result`.
 It gives the percents and minimum boosts for its own recipients and the show recipients.
 The app must prevent a write of these recipients when `fees_take_all` is set.
+The result is for payable recipients only. An app that pays uses `EpisodeSongs::boost` and `boost_shares` of `api/`.
 The cases are in `value/cases/own-recipients.json`. musicindex ADR 0114 R-AMOUNT-11 owns the rule.
 
 `song_options::song_options` gives the rows that Studio and HitIt use to compare song parts.
@@ -37,6 +38,7 @@ The label of a group has the key `song-apps-` plus `SongContext::key`, a hyphen 
 
 `song_apps::OWN_RECIPIENTS_FACTS` gives the app facts for time splits with their own recipients.
 The label of a group has the key `own-recipients-apps-` plus `OwnRecipientsGroup::key`.
+`OwnRecipientsFact::notes` has the cases where an app does not pay these recipients.
 The app cuts are data for display. The row calculations exclude the app cuts.
 
 The rows give exact percents. `musicindex_language::number::percent` gives the text of each percent, and an app does not

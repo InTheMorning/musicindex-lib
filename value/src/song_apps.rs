@@ -51,6 +51,10 @@ impl AppCut {
 pub enum AppNote {
     /// The live item of the test had no value block of its own.
     NoOwnValueBlock,
+    /// An auto-boost pays the show recipients (Rainbrook ADR 0047).
+    AutoBoostPaysShow,
+    /// A private episode pays the show recipients. This comes from the code and not from a test.
+    PrivateEpisodePaysShow,
 }
 
 impl AppNote {
@@ -59,6 +63,8 @@ impl AppNote {
     pub const fn key(self) -> &'static str {
         match self {
             Self::NoOwnValueBlock => "no-own-value-block",
+            Self::AutoBoostPaysShow => "auto-boost-pays-show",
+            Self::PrivateEpisodePaysShow => "private-episode-pays-show",
         }
     }
 }
@@ -227,18 +233,41 @@ pub struct OwnRecipientsFact {
     /// The date of the source, as YYYY-MM-DD.
     pub date: &'static str,
     pub cut: Option<AppCut>,
+    /// The cases where the app does not pay the recipients of the time split.
+    pub notes: &'static [AppNote],
 }
+
+const RAINBROOK_NOTES: &[AppNote] = &[AppNote::AutoBoostPaysShow, AppNote::PrivateEpisodePaysShow];
 
 /// The app facts for time splits with their own recipients.
 ///
 /// See tests V4, C4, C6 and P3 in `research_notes/podcast-apps/live-value-app-tests.md`.
+/// The two Rainbrook apps had temporary tests of their bindings at `c4f0d1b`, with no payment.
+/// The cases for a chapter with its own recipients in `api/cases/boost/episode-songs-cases.json` replace them.
 pub const OWN_RECIPIENTS_FACTS: &[OwnRecipientsFact] = &[
+    OwnRecipientsFact {
+        group: OwnRecipientsGroup::PlaybackTime,
+        app: "Rainbrook",
+        source: FactSource::Test,
+        date: "2027-01-02",
+        cut: None,
+        notes: RAINBROOK_NOTES,
+    },
+    OwnRecipientsFact {
+        group: OwnRecipientsGroup::PlaybackTime,
+        app: "Rainbrook for Android",
+        source: FactSource::Test,
+        date: "2027-01-02",
+        cut: None,
+        notes: RAINBROOK_NOTES,
+    },
     OwnRecipientsFact {
         group: OwnRecipientsGroup::PlaybackTime,
         app: "Podcast Guru",
         source: FactSource::Test,
         date: "2026-12-04",
         cut: PODCAST_GURU_CUT,
+        notes: &[],
     },
     OwnRecipientsFact {
         group: OwnRecipientsGroup::ListenerSelects,
@@ -246,6 +275,7 @@ pub const OWN_RECIPIENTS_FACTS: &[OwnRecipientsFact] = &[
         source: FactSource::Test,
         date: "2026-12-04",
         cut: CASTAMATIC_CUT,
+        notes: &[],
     },
     OwnRecipientsFact {
         group: OwnRecipientsGroup::ShowRecipients,
@@ -253,5 +283,6 @@ pub const OWN_RECIPIENTS_FACTS: &[OwnRecipientsFact] = &[
         source: FactSource::Test,
         date: "2026-12-04",
         cut: None,
+        notes: &[],
     },
 ];

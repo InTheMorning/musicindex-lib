@@ -31,7 +31,7 @@
       ]
     },
     {
-      "name": "Castamatic test C4 with a show fee of 10 percent",
+      "name": "Castamatic test C4 and the Rainbrook tests of 2027-01-02, with a show fee of 10 percent",
       "show": [{"share": "90", "fee": false}, {"share": "10", "fee": true}],
       "own": [{"share": "70", "fee": false}, {"share": "30", "fee": false}],
       "show_percent": 10,

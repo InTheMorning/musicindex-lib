@@ -840,6 +840,8 @@ song-fact-source-operator = Non testé, signalé le { $date }
 song-fact-cut-kept = L’application garde { $percent } du boost.
 song-fact-cut-added = L’application ajoute { $percent } pour elle-même en plus du boost.
 song-fact-note-no-own-value-block = Lors du test, l’émission en direct n’avait pas ses propres paiements.
+song-fact-note-auto-boost-pays-show = Un boost automatique paie les destinataires de l’émission.
+song-fact-note-private-episode-pays-show = Un épisode privé paie les destinataires de l’émission.
 
 ## Row And Batch Payment Controls in the musicindex glossary
 song-result-show-gets = L’émission reçoit
