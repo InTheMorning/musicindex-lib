@@ -12,6 +12,7 @@ Research: `research_notes/client-apps/api-search-list-brief.md` in `../musicinde
 
 Studio ADR 0389 owns the shared song metadata rule.
 `Song::from_search_row` reads a track search row. `Song::from_feed_track` reads a track and its feed response.
+The two methods omit the release artist when its source is `placeholder`.
 
 Each method requires a feed GUID and an item GUID. It keeps the text of each GUID.
 `first_text` removes whitespace from the start and end of the first nonblank text.

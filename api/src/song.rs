@@ -1,6 +1,7 @@
 //! Song metadata for Studio ADR 0389.
 
 use crate::generated::{FeedResponse, SearchResponseItem, TrackSummary};
+use musicindex_publisher::names::PLACEHOLDER_SOURCE;
 use serde::Serialize;
 
 /// Identifies a song and gives its available metadata.
@@ -29,8 +30,12 @@ impl Song {
             feed_guid: feed_guid.to_owned(),
             item_guid: row.entity_id.clone(),
             title: first_text(row.title.as_deref(), None).map(str::to_owned),
-            artist: first_text(row.track_artist.as_deref(), row.release_artist.as_deref())
-                .map(str::to_owned),
+            artist: artist(
+                row.track_artist.as_deref(),
+                row.release_artist.as_deref(),
+                row.release_artist_source.as_deref(),
+            )
+            .map(str::to_owned),
             duration_secs: row.duration_secs.filter(|&duration| duration > 0),
             image_url: first_text(
                 row.track_image_url.as_deref(),
@@ -50,7 +55,12 @@ impl Song {
             feed_guid: feed.feed_guid.clone(),
             item_guid: track.track_guid.clone(),
             title: first_text(Some(&track.title), None).map(str::to_owned),
-            artist: first_text(feed.release_artist.as_deref(), None).map(str::to_owned),
+            artist: artist(
+                None,
+                feed.release_artist.as_deref(),
+                feed.release_artist_source.as_deref(),
+            )
+            .map(str::to_owned),
             duration_secs: track.duration_secs.filter(|&duration| duration > 0),
             image_url: first_text(
                 track.track_image_url.as_deref(),
@@ -61,6 +71,15 @@ impl Song {
             feed_title: first_text(Some(&feed.title), None).map(str::to_owned),
         })
     }
+}
+
+fn artist<'a>(
+    track: Option<&'a str>,
+    release: Option<&'a str>,
+    source: Option<&str>,
+) -> Option<&'a str> {
+    let release = release.filter(|_| source != Some(PLACEHOLDER_SOURCE));
+    first_text(track, release)
 }
 
 /// Returns the first nonblank text with leading and trailing whitespace removed.

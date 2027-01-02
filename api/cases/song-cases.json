@@ -39,6 +39,39 @@
       }
     },
     {
+      "name": "A placeholder release artist is omitted when a row has no track artist",
+      "input": {
+        "entity_type": "track", "entity_id": "t1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0,
+        "release_artist": "Unknown Artist", "release_artist_source": "placeholder"
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": null,
+        "duration_secs": null, "image_url": null, "feed_title": null
+      }
+    },
+    {
+      "name": "A row keeps Unknown Artist when its source is itunes_author",
+      "input": {
+        "entity_type": "track", "entity_id": "t1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0,
+        "release_artist": "Unknown Artist", "release_artist_source": "itunes_author"
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": "Unknown Artist",
+        "duration_secs": null, "image_url": null, "feed_title": null
+      }
+    },
+    {
+      "name": "A row keeps its track artist when the release artist source is placeholder",
+      "input": {
+        "entity_type": "track", "entity_id": "t1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0,
+        "track_artist": "Track Artist", "release_artist": "Unknown Artist", "release_artist_source": "placeholder"
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": null, "artist": "Track Artist",
+        "duration_secs": null, "image_url": null, "feed_title": null
+      }
+    },
+    {
       "name": "A feed search row gives no song",
       "input": {"entity_type": "feed", "entity_id": "f1", "feed_guid": "f1", "quality_score": 0, "rank": 1.0},
       "expected": null
@@ -103,6 +136,32 @@
       "expected": {
         "feed_guid": "f1", "item_guid": "t1", "title": "Drizzle", "artist": "Release Artist",
         "duration_secs": null, "image_url": "https://img.example/feed.jpg", "feed_title": "Rain Songs"
+      }
+    },
+    {
+      "name": "A placeholder release artist is omitted when a feed track has no track artist",
+      "input": {
+        "feed_guid": "f1", "feed_url": "https://feed.example/rss.xml", "title": "Rain Songs",
+        "release_artist": "Unknown Artist", "release_artist_source": "placeholder",
+        "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{"track_guid": "t1", "title": "Drizzle"}]
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": "Drizzle", "artist": null,
+        "duration_secs": null, "image_url": null, "feed_title": "Rain Songs"
+      }
+    },
+    {
+      "name": "A feed track keeps Unknown Artist when its source is itunes_author",
+      "input": {
+        "feed_guid": "f1", "feed_url": "https://feed.example/rss.xml", "title": "Rain Songs",
+        "release_artist": "Unknown Artist", "release_artist_source": "itunes_author",
+        "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false,
+        "tracks": [{"track_guid": "t1", "title": "Drizzle"}]
+      },
+      "expected": {
+        "feed_guid": "f1", "item_guid": "t1", "title": "Drizzle", "artist": "Unknown Artist",
+        "duration_secs": null, "image_url": null, "feed_title": "Rain Songs"
       }
     },
     {
