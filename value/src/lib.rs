@@ -1,5 +1,7 @@
 //! The values of a `podcast:value` block that the suite apps show.
 //!
+//! - [`address`] checks recipient addresses. Use this check before you calculate the percents.
+//!   The cases are in `value/cases/payable-addresses.json`.
 //! - `percentages` gives the percentage of each recipient of one value block
 //!   with the shares method of musicindex ADR 0075 R-VALUE-5. A fee recipient
 //!   has the same arithmetic as each other recipient, so the crate does not
@@ -20,6 +22,7 @@
 //! The crate has no I/O and no type of an app (musicindex ADR 0075 R-VALUE-4
 //! item 3).
 
+pub mod address;
 pub mod amount;
 pub mod song_apps;
 pub mod song_options;

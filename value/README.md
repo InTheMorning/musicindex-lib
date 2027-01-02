@@ -4,6 +4,12 @@
 musicindex ADR 0075, ADR 0076 and ADR 0114 own the rules.
 Research: `research_notes/podcast-apps/value-split-fee-2026-11-15.md` in `../musicindex-research`.
 
+## Recipient Addresses
+
+The `address` module checks recipient addresses (Rainbrook ADR 0047 §Payable destinations).
+Use `address::payable_address` before you calculate the percents.
+The cases are in `value/cases/payable-addresses.json`.
+
 ## Song Part
 
 `amount::song_part_result` gives the boost percents for the song and each show recipient.

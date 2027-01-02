@@ -38,7 +38,7 @@ the list of the credit roles and their shown names (R-LANG-10). Owner: musicinde
 `value/` gives the split percentages, the split of a payment in millisats and the short form of an address. It
 also gives the result of a song part for each show recipient, with the smallest boost that pays 1 full sat. It gives the
 same result for a chapter with its own recipients. It gives the percents of a time split for the live publisher.
-It gives the rows that compare the payment options of a show, and
+It gives the check of a recipient address. It gives the rows that compare the payment options of a show, and
 the apps of each payment method. Studio keeps its JavaScript copy of the percentages, and that item is open in ADR 0075. Owners: musicindex ADR 0075, ADR 0076 and ADR 0114.
 
 `build-info/` gives the version, the git revision and the build time of a Rust app. Owner: musicindex ADR 0083.

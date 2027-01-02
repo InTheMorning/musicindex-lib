@@ -1,26 +1,12 @@
 //! Live and on-demand value payloads (Rainbrook ADR 0012 and ADR 0036).
+pub use musicindex_value::address::PayableAddress as DestinationKind;
+use musicindex_value::address::{is_reserved_address, payable_address};
 use serde_json::Value;
 use std::fmt;
 use url::Url;
 
 /// The default dead block title (Rainbrook ADR 0028).
 pub const PLACEHOLDER_TITLE: &str = "No V4V track playing";
-/// A payable destination kind (Rainbrook ADR 0012).
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum DestinationKind {
-    /// A lowercase node public key (Rainbrook ADR 0012).
-    Node {
-        /// The lowercase node public key (Rainbrook ADR 0012).
-        pubkey: String,
-    },
-    /// A lowercase lightning address (Rainbrook ADR 0012).
-    LightningAddress {
-        /// The event or recipient name (Rainbrook ADR 0012).
-        name: String,
-        /// The lowercase host (Rainbrook ADR 0012).
-        host: String,
-    },
-}
 /// One payable destination (Rainbrook ADR 0012 and ADR 0036).
 #[derive(Clone, Debug, PartialEq)]
 pub struct LiveValueDestination {
@@ -110,17 +96,6 @@ impl fmt::Display for DecodeError {
 }
 impl std::error::Error for DecodeError {}
 
-fn payable_host(host: &str) -> bool {
-    host.contains('.')
-        && !["example.com", "example.net", "example.org"].contains(&host)
-        && ![".invalid", ".example", ".test", ".localhost"]
-            .iter()
-            .any(|suffix| host.ends_with(suffix))
-}
-fn address_parts(address: &str) -> Option<(&str, &str)> {
-    let (name, host) = address.split_once('@')?;
-    (!name.is_empty() && !host.contains('@')).then_some((name, host))
-}
 /// Validates one destination from plain fields (Rainbrook ADR 0036).
 #[must_use]
 pub fn payable_destination(
@@ -132,23 +107,7 @@ pub fn payable_destination(
     custom_key: Option<&str>,
     custom_value: Option<&str>,
 ) -> Option<LiveValueDestination> {
-    let address = address.to_lowercase();
-    let kind = match kind {
-        "node" if address.len() == 66 && address.bytes().all(|c| c.is_ascii_hexdigit()) => {
-            DestinationKind::Node { pubkey: address }
-        }
-        "lnaddress" => {
-            let (name, host) = address_parts(&address)?;
-            if !payable_host(host) {
-                return None;
-            }
-            DestinationKind::LightningAddress {
-                name: name.into(),
-                host: host.into(),
-            }
-        }
-        _ => return None,
-    };
+    let kind = payable_address(kind, address)?;
     let split = split.filter(|n| n.is_finite() && *n > 0.0)?;
     Some(LiveValueDestination {
         kind,
@@ -274,13 +233,8 @@ fn decode_object(v: &Value) -> Result<Option<LiveValuePayload>, DecodeError> {
     let dead_destinations = raw.is_some_and(|a| {
         a.is_empty()
             || a.iter().any(|v| {
-                if text(v, "type") != Some("lnaddress") {
-                    return false;
-                }
-                text(v, "address").is_some_and(|address| {
-                    address_parts(&address.to_lowercase())
-                        .is_some_and(|(_, host)| host.contains('.') && !payable_host(host))
-                })
+                text(v, "type") == Some("lnaddress")
+                    && text(v, "address").is_some_and(is_reserved_address)
             })
     });
     let image = text(v, "image").and_then(|s| {

@@ -2030,6 +2030,7 @@ dependencies = [
 name = "musicindex-relay-client"
 version = "0.1.0"
 dependencies = [
+ "musicindex-value",
  "serde_json",
  "url",
 ]

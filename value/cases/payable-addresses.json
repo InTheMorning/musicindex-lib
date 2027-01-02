@@ -1,0 +1,173 @@
+{
+  "cases": [
+    {
+      "name": "Node key in capital letters",
+      "kind": "node",
+      "address": "02ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+      "expected": {
+        "kind": "node",
+        "pubkey": "02abababababababababababababababababababababababababababababababab"
+      },
+      "reserved": false
+    },
+    {
+      "name": "Node key with 65 characters",
+      "kind": "node",
+      "address": "02ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Node key with 67 characters",
+      "kind": "node",
+      "address": "02ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Node key with a g",
+      "kind": "node",
+      "address": "02ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAg",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Lightning address in capital letters",
+      "kind": "lnaddress",
+      "address": "Artist@Merchant.IO",
+      "expected": {
+        "kind": "lnaddress",
+        "name": "artist",
+        "host": "merchant.io"
+      },
+      "reserved": false
+    },
+    {
+      "name": "Address without an at sign",
+      "kind": "lnaddress",
+      "address": "merchant.io",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Address with two at signs",
+      "kind": "lnaddress",
+      "address": "name@other@merchant.io",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Address without a name",
+      "kind": "lnaddress",
+      "address": "@merchant.io",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Address without a host",
+      "kind": "lnaddress",
+      "address": "name@",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Host without a dot",
+      "kind": "lnaddress",
+      "address": "name@localhost",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Reserved com host",
+      "kind": "lnaddress",
+      "address": "a@example.com",
+      "expected": null,
+      "reserved": true
+    },
+    {
+      "name": "Reserved net host",
+      "kind": "lnaddress",
+      "address": "a@example.net",
+      "expected": null,
+      "reserved": true
+    },
+    {
+      "name": "Reserved org host",
+      "kind": "lnaddress",
+      "address": "a@example.org",
+      "expected": null,
+      "reserved": true
+    },
+    {
+      "name": "Reserved invalid suffix",
+      "kind": "lnaddress",
+      "address": "a@station.invalid",
+      "expected": null,
+      "reserved": true
+    },
+    {
+      "name": "Reserved example suffix in capital letters",
+      "kind": "lnaddress",
+      "address": "A@STATION.EXAMPLE",
+      "expected": null,
+      "reserved": true
+    },
+    {
+      "name": "Reserved test suffix",
+      "kind": "lnaddress",
+      "address": "a@station.test",
+      "expected": null,
+      "reserved": true
+    },
+    {
+      "name": "Reserved localhost suffix",
+      "kind": "lnaddress",
+      "address": "a@station.localhost",
+      "expected": null,
+      "reserved": true
+    },
+    {
+      "name": "Subdomain of the reserved com host",
+      "kind": "lnaddress",
+      "address": "a@sub.example.com",
+      "expected": {
+        "kind": "lnaddress",
+        "name": "a",
+        "host": "sub.example.com"
+      },
+      "reserved": false
+    },
+    {
+      "name": "Host with a different com domain",
+      "kind": "lnaddress",
+      "address": "a@notexample.com",
+      "expected": {
+        "kind": "lnaddress",
+        "name": "a",
+        "host": "notexample.com"
+      },
+      "reserved": false
+    },
+    {
+      "name": "Keysend kind",
+      "kind": "keysend",
+      "address": "02ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Empty kind",
+      "kind": "",
+      "address": "a@merchant.io",
+      "expected": null,
+      "reserved": false
+    },
+    {
+      "name": "Kind in capital letters",
+      "kind": "LNADDRESS",
+      "address": "a@merchant.io",
+      "expected": null,
+      "reserved": false
+    }
+  ]
+}
