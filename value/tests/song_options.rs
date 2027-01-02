@@ -1,4 +1,6 @@
-use musicindex_language::{Language, Message, Value, date::short_date, number::cut_percent};
+use musicindex_language::{
+    Language, Message, Value, date::short_date, number::cut_percent, song_option::values_text,
+};
 use musicindex_value::amount::{AmountError, Entry};
 use musicindex_value::song_apps::{APP_FACTS, AppNote, FactSource, group_apps};
 use musicindex_value::song_options::{
@@ -317,9 +319,7 @@ fn app_facts_match_the_table() {
 
 #[test]
 fn each_row_and_group_has_a_message() {
-    for id in [
-        InUse, Song99, Song99Fee, Song100Fee, Song95, Song95Fee, Other,
-    ] {
+    for id in [InUse, Other] {
         let key = format!("song-option-{}", id.key());
         assert!(
             Message::from_key(&key).is_some(),
@@ -351,6 +351,59 @@ fn each_row_and_group_has_a_message() {
                 "ADR 0162: add `{key}` to `messages!` in language/src/lib.rs."
             );
         }
+    }
+}
+
+#[test]
+fn each_song_option_has_values_text() {
+    let mut recipients = entries([50.0, 49.0, 1.0]);
+    recipients[0].fee = true;
+    recipients[2].fee = true;
+    let names = ["Host", "Producer", "Editor"];
+    let rows = song_options(&recipients, 33.33, &[], Episode).unwrap();
+    let expected = [
+        (
+            InUse,
+            "Song part 33.33\u{a0}%, Host and Editor are fees",
+            "Part du morceau : 33,33\u{a0}%, Host et Editor en frais",
+        ),
+        (
+            Song99,
+            "Song part 99\u{a0}%, no fee",
+            "Part du morceau : 99\u{a0}%, sans frais",
+        ),
+        (
+            Song99Fee,
+            "Song part 99\u{a0}%, Editor is a fee",
+            "Part du morceau : 99\u{a0}%, Editor en frais",
+        ),
+        (
+            Song100Fee,
+            "Song part 100\u{a0}%, Editor is a fee",
+            "Part du morceau : 100\u{a0}%, Editor en frais",
+        ),
+        (
+            Song95,
+            "Song part 95\u{a0}%, no fee",
+            "Part du morceau : 95\u{a0}%, sans frais",
+        ),
+        (
+            Song95Fee,
+            "Song part 95\u{a0}%, Editor is a fee",
+            "Part du morceau : 95\u{a0}%, Editor en frais",
+        ),
+    ];
+    assert_eq!(rows.len(), expected.len());
+    for (row, (id, english, french)) in rows.iter().zip(expected) {
+        assert_eq!(row.id, id);
+        let fees: Vec<_> = names
+            .into_iter()
+            .zip(&row.fees)
+            .filter_map(|(name, &fee)| fee.then_some(name))
+            .collect();
+        assert_eq!(values_text(row.song_part, &fees, Language::En), english);
+        assert_eq!(values_text(row.song_part, &fees, Language::Fr), french);
+        assert_eq!(values_text(row.song_part, &fees, Language::FrCa), french);
     }
 }
 

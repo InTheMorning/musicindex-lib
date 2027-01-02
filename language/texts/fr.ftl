@@ -822,11 +822,12 @@ credit-role-assistant-editor = Assistanat au montage
 
 ## Show Payment Options in the musicindex glossary
 song-option-in-use = Vos réglages actuels
-song-option-song-99 = Part du morceau : 99 %, sans frais
-song-option-song-99-fee = Part du morceau : 99 %, { $name } en frais
-song-option-song-100-fee = Part du morceau : 100 %, { $name } en frais
-song-option-song-95 = Part du morceau : 95 %, sans frais
-song-option-song-95-fee = Part du morceau : 95 %, { $name } en frais
+song-option-values = { EXACT($count) ->
+    [0] Part du morceau : { $percent } %, sans frais
+    [1] Part du morceau : { $percent } %, { $first } en frais
+    [2] Part du morceau : { $percent } %, { $first } et { $second } en frais
+   *[other] Part du morceau : { $percent } %, { NUMBER($count) } destinataires en frais
+    }
 song-option-other = Autres valeurs
 song-apps-episode-fees-first = Frais d’abord
 song-apps-episode-song-part-first = Part du morceau d’abord

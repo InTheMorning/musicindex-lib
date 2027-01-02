@@ -819,11 +819,12 @@ credit-role-assistant-editor = Assistant Editor
 
 ## Show Payment Options in the musicindex glossary
 song-option-in-use = Your settings now
-song-option-song-99 = Song part 99 %, no fee
-song-option-song-99-fee = Song part 99 %, { $name } is a fee
-song-option-song-100-fee = Song part 100 %, { $name } is a fee
-song-option-song-95 = Song part 95 %, no fee
-song-option-song-95-fee = Song part 95 %, { $name } is a fee
+song-option-values = { EXACT($count) ->
+    [0] Song part { $percent } %, no fee
+    [1] Song part { $percent } %, { $first } is a fee
+    [2] Song part { $percent } %, { $first } and { $second } are fees
+   *[other] Song part { $percent } %, { NUMBER($count) } recipients are fees
+    }
 song-option-other = Other values
 song-apps-episode-fees-first = Fees first
 song-apps-episode-song-part-first = Song part first

@@ -3,11 +3,14 @@
 pub mod credit_roles;
 pub mod date;
 pub mod number;
+pub mod song_option;
 
 pub use number::Rounding;
 
 use fixed_decimal::Decimal;
-use fluent_bundle::{FluentArgs, FluentResource, FluentValue, concurrent::FluentBundle};
+use fluent_bundle::{
+    FluentArgs, FluentResource, FluentValue, concurrent::FluentBundle, types::FluentNumber,
+};
 use icu_locale_core::{Locale, locale, subtags::region};
 use std::sync::LazyLock;
 use unic_langid::LanguageIdentifier;
@@ -707,11 +710,7 @@ messages! {
     CreditRoleEditorVideo => "credit-role-editor-video",
     CreditRoleAssistantEditor => "credit-role-assistant-editor",
     SongOptionInUse => "song-option-in-use",
-    SongOptionSong99 => "song-option-song-99",
-    SongOptionSong99Fee => "song-option-song-99-fee",
-    SongOptionSong100Fee => "song-option-song-100-fee",
-    SongOptionSong95 => "song-option-song-95",
-    SongOptionSong95Fee => "song-option-song-95-fee",
+    SongOptionValues => "song-option-values",
     SongOptionOther => "song-option-other",
     SongAppsEpisodeFeesFirst => "song-apps-episode-fees-first",
     SongAppsEpisodeSongPartFirst => "song-apps-episode-song-part-first",
@@ -762,6 +761,12 @@ fn bundle(language: Language, source: &str, overrides: Option<&str>) -> Bundle {
             |_| FluentValue::from(value.to_string()),
             |value| number::format(&value, language).into(),
         ),
+        _ => FluentValue::Error,
+    });
+    let _ = bundle.add_function("EXACT", |args, _| match args {
+        [FluentValue::String(value)] => value
+            .parse::<FluentNumber>()
+            .map_or(FluentValue::Error, FluentValue::Number),
         _ => FluentValue::Error,
     });
     let _ = bundle.add_function("PLURAL", move |args, _| {

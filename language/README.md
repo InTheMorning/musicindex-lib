@@ -9,6 +9,7 @@ The apps own their labels.
 
 Use `NUMBER($name)` for a number in the text.
 Use `PLURAL($name)` to select a text with the plural rules of the language.
+Use `EXACT($name)` to select a text with numeric variants for small counts such as `[0]` and `[1]`.
 English supplies the text and number format if the selected language has no message for the key.
 
 The file `texts/fr-CA.ftl` contains only messages that differ from `texts/fr.ftl`.
@@ -29,6 +30,13 @@ A French name uses a neutral form where possible, for example "Batterie" (item 9
 A name with no neutral form gives the full pair, for example "Invité / Invitée". An app shows the pair as one name.
 
 One item is open for the operator: in English, a listed role uses the capitals of its name in the list (item 4).
+
+## Show payment options
+
+`song_option::values_text` gives the text for the song part and the fee recipients.
+Give the fee recipient names in recipient sequence.
+The text gives the names for one or two fees and the count for three or more fees.
+The song part keeps all the decimal digits of the input number.
 
 ## Open choices
 

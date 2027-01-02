@@ -19,11 +19,16 @@ The cases are in `value/cases/song-part.json`.
 The app must prevent a write of these settings when `fees_take_all` is set.
 musicindex ADR 0114 R-AMOUNT-8 to R-AMOUNT-10 own the rules.
 
+Use `musicindex_language::song_option::values_text` for the values of each row.
+Give it `SongOption::song_part` and the recipient names for the set flags in `SongOption::fees`.
+Give the names in recipient sequence.
+The keys `song-option-in-use` and `song-option-other` give the labels above the values.
+
 `song_apps::group_apps` gives the apps for each context and payment group.
 The app cuts are data for display. The row calculations exclude the app cuts.
-The label of a row has the key `song-option-` plus `OptionId::key`. The label of a group has the key `song-apps-`
-plus `SongContext::key`, a hyphen and `AppGroup::key`. `musicindex_language::Message::from_key` gives the message.
-The app gives the recipient name as the value `name`.
+The label of a group has the key `song-apps-` plus `SongContext::key`, a hyphen and `AppGroup::key`.
+`musicindex_language::Message::from_key` gives the message.
+
 The rows give exact percents. `musicindex_language::number::percent` gives the text of each percent, and an app does not
 format it.
 
