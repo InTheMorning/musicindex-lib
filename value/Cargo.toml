@@ -7,8 +7,10 @@ license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
 publish = false
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
+musicindex-language = { path = "../language" }
 serde_json = "1"
 
 [lints.clippy]

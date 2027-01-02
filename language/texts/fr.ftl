@@ -805,3 +805,17 @@ credit-role-assistant-camera = Assistanat caméra
 credit-group-video-post-production = Postproduction vidéo
 credit-role-editor-video = Montage
 credit-role-assistant-editor = Assistanat au montage
+
+## Show Payment Options in the musicindex glossary
+song-option-in-use = Vos réglages actuels
+song-option-song-99 = Part du morceau : 99 %, sans frais
+song-option-song-99-fee = Part du morceau : 99 %, { $name } en frais
+song-option-song-100-fee = Part du morceau : 100 %, { $name } en frais
+song-option-song-95 = Part du morceau : 95 %, sans frais
+song-option-song-95-fee = Part du morceau : 95 %, { $name } en frais
+song-option-other = Autres valeurs
+song-apps-episode-fees-first = Frais d’abord
+song-apps-episode-song-part-first = Part du morceau d’abord
+song-apps-episode-no-song-payments = Aucun paiement des morceaux
+song-apps-live-fees-first = Applications qui suivent le morceau en direct
+song-apps-live-no-song-payments = Applications qui ne suivent pas le morceau en direct

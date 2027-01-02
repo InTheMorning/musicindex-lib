@@ -73,7 +73,7 @@ pub enum SongMethod {
 }
 
 /// The result for one show recipient.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
 pub struct RecipientResult {
     /// The percent of the full boost before rounding.
     pub percent: f64,
@@ -82,7 +82,7 @@ pub struct RecipientResult {
 }
 
 /// The result for the song and the show recipients.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct SongPartResult {
     /// The percent of the full boost that goes to the song before rounding.
     pub song_percent: f64,

@@ -17,6 +17,8 @@
 //! item 3).
 
 pub mod amount;
+pub mod song_apps;
+pub mod song_options;
 
 /// The share in the text of a `split` attribute.
 ///

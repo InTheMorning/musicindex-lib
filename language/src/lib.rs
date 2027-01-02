@@ -162,6 +162,12 @@ macro_rules! messages {
                     $(Self::$variant => $key),+
                 }
             }
+
+            /// Gives the message of a Fluent key
+            #[must_use]
+            pub fn from_key(key: &str) -> Option<Self> {
+                Self::ALL.iter().copied().find(|message| message.key() == key)
+            }
         }
     };
 }
@@ -698,6 +704,18 @@ messages! {
     CreditGroupVideoPostProduction => "credit-group-video-post-production",
     CreditRoleEditorVideo => "credit-role-editor-video",
     CreditRoleAssistantEditor => "credit-role-assistant-editor",
+    SongOptionInUse => "song-option-in-use",
+    SongOptionSong99 => "song-option-song-99",
+    SongOptionSong99Fee => "song-option-song-99-fee",
+    SongOptionSong100Fee => "song-option-song-100-fee",
+    SongOptionSong95 => "song-option-song-95",
+    SongOptionSong95Fee => "song-option-song-95-fee",
+    SongOptionOther => "song-option-other",
+    SongAppsEpisodeFeesFirst => "song-apps-episode-fees-first",
+    SongAppsEpisodeSongPartFirst => "song-apps-episode-song-part-first",
+    SongAppsEpisodeNoSongPayments => "song-apps-episode-no-song-payments",
+    SongAppsLiveFeesFirst => "song-apps-live-fees-first",
+    SongAppsLiveNoSongPayments => "song-apps-live-no-song-payments",
 }
 
 /// A named value in a client message

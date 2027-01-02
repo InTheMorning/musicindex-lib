@@ -2085,6 +2085,8 @@ dependencies = [
 name = "musicindex-value"
 version = "0.1.0"
 dependencies = [
+ "musicindex-language",
+ "serde",
  "serde_json",
 ]
 

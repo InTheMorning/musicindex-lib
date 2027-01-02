@@ -802,3 +802,17 @@ credit-role-assistant-camera = Assistant Camera
 credit-group-video-post-production = Video Post-Production
 credit-role-editor-video = Editor
 credit-role-assistant-editor = Assistant Editor
+
+## Show Payment Options in the musicindex glossary
+song-option-in-use = Your settings now
+song-option-song-99 = Song part 99 %, no fee
+song-option-song-99-fee = Song part 99 %, { $name } is a fee
+song-option-song-100-fee = Song part 100 %, { $name } is a fee
+song-option-song-95 = Song part 95 %, no fee
+song-option-song-95-fee = Song part 95 %, { $name } is a fee
+song-option-other = Other values
+song-apps-episode-fees-first = Fees first
+song-apps-episode-song-part-first = Song part first
+song-apps-episode-no-song-payments = No song payments
+song-apps-live-fees-first = Apps that follow the live song
+song-apps-live-no-song-payments = Apps that do not follow the live song

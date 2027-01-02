@@ -13,6 +13,18 @@ musicindex ADR 0114 R-AMOUNT-8 and R-AMOUNT-9 own the rules.
 Studio and HitIt can use the result to show the effect of each method.
 The cases are in `value/cases/song-part.json`.
 
+`song_options::song_options` gives the rows that Studio and HitIt use to compare song parts.
+`song_options::song_option` gives one preview for the values the user enters.
+`SongOption::settings` gives the song part and fee flags to put in the editor.
+The app must prevent a write of these settings when `fees_take_all` is set.
+musicindex ADR 0114 R-AMOUNT-8 to R-AMOUNT-10 own the rules.
+
+`song_apps::group_apps` gives the apps for each context and payment group.
+The app cuts are data for display. The row calculations exclude the app cuts.
+The label of a row has the key `song-option-` plus `OptionId::key`. The label of a group has the key `song-apps-`
+plus `SongContext::key`, a hyphen and `AppGroup::key`. `musicindex_language::Message::from_key` gives the message.
+The app gives the recipient name as the value `name`.
+
 ## Copies
 
 Studio keeps a JavaScript copy of the percentage function.
