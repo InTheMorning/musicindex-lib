@@ -4,6 +4,15 @@
 musicindex ADR 0075, ADR 0076 and ADR 0114 own the rules.
 Research: `research_notes/podcast-apps/value-split-fee-2026-11-15.md` in `../musicindex-research`.
 
+## Song Part
+
+`amount::song_part_result` gives the boost percents for the song and each show recipient.
+It also gives the smallest boost in full sats that pays each show recipient 1 sat.
+The function uses the millisat division of `split_amount` to find that boost.
+musicindex ADR 0114 R-AMOUNT-8 and R-AMOUNT-9 own the rules.
+Studio and HitIt can use the result to show the effect of each method.
+The cases are in `value/cases/song-part.json`.
+
 ## Copies
 
 Studio keeps a JavaScript copy of the percentage function.

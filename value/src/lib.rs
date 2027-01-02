@@ -8,6 +8,8 @@
 //! - `amount::split_amount` gives the part of each recipient entry of one
 //!   payment in millisats (musicindex ADR 0114). It uses the shares rule of
 //!   `percentages`.
+//! - `amount::song_part_result` gives the boost percents for a song and the
+//!   show recipients. It gives the minimum boost that pays each recipient 1 sat.
 //! - `short_address` gives the short form of a long address (musicindex ADR
 //!   0076 R-ADDRESS-2).
 //!

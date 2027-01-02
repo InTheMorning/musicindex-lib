@@ -61,6 +61,41 @@ pub struct Parts {
     pub songs: Vec<Vec<u64>>,
 }
 
+/// A payment method for a song part (musicindex ADR 0114 R-AMOUNT-9).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SongMethod {
+    /// Give the show fees first, then calculate the song part.
+    FeesFirst,
+    /// Calculate the song part first and treat fees as regular shares.
+    SongPartFirst,
+    /// Give the full boost to the show and treat fees as regular shares.
+    NoSongPayments,
+}
+
+/// The result for one show recipient.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RecipientResult {
+    /// The percent of the full boost before rounding.
+    pub percent: f64,
+    /// The minimum boost in full sats that gives this recipient 1,000 millisats.
+    pub smallest_boost_sats: Option<u64>,
+}
+
+/// The result for the song and the show recipients.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SongPartResult {
+    /// The percent of the full boost that goes to the song before rounding.
+    pub song_percent: f64,
+    /// The result for each show recipient in input order.
+    pub recipients: Vec<RecipientResult>,
+}
+
+struct SplitParts<T> {
+    app: Vec<T>,
+    episode: Vec<T>,
+    songs: Vec<Vec<T>>,
+}
+
 /// The cause of a [`Payment`] that [`split_amount`] cannot divide.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AmountError {
@@ -118,6 +153,135 @@ impl std::error::Error for AmountError {}
 ///
 /// [`AmountError`] when an app percent or a `remotePercentage` is not valid.
 pub fn split_amount(payment: &Payment) -> Result<Parts, AmountError> {
+    let parts = split(payment, payment.amount_msat, take)?;
+    Ok(Parts {
+        app: parts.app,
+        episode: parts.episode,
+        songs: parts.songs,
+    })
+}
+
+/// Give the boost percents and minimum boosts for a song part (musicindex ADR
+/// 0114 R-AMOUNT-8 and R-AMOUNT-9).
+///
+/// The percents exclude app recipients. The minimum boost uses the same
+/// millisat rounding as [`split_amount`]. It is `None` for a zero percent
+/// or when the boost must be more than 2^53 millisats.
+///
+/// [`SongMethod::SongPartFirst`] and [`SongMethod::NoSongPayments`] describe
+/// other apps. Suite apps use [`SongMethod::FeesFirst`] for payments.
+///
+/// # Examples
+///
+/// A show has shares of 50, 49 and 1. The recipient with share 1 is a fee.
+/// With a song part of 99, the song gets 98.01 % of the boost.
+///
+/// ```
+/// use musicindex_value::amount::{Entry, SongMethod, song_part_result};
+///
+/// let recipients = [
+///     Entry { share: Some(50.0), fee: false },
+///     Entry { share: Some(49.0), fee: false },
+///     Entry { share: Some(1.0), fee: true },
+/// ];
+/// let result = song_part_result(&recipients, 99.0, SongMethod::FeesFirst)?;
+/// assert!((result.song_percent - 98.01).abs() <= 1e-9);
+/// let boosts: Vec<_> = result.recipients.iter().map(|r| r.smallest_boost_sats).collect();
+/// assert_eq!(boosts, [Some(200), Some(205), Some(100)]);
+/// # Ok::<(), musicindex_value::amount::AmountError>(())
+/// ```
+///
+/// # Errors
+///
+/// [`AmountError::RemotePercentage`] if `song_part` is below 0, above 100
+/// or not finite.
+pub fn song_part_result(
+    recipients: &[Entry],
+    song_part: f64,
+    method: SongMethod,
+) -> Result<SongPartResult, AmountError> {
+    if !(0.0..=100.0).contains(&song_part) {
+        return Err(AmountError::RemotePercentage);
+    }
+
+    let mut payment = Payment {
+        episode: recipients.to_vec(),
+        ..Payment::default()
+    };
+    match method {
+        SongMethod::FeesFirst => {}
+        SongMethod::SongPartFirst | SongMethod::NoSongPayments => {
+            for entry in &mut payment.episode {
+                entry.fee = false;
+            }
+        }
+    }
+    if method != SongMethod::NoSongPayments {
+        payment.songs.push(SongBlock {
+            remote_percentage: Some(song_part),
+            entries: vec![Entry::default()],
+        });
+    }
+
+    let parts = split(&payment, 100.0, take_percent)?;
+    let recipients = parts
+        .episode
+        .into_iter()
+        .enumerate()
+        .map(|(index, percent)| {
+            let smallest_boost_sats = if percent == 0.0 {
+                None
+            } else {
+                smallest_boost_sats(&mut payment, index)?
+            };
+            Ok(RecipientResult {
+                percent,
+                smallest_boost_sats,
+            })
+        })
+        .collect::<Result<_, AmountError>>()?;
+
+    Ok(SongPartResult {
+        song_percent: parts.songs.into_iter().flatten().sum(),
+        recipients,
+    })
+}
+
+fn smallest_boost_sats(payment: &mut Payment, index: usize) -> Result<Option<u64>, AmountError> {
+    const MSATS_PER_SAT: u64 = 1_000;
+    const MAX_BOOST_SATS: u64 = (1_u64 << 53) / MSATS_PER_SAT;
+
+    let mut pays_one_sat = |sats| {
+        payment.amount_msat = sats * MSATS_PER_SAT;
+        split_amount(payment).map(|parts| parts.episode[index] >= MSATS_PER_SAT)
+    };
+
+    let mut low = 0;
+    let mut high = 1;
+    while !pays_one_sat(high)? {
+        if high == MAX_BOOST_SATS {
+            return Ok(None);
+        }
+        low = high;
+        high = (2 * high).min(MAX_BOOST_SATS);
+    }
+
+    while high - low > 1 {
+        let mid = u64::midpoint(low, high);
+        if pays_one_sat(mid)? {
+            high = mid;
+        } else {
+            low = mid;
+        }
+    }
+    Ok(Some(high))
+}
+
+fn split<T: Copy + Default>(
+    payment: &Payment,
+    amount: T,
+    take: impl Fn(T, f64, f64) -> T,
+) -> Result<SplitParts<T>, AmountError> {
     let app_total = percent_total(&payment.app_percents).ok_or(AmountError::AppPercent)?;
     let remote: Vec<f64> = payment
         .songs
@@ -126,7 +290,6 @@ pub fn split_amount(payment: &Payment) -> Result<Parts, AmountError> {
         .collect();
     let remote_total = percent_total(&remote).ok_or(AmountError::RemotePercentage)?;
 
-    let amount = payment.amount_msat;
     let app = payment
         .app_percents
         .iter()
@@ -157,7 +320,7 @@ pub fn split_amount(payment: &Payment) -> Result<Parts, AmountError> {
         .map(|(entry, fraction)| match fraction {
             Some((n, total)) if entry.fee => take(feed, *n, *total),
             Some((n, total)) => take(rest, *n, total - fee_total),
-            None => 0,
+            None => T::default(),
         })
         .collect();
 
@@ -195,12 +358,12 @@ pub fn split_amount(payment: &Payment) -> Result<Parts, AmountError> {
             let part = take(remainder, weight, song_weight_total);
             song_fractions
                 .into_iter()
-                .map(|fraction| fraction.map_or(0, |(n, total)| take(part, n, total)))
+                .map(|fraction| fraction.map_or_else(T::default, |(n, total)| take(part, n, total)))
                 .collect()
         })
         .collect();
 
-    Ok(Parts {
+    Ok(SplitParts {
         app,
         episode,
         songs,
@@ -240,4 +403,11 @@ fn take(pool: u64, n: f64, total: f64) -> u64 {
     }
     let part = (pool as f64 * n / total).floor() as u64;
     part.min(pool)
+}
+
+fn take_percent(pool: f64, n: f64, total: f64) -> f64 {
+    if total <= 0.0 || n <= 0.0 {
+        return 0.0;
+    }
+    (pool * (n / total)).min(pool)
 }

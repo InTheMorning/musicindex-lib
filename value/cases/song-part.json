@@ -1,0 +1,335 @@
+{
+  "about": "The boost percents and the smallest boost that pays each show recipient 1 sat. HH has recipient shares of 50, 49 and 1. A bot fee marks the share of 1 as a fee. Compare percents with a tolerance of 1e-9.",
+  "cases": [
+    {
+      "name": "HH with a song part of 99 (fees first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": false}
+      ],
+      "song_part": 99,
+      "method": "fees_first",
+      "song_percent": 99,
+      "expected": [
+        {"percent": 0.5, "smallest_boost_sats": 200},
+        {"percent": 0.49, "smallest_boost_sats": 205},
+        {"percent": 0.01, "smallest_boost_sats": 10000}
+      ]
+    },
+    {
+      "name": "HH with a song part of 99 (song part first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": false}
+      ],
+      "song_part": 99,
+      "method": "song_part_first",
+      "song_percent": 99,
+      "expected": [
+        {"percent": 0.5, "smallest_boost_sats": 200},
+        {"percent": 0.49, "smallest_boost_sats": 205},
+        {"percent": 0.01, "smallest_boost_sats": 10000}
+      ]
+    },
+    {
+      "name": "HH with a bot fee and a song part of 100 (fees first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": true}
+      ],
+      "song_part": 100,
+      "method": "fees_first",
+      "song_percent": 99,
+      "expected": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 1, "smallest_boost_sats": 100}
+      ]
+    },
+    {
+      "name": "HH with a bot fee and a song part of 100 (song part first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": true}
+      ],
+      "song_part": 100,
+      "method": "song_part_first",
+      "song_percent": 100,
+      "expected": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null}
+      ]
+    },
+    {
+      "name": "HH with a bot fee and a song part of 99 (fees first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": true}
+      ],
+      "song_part": 99,
+      "method": "fees_first",
+      "song_percent": 98.01,
+      "expected": [
+        {"percent": 0.5, "smallest_boost_sats": 200},
+        {"percent": 0.49, "smallest_boost_sats": 205},
+        {"percent": 1, "smallest_boost_sats": 100}
+      ]
+    },
+    {
+      "name": "HH with a bot fee and a song part of 99 (song part first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": true}
+      ],
+      "song_part": 99,
+      "method": "song_part_first",
+      "song_percent": 99,
+      "expected": [
+        {"percent": 0.5, "smallest_boost_sats": 200},
+        {"percent": 0.49, "smallest_boost_sats": 205},
+        {"percent": 0.01, "smallest_boost_sats": 10000}
+      ]
+    },
+    {
+      "name": "HH with a song part of 95 (fees first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": false}
+      ],
+      "song_part": 95,
+      "method": "fees_first",
+      "song_percent": 95,
+      "expected": [
+        {"percent": 2.5, "smallest_boost_sats": 40},
+        {"percent": 2.45, "smallest_boost_sats": 41},
+        {"percent": 0.05, "smallest_boost_sats": 2000}
+      ]
+    },
+    {
+      "name": "HH with a song part of 95 (song part first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": false}
+      ],
+      "song_part": 95,
+      "method": "song_part_first",
+      "song_percent": 95,
+      "expected": [
+        {"percent": 2.5, "smallest_boost_sats": 40},
+        {"percent": 2.45, "smallest_boost_sats": 41},
+        {"percent": 0.05, "smallest_boost_sats": 2000}
+      ]
+    },
+    {
+      "name": "HH with a bot fee and a song part of 95 (fees first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": true}
+      ],
+      "song_part": 95,
+      "method": "fees_first",
+      "song_percent": 94.05,
+      "expected": [
+        {"percent": 2.5, "smallest_boost_sats": 40},
+        {"percent": 2.45, "smallest_boost_sats": 41},
+        {"percent": 1, "smallest_boost_sats": 100}
+      ]
+    },
+    {
+      "name": "HH with a song part of 99 (no song payments)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": false}
+      ],
+      "song_part": 99,
+      "method": "no_song_payments",
+      "song_percent": 0,
+      "expected": [
+        {"percent": 50, "smallest_boost_sats": 2},
+        {"percent": 49, "smallest_boost_sats": 3},
+        {"percent": 1, "smallest_boost_sats": 100}
+      ]
+    },
+    {
+      "name": "HH with a bot fee and a song part of 99 (no song payments)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": true}
+      ],
+      "song_part": 99,
+      "method": "no_song_payments",
+      "song_percent": 0,
+      "expected": [
+        {"percent": 50, "smallest_boost_sats": 2},
+        {"percent": 49, "smallest_boost_sats": 3},
+        {"percent": 1, "smallest_boost_sats": 100}
+      ]
+    },
+    {
+      "name": "HH with a song part of 0 (fees first)",
+      "recipients": [
+        {"share": "50", "fee": false},
+        {"share": "49", "fee": false},
+        {"share": "1", "fee": false}
+      ],
+      "song_part": 0,
+      "method": "fees_first",
+      "song_percent": 0,
+      "expected": [
+        {"percent": 50, "smallest_boost_sats": 2},
+        {"percent": 49, "smallest_boost_sats": 3},
+        {"percent": 1, "smallest_boost_sats": 100}
+      ]
+    },
+    {
+      "name": "Shares of 1, 1 and 2 with a fee share of 2 (fees first)",
+      "recipients": [
+        {"share": "1", "fee": false},
+        {"share": "1", "fee": false},
+        {"share": "2", "fee": true}
+      ],
+      "song_part": 50,
+      "method": "fees_first",
+      "song_percent": 25,
+      "expected": [
+        {"percent": 12.5, "smallest_boost_sats": 8},
+        {"percent": 12.5, "smallest_boost_sats": 8},
+        {"percent": 50, "smallest_boost_sats": 2}
+      ]
+    },
+    {
+      "name": "Three equal shares (fees first)",
+      "recipients": [
+        {"share": "1", "fee": false},
+        {"share": "1", "fee": false},
+        {"share": "1", "fee": false}
+      ],
+      "song_part": 0,
+      "method": "fees_first",
+      "song_percent": 0,
+      "expected": [
+        {"percent": 33.333333333333336, "smallest_boost_sats": 3},
+        {"percent": 33.333333333333336, "smallest_boost_sats": 3},
+        {"percent": 33.333333333333336, "smallest_boost_sats": 3}
+      ]
+    },
+    {
+      "name": "One share of 0 (fees first)",
+      "recipients": [
+        {"share": "0", "fee": false}
+      ],
+      "song_part": 90,
+      "method": "fees_first",
+      "song_percent": 90,
+      "expected": [
+        {"percent": 10, "smallest_boost_sats": 10}
+      ]
+    },
+    {
+      "name": "One fee recipient (fees first)",
+      "recipients": [
+        {"share": "1", "fee": true}
+      ],
+      "song_part": 90,
+      "method": "fees_first",
+      "song_percent": 0,
+      "expected": [
+        {"percent": 100, "smallest_boost_sats": 1}
+      ]
+    },
+    {
+      "name": "One fee recipient (song part first)",
+      "recipients": [
+        {"share": "1", "fee": true}
+      ],
+      "song_part": 90,
+      "method": "song_part_first",
+      "song_percent": 90,
+      "expected": [
+        {"percent": 10, "smallest_boost_sats": 10}
+      ]
+    },
+    {
+      "name": "Shares of 100 and 0 (fees first)",
+      "recipients": [
+        {"share": "100", "fee": false},
+        {"share": "0", "fee": false}
+      ],
+      "song_part": 50,
+      "method": "fees_first",
+      "song_percent": 50,
+      "expected": [
+        {"percent": 50, "smallest_boost_sats": 2},
+        {"percent": 0, "smallest_boost_sats": null}
+      ]
+    },
+    {
+      "name": "Shares of 100 and null (fees first)",
+      "recipients": [
+        {"share": "100", "fee": false},
+        {"share": null, "fee": false}
+      ],
+      "song_part": 50,
+      "method": "fees_first",
+      "song_percent": 50,
+      "expected": [
+        {"percent": 50, "smallest_boost_sats": 2},
+        {"percent": 0, "smallest_boost_sats": null}
+      ]
+    },
+    {
+      "name": "Two shares of 0 (fees first)",
+      "recipients": [
+        {"share": "0", "fee": false},
+        {"share": "0", "fee": false}
+      ],
+      "song_part": 50,
+      "method": "fees_first",
+      "song_percent": 100,
+      "expected": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null}
+      ]
+    },
+    {
+      "name": "Two shares of 0 (song part first)",
+      "recipients": [
+        {"share": "0", "fee": false},
+        {"share": "0", "fee": false}
+      ],
+      "song_part": 50,
+      "method": "song_part_first",
+      "song_percent": 100,
+      "expected": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null}
+      ]
+    },
+    {
+      "name": "Two shares of 0 (no song payments)",
+      "recipients": [
+        {"share": "0", "fee": false},
+        {"share": "0", "fee": false}
+      ],
+      "song_part": 50,
+      "method": "no_song_payments",
+      "song_percent": 0,
+      "expected": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null}
+      ]
+    }
+  ]
+}
