@@ -79,7 +79,9 @@ cargo build --release -p musicindex-ffi --lib
 cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen -- \
     generate --library target/release/libmusicindex_ffi.so --language kotlin --no-format --out-dir "$out/gen"
 
-"$kotlinc" -jvm-target 17 -include-runtime -cp "$classpath" -d "$out/cases.jar" \
+# The kotlinc script sets a Java heap of 512 MB, which is too small for the generated
+# binding. The compiler then stops with its own exit code 137 (OutOfMemoryError).
+JAVA_OPTS="-Xms128M -Xmx2G" "$kotlinc" -jvm-target 17 -include-runtime -cp "$classpath" -d "$out/cases.jar" \
     "$out/gen/uniffi/musicindex_ffi/musicindex_ffi.kt" \
     ffi/tests/kotlin/value/ValueCases.kt ffi/tests/kotlin/search/SearchCases.kt \
     ffi/tests/kotlin/publisher/PublisherCases.kt ffi/tests/kotlin/relay/RelayCases.kt \
