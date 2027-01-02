@@ -2,7 +2,7 @@
 
 Status: complete. Studio confirmed the types on 2027-01-02.
 Owner: Studio ADR 0389 item 30 for the entries. The orchestrator session gave the rule on 2027-01-02 for Studio step A5,
-and no ADR states it. The operator has not decided the cut of an overlap.
+and no ADR states it. The operator accepted the cut of an overlap (rule 1) on 2027-01-02.
 Base: the crate of `docs/tasks/chapters-task-001.md`.
 
 ## Goal
@@ -66,7 +66,7 @@ pub fn song_times(entries: &[TimedEntry], episode_length: Option<f64>) -> SongTi
 ## Rule
 
 1. The end is the earliest of start + song length, the start of the next song and the end of the episode. One private
-   function has this rule, so that a decision about the overlap changes one location.
+   function has this rule.
 2. A plain chapter does not end a song of known length. With no song length, the next entry of each type ends the song.
 3. With no song length, no next entry and no episode length, the duration is `None` and the cause is `NotKnown`.
 4. A typed end stays. `overlap` gives the seconds after the start of the next song.
@@ -106,10 +106,6 @@ The orchestrator session made these choices on 2027-01-02. They are open for the
    and no report.
 2. The call gives the full list of errors, each with its position, together with the correct songs. The alternative is
    the first error only.
-
-## Open point
-
-The operator has not decided the cut of an overlap (rule 1).
 
 ## Files
 

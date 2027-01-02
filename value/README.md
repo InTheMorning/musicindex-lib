@@ -24,6 +24,8 @@ The app cuts are data for display. The row calculations exclude the app cuts.
 The label of a row has the key `song-option-` plus `OptionId::key`. The label of a group has the key `song-apps-`
 plus `SongContext::key`, a hyphen and `AppGroup::key`. `musicindex_language::Message::from_key` gives the message.
 The app gives the recipient name as the value `name`.
+The rows give exact percents. `musicindex_language::number::percent` gives the text of each percent, and an app does not
+format it.
 
 ## Copies
 

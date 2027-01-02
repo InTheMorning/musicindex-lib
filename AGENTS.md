@@ -49,8 +49,7 @@ musicindex ADR 0096, ADR 0099, ADR 0101 and ADR 0136.
 musicindex ADR 0103 and ADR 0104.
 
 `chapters/` reads and writes the JSON chapter file, and it makes one from the timed entries of an editor. It also gives the
-start and the duration of each song of an episode. The operator has not decided the cut of an overlap. No app pins it at
-this time. Owner: Studio ADR 0389.
+start and the duration of each song of an episode. No app pins it at this time. Owner: Studio ADR 0389.
 
 `fetch-guard/` gives the test for a public address, the guarded fetch and the `Retry-After` parser. Owners: musicindex
 ADR 0104, ADR 0136 and ADR 0161.

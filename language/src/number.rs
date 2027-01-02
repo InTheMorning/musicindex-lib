@@ -39,15 +39,26 @@ pub fn decimal(
 /// Formats a percentage with one digit after the decimal sign
 ///
 /// A nonbreaking space comes before the percent sign.
+/// A value above 0 and below 0.05 starts with `<` and a nonbreaking space.
+/// The number after these characters is 0.1.
 ///
 /// # Examples
 /// ```
 /// use musicindex_language::{Language, number::percent};
 /// assert_eq!(percent(1.15, Language::En), "1.2\u{a0}%");
 /// assert_eq!(percent(1.15, Language::Fr), "1,2\u{a0}%");
+/// assert_eq!(percent(0.04, Language::En), "<\u{a0}0.1\u{a0}%");
 /// ```
 #[must_use]
 pub fn percent(value: f64, language: Language) -> String {
+    if value > 0.0 && value < 0.05 {
+        return format!(
+            "<\u{a0}{}\u{a0}%",
+            decimal(0.1, 1, 1, Rounding::HalfUp, language)
+        );
+    }
+
+    let value = if value == 0.0 { 0.0 } else { value };
     format!(
         "{}\u{a0}%",
         decimal(value, 1, 1, Rounding::HalfUp, language)
@@ -105,5 +116,16 @@ pub(crate) fn plural(value: &Decimal, language: Language) -> &'static str {
         PluralCategory::Few => "few",
         PluralCategory::Many => "many",
         PluralCategory::Other => "other",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::percent;
+    use crate::Language;
+
+    #[test]
+    fn percent_formats_negative_zero_without_a_sign() {
+        assert_eq!(percent(-0.0, Language::En), "0.0\u{a0}%");
     }
 }
