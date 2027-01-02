@@ -2,7 +2,9 @@ use musicindex_language::{
     Language, Message, Value, date::short_date, number::cut_percent, song_option::values_text,
 };
 use musicindex_value::amount::{AmountError, Entry};
-use musicindex_value::song_apps::{APP_FACTS, AppNote, FactSource, group_apps};
+use musicindex_value::song_apps::{
+    APP_FACTS, AppNote, FactSource, OWN_RECIPIENTS_FACTS, group_apps,
+};
 use musicindex_value::song_options::{
     AppGroup, OptionId, SongContext, SongOption, SongSettings, song_option, song_options,
 };
@@ -232,6 +234,8 @@ fn row_json_uses_the_keys_and_field_names() {
                     "group": FeesFirst.key(),
                     "result": {
                         "song_percent": 99.0,
+                        "song_smallest_boost_sats": 2,
+                        "show_percent": 1.0,
                         "recipients": [{"percent": 1.0, "smallest_boost_sats": 100}]
                     },
                     "song_differs": false,
@@ -242,6 +246,8 @@ fn row_json_uses_the_keys_and_field_names() {
                     "group": NoSongPayments.key(),
                     "result": {
                         "song_percent": 0.0,
+                        "song_smallest_boost_sats": null,
+                        "show_percent": 100.0,
                         "recipients": [{"percent": 100.0, "smallest_boost_sats": 1}]
                     },
                     "song_differs": true,
@@ -318,6 +324,42 @@ fn app_facts_match_the_table() {
 }
 
 #[test]
+fn own_recipients_facts_match_the_table() {
+    let expected = [
+        (
+            "playback-time",
+            "Podcast Guru",
+            json!({"percent": 5.0, "on_top": false}),
+        ),
+        (
+            "listener-selects",
+            "Castamatic",
+            json!({"percent": 3.0, "on_top": true}),
+        ),
+        ("show-recipients", "Podverse v5", serde_json::Value::Null),
+    ];
+    assert_eq!(OWN_RECIPIENTS_FACTS.len(), expected.len());
+    for (fact, (group, app, cut)) in OWN_RECIPIENTS_FACTS.iter().zip(expected) {
+        assert_eq!(fact.group.key(), group);
+        let key = format!("own-recipients-apps-{group}");
+        assert!(
+            Message::from_key(&key).is_some(),
+            "missing message for {key}"
+        );
+        assert_eq!(
+            to_value(fact).unwrap(),
+            json!({
+                "group": group,
+                "app": app,
+                "source": "test",
+                "date": "2026-12-04",
+                "cut": cut,
+            })
+        );
+    }
+}
+
+#[test]
 fn each_row_and_group_has_a_message() {
     for id in [InUse, Other] {
         let key = format!("song-option-{}", id.key());
@@ -338,12 +380,19 @@ fn each_row_and_group_has_a_message() {
             );
         }
     }
-    for fact in APP_FACTS {
+    let facts = APP_FACTS
+        .iter()
+        .map(|fact| (fact.source, fact.cut, fact.note))
+        .chain(
+            OWN_RECIPIENTS_FACTS
+                .iter()
+                .map(|fact| (fact.source, fact.cut, None)),
+        );
+    for (source, cut, note) in facts {
         let keys = [
-            Some(format!("song-fact-source-{}", fact.source.key())),
-            fact.cut.map(|cut| format!("song-fact-cut-{}", cut.key())),
-            fact.note
-                .map(|note| format!("song-fact-note-{}", note.key())),
+            Some(format!("song-fact-source-{}", source.key())),
+            cut.map(|cut| format!("song-fact-cut-{}", cut.key())),
+            note.map(|note| format!("song-fact-note-{}", note.key())),
         ];
         for key in keys.into_iter().flatten() {
             assert!(

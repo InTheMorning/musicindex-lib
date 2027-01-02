@@ -13,6 +13,8 @@
 
 use crate::fractions;
 
+pub(crate) const PERCENT_TOLERANCE: f64 = 1e-9;
+
 /// The data of one payment that [`split_amount`] divides.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Payment {
@@ -72,7 +74,7 @@ pub enum SongMethod {
     NoSongPayments,
 }
 
-/// The result for one show recipient.
+/// The result for one recipient.
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
 pub struct RecipientResult {
     /// The percent of the full boost before rounding.
@@ -86,8 +88,27 @@ pub struct RecipientResult {
 pub struct SongPartResult {
     /// The percent of the full boost that goes to the song before rounding.
     pub song_percent: f64,
+    /// The minimum boost in full sats that gives the song 1,000 millisats.
+    pub song_smallest_boost_sats: Option<u64>,
     /// The result for each show recipient in input order.
     pub recipients: Vec<RecipientResult>,
+    /// The sum of the show recipient percents before rounding.
+    pub show_percent: f64,
+}
+
+/// The result for a time split with its own recipients.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+pub struct OwnRecipientsResult {
+    /// The result for each recipient of the time split in input sequence.
+    pub own: Vec<RecipientResult>,
+    /// The sum of the time split recipient percents before rounding.
+    pub own_percent: f64,
+    /// The result for each show recipient in input sequence.
+    pub show: Vec<RecipientResult>,
+    /// The sum of the show recipient percents before rounding.
+    pub show_percent: f64,
+    /// The app must prevent a write of these recipients when this flag is set.
+    pub fees_take_all: bool,
 }
 
 struct SplitParts<T> {
@@ -170,6 +191,7 @@ pub fn split_amount(payment: &Payment) -> Result<Parts, AmountError> {
 ///
 /// [`SongMethod::SongPartFirst`] and [`SongMethod::NoSongPayments`] describe
 /// other apps. Suite apps use [`SongMethod::FeesFirst`] for payments.
+/// For a spoken chapter with no time split, use 0 and [`SongMethod::NoSongPayments`].
 ///
 /// # Examples
 ///
@@ -224,36 +246,119 @@ pub fn song_part_result(
     }
 
     let parts = split(&payment, 100.0, take_percent)?;
-    let recipients = parts
-        .episode
+    let show_percent = parts.episode.iter().sum();
+    let recipients = recipient_results(&mut payment, parts.episode, |parts, index| {
+        parts.episode[index]
+    })?;
+    let song_percent = parts.songs.into_iter().flatten().sum();
+    let song_smallest_boost_sats = if song_percent == 0.0 {
+        None
+    } else {
+        smallest_boost_sats(&mut payment, |parts| parts.songs[0][0])?
+    };
+
+    Ok(SongPartResult {
+        song_percent,
+        song_smallest_boost_sats,
+        recipients,
+        show_percent,
+    })
+}
+
+/// Give the boost percents and minimum boosts for a time split with its own recipients
+/// (musicindex ADR 0114 R-AMOUNT-11).
+///
+/// Show fees come from the full boost. The recipients of the time split divide the remainder.
+/// The `fee` flag of a time split recipient has no effect. No test of an app covers this flag.
+/// If the show block has no valid share, the time split recipients divide the full boost.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_value::amount::{Entry, own_recipients_result};
+///
+/// let result = own_recipients_result(&[], &[Entry::default()]);
+/// assert_eq!(result.own[0].smallest_boost_sats, Some(1));
+/// ```
+#[must_use]
+#[expect(
+    clippy::missing_panics_doc,
+    reason = "A time split of 100 percent with no app cut always passes percent validation."
+)]
+pub fn own_recipients_result(show: &[Entry], own: &[Entry]) -> OwnRecipientsResult {
+    let mut payment = full_time_split(show, own);
+    let mut parts = split(&payment, 100.0, take_percent).expect("Valid time split of 100 percent");
+    let own_percents = parts.songs.pop().expect("One time split");
+    let own_percent = own_percents.iter().sum();
+    let show_percent = parts.episode.iter().sum();
+    let own = recipient_results(&mut payment, own_percents, |parts, index| {
+        parts.songs[0][index]
+    })
+    .expect("Valid time split of 100 percent");
+    let show_results = recipient_results(&mut payment, parts.episode, |parts, index| {
+        parts.episode[index]
+    })
+    .expect("Valid time split of 100 percent");
+    OwnRecipientsResult {
+        own,
+        own_percent,
+        show: show_results,
+        show_percent,
+        fees_take_all: fees_take_all(show),
+    }
+}
+
+pub(crate) fn fees_take_all(show: &[Entry]) -> bool {
+    show.iter().any(|entry| entry.fee) && {
+        let payment = full_time_split(show, &[Entry::default()]);
+        let parts = split(&payment, 100.0, take_percent).expect("Valid time split of 100 percent");
+        parts.songs[0][0] <= PERCENT_TOLERANCE
+    }
+}
+
+fn full_time_split(show: &[Entry], own: &[Entry]) -> Payment {
+    Payment {
+        episode: show.to_vec(),
+        songs: vec![SongBlock {
+            remote_percentage: Some(100.0),
+            entries: own.to_vec(),
+        }],
+        ..Payment::default()
+    }
+}
+
+fn recipient_results(
+    payment: &mut Payment,
+    percents: Vec<f64>,
+    select: impl Fn(&Parts, usize) -> u64,
+) -> Result<Vec<RecipientResult>, AmountError> {
+    percents
         .into_iter()
         .enumerate()
         .map(|(index, percent)| {
             let smallest_boost_sats = if percent == 0.0 {
                 None
             } else {
-                smallest_boost_sats(&mut payment, index)?
+                smallest_boost_sats(payment, |parts| select(parts, index))?
             };
             Ok(RecipientResult {
                 percent,
                 smallest_boost_sats,
             })
         })
-        .collect::<Result<_, AmountError>>()?;
-
-    Ok(SongPartResult {
-        song_percent: parts.songs.into_iter().flatten().sum(),
-        recipients,
-    })
+        .collect()
 }
 
-fn smallest_boost_sats(payment: &mut Payment, index: usize) -> Result<Option<u64>, AmountError> {
+fn smallest_boost_sats(
+    payment: &mut Payment,
+    select: impl Fn(&Parts) -> u64,
+) -> Result<Option<u64>, AmountError> {
     const MSATS_PER_SAT: u64 = 1_000;
     const MAX_BOOST_SATS: u64 = (1_u64 << 53) / MSATS_PER_SAT;
 
     let mut pays_one_sat = |sats| {
         payment.amount_msat = sats * MSATS_PER_SAT;
-        split_amount(payment).map(|parts| parts.episode[index] >= MSATS_PER_SAT)
+        split_amount(payment).map(|parts| select(&parts) >= MSATS_PER_SAT)
     };
 
     let mut low = 0;

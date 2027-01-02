@@ -837,3 +837,21 @@ song-fact-source-operator = Not tested, reported on { $date }
 song-fact-cut-kept = The app keeps { $percent } of the boost.
 song-fact-cut-added = The app adds { $percent } for itself on top of the boost.
 song-fact-note-no-own-value-block = In the test, the live show had no payments of its own.
+
+## Row And Batch Payment Controls in the musicindex glossary
+song-result-show-gets = Show gets
+song-result-show = The show
+song-result-song = The song
+song-result-own-values = Own values
+song-result-while-song = While this song plays
+song-result-while-selected-songs = While each selected song plays
+song-result-pays-show = Pays the show recipients
+song-result-pays = { EXACT($count) ->
+    [1] Pays { $first }
+    [2] Pays { $first } and { $second }
+    [3] Pays { $first }, { $second } and { $third }
+   *[other] Pays { $first }, { $second } and { NUMBER($more) } more
+    }
+own-recipients-apps-playback-time = Apps that pay these recipients
+own-recipients-apps-listener-selects = Apps that pay these recipients when the listener selects them
+own-recipients-apps-show-recipients = Apps that pay the show recipients

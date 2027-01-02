@@ -1,5 +1,5 @@
 {
-  "about": "The boost percents and the smallest boost that pays each show recipient 1 sat. HH has recipient shares of 50, 49 and 1. A bot fee marks the share of 1 as a fee. Compare percents with a tolerance of 1e-9.",
+  "about": "The boost percents and the smallest boost that pays the song or each show recipient 1 sat. HH has recipient shares of 50, 49 and 1. A bot fee marks the share of 1 as a fee. Compare percents with a tolerance of 1e-9.",
   "cases": [
     {
       "name": "HH with a song part of 99 (fees first)",
@@ -11,6 +11,8 @@
       "song_part": 99,
       "method": "fees_first",
       "song_percent": 99,
+      "show_percent": 1,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 0.5, "smallest_boost_sats": 200},
         {"percent": 0.49, "smallest_boost_sats": 205},
@@ -27,6 +29,8 @@
       "song_part": 99,
       "method": "song_part_first",
       "song_percent": 99,
+      "show_percent": 1,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 0.5, "smallest_boost_sats": 200},
         {"percent": 0.49, "smallest_boost_sats": 205},
@@ -43,6 +47,8 @@
       "song_part": 100,
       "method": "fees_first",
       "song_percent": 99,
+      "show_percent": 1,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 0, "smallest_boost_sats": null},
         {"percent": 0, "smallest_boost_sats": null},
@@ -59,6 +65,8 @@
       "song_part": 100,
       "method": "song_part_first",
       "song_percent": 100,
+      "show_percent": 0,
+      "song_smallest_boost_sats": 1,
       "expected": [
         {"percent": 0, "smallest_boost_sats": null},
         {"percent": 0, "smallest_boost_sats": null},
@@ -75,6 +83,8 @@
       "song_part": 99,
       "method": "fees_first",
       "song_percent": 98.01,
+      "show_percent": 1.99,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 0.5, "smallest_boost_sats": 200},
         {"percent": 0.49, "smallest_boost_sats": 205},
@@ -91,6 +101,8 @@
       "song_part": 99,
       "method": "song_part_first",
       "song_percent": 99,
+      "show_percent": 1,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 0.5, "smallest_boost_sats": 200},
         {"percent": 0.49, "smallest_boost_sats": 205},
@@ -107,6 +119,8 @@
       "song_part": 95,
       "method": "fees_first",
       "song_percent": 95,
+      "show_percent": 5,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 2.5, "smallest_boost_sats": 40},
         {"percent": 2.45, "smallest_boost_sats": 41},
@@ -123,6 +137,8 @@
       "song_part": 95,
       "method": "song_part_first",
       "song_percent": 95,
+      "show_percent": 5,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 2.5, "smallest_boost_sats": 40},
         {"percent": 2.45, "smallest_boost_sats": 41},
@@ -139,6 +155,8 @@
       "song_part": 95,
       "method": "fees_first",
       "song_percent": 94.05,
+      "show_percent": 5.95,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 2.5, "smallest_boost_sats": 40},
         {"percent": 2.45, "smallest_boost_sats": 41},
@@ -155,6 +173,8 @@
       "song_part": 99,
       "method": "no_song_payments",
       "song_percent": 0,
+      "show_percent": 100,
+      "song_smallest_boost_sats": null,
       "expected": [
         {"percent": 50, "smallest_boost_sats": 2},
         {"percent": 49, "smallest_boost_sats": 3},
@@ -171,6 +191,8 @@
       "song_part": 99,
       "method": "no_song_payments",
       "song_percent": 0,
+      "show_percent": 100,
+      "song_smallest_boost_sats": null,
       "expected": [
         {"percent": 50, "smallest_boost_sats": 2},
         {"percent": 49, "smallest_boost_sats": 3},
@@ -187,6 +209,8 @@
       "song_part": 0,
       "method": "fees_first",
       "song_percent": 0,
+      "show_percent": 100,
+      "song_smallest_boost_sats": null,
       "expected": [
         {"percent": 50, "smallest_boost_sats": 2},
         {"percent": 49, "smallest_boost_sats": 3},
@@ -203,6 +227,8 @@
       "song_part": 50,
       "method": "fees_first",
       "song_percent": 25,
+      "show_percent": 75,
+      "song_smallest_boost_sats": 4,
       "expected": [
         {"percent": 12.5, "smallest_boost_sats": 8},
         {"percent": 12.5, "smallest_boost_sats": 8},
@@ -219,6 +245,8 @@
       "song_part": 0,
       "method": "fees_first",
       "song_percent": 0,
+      "show_percent": 100,
+      "song_smallest_boost_sats": null,
       "expected": [
         {"percent": 33.333333333333336, "smallest_boost_sats": 3},
         {"percent": 33.333333333333336, "smallest_boost_sats": 3},
@@ -233,6 +261,8 @@
       "song_part": 90,
       "method": "fees_first",
       "song_percent": 90,
+      "show_percent": 10,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 10, "smallest_boost_sats": 10}
       ]
@@ -245,6 +275,8 @@
       "song_part": 90,
       "method": "fees_first",
       "song_percent": 0,
+      "show_percent": 100,
+      "song_smallest_boost_sats": null,
       "expected": [
         {"percent": 100, "smallest_boost_sats": 1}
       ]
@@ -257,6 +289,8 @@
       "song_part": 90,
       "method": "song_part_first",
       "song_percent": 90,
+      "show_percent": 10,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 10, "smallest_boost_sats": 10}
       ]
@@ -270,6 +304,8 @@
       "song_part": 50,
       "method": "fees_first",
       "song_percent": 50,
+      "show_percent": 50,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 50, "smallest_boost_sats": 2},
         {"percent": 0, "smallest_boost_sats": null}
@@ -284,6 +320,8 @@
       "song_part": 50,
       "method": "fees_first",
       "song_percent": 50,
+      "show_percent": 50,
+      "song_smallest_boost_sats": 2,
       "expected": [
         {"percent": 50, "smallest_boost_sats": 2},
         {"percent": 0, "smallest_boost_sats": null}
@@ -298,6 +336,8 @@
       "song_part": 50,
       "method": "fees_first",
       "song_percent": 100,
+      "show_percent": 0,
+      "song_smallest_boost_sats": 1,
       "expected": [
         {"percent": 0, "smallest_boost_sats": null},
         {"percent": 0, "smallest_boost_sats": null}
@@ -312,6 +352,8 @@
       "song_part": 50,
       "method": "song_part_first",
       "song_percent": 100,
+      "show_percent": 0,
+      "song_smallest_boost_sats": 1,
       "expected": [
         {"percent": 0, "smallest_boost_sats": null},
         {"percent": 0, "smallest_boost_sats": null}
@@ -326,6 +368,8 @@
       "song_part": 50,
       "method": "no_song_payments",
       "song_percent": 0,
+      "show_percent": 0,
+      "song_smallest_boost_sats": null,
       "expected": [
         {"percent": 0, "smallest_boost_sats": null},
         {"percent": 0, "smallest_boost_sats": null}

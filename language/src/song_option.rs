@@ -1,4 +1,4 @@
-//! Text for the song part and fee recipients (musicindex ADR 0114 and ADR 0162).
+//! Text for the song part and payment recipients (musicindex ADR 0114 and ADR 0162).
 
 use crate::{Language, Message, Rounding, Value, number::decimal};
 
@@ -24,6 +24,28 @@ pub fn values_text(song_part: f64, fee_names: &[&str], language: Language) -> St
                 "second",
                 Value::Text(fee_names.get(1).copied().unwrap_or("")),
             ),
+        ],
+    )
+}
+
+/// Give the text for the recipients of a spoken chapter.
+///
+/// Give the names in recipient sequence. An empty list gives empty text.
+/// For four or more recipients, the text gives two names and the count of the other recipients.
+#[must_use]
+pub fn pays_text(names: &[&str], language: Language) -> String {
+    let Some(first) = names.first() else {
+        return String::new();
+    };
+    let count = i64::try_from(names.len()).unwrap_or(i64::MAX);
+    language.text(
+        Message::SongResultPays,
+        &[
+            ("count", Value::Count(count)),
+            ("first", Value::Text(first)),
+            ("second", Value::Text(names.get(1).copied().unwrap_or(""))),
+            ("third", Value::Text(names.get(2).copied().unwrap_or(""))),
+            ("more", Value::Count((count - 2).max(0))),
         ],
     )
 }
@@ -106,6 +128,26 @@ mod tests {
                 values_text(90.0, &fees, language),
                 "Part du morceau : 90\u{a0}%, Host { $x } en frais"
             );
+        }
+    }
+
+    #[test]
+    fn selects_the_text_by_exact_recipient_count() {
+        let names = ["A", "B", "C", "D"];
+        let mut many = ["C"; 23];
+        many[..2].copy_from_slice(&names[..2]);
+        for (recipients, english, french) in [
+            (&names[..0], "", ""),
+            (&names[..1], "Pays A", "Paie A"),
+            (&names[..2], "Pays A and B", "Paie A et B"),
+            (&names[..3], "Pays A, B and C", "Paie A, B et C"),
+            (&names[..], "Pays A, B and 2 more", "Paie A, B et 2 autres"),
+            (&many[..], "Pays A, B and 21 more", "Paie A, B et 21 autres"),
+            (&["{ $x }"][..], "Pays { $x }", "Paie { $x }"),
+        ] {
+            assert_eq!(pays_text(recipients, Language::En), english);
+            assert_eq!(pays_text(recipients, Language::Fr), french);
+            assert_eq!(pays_text(recipients, Language::FrCa), french);
         }
     }
 }

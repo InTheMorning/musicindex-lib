@@ -1,7 +1,7 @@
 //! Checks song part results and minimum boosts against the test data.
 
 use musicindex_value::amount::{
-    AmountError, Entry, Payment, SongBlock, SongMethod, song_part_result, split_amount,
+    AmountError, Entry, Parts, Payment, SongBlock, SongMethod, song_part_result, split_amount,
 };
 use musicindex_value::parse_share;
 use serde_json::Value;
@@ -42,6 +42,19 @@ fn song_part_cases() {
             "{name}: song percent {} differs from {expected_song}",
             result.song_percent
         );
+        let expected_show = case["show_percent"].as_f64().expect("show percent");
+        assert!(
+            (result.show_percent - expected_show).abs() <= 1e-9,
+            "{name}: show percent {} differs from {expected_show}",
+            result.show_percent
+        );
+        let boost = &case["song_smallest_boost_sats"];
+        let boost = (!boost.is_null()).then(|| boost.as_u64().expect("minimum song boost"));
+        assert_eq!(result.song_smallest_boost_sats, boost, "{name}: song");
+        let mut payment = payment(&recipients, song_part, method);
+        if let Some(boost) = boost {
+            check_minimum_boost(&mut payment, boost, name, |parts| parts.songs[0][0]);
+        }
         let expected = case["expected"]
             .as_array()
             .expect("expected recipient results");
@@ -59,35 +72,47 @@ fn song_part_cases() {
                 actual.smallest_boost_sats, boost,
                 "{name}: recipient {index}"
             );
-            if method == SongMethod::FeesFirst
-                && let Some(boost) = actual.smallest_boost_sats
-            {
-                check_minimum_boost(&recipients, song_part, index, boost, name);
+            if let Some(boost) = actual.smallest_boost_sats {
+                check_minimum_boost(&mut payment, boost, name, |parts| parts.episode[index]);
             }
         }
     }
 }
 
-fn check_minimum_boost(recipients: &[Entry], song_part: f64, index: usize, boost: u64, name: &str) {
-    let mut payment = Payment {
-        amount_msat: boost * 1_000,
-        episode: recipients.to_vec(),
-        songs: vec![SongBlock {
-            remote_percentage: Some(song_part),
-            entries: vec![Entry::default()],
-        }],
+fn payment(recipients: &[Entry], song_part: f64, method: SongMethod) -> Payment {
+    Payment {
+        episode: recipients
+            .iter()
+            .map(|entry| Entry {
+                fee: method == SongMethod::FeesFirst && entry.fee,
+                ..*entry
+            })
+            .collect(),
+        songs: (method != SongMethod::NoSongPayments)
+            .then(|| SongBlock {
+                remote_percentage: Some(song_part),
+                entries: vec![Entry::default()],
+            })
+            .into_iter()
+            .collect(),
         ..Payment::default()
-    };
-    let part = split_amount(&payment).expect("valid payment").episode[index];
-    assert!(
-        part >= 1_000,
-        "{name}: recipient {index} gets {part} millisats"
-    );
+    }
+}
+
+fn check_minimum_boost(
+    payment: &mut Payment,
+    boost: u64,
+    name: &str,
+    select: impl Fn(Parts) -> u64,
+) {
+    payment.amount_msat = boost * 1_000;
+    let part = select(split_amount(payment).expect("valid payment"));
+    assert!(part >= 1_000, "{name}: payment of {part} millisats");
     payment.amount_msat -= 1_000;
-    let part = split_amount(&payment).expect("valid payment").episode[index];
+    let part = select(split_amount(payment).expect("valid payment"));
     assert!(
         part < 1_000,
-        "{name}: recipient {index} gets {part} millisats at 1 sat less"
+        "{name}: payment of {part} millisats at 1 sat less"
     );
 }
 
@@ -122,7 +147,10 @@ fn minimum_boost_includes_rounding_of_the_fee_remainder() {
     ];
     let result = song_part_result(&recipients, 25.0, SongMethod::FeesFirst).unwrap();
     assert_eq!(result.recipients[0].smallest_boost_sats, Some(5));
-    check_minimum_boost(&recipients, 25.0, 0, 5, "Rounding of the fee remainder");
+    let mut payment = payment(&recipients, 25.0, SongMethod::FeesFirst);
+    check_minimum_boost(&mut payment, 5, "Rounding of the fee remainder", |parts| {
+        parts.episode[0]
+    });
 }
 
 #[test]
@@ -140,7 +168,10 @@ fn minimum_boost_respects_the_millisat_limit() {
     let result = song_part_result(&recipients, 0.0, SongMethod::FeesFirst).unwrap();
     let max_boost = (1_u64 << 53) / 1_000;
     assert_eq!(result.recipients[0].smallest_boost_sats, Some(max_boost));
-    check_minimum_boost(&recipients, 0.0, 0, max_boost, "Millisat limit");
+    let mut payment = payment(&recipients, 0.0, SongMethod::FeesFirst);
+    check_minimum_boost(&mut payment, max_boost, "Millisat limit", |parts| {
+        parts.episode[0]
+    });
 
     recipients[1].share = Some(9_007_199_254_740_000.0);
     let result = song_part_result(&recipients, 0.0, SongMethod::FeesFirst).unwrap();

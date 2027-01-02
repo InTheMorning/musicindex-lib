@@ -38,6 +38,12 @@ Give the fee recipient names in recipient sequence.
 The text gives the names for one or two fees and the count for three or more fees.
 The song part keeps all the decimal digits of the input number.
 
+`song_option::pays_text` gives the payment text for a spoken chapter with its own recipients.
+Give the names in recipient sequence.
+The text gives all names for one to three recipients.
+For four or more recipients, the text gives two names and the count of the other recipients.
+Use `song-result-pays-show` when the chapter pays the show recipients.
+
 ## Open choices
 
 The texts in `texts/fr.ftl` and `texts/fr-CA.ftl` are a draft.

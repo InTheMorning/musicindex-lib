@@ -1,0 +1,137 @@
+{
+  "about": "The boost percents and minimum boosts for a time split with its own recipients. Compare percents with a tolerance of 1e-9.",
+  "cases": [
+    {
+      "name": "Own shares of 60 and 40 with no show fee",
+      "show": [{"share": "100", "fee": false}],
+      "own": [{"share": "60", "fee": false}, {"share": "40", "fee": false}],
+      "show_percent": 0,
+      "own_percent": 100,
+      "fees_take_all": false,
+      "expected_show": [{"percent": 0, "smallest_boost_sats": null}],
+      "expected_own": [
+        {"percent": 60, "smallest_boost_sats": 2},
+        {"percent": 40, "smallest_boost_sats": 3}
+      ]
+    },
+    {
+      "name": "Show fee of 1 percent",
+      "show": [{"share": "1", "fee": true}, {"share": "99", "fee": false}],
+      "own": [{"share": "60", "fee": false}, {"share": "40", "fee": false}],
+      "show_percent": 1,
+      "own_percent": 99,
+      "fees_take_all": false,
+      "expected_show": [
+        {"percent": 1, "smallest_boost_sats": 100},
+        {"percent": 0, "smallest_boost_sats": null}
+      ],
+      "expected_own": [
+        {"percent": 59.4, "smallest_boost_sats": 2},
+        {"percent": 39.6, "smallest_boost_sats": 3}
+      ]
+    },
+    {
+      "name": "Castamatic test C4 with a show fee of 10 percent",
+      "show": [{"share": "90", "fee": false}, {"share": "10", "fee": true}],
+      "own": [{"share": "70", "fee": false}, {"share": "30", "fee": false}],
+      "show_percent": 10,
+      "own_percent": 90,
+      "fees_take_all": false,
+      "expected_show": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 10, "smallest_boost_sats": 10}
+      ],
+      "expected_own": [
+        {"percent": 63, "smallest_boost_sats": 2},
+        {"percent": 27, "smallest_boost_sats": 4}
+      ]
+    },
+    {
+      "name": "Fee flag on a time split recipient",
+      "show": [{"share": "90", "fee": false}, {"share": "10", "fee": true}],
+      "own": [{"share": "70", "fee": true}, {"share": "30", "fee": false}],
+      "show_percent": 10,
+      "own_percent": 90,
+      "fees_take_all": false,
+      "expected_show": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 10, "smallest_boost_sats": 10}
+      ],
+      "expected_own": [
+        {"percent": 63, "smallest_boost_sats": 2},
+        {"percent": 27, "smallest_boost_sats": 4}
+      ]
+    },
+    {
+      "name": "Show fee that takes all",
+      "show": [{"share": "100", "fee": true}, {"share": "0", "fee": false}],
+      "own": [{"share": "60", "fee": false}, {"share": "40", "fee": false}],
+      "show_percent": 100,
+      "own_percent": 0,
+      "fees_take_all": true,
+      "expected_show": [
+        {"percent": 100, "smallest_boost_sats": 1},
+        {"percent": 0, "smallest_boost_sats": null}
+      ],
+      "expected_own": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null}
+      ]
+    },
+    {
+      "name": "Empty show block",
+      "show": [],
+      "own": [{"share": "60", "fee": false}, {"share": "40", "fee": false}],
+      "show_percent": 0,
+      "own_percent": 100,
+      "fees_take_all": false,
+      "expected_show": [],
+      "expected_own": [
+        {"percent": 60, "smallest_boost_sats": 2},
+        {"percent": 40, "smallest_boost_sats": 3}
+      ]
+    },
+    {
+      "name": "One time split recipient with a share of 0",
+      "show": [{"share": "100", "fee": false}],
+      "own": [{"share": "0", "fee": false}],
+      "show_percent": 0,
+      "own_percent": 100,
+      "fees_take_all": false,
+      "expected_show": [{"percent": 0, "smallest_boost_sats": null}],
+      "expected_own": [{"percent": 100, "smallest_boost_sats": 1}]
+    },
+    {
+      "name": "Time split recipients with no valid share",
+      "show": [{"share": "1", "fee": true}, {"share": "99", "fee": false}],
+      "own": [{"share": null, "fee": false}, {"share": "-1", "fee": false}],
+      "show_percent": 1,
+      "own_percent": 0,
+      "fees_take_all": false,
+      "expected_show": [
+        {"percent": 1, "smallest_boost_sats": 100},
+        {"percent": 0, "smallest_boost_sats": null}
+      ],
+      "expected_own": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null}
+      ]
+    },
+    {
+      "name": "Show recipients with no valid share",
+      "show": [{"share": null, "fee": true}, {"share": "-1", "fee": false}],
+      "own": [{"share": "60", "fee": false}, {"share": "40", "fee": false}],
+      "show_percent": 0,
+      "own_percent": 100,
+      "fees_take_all": false,
+      "expected_show": [
+        {"percent": 0, "smallest_boost_sats": null},
+        {"percent": 0, "smallest_boost_sats": null}
+      ],
+      "expected_own": [
+        {"percent": 60, "smallest_boost_sats": 2},
+        {"percent": 40, "smallest_boost_sats": 3}
+      ]
+    }
+  ]
+}

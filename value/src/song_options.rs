@@ -3,11 +3,13 @@
 //! Each row gives the results of the payment methods for its context.
 //! The preset rows use the fee rules of R-AMOUNT-10.
 
-use crate::amount::{AmountError, Entry, SongMethod, SongPartResult, song_part_result};
+use crate::amount::{
+    AmountError, Entry, PERCENT_TOLERANCE, SongMethod, SongPartResult, fees_take_all,
+    song_part_result,
+};
 use serde::Serialize;
 use std::cmp::{Ordering, Reverse};
 
-const PERCENT_TOLERANCE: f64 = 1e-9;
 const MAX_PRESET_FEE_PERCENT: f64 = 5.0;
 const PRESETS: [(OptionId, f64, bool); 5] = [
     (OptionId::Song99, 99.0, false),
@@ -307,18 +309,13 @@ fn build_row(
             largest_tracker,
         });
     }
-    let fees_take_all = recipients.iter().any(|entry| entry.fee)
-        && !differs(
-            song_part_result(recipients, 100.0, SongMethod::FeesFirst)?.song_percent,
-            0.0,
-        );
     Ok(SongOption {
         id,
         song_part,
         fees: recipients.iter().map(|entry| entry.fee).collect(),
         tracks: tracks.to_vec(),
         in_use: id == OptionId::InUse,
-        fees_take_all,
+        fees_take_all: fees_take_all(recipients),
         groups,
     })
 }

@@ -82,6 +82,11 @@ const PODCAST_GURU_CUT: Option<AppCut> = Some(AppCut {
     on_top: false,
 });
 
+const CASTAMATIC_CUT: Option<AppCut> = Some(AppCut {
+    percent: 3.0,
+    on_top: true,
+});
+
 /// The apps in the sequence shown for each group.
 pub const APP_FACTS: &[AppFact] = &[
     AppFact {
@@ -108,10 +113,7 @@ pub const APP_FACTS: &[AppFact] = &[
         app: "Castamatic",
         source: FactSource::Test,
         date: "2026-12-04",
-        cut: Some(AppCut {
-            percent: 3.0,
-            on_top: true,
-        }),
+        cut: CASTAMATIC_CUT,
         note: None,
     },
     AppFact {
@@ -194,3 +196,62 @@ pub fn group_apps(context: SongContext, group: AppGroup) -> impl Iterator<Item =
         .iter()
         .filter(move |fact| fact.context == context && fact.group == group)
 }
+
+/// How an app selects the recipients of a time split.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum OwnRecipientsGroup {
+    PlaybackTime,
+    ListenerSelects,
+    ShowRecipients,
+}
+
+impl OwnRecipientsGroup {
+    /// Gives the key for this group.
+    #[must_use]
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::PlaybackTime => "playback-time",
+            Self::ListenerSelects => "listener-selects",
+            Self::ShowRecipients => "show-recipients",
+        }
+    }
+}
+
+/// The recipient group of an app and the source of that fact.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct OwnRecipientsFact {
+    pub group: OwnRecipientsGroup,
+    pub app: &'static str,
+    pub source: FactSource,
+    /// The date of the source, as YYYY-MM-DD.
+    pub date: &'static str,
+    pub cut: Option<AppCut>,
+}
+
+/// The app facts for time splits with their own recipients.
+///
+/// See tests V4, C4, C6 and P3 in `research_notes/podcast-apps/live-value-app-tests.md`.
+pub const OWN_RECIPIENTS_FACTS: &[OwnRecipientsFact] = &[
+    OwnRecipientsFact {
+        group: OwnRecipientsGroup::PlaybackTime,
+        app: "Podcast Guru",
+        source: FactSource::Test,
+        date: "2026-12-04",
+        cut: PODCAST_GURU_CUT,
+    },
+    OwnRecipientsFact {
+        group: OwnRecipientsGroup::ListenerSelects,
+        app: "Castamatic",
+        source: FactSource::Test,
+        date: "2026-12-04",
+        cut: CASTAMATIC_CUT,
+    },
+    OwnRecipientsFact {
+        group: OwnRecipientsGroup::ShowRecipients,
+        app: "Podverse v5",
+        source: FactSource::Test,
+        date: "2026-12-04",
+        cut: None,
+    },
+];
