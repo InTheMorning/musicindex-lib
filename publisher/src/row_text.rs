@@ -12,14 +12,16 @@
 //! `publisherRowKind` in `search.html` of the site. Where the site and ADR 0180 do
 //! not agree, ADR 0180 decides.
 //!
-//! A text is empty only when it has no characters. A text of white space is not
-//! empty, as on the site.
+//! A credit line does not show a text for which [`is_placeholder_text`] is true.
+//! Each other text is empty only when it has no characters. A text of white space
+//! is not empty, as on the site.
 
 use musicindex_language::{Language, Message, Value};
 use musicindex_search::kind::ReleaseKind;
 
 use crate::kind::{ArtistGroup, PublisherRow, publisher_kind};
 use crate::link_state::LinkState;
+use crate::names::is_placeholder_text;
 use crate::release_artist::ReleasePublisherRow;
 use crate::roles::{
     KnownRole, agreed_role_label, agreed_values_label, feed_word, known_roles, rel_set, role_label,
@@ -96,7 +98,7 @@ impl CreditLine {
     /// If the feed has no author, the result is `None` (ADR 0124 R-PRIVATE-4 item 3).
     fn of_author(author: Option<&str>) -> Option<Self> {
         author
-            .filter(|author| !author.is_empty())
+            .filter(|author| !is_placeholder_text(author))
             .map(|author| Self {
                 text: author.to_owned(),
                 fallback: false,
@@ -104,7 +106,7 @@ impl CreditLine {
     }
 
     fn of(artist: Option<&str>, language: Language) -> Self {
-        match artist.filter(|artist| !artist.is_empty()) {
+        match artist.filter(|artist| !is_placeholder_text(artist)) {
             Some(artist) => Self {
                 text: artist.to_owned(),
                 fallback: false,

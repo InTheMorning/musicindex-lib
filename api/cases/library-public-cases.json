@@ -13595,8 +13595,8 @@
                   "updated_at": 0,
                   "explicit": false,
                   "feed_url": "https://example.org/feed",
-                  "release_artist": "Unknown",
-                  "release_artist_source": "placeholder"
+                  "release_artist": "...",
+                  "release_artist_source": "itunes_author"
                 }
               ],
               "pagination": {

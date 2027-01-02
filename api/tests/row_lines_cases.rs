@@ -184,11 +184,13 @@ fn bytes(value: &Value) -> Vec<u8> {
 }
 
 #[test]
-fn search_list_row_lines() {
-    let steps = fixture(
+fn search_music_rows_use_the_fallback_for_placeholder_credits() {
+    let mut steps = fixture(
         "search-list",
         "one page of each request gives the rows of each scope",
     );
+    steps[1]["body"]["data"][0]["release_artist"] = json!("...");
+    steps[2]["body"]["data"][0]["track_artist"] = json!("...");
     let mut list = SearchList::new(BASE, SearchListOptions::default());
     list.update(SearchListEvent::Open {
         text: "rain".into(),
@@ -215,7 +217,7 @@ fn search_list_row_lines() {
         lines_json(&scope(SearchScope::Releases)[0].lines),
         json!([
             {"dot":{"color":"feed","hollow":false},"parts":[
-                {"type":"type","word":"Album"},{"type":"credit","text":"Ana","fallback":false}
+                {"type":"type","word":"Album"},{"type":"credit","text":"Unknown artist","fallback":true}
             ]}
         ])
     );
@@ -242,7 +244,7 @@ fn search_list_row_lines() {
 }
 
 #[test]
-fn search_podcast_episode_row_lines() {
+fn search_podcast_rows_omit_placeholder_credits() {
     let steps = fixture(
         "search-list",
         "The scope Podcasts reads the podcast path and gives the shows and the episodes",
@@ -252,6 +254,9 @@ fn search_podcast_episode_row_lines() {
         text: "homegrown".into(),
     });
     let mut body = steps[4]["body"].clone();
+    body["data"][0]["release_artist"] = json!("...");
+    body["data"][1]["track_artist"] = json!("...");
+    body["data"][1]["feed_title"] = json!("...");
     body["data"][1]["duration_secs"] = json!(225);
     list.update(SearchListEvent::Response {
         request: steps[4]["request"].as_u64().unwrap(),
@@ -261,20 +266,23 @@ fn search_podcast_episode_row_lines() {
         now_ms: 0,
     });
     let view = list.view(Language::En);
-    let episode = view
+    let rows = &view
         .scopes
         .iter()
         .find(|scope| scope.scope == SearchScope::Podcasts)
         .unwrap()
-        .rows
-        .iter()
-        .find(|row| row.entity_id == "e1")
-        .unwrap();
+        .rows;
+    let show = rows.iter().find(|row| row.entity_id == "s1").unwrap();
+    assert_eq!(
+        lines_json(&show.lines),
+        json!([{"dot":{"color":"feed","hollow":false},"parts":[{"type":"type","word":"Show"}]}])
+    );
+    let episode = rows.iter().find(|row| row.entity_id == "e1").unwrap();
     assert_eq!(
         lines_json(&episode.lines),
         json!([
             {"dot":{"color":"track","hollow":false},"parts":[
-                {"type":"type","word":"Episode"},{"type":"feed_name","text":"Homegrown Hits"}
+                {"type":"type","word":"Episode"},{"type":"feed_name","text":"..."}
             ]},
             {"dot":null,"parts":[
                 {"type":"date","unix_secs":1_694_656_819,"part":"day"},{"type":"duration","secs":225}
@@ -285,7 +293,7 @@ fn search_podcast_episode_row_lines() {
 }
 
 #[test]
-fn recent_feed_row_lines() {
+fn browse_release_uses_the_fallback_for_a_placeholder_credit() {
     let steps = fixture(
         "recent-feeds",
         "A release row gets the type word of release_type_word",
@@ -296,6 +304,7 @@ fn recent_feed_row_lines() {
     });
     let mut body = steps[1]["body"].clone();
     body["data"].as_array_mut().unwrap().truncate(1);
+    body["data"][0]["release_artist"] = json!("...");
     list.update(RecentFeedsEvent::Response {
         request: 1,
         status: 200,
@@ -352,23 +361,25 @@ fn singles_group_lines() {
 }
 
 #[test]
-fn recent_track_row_lines() {
+fn browse_track_uses_the_fallback_for_a_placeholder_credit() {
     let document: Value =
         serde_json::from_str(include_str!("../cases/recent-tracks-cases.json")).unwrap();
     let mut list = RecentTracksList::new(BASE);
     list.update(RecentTracksEvent::Open);
+    let mut body = document["cases"][0]["steps"][1]["event"]["body"].clone();
+    body["data"][0]["track_artist"] = json!("...");
     list.update(RecentTracksEvent::Response {
         request: 1,
         status: 200,
         retry_after: None,
-        body: bytes(&document["cases"][0]["steps"][1]["event"]["body"]),
+        body: bytes(&body),
         now_ms: 0,
     });
     assert_eq!(
         lines_json(&list.view(Language::En).rows[0].lines),
         json!([
             {"dot":null,"parts":[
-                {"type":"credit","text":"Artist 1","fallback":false},{"type":"duration","secs":101}
+                {"type":"credit","text":"Unknown artist","fallback":true},{"type":"duration","secs":101}
             ]}
         ])
     );
@@ -470,15 +481,17 @@ fn library_artist_row_dots() {
 }
 
 #[test]
-fn new_release_row_marks_the_unknown_artist_in_english_and_french() {
+fn new_release_row_uses_the_fallback_for_a_placeholder_credit() {
     let case = fixture_case(
         "new-items",
         "a release row with no artist shows Unknown artist and leaves after play",
     );
+    let mut follows = case["follows"].clone();
+    follows["newItems"]["releases"][0]["artist"] = json!("...");
     let mut model = LibraryModel::new();
     model.update(LibraryEvent::Load {
         library: Some(bytes(&case["library"])),
-        follows: Some(bytes(&case["follows"])),
+        follows: Some(bytes(&follows)),
     });
     for (language, artist, count) in [
         (Language::En, "Unknown artist", "2 new tracks"),
@@ -512,7 +525,7 @@ fn new_track_row_does_not_show_the_release_artist() {
     tracks[0]["releaseIsNew"] = json!(false);
     follows["newItems"]["releases"][0]["artist"] = json!("Ava Lark");
     let mut library = case["library"].clone();
-    library["releases"][0]["tracks"][0]["artist"] = json!("");
+    library["releases"][0]["tracks"][0]["artist"] = json!("...");
     let mut model = LibraryModel::new();
     model.update(LibraryEvent::Load {
         library: Some(bytes(&library)),
@@ -623,6 +636,46 @@ fn feed_page_row_lines() {
 }
 
 #[test]
+fn release_page_uses_the_fallback_for_placeholder_credits() {
+    let mut steps = fixture("feed-page", "album-and-funding-links");
+    steps[1]["body"]["data"]["release_artist"] = json!("...");
+    steps[2]["body"]["data"]["track_artist"] = json!("...");
+    steps[2]["body"]["data"]["title"] = json!("...");
+    let mut page = FeedPage::new(BASE);
+    page.update(FeedPageEvent::Open {
+        kind: FeedPageKind::Release,
+        feed_guid: "f".into(),
+        track_guid: None,
+        group: MediumGroup::Music,
+    });
+    for event in &steps[1..3] {
+        page.update(FeedPageEvent::Response {
+            request: event["request"].as_u64().unwrap(),
+            status: 200,
+            retry_after: None,
+            body: bytes(&event["body"]),
+            now_ms: 0,
+            unix_secs: 0,
+        });
+    }
+    let view = page.view(Language::En);
+    let subtitle = view.header.unwrap().subtitle.unwrap();
+    assert_eq!(subtitle.text, "Unknown artist");
+    assert!(subtitle.is_fallback);
+    assert_eq!(subtitle.state, None);
+    assert_eq!(subtitle.link, None);
+    let row = &view.rows[0];
+    assert!(!row.pending);
+    assert_eq!(row.title, "...");
+    assert_eq!(row.artist.as_deref(), Some("Unknown artist"));
+    assert_eq!(row.item.as_ref().unwrap().artist, None);
+    assert_eq!(
+        lines_json(&row.lines),
+        json!([{"dot":null,"parts":[{"type":"duration","secs":60}]}])
+    );
+}
+
+#[test]
 fn show_page_episode_row_lines() {
     let steps = fixture("feed-page", "show-page-reads-the-podcast-group");
     let mut page = FeedPage::new(BASE);
@@ -635,6 +688,7 @@ fn show_page_episode_row_lines() {
     let mut feed = steps[1]["body"].clone();
     feed["data"]["tracks"][0]["pub_date"] = json!(1_733_011_200);
     let mut track = steps[2]["body"].clone();
+    track["data"]["track_artist"] = json!("...");
     track["data"]
         .as_object_mut()
         .unwrap()
@@ -654,6 +708,7 @@ fn show_page_episode_row_lines() {
     let view = page.view(Language::En);
     let episode = &view.rows[0];
     assert!(!episode.pending);
+    assert_eq!(episode.artist, None);
     assert!(episode.item.is_none());
     assert_eq!(
         lines_json(&episode.lines),

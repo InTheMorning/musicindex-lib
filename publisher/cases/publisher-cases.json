@@ -1816,6 +1816,27 @@
       "source": "musicindex search.html at 026782b artistText"
     },
     {
+      "name": "a music release with ellipsis text uses the fallback",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 2",
+      "source": "publisher credit placeholder task 001",
+      "medium": "music",
+      "release_artist": "...",
+      "release_artist_source": "feed",
+      "expected": {
+        "text": "Unknown artist",
+        "fallback": true
+      }
+    },
+    {
+      "name": "a show with ellipsis text has no credit line",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 2 and musicindex ADR 0124 R-PRIVATE-4 item 3",
+      "source": "publisher credit placeholder task 001",
+      "medium": "podcast",
+      "release_artist": "...",
+      "release_artist_source": "feed",
+      "expected": null
+    },
+    {
       "name": "a private music feed keeps the release artist",
       "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
       "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
@@ -2742,13 +2763,43 @@
     },
     {
       "expected": {
-        "fallback": false,
-        "text": " "
+        "fallback": true,
+        "text": "Unknown artist"
       },
-      "name": "a track artist of white space is not empty",
+      "name": "a track artist with only whitespace uses the fallback",
       "owner": "musicindex ADR 0180 R-CLIENT-3 item 1",
-      "source": "musicindex search.html at 026782b resultLines, track",
+      "source": "publisher credit placeholder task 001",
       "track_artist": " "
+    },
+    {
+      "name": "a music track with ellipsis text uses the fallback",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 1",
+      "source": "publisher credit placeholder task 001",
+      "medium": "music",
+      "track_artist": "...",
+      "expected": {
+        "text": "Unknown artist",
+        "fallback": true
+      }
+    },
+    {
+      "name": "an episode with ellipsis text has no credit line",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 item 3",
+      "source": "publisher credit placeholder task 001",
+      "medium": "podcast",
+      "track_artist": "...",
+      "expected": null
+    },
+    {
+      "name": "a track keeps the name that starts with an ellipsis",
+      "owner": "musicindex ADR 0180 R-CLIENT-3 item 1",
+      "source": "publisher credit placeholder task 001",
+      "medium": "music",
+      "track_artist": "...And You Will Know Us",
+      "expected": {
+        "text": "...And You Will Know Us",
+        "fallback": false
+      }
     },
     {
       "name": "a private music feed keeps the track artist",

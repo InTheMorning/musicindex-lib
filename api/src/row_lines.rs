@@ -5,6 +5,7 @@
 
 use musicindex_language::{Language, Message, Value};
 use musicindex_publisher::link_state::LinkState;
+use musicindex_publisher::names::is_placeholder_text;
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
@@ -317,9 +318,13 @@ impl RowItem {
     }
 
     fn credit_part(&self, language: Language) -> Option<RowPart> {
-        match row_text(self.credit.as_deref()) {
+        let credit = self
+            .credit
+            .as_ref()
+            .filter(|text| !is_placeholder_text(text));
+        match credit {
             Some(text) => Some(RowPart::Credit {
-                text,
+                text: text.clone(),
                 fallback: false,
             }),
             None if !self.credit_unread

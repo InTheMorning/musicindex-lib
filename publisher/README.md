@@ -18,6 +18,9 @@ It treats empty text and text with only whitespace as placeholders.
 The cases in `cases/placeholder-text.json` cover ellipses, selected HTML tags and entities, and text with content.
 The orchestrator session selected this rule for the crate on 2027-01-02.
 
+If a credit has placeholder text, a music row shows "Unknown artist" in English.
+Other rows omit a credit with placeholder text. A credit with a name keeps its text.
+
 ## Open choice
 
 Some publisher views treat text with only whitespace as nonempty. The operator has an open decision on this rule.

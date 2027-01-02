@@ -22,6 +22,7 @@ use std::collections::HashSet;
 
 use musicindex_publisher::kind::{PublisherRow, is_backstage, publisher_scope_roles};
 use musicindex_publisher::link_state::LinkState;
+use musicindex_publisher::names::is_placeholder_text;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
     RowDot, SearchEntity, SearchRow, TypeWord, release_credit_line, search_row_type_word,
@@ -1054,14 +1055,14 @@ pub(crate) fn track_row_id(feed_guid: &str, track_guid: &str) -> String {
 /// Gives the credit line of a playlist row or a publisher row. Such a row is
 /// not a release row, so it gets no "Unknown artist" fallback (musicindex ADR
 /// 0180 R-CLIENT-3 item 2). The line is the release artist of the node only
-/// when it is a name: an empty text or the source `placeholder` gives no line
+/// when it is a name. Placeholder text or the source `placeholder` gives no line
 /// (ADR 0067 item 78).
 pub(crate) fn named_artist_line(
     release_artist: Option<&str>,
     release_artist_source: Option<&str>,
 ) -> Option<musicindex_publisher::row_text::CreditLine> {
     release_artist
-        .filter(|artist| !artist.is_empty())
+        .filter(|artist| !is_placeholder_text(artist))
         .filter(|_| release_artist_source != Some("placeholder"))
         .map(|artist| musicindex_publisher::row_text::CreditLine {
             text: artist.to_owned(),
