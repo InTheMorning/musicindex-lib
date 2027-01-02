@@ -144,6 +144,11 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
     "support_links" -> relaySupportLink(c.text("url"), if (c.isNull("label")) null else c.getString("label"))
         ?.let { obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText) } ?: JSONObject.NULL
     "tracks" -> try { display(decodeTrackDisplay(c.bytes())) } catch (_: RelayException.InvalidPayload) { "invalid" }
+    "kinds" -> when (decodeTrackDisplay(c.bytes())!!.kind) {
+        SpokenPartKind.TALK -> "talk"
+        SpokenPartKind.LIVE_SET -> "live_set"
+        null -> JSONObject.NULL
+    }
     "remote_tracks" -> display(remoteValueTrack(c.bytes()))
     "block_types" -> relayBlockType(c.bytes())?.name?.lowercase() ?: JSONObject.NULL
     "selected_keys" -> {
@@ -281,7 +286,7 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
 fun main(args: Array<String>) {
     check(args.size == 1) { "Supply the relay case directory" }
     val files = mapOf(
-        "track-display-cases.json" to setOf("tracks", "support_links"),
+        "track-display-cases.json" to setOf("tracks", "support_links", "kinds"),
         "remote-value-display-cases.json" to setOf("remote_tracks", "block_types", "selected_keys", "default_selection"),
         "display-timing-cases.json" to setOf("delays"),
         "relay-event-cases.json" to setOf("addresses", "artwork"), "relay-event-change-cases.json" to setOf("changes"),

@@ -72,6 +72,15 @@ impl PublicationDay {
             .then_some(Self { year, month, day })
     }
 }
+/// The type of spoken part (publisher ADR 0057 R-PART-11)
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SpokenPartKind {
+    /// A talk break
+    Talk,
+    /// A live set
+    LiveSet,
+}
+
 /// A decoded display state (Rainbrook ADR 0008).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TrackDisplay {
@@ -93,6 +102,8 @@ pub struct TrackDisplay {
     pub funding: Vec<SupportLink>,
     /// The publication day (Rainbrook ADR 0031).
     pub pub_date: Option<PublicationDay>,
+    /// The type of spoken part
+    pub kind: Option<SpokenPartKind>,
 }
 // Swift `URL.host` keeps the letter case of the payload. The url crate gives a lowercase host. Thus this
 // function gives the host text of the payload when it is the same host. Each other host is the url crate text.
@@ -196,5 +207,10 @@ pub fn decode_track_display(body: &[u8]) -> Result<Option<TrackDisplay>, DecodeE
         play_id: nonempty(&track["playId"]),
         funding,
         pub_date: track["pubDate"].as_str().and_then(PublicationDay::parse),
+        kind: match track["kind"].as_str() {
+            Some("talk") => Some(SpokenPartKind::Talk),
+            Some("live_set") => Some(SpokenPartKind::LiveSet),
+            _ => None,
+        },
     }))
 }

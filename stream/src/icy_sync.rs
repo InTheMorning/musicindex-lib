@@ -34,14 +34,21 @@ pub struct HeldValueEnd {
     pub number: u64,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct ReceivedTrack {
+    sequence: u64,
+    track: TrackDisplay,
+}
+
 /// The display states and the ICY text that selects one of them
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct IcySync {
     has_icy: bool,
-    relay_track: Option<TrackDisplay>,
+    relay_track: Option<ReceivedTrack>,
     icy_track: Option<IcyTrack>,
     /// The display states, newest first, with a maximum of `CAPACITY` states.
-    states: Vec<TrackDisplay>,
+    states: Vec<ReceivedTrack>,
+    receive_sequence: u64,
     /// The raw text of the last ICY text, or `None` before the first ICY text.
     icy_text: Option<String>,
     /// The ID3 title alone of the last ICY text (Rainbrook ADR 0027).
@@ -54,6 +61,9 @@ pub struct IcySync {
     /// Rainbrook ADR 0028: the keys of the states whose value block ended. The publisher sends
     /// this during a jingle and between songs.
     value_ended_keys: BTreeSet<String>,
+    /// The keys of the songs with a value that `remove_before` removed. A new state of the song with no value must
+    /// not become a boost target again.
+    removed_value_keys: BTreeSet<String>,
     /// Rainbrook ADR 0028 rule 13: the value ends that wait for the play time, with the number of
     /// each hold.
     held_value_ends: BTreeMap<String, u64>,
@@ -76,7 +86,7 @@ impl IcySync {
     /// The newest state whose key matches the ICY text, or `None`
     #[must_use]
     pub fn relay_track(&self) -> Option<&TrackDisplay> {
-        self.relay_track.as_ref()
+        self.relay_track.as_ref().map(|state| &state.track)
     }
 
     /// The parsed ICY text, or `None` for an empty text or before the first ICY text
@@ -89,11 +99,7 @@ impl IcySync {
     /// Gives `None` if there is no track.
     #[must_use]
     pub fn lines(&self, fallback_title: &str) -> Option<TrackLines> {
-        TrackLines::select(
-            self.relay_track.as_ref(),
-            self.icy_track.as_ref(),
-            fallback_title,
-        )
+        TrackLines::select(self.relay_track(), self.icy_track.as_ref(), fallback_title)
     }
 
     /// The relay track of the screen, the boost model and the log
@@ -106,7 +112,7 @@ impl IcySync {
         timed_track: Option<&'a TrackDisplay>,
     ) -> Option<&'a TrackDisplay> {
         if self.has_icy {
-            self.relay_track.as_ref()
+            self.relay_track()
         } else {
             timed_track
         }
@@ -117,32 +123,37 @@ impl IcySync {
     #[must_use]
     pub fn value_ended(&self, track: Option<&TrackDisplay>) -> bool {
         match track {
-            Some(track) if track.value.is_none() => self.value_ended_keys.contains(&key(track)),
+            Some(track) if track.kind.is_none() && track.value.is_none() => {
+                let key = key(track);
+                self.value_ended_keys.contains(&key) || self.removed_value_keys.contains(&key)
+            }
             _ => false,
         }
     }
 
     /// Adds a display state from the snapshot or the stream, and selects again
     ///
-    /// A `None` state (`{"track": null}`) is not added. Rainbrook ADR 0028 rule 13: with
-    /// `hold_value_end`, a value end does not apply now. The result is the held value end, and
-    /// `release_value_end` applies it at the play time of the audio.
+    /// The list excludes spoken parts.
+    /// With `hold_value_end`, the result is the held value end (Rainbrook ADR 0028 rule 13).
+    /// The caller uses `release_value_end` at the play time of the audio.
     pub fn receive(
         &mut self,
         track: Option<TrackDisplay>,
         hold_value_end: bool,
     ) -> Option<HeldValueEnd> {
+        self.receive_sequence += 1;
         let mut held = None;
-        if let Some(track) = track {
+        if let Some(track) = track.filter(|track| track.kind.is_none()) {
             let new_key = key(&track);
             if track.value.is_some() {
                 self.value_ended_keys.remove(&new_key);
+                self.removed_value_keys.remove(&new_key);
                 self.held_value_ends.remove(&new_key);
             } else if self
                 .states
                 .iter()
-                .find(|state| key(state) == new_key)
-                .is_some_and(|state| state.value.is_some())
+                .find(|state| key(&state.track) == new_key)
+                .is_some_and(|state| state.track.value.is_some())
             {
                 // Rainbrook ADR 0030 rule 8: compare with the newest state of the key, because
                 // the list can hold more than one.
@@ -161,15 +172,63 @@ impl IcySync {
             // A state with an equal identity replaces the older state, at the front
             // (Rainbrook ADR 0030 §The list).
             let new_identity = identity(&track);
-            self.states.retain(|state| identity(state) != new_identity);
-            self.states.insert(0, track);
+            self.states
+                .retain(|state| identity(&state.track) != new_identity);
+            self.states.insert(
+                0,
+                ReceivedTrack {
+                    sequence: self.receive_sequence,
+                    track,
+                },
+            );
             self.states.truncate(CAPACITY);
-            let kept_keys: BTreeSet<String> = self.states.iter().map(key).collect();
-            self.value_ended_keys.retain(|k| kept_keys.contains(k));
-            self.held_value_ends.retain(|k, _| kept_keys.contains(k));
+            self.keep_value_ends_of_states();
         }
         self.select();
         held
+    }
+
+    fn keep_value_ends_of_states(&mut self) {
+        let kept_keys: BTreeSet<String> =
+            self.states.iter().map(|state| key(&state.track)).collect();
+        self.value_ended_keys.retain(|k| kept_keys.contains(k));
+        self.held_value_ends.retain(|k, _| kept_keys.contains(k));
+    }
+
+    pub(crate) fn receive_sequence(&self) -> u64 {
+        self.receive_sequence
+    }
+
+    /// Removes each state that the sync received before the sequence number, and selects again
+    ///
+    /// Gives true when a state went.
+    pub(crate) fn remove_before(&mut self, sequence: u64) -> bool {
+        let (kept, mut removed): (Vec<_>, Vec<_>) = std::mem::take(&mut self.states)
+            .into_iter()
+            .partition(|state| state.sequence >= sequence);
+        self.states = kept;
+        // Rainbrook ADR 0030 rule 9.2 must not keep a removed state. The list can have no copy of this state.
+        removed.extend(
+            self.relay_track
+                .take_if(|selected| selected.sequence < sequence),
+        );
+        // A song whose value ended is also in this set, because a different ICY text clears the ended keys.
+        let mut keys: BTreeSet<String> = removed
+            .iter()
+            .filter(|state| state.track.value.is_some())
+            .map(|state| key(&state.track))
+            .collect();
+        keys.extend(self.value_ended_keys.iter().cloned());
+        keys.extend(self.held_value_ends.keys().cloned());
+        for state in &self.states {
+            if state.track.value.is_some() {
+                keys.remove(&key(&state.track));
+            }
+        }
+        self.removed_value_keys.extend(keys);
+        self.keep_value_ends_of_states();
+        self.select();
+        !removed.is_empty()
     }
 
     /// Applies a held value end, and gives true when the value end applies now
@@ -218,6 +277,7 @@ impl IcySync {
         self.states.clear();
         // Rainbrook ADR 0030 rule 12: a clear also ends the released state of rule 9.2.
         self.relay_track = None;
+        self.removed_value_keys.clear();
         self.value_ended_keys.clear();
         self.held_value_ends.clear();
         self.select();
@@ -268,11 +328,12 @@ impl IcySync {
         &'a self,
         play_id: Option<&str>,
         normalized: &str,
-    ) -> Option<&'a TrackDisplay> {
+    ) -> Option<&'a ReceivedTrack> {
         // Rule 9.1: the frame releases the held state with the same play ID.
         if let Some(play_id) = play_id
             && let Some(released) = self.states.iter().find(|state| {
                 state
+                    .track
                     .play_id
                     .as_deref()
                     .is_some_and(|id| text::canonical_eq(id, play_id))
@@ -283,7 +344,7 @@ impl IcySync {
         // Rule 9.2: a frame that names no held state keeps a released state while the ICY text
         // names it. The newest state in the list with the same play ID replaces it.
         if let Some(present) = &self.relay_track
-            && let Some(present_play_id) = &present.play_id
+            && let Some(present_play_id) = &present.track.play_id
             && self
                 .icy_match(normalized, std::iter::once(present))
                 .is_some()
@@ -293,6 +354,7 @@ impl IcySync {
                     .iter()
                     .find(|state| {
                         state
+                            .track
                             .play_id
                             .as_deref()
                             .is_some_and(|id| text::canonical_eq(id, present_play_id))
@@ -304,7 +366,9 @@ impl IcySync {
         // play ID waits for its frame.
         self.icy_match(
             normalized,
-            self.states.iter().filter(|state| state.play_id.is_none()),
+            self.states
+                .iter()
+                .filter(|state| state.track.play_id.is_none()),
         )
     }
 
@@ -313,8 +377,8 @@ impl IcySync {
     fn icy_match<'a>(
         &self,
         normalized: &str,
-        states: impl Iterator<Item = &'a TrackDisplay> + Clone,
-    ) -> Option<&'a TrackDisplay> {
+        states: impl Iterator<Item = &'a ReceivedTrack> + Clone,
+    ) -> Option<&'a ReceivedTrack> {
         match_text(normalized, states.clone()).or_else(|| {
             let title = text::normalize(self.icy_title_alone.as_deref()?);
             if title.is_empty() {
@@ -328,9 +392,9 @@ impl IcySync {
 /// Finds the newest state whose key equals the ICY text, or else starts with it.
 fn match_text<'a>(
     normalized: &str,
-    states: impl Iterator<Item = &'a TrackDisplay> + Clone,
-) -> Option<&'a TrackDisplay> {
-    if let Some(exact) = states.clone().find(|state| key(state) == normalized) {
+    states: impl Iterator<Item = &'a ReceivedTrack> + Clone,
+) -> Option<&'a ReceivedTrack> {
+    if let Some(exact) = states.clone().find(|state| key(&state.track) == normalized) {
         return Some(exact);
     }
     if text::character_count(normalized) < MINIMUM_PREFIX_CHARACTERS
@@ -339,7 +403,7 @@ fn match_text<'a>(
         return None;
     }
     let mut states = states;
-    states.find(|state| text::has_character_prefix(&key(state), normalized))
+    states.find(|state| text::has_character_prefix(&key(&state.track), normalized))
 }
 
 /// True when the text has a minimum of one character after its first " - ".

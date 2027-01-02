@@ -377,7 +377,7 @@ fn display_case(section: &str, c: &Value) -> Value {
     use musicindex_relay_client::{
         display_timing::display_delay_milliseconds,
         remote_value_display::*,
-        track_display::{decode_track_display, support_link},
+        track_display::{SpokenPartKind, decode_track_display, support_link},
     };
     match section {
         "support_links" => support_link(s(c, "url"), c["label"].as_str()).map_or(
@@ -385,6 +385,16 @@ fn display_case(section: &str, c: &Value) -> Value {
             |f| json!({"url":f.url,"label":f.label,"shown_text":f.shown_text}),
         ),
         "tracks" => decode_track_display(s(c, "body").as_bytes()).map_or(json!("invalid"), display),
+        "kinds" => json!(
+            decode_track_display(s(c, "body").as_bytes())
+                .unwrap()
+                .unwrap()
+                .kind
+                .map(|kind| match kind {
+                    SpokenPartKind::Talk => "talk",
+                    SpokenPartKind::LiveSet => "live_set",
+                })
+        ),
         "remote_tracks" => display(remote_value_track(s(c, "body").as_bytes())),
         "block_types" => block_type(s(c, "body").as_bytes())
             .map_or(Value::Null, |t| json!(format!("{t:?}").to_lowercase())),

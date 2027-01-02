@@ -81,7 +81,9 @@ ADR 0180, ADR 0143 and ADR 0158.
 names, and musicindex ADR 0150.
 
 `stream/` gives the ICY text, the ICY sync, the track lines, the display session and the HLS playlists.
-It also gives the player URL and bitrate limit for a variant. Owners are the Rainbrook ADRs that each module names
+It also gives the player URL and bitrate limit for a variant.
+A live spoken part is the shown track and the boost target until the next display state plays, and no ICY text ends it
+(publisher ADR 0057 R-PART-11). Owners are the Rainbrook ADRs that each module names
 and musicindex ADR 0165.
 
 `nwc/` gives the Nostr Wallet Connect messages and the session. Owner: musicindex ADR 0123.

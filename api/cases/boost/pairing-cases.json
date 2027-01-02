@@ -5065,6 +5065,124 @@
           }
         }
       ]
+    },
+    {
+      "name": "A spoken part requires its own block GUID",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "DJ - Single",
+              "eventGuid": "event-1",
+              "blockGuid": "old",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "Artist",
+                    "split": 100,
+                    "fee": false
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "DJ",
+              "title": "Single",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "old"
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "old",
+            "manual": "old"
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "DJ",
+              "title": "Single",
+              "kind": "talk"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Talk",
+              "eventGuid": "event-1",
+              "blockGuid": "talk",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "Artist",
+                    "split": 100,
+                    "fee": false
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "talk"
+              },
+              "kind": "talk"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "talk",
+            "manual": "talk"
+          }
+        }
+      ]
     }
   ]
 }

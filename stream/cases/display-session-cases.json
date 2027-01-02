@@ -4426,6 +4426,1228 @@
           }
         }
       ]
+    },
+    {
+      "name": "Spoken part replaces the song and ignores ICY",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          },
+          "artwork": {
+            "url": "https://media.example/single.jpg"
+          }
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        },
+        "quiet": {
+          "artist": "",
+          "title": "Talk",
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": "https://media.example/single.jpg"}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": {"url": "https://media.example/single.jpg"}, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": "https://media.example/single.jpg"}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": {"url": "https://media.example/single.jpg"}, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "talk", "buffered_ahead_seconds": 4.25},
+          "result": {"waits": [{"id": 1, "milliseconds": 4250}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": "https://media.example/single.jpg"}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": {"url": "https://media.example/single.jpg"}, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": ""},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "Unknown"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "quiet"},
+          "result": {"waits": [{"id": 2, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "quiet", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "A spoken part with no value follows a payable song",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "quiet": {
+          "artist": "",
+          "title": "Talk",
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "quiet"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "quiet", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "An empty ICY text keeps the spoken part",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": ""},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": null, "has_icy": true, "relay_track": null, "lines": null, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "talk"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": null, "has_icy": true, "relay_track": null, "lines": null, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": null},
+          "result": {"waits": [{"id": 2, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "The first ICY text keeps the waits for a part and its end",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        },
+        "new": {
+          "artist": "DJ",
+          "title": "Next",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "next"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "talk"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "new"},
+          "result": {"waits": [{"id": 2, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Next"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "A snapshot starts the part before the first ICY text",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "talk"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": false, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "status", "status": "waiting"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "alternate_stream"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": false, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": null},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "The part wait can fire before the first ICY text",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "event", "track": "talk"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": null, "has_icy": false, "relay_track": null, "lines": null, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": false, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": null},
+          "result": {"waits": [{"id": 2, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": false, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": ""},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": null, "has_icy": true, "relay_track": null, "lines": null, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "The next song and a new state of the last song can play",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        },
+        "new": {
+          "artist": "DJ",
+          "title": "Next",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "next"
+          }
+        },
+        "returned": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "returned"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "talk"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "new", "buffered_ahead_seconds": 5},
+          "result": {"waits": [{"id": 2, "milliseconds": 5000}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Next"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "returned"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "returned", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "A replay of an old part does not replace the snapshot",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "new": {
+          "artist": "DJ",
+          "title": "Next",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "next"
+          }
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "new"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": false, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "replay", "track": "talk"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": false, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "replay", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": false, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "replay", "track": "new"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": false, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Next"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "A replay of the history keeps the part of the snapshot",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "talk"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "replay", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "replay", "track": "talk"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": null},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "The last song with no value after a part is no target",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "old_end": {
+          "artist": "DJ",
+          "title": "Single"
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "talk"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "old_end"},
+          "result": {"waits": [{"id": 2, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": true}
+        },
+        {
+          "event": {"type": "event", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "The value of the last song stays ended after a part and a different text",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "old_end": {
+          "artist": "DJ",
+          "title": "Single"
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "talk"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "old_end"},
+          "result": {"waits": [{"id": 2, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": true}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Next"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": true}
+        }
+      ]
+    },
+    {
+      "name": "A replay that stops early does not select an old song after the part",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "old_end": {
+          "artist": "DJ",
+          "title": "Single"
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "talk"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "replay", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": null},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "old_end"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": true}
+        }
+      ]
+    },
+    {
+      "name": "The first ICY text reports the removal of the target",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "unnamed": {
+          "artist": "",
+          "title": "Instrumental"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "replay", "track": "unnamed"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "A snapshot during the wait for a part applies the value end",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "old_end": {
+          "artist": "DJ",
+          "title": "Single"
+        },
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "old_end"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "talk"},
+          "result": {"waits": [{"id": 2, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "old_end"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": true}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": true}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old_end", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": true}
+        }
+      ]
+    },
+    {
+      "name": "A newer wait removes the waits for the part and its earlier end",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        },
+        "new": {
+          "artist": "DJ",
+          "title": "Next",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "next"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Next"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "talk", "buffered_ahead_seconds": 8},
+          "result": {"waits": [{"id": 1, "milliseconds": 8000}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": null, "buffered_ahead_seconds": 7},
+          "result": {"waits": [{"id": 2, "milliseconds": 7000}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "new"},
+          "result": {"waits": [{"id": 3, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 3},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 2},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Next", "artwork_url": null}, "has_icy": true, "relay_track": "new", "lines": {"artist": "DJ", "title": "Next", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "A change to the target alone reports a change",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "same": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "same"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "same", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": null},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "same", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "An unnamed event removes the target with the same shown lines",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "unnamed": {
+          "artist": "",
+          "title": "Instrumental",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "unnamed"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "unnamed"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": " - Instrumental"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Instrumental", "artwork_url": null}, "has_icy": true, "relay_track": "unnamed", "lines": {"artist": null, "title": "Instrumental", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "An unnamed replay with an empty ICY text removes the old state",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "unnamed": {
+          "artist": "",
+          "title": "Instrumental",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "unnamed"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": ""},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": null, "has_icy": true, "relay_track": null, "lines": null, "value_ended": false}
+        },
+        {
+          "event": {"type": "replay", "track": "unnamed"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": null, "has_icy": true, "relay_track": null, "lines": null, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "A timed unnamed state keeps its value before the first ICY text",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          }
+        },
+        "unnamed": {
+          "artist": "",
+          "title": "Instrumental",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "unnamed"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "unnamed"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Instrumental", "artwork_url": null}, "has_icy": false, "relay_track": "unnamed", "lines": {"artist": null, "title": "Instrumental", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": " - Instrumental"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Instrumental", "artwork_url": null}, "has_icy": true, "relay_track": "unnamed", "lines": {"artist": null, "title": "Instrumental", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "An unnamed snapshot removes a released HLS state",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "old": {
+          "artist": "DJ",
+          "title": "Single",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "old"
+          },
+          "playId": "old"
+        },
+        "unnamed": {
+          "artist": "",
+          "title": "Instrumental",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "unnamed"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "snapshot", "track": "old"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": false, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single", "play_id": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": "old", "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "unnamed"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "icy", "text": "DJ - Single", "play_id": "old"},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
+    },
+    {
+      "name": "An event change and both terminal stop reasons clear the part",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "fallback_title": "Radio Test",
+      "tracks": {
+        "talk": {
+          "artist": "",
+          "title": "Talk",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "talk"
+          },
+          "kind": "talk"
+        },
+        "new": {
+          "artist": "DJ",
+          "title": "Next",
+          "value": {
+            "eventGuid": "event-1",
+            "blockGuid": "next"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {"type": "icy", "text": "DJ - Single"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "talk"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event", "track": "new"},
+          "result": {"waits": [{"id": 1, "milliseconds": 2500}], "changed": false},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "event_changed", "event_url": "https://api.musicindex.org/v1/liveitems/Bq9mM2Lr0V4tYtqk1x7zWg"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "fire", "id": 1},
+          "result": {"waits": [], "changed": false},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "talk"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "status", "status": "not_found"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "snapshot", "track": "talk"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": null, "title": "Talk", "artwork_url": null}, "has_icy": true, "relay_track": "talk", "lines": {"artist": null, "title": "Talk", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        },
+        {
+          "event": {"type": "status", "status": "not_reserved"},
+          "result": {"waits": [], "changed": true},
+          "view": {"shown": {"artist": "DJ", "title": "Single", "artwork_url": null}, "has_icy": true, "relay_track": null, "lines": {"artist": "DJ", "title": "Single", "artwork": null, "album": null, "date": null}, "value_ended": false}
+        }
+      ]
     }
   ]
 }

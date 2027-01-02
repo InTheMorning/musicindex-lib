@@ -2522,6 +2522,287 @@
           }
         }
       ]
+    },
+    {
+      "name": "A part does not replace a running song or complete its candidate",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 0,
+            "track": null,
+            "text": "Start"
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 10,
+            "track": {
+              "artist": "DJ",
+              "title": "Single",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "old"
+              },
+              "songLine": "DJ - Single"
+            },
+            "text": "DJ - Single"
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "DJ",
+                "title": "Single",
+                "block": "old",
+                "song_line": "DJ - Single"
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "time": 15,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "talk"
+              },
+              "kind": "talk",
+              "songLine": "DJ - Single"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "DJ",
+                "title": "Single",
+                "block": "old",
+                "song_line": "DJ - Single"
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 20,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "talk"
+              },
+              "kind": "talk",
+              "songLine": "DJ - Single"
+            },
+            "text": "DJ - Single"
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "DJ",
+                "title": "Single",
+                "block": "old",
+                "song_line": "DJ - Single"
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 25,
+            "track": null,
+            "text": ""
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "DJ - Single",
+              "track": {
+                "artist": "DJ",
+                "title": "Single",
+                "block": "old",
+                "song_line": "DJ - Single"
+              },
+              "played_seconds": 15,
+              "in_scope": true
+            },
+            "running": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A part and an empty text complete no candidate",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "steps": [
+        {
+          "event": {
+            "op": "selected_track",
+            "time": 1,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "talk"
+              },
+              "kind": "talk"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 2,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "talk"
+              },
+              "kind": "talk"
+            },
+            "text": "Talk"
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "time": 3,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "kind": "talk"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 4,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "kind": "talk"
+            },
+            "text": ""
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A new ICY text during a part supplies no track to the trigger",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 2,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "talk"
+              },
+              "kind": "talk"
+            },
+            "text": ""
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 4,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "talk"
+              },
+              "kind": "talk"
+            },
+            "text": "Stale ICY"
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 4,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "time": 6,
+            "track": {
+              "artist": "",
+              "title": "Talk",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "talk"
+              },
+              "kind": "talk"
+            },
+            "text": ""
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        }
+      ]
     }
   ]
 }

@@ -116,6 +116,8 @@ impl BoostPairing {
             self.payloads
                 .iter()
                 .find(|payload| payload.block_guid == value.block_guid)
+        } else if track.kind.is_some() {
+            return None;
         } else {
             let text = key(track);
             self.payloads
@@ -138,10 +140,10 @@ impl BoostPairing {
     pub fn clear(&mut self) {
         *self = Self::default();
     }
-    /// Finds a payable payload by the block GUID, or by the key when the track has no block GUID
+    /// Finds a payable payload by block GUID or song key
     ///
-    /// The key is the song line, or else "artist - title". The title of the track is not a second key, because two
-    /// songs can have the same title.
+    /// A spoken part requires a block GUID. A song with no block GUID uses its key.
+    /// The key is the song line, or else "artist - title".
     #[must_use]
     pub fn payload(&self, track: &TrackDisplay) -> Option<LiveValuePayload> {
         if let Some(value) = &track.value {
@@ -151,6 +153,9 @@ impl BoostPairing {
                 .find(|p| p.block_guid == value.block_guid)
                 .filter(|p| p.is_payable)
                 .cloned();
+        }
+        if track.kind.is_some() {
+            return None;
         }
         let text = key(track);
         self.payloads

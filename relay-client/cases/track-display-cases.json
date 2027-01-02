@@ -1,4 +1,41 @@
 {
+  "kinds": [
+    {
+      "name": "talk",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "body": "{\"track\": {\"kind\": \"talk\"}}",
+      "expected": "talk"
+    },
+    {
+      "name": "live set",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "body": "{\"track\": {\"kind\": \"live_set\"}}",
+      "expected": "live_set"
+    },
+    {
+      "name": "no kind",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "body": "{\"track\": {}}",
+      "expected": null
+    },
+    {
+      "name": "unknown kind",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "body": "{\"track\": {\"kind\": \"unknown\"}}",
+      "expected": null
+    },
+    {
+      "name": "numeric kind",
+      "owner": "musicindex-live-publisher ADR 0057 R-PART-11",
+      "source": "Spoken Part Task 001",
+      "body": "{\"track\": {\"kind\": 7}}",
+      "expected": null
+    }
+  ],
   "tracks": [
     {
       "name": "testDecodesLiveRelayExample-1",

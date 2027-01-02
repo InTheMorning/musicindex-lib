@@ -1097,6 +1097,33 @@ pub struct RelayPublicationDay {
     pub day: u32,
 }
 
+/// The type of spoken part (publisher ADR 0057 R-PART-11)
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
+pub enum SpokenPartKind {
+    /// A talk break
+    Talk,
+    /// A live set
+    LiveSet,
+}
+
+impl From<track_display::SpokenPartKind> for SpokenPartKind {
+    fn from(value: track_display::SpokenPartKind) -> Self {
+        match value {
+            track_display::SpokenPartKind::Talk => Self::Talk,
+            track_display::SpokenPartKind::LiveSet => Self::LiveSet,
+        }
+    }
+}
+
+impl From<SpokenPartKind> for track_display::SpokenPartKind {
+    fn from(value: SpokenPartKind) -> Self {
+        match value {
+            SpokenPartKind::Talk => Self::Talk,
+            SpokenPartKind::LiveSet => Self::LiveSet,
+        }
+    }
+}
+
 /// A decoded display state (Rainbrook ADR 0008).
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RelayTrackDisplay {
@@ -1118,6 +1145,9 @@ pub struct RelayTrackDisplay {
     pub funding: Vec<RelaySupportLink>,
     /// The publication day (Rainbrook ADR 0031).
     pub pub_date: Option<RelayPublicationDay>,
+    /// The type of spoken part
+    #[uniffi(default = None)]
+    pub kind: Option<SpokenPartKind>,
 }
 
 /// The live block type (Rainbrook ADR 0038).
@@ -1236,6 +1266,7 @@ impl From<track_display::TrackDisplay> for RelayTrackDisplay {
             play_id: value.play_id,
             funding: value.funding.into_iter().map(Into::into).collect(),
             pub_date: value.pub_date.map(Into::into),
+            kind: value.kind.map(Into::into),
         }
     }
 }
@@ -1251,6 +1282,7 @@ impl From<RelayTrackDisplay> for track_display::TrackDisplay {
             play_id: value.play_id,
             funding: value.funding.into_iter().map(Into::into).collect(),
             pub_date: value.pub_date.map(Into::into),
+            kind: value.kind.map(Into::into),
         }
     }
 }

@@ -109,6 +109,7 @@ impl BoostTrigger {
         track: Option<TrackDisplay>,
         time: f64,
     ) -> Option<BoostCompleted> {
+        let track = track.filter(|track| track.kind.is_none());
         let normalized = normalize(text);
         let block = track
             .as_ref()
@@ -160,7 +161,7 @@ impl BoostTrigger {
         track: Option<TrackDisplay>,
         time: f64,
     ) -> Option<BoostCompleted> {
-        let track = track?;
+        let track = track.filter(|track| track.kind.is_none())?;
         let mut completed = None;
         if let Some(value) = &track.value {
             let line = song_line(Some(&track));

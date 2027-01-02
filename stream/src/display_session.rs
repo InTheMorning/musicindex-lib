@@ -41,7 +41,8 @@ pub enum DisplayEvent {
     Fire { id: u64 },
     /// The player started the alternate stream (Rainbrook ADR 0017 §The fallback)
     ///
-    /// The ICY state and the timed track go. The list of relay states and each wait stay, as in Swift.
+    /// This clears the ICY text and the timed song.
+    /// The selected spoken part, relay states and waits stay.
     /// A wait that fires after this event sets the timed track.
     AlternateStream,
     /// The playback got a new relay event, or lost it (Rainbrook ADR 0011 and ADR 0036)
@@ -63,7 +64,9 @@ pub struct DisplayWait {
 pub struct DisplayResult {
     /// The new waits
     pub waits: Vec<DisplayWait>,
-    /// True when the shown track changed
+    /// Indicates a change to the shown track or spoken part target
+    ///
+    /// Removal of older relay states can also change the boost target.
     pub changed: bool,
 }
 /// The track shown before the app applies its overlays
@@ -92,7 +95,12 @@ pub struct DisplayView {
 }
 #[derive(Clone, Debug)]
 enum Pending {
-    Track(Box<Option<TrackDisplay>>),
+    Track {
+        track: Option<Box<TrackDisplay>>,
+        sequence: u64,
+        keep_on_first_icy: bool,
+        held_value_end: Option<HeldValueEnd>,
+    },
     ValueEnd(HeldValueEnd),
 }
 /// The relay display state of one playback
@@ -101,6 +109,7 @@ pub struct DisplaySession {
     event: Option<RelayEvent>,
     sync: IcySync,
     timed: Option<TrackDisplay>,
+    unnamed_sequence: Option<u64>,
     pending: Vec<(u64, Pending)>,
     next_id: u64,
 }
@@ -114,6 +123,7 @@ impl DisplaySession {
             event,
             sync: IcySync::new(),
             timed: None,
+            unnamed_sequence: None,
             pending: Vec::new(),
             next_id: 0,
         }
@@ -126,9 +136,141 @@ impl DisplaySession {
             milliseconds,
         }
     }
+
+    fn part_selected_or_pending(&self) -> bool {
+        is_part(self.timed.as_ref())
+            || self.pending.iter().any(|(_, pending)| {
+                matches!(pending, Pending::Track { track, .. } if is_part(track.as_deref()))
+            })
+    }
+
+    /// Removes the states that are older than a part or an unnamed state. Gives true when the removal applies now.
+    fn remove_older_states(&mut self, track: Option<&TrackDisplay>, sequence: u64) -> bool {
+        if is_part(track) || (is_unnamed(track) && self.sync.has_icy()) {
+            self.sync.remove_before(sequence)
+        } else {
+            if is_unnamed(track) {
+                self.unnamed_sequence = self.unnamed_sequence.max(Some(sequence));
+            }
+            false
+        }
+    }
+
+    fn apply_track(&mut self, track: Option<TrackDisplay>, sequence: u64) -> bool {
+        let states_removed = self.remove_older_states(track.as_ref(), sequence);
+        self.timed = track;
+        states_removed
+    }
+
+    fn receive_snapshot(&mut self, track: Option<TrackDisplay>) -> bool {
+        let applies = !self.sync.has_icy()
+            || is_part(track.as_ref())
+            || is_unnamed(track.as_ref())
+            || self.part_selected_or_pending();
+        self.sync.receive(track.clone(), false);
+        if !applies {
+            return false;
+        }
+        let sequence = self.sync.receive_sequence();
+        let states_removed = self.drop_tracks_before(sequence);
+        if !self.sync.has_icy() {
+            self.pending.clear();
+        }
+        self.apply_track(track, sequence) || states_removed
+    }
+
+    /// Adds a state of the history. The snapshot is newer than each replay, so a replay selects no timed track.
+    fn receive_replay(&mut self, track: Option<&TrackDisplay>) -> bool {
+        self.sync.receive(track.cloned(), false);
+        let sequence = self.sync.receive_sequence();
+        if is_part(self.timed.as_ref()) {
+            // The part of the snapshot is newer than this state.
+            return self.sync.remove_before(sequence + 1);
+        }
+        self.remove_older_states(track, sequence)
+    }
+
+    /// Removes the waits for a track that are older than the sequence number.
+    ///
+    /// The play time of such a wait is in the past. Thus its value end applies now, and a part that did not show also
+    /// removes the older states. Gives true when states went.
+    fn drop_tracks_before(&mut self, sequence: u64) -> bool {
+        let mut states_removed = false;
+        for (id, pending) in std::mem::take(&mut self.pending) {
+            match pending {
+                Pending::Track {
+                    track,
+                    sequence: earlier,
+                    held_value_end,
+                    ..
+                } if earlier < sequence => {
+                    if let Some(held) = held_value_end {
+                        self.sync.release_value_end(&held);
+                    }
+                    states_removed |= self.remove_older_states(track.as_deref(), earlier);
+                }
+                pending => self.pending.push((id, pending)),
+            }
+        }
+        states_removed
+    }
+
+    fn receive_event(
+        &mut self,
+        track: Option<TrackDisplay>,
+        buffered_ahead_seconds: f64,
+    ) -> Option<DisplayWait> {
+        let has_icy = self.sync.has_icy();
+        let timed_transition = is_part(track.as_ref())
+            || is_unnamed(track.as_ref())
+            || self.part_selected_or_pending();
+        let held = self.sync.receive(track.clone(), has_icy);
+        let pending = if timed_transition || !has_icy {
+            Pending::Track {
+                track: track.map(Box::new),
+                sequence: self.sync.receive_sequence(),
+                keep_on_first_icy: timed_transition,
+                held_value_end: held,
+            }
+        } else {
+            Pending::ValueEnd(held?)
+        };
+        Some(self.wait(pending, display_delay_milliseconds(buffered_ahead_seconds)))
+    }
+
+    fn fire(&mut self, id: u64) -> bool {
+        let Some(index) = self
+            .pending
+            .iter()
+            .position(|(pending_id, _)| *pending_id == id)
+        else {
+            return false;
+        };
+        match self.pending.remove(index).1 {
+            Pending::Track {
+                track,
+                sequence,
+                held_value_end,
+                ..
+            } => {
+                let dropped = self.drop_tracks_before(sequence);
+                let states_removed = self.apply_track(track.map(|track| *track), sequence);
+                if let Some(held) = held_value_end {
+                    self.sync.release_value_end(&held);
+                }
+                states_removed || dropped
+            }
+            Pending::ValueEnd(held) => {
+                self.sync.release_value_end(&held);
+                false
+            }
+        }
+    }
+
     /// Applies one input and gives new waits
     pub fn update(&mut self, event: DisplayEvent) -> DisplayResult {
-        let before = self.shown_for_update();
+        let before = self.view("");
+        let mut states_removed = false;
         let mut waits = Vec::new();
         match event {
             DisplayEvent::Relay {
@@ -137,29 +279,17 @@ impl DisplaySession {
             } => match update {
                 EventStreamUpdate::Snapshot(body) => {
                     if let Ok(track) = decode_track_display(&body) {
-                        self.sync.receive(track.clone(), false);
-                        if !self.sync.has_icy() {
-                            self.pending.clear();
-                            self.timed = track;
-                        }
+                        states_removed = self.receive_snapshot(track);
                     }
                 }
                 EventStreamUpdate::Event(event) => {
                     if let Ok(track) = decode_track_display(event.data.as_bytes()) {
-                        let delay = display_delay_milliseconds(buffered_ahead_seconds);
-                        let held = self.sync.receive(track.clone(), self.sync.has_icy());
-                        if self.sync.has_icy() {
-                            if let Some(held) = held {
-                                waits.push(self.wait(Pending::ValueEnd(held), delay));
-                            }
-                        } else {
-                            waits.push(self.wait(Pending::Track(Box::new(track)), delay));
-                        }
+                        waits.extend(self.receive_event(track, buffered_ahead_seconds));
                     }
                 }
                 EventStreamUpdate::Replay(event) => {
                     if let Ok(track) = decode_track_display(event.data.as_bytes()) {
-                        self.sync.receive(track, false);
+                        states_removed = self.receive_replay(track.as_ref());
                     }
                 }
                 EventStreamUpdate::Status(status) => match status {
@@ -169,8 +299,10 @@ impl DisplaySession {
                         self.pending.clear();
                         self.sync.clear_states();
                         self.timed = None;
+                        self.unnamed_sequence = None;
                     }
                     EventStreamStatus::Waiting { .. } if !self.sync.has_icy() => {
+                        states_removed = self.drop_tracks_before(u64::MAX);
                         self.pending.clear();
                         self.timed = None;
                     }
@@ -181,58 +313,57 @@ impl DisplaySession {
                 let first = !self.sync.has_icy();
                 self.sync.receive_icy_text(text);
                 if first {
-                    self.pending.clear();
+                    self.pending.retain(|(_, pending)| {
+                        matches!(
+                            pending,
+                            Pending::Track {
+                                keep_on_first_icy: true,
+                                ..
+                            }
+                        )
+                    });
+                    if let Some(sequence) = self.unnamed_sequence.take() {
+                        states_removed = self.sync.remove_before(sequence);
+                    }
                 }
             }
             DisplayEvent::AlternateStream => {
                 self.sync.reset_icy();
-                self.timed = None;
+                if !is_part(self.timed.as_ref()) {
+                    self.timed = None;
+                }
             }
             DisplayEvent::EventChanged { event } => {
                 self.event = event;
                 self.pending.clear();
                 self.sync.clear_states();
                 self.timed = None;
+                self.unnamed_sequence = None;
             }
             DisplayEvent::Fire { id } => {
-                if let Some(index) = self
-                    .pending
-                    .iter()
-                    .position(|(pending_id, _)| *pending_id == id)
-                {
-                    let (_, pending) = self.pending.remove(index);
-                    match pending {
-                        Pending::Track(track) => {
-                            // Swift removes earlier timed applies when a newer timed apply fires.
-                            let mut at = 0;
-                            self.pending.retain(|(_, p)| {
-                                let keep = at >= index || !matches!(p, Pending::Track(_));
-                                at += 1;
-                                keep
-                            });
-                            self.timed = *track;
-                        }
-                        Pending::ValueEnd(held) => {
-                            self.sync.release_value_end(&held);
-                        }
-                    }
-                }
+                states_removed = self.fire(id);
             }
         }
+        let after = self.view("");
+        let target_changed = before.relay_track != after.relay_track
+            && (is_part(before.relay_track.as_ref())
+                || is_part(after.relay_track.as_ref())
+                || states_removed);
         DisplayResult {
             waits,
-            changed: before != self.shown_for_update(),
+            changed: before.shown != after.shown || target_changed,
         }
-    }
-    fn shown_for_update(&self) -> Option<ShownTrack> {
-        self.view("").shown
     }
 
     /// Gives the complete selection with the supplied fallback title.
     /// If there is no track, `lines` and `shown` are `None`.
     #[must_use]
     pub fn view(&self, fallback_title: &str) -> DisplayView {
-        let relay = self.sync.track_without_icy(self.timed.as_ref());
+        let relay = if is_part(self.timed.as_ref()) {
+            self.timed.as_ref()
+        } else {
+            self.sync.track_without_icy(self.timed.as_ref())
+        };
         let lines = TrackLines::select(relay, self.sync.icy_track(), fallback_title);
         let shown = lines.as_ref().map(|lines| ShownTrack {
             artist: lines.artist.clone(),
@@ -254,4 +385,17 @@ impl DisplaySession {
             value_ended: self.sync.value_ended(relay),
         }
     }
+}
+
+fn is_part(track: Option<&TrackDisplay>) -> bool {
+    track.is_some_and(|track| track.kind.is_some())
+}
+
+fn is_unnamed(track: Option<&TrackDisplay>) -> bool {
+    track.is_some_and(|track| {
+        track.kind.is_none()
+            && track.artist.is_empty()
+            && track.song_line.is_none()
+            && track.play_id.is_none()
+    })
 }

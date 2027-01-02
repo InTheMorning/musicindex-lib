@@ -127,5 +127,6 @@ pub fn remote_value_track(payload: &[u8]) -> Option<TrackDisplay> {
         play_id: None,
         funding: Vec::new(),
         pub_date: None,
+        kind: None,
     })
 }

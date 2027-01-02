@@ -191,6 +191,12 @@ func apply(_ section: String, _ c: Object) throws -> Any {
     case "support_links":
         guard let f = relaySupportLink(url: text(c, "url"), label: c["label"] as? String) else { return null }
         return ["url": f.url, "label": nullable(f.label), "shown_text": f.shownText] as Object
+    case "kinds":
+        switch try decodeTrackDisplay(body: Data(text(c, "body").utf8))!.kind {
+        case .talk: return "talk"
+        case .liveSet: return "live_set"
+        case nil: return null
+        }
     case "tracks":
         do { return display(try decodeTrackDisplay(body: Data(text(c, "body").utf8))) }
         catch RelayError.InvalidPayload { return "invalid" }
@@ -352,7 +358,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
     }
 }
 
-let files = ["track-display-cases.json": ["tracks", "support_links"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys", "default_selection"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
+let files = ["track-display-cases.json": ["tracks", "support_links", "kinds"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys", "default_selection"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
              "live-value-cases.json": ["live", "metadata", "on_demand"], "song-key-cases.json": ["keys"],
              "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"],
              "live-item-cases.json": ["documents", "selections", "plans", "resolves", "events", "decisions", "value_plans", "rotations", "reads", "backoffs", "stops"]]

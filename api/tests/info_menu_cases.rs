@@ -151,6 +151,7 @@ fn links(event: &Value) -> Value {
             })
             .collect(),
         pub_date: None,
+        kind: None,
     });
     let links = info_menu_support_links(
         event["queue_play"].as_bool().expect("queue_play"),

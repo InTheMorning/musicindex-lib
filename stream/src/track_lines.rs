@@ -45,7 +45,8 @@ impl TrackLines {
     ///
     /// If there is a relay track, the function selects it before the ICY track.
     /// A relay track with display data and no title gets the fallback title.
-    /// If the relay track has no display data, the function gives `None`.
+    /// A spoken part with no title also gets the fallback title.
+    /// If a relay track has no display data or `kind`, the function gives `None`.
     /// If there is no relay track or ICY track, the function also gives `None`.
     #[must_use]
     pub fn select(
@@ -54,7 +55,8 @@ impl TrackLines {
         fallback_title: &str,
     ) -> Option<Self> {
         if let Some(relay) = relay {
-            if relay.title.is_empty()
+            if relay.kind.is_none()
+                && relay.title.is_empty()
                 && relay.artist.is_empty()
                 && relay.artwork.is_none()
                 && relay.album.is_none()
